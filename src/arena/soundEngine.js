@@ -1027,6 +1027,10 @@ class SoundEngine {
         this.playLamPincer();
         this.playChord([392.0, 523.25, 659.25, 783.99], 0.25, { type: "triangle", vol: 0.08, stagger: 0.03, sendAmbiance: true });
         break;
+      case "sany":
+        this.playSanyHypnosis();
+        this.playChord([493.88, 622.25, 739.99, 987.77], 0.3, { type: "sine", vol: 0.085, stagger: 0.035, sendAmbiance: true });
+        break;
       default:
         this.playChord([440, 659.25], 0.18, { type: "triangle", vol: 0.1, sendAmbiance: true });
     }
@@ -1059,6 +1063,7 @@ class SoundEngine {
       else if (heroId === "uyen") this.playUyenNote();
       else if (heroId === "hau") this.playHauSickle(true);
       else if (heroId === "lam") this.playLamInkBolt();
+      else if (heroId === "sany") this.playSanyCharmBolt();
       else this.playIceSlash();
       return;
     }
@@ -1107,6 +1112,10 @@ class SoundEngine {
         this.playLamPincer();
         return;
       }
+      if (heroId === "sany") {
+        this.playSanyHypnosis();
+        return;
+      }
     }
     if (skillKey === "c2") {
       if (heroId === "thien") {
@@ -1153,6 +1162,10 @@ class SoundEngine {
         this.playLamBagua();
         return;
       }
+      if (heroId === "sany") {
+        this.playSanyForceField();
+        return;
+      }
     }
     if (skillKey === "c3") {
       if (heroId === "dung") this.playThunderStrike();
@@ -1179,6 +1192,7 @@ class SoundEngine {
       else if (heroId === "uyen") this.playUyenSymphony();
       else if (heroId === "hau") this.playHauExec(false);
       else if (heroId === "lam") this.playLamPentagram();
+      else if (heroId === "sany") this.playSanySummonDung();
       else this.playShurikenThrow();
       return;
     }
@@ -2644,6 +2658,38 @@ class SoundEngine {
     } else {
       this.playChord([523.25, 783.99], 0.2, { type: "triangle", vol: 0.1, sendAmbiance: true });
     }
+  }
+
+  playSanyCharmBolt() {
+    if (this.canThrottle("sanyAtk", 85)) return;
+    this.playLayerTone({ startFreq: 880, endFreq: 1320, duration: 0.12, type: "sine", vol: 0.1, sendAmbiance: true });
+    this.playFilteredNoise({ duration: 0.1, filterType: "bandpass", freqStart: 2200, freqEnd: 3800, q: 2.1, gainPeak: 0.08, sendAmbiance: true });
+  }
+
+  playSanyHypnosis() {
+    if (this.canThrottle("sanyC1", 140)) return;
+    this.playChord([493.88, 622.25, 739.99, 987.77], 0.36, { type: "sine", vol: 0.1, stagger: 0.04, sendAmbiance: true });
+    this.playLayerTone({ startFreq: 1240, endFreq: 540, duration: 0.32, type: "triangle", vol: 0.09, sendAmbiance: true });
+  }
+
+  playSanyForceField() {
+    if (this.canThrottle("sanyC2", 140)) return;
+    this.playSubPunch(96, 38, 0.22, 0.2);
+    this.playChord([329.63, 493.88, 659.25], 0.32, { type: "sine", vol: 0.11, stagger: 0.03, sendAmbiance: true });
+  }
+
+  playSanySummonDung() {
+    if (this.canThrottle("sanyC3", 220)) return;
+    this.playSubPunch(68, 24, 0.42, 0.34);
+    this.playThunderStrike();
+    this.playChord([392.0, 523.25, 783.99, 1046.5], 0.48, { type: "triangle", vol: 0.1, stagger: 0.04, sendAmbiance: true });
+  }
+
+  playSanyPassiveSave() {
+    if (this.canThrottle("sanyPassive", 260)) return;
+    this.playSubPunch(74, 28, 0.38, 0.34);
+    this.playMetallicClang(1180, 0.28, 0.16);
+    this.playChord([440, 554.37, 659.25, 880, 1108.73], 0.52, { type: "sine", vol: 0.12, stagger: 0.035, sendAmbiance: true });
   }
 }
 

@@ -5,7 +5,7 @@ import { GameEngine as Hf } from "./GameEngine";
 import { SKILL_ICON_DATA_URLS, HERO_SKILL_ICONS } from "./skillIcons";
 import { mpClient } from "./multiplayerClient";
 import { MultiplayerLobbyModal } from "./MultiplayerLobbyModal";
-import { detectClientEnvironment, isPrivateOrDevOrigin, classifyJoinCode, sortItemsByRarityAsc, sortItemsByRarityDesc, isSixDigitCode, computeCameraViewportConfig, computeJoystickDragRadius, DUY_DECOY_REFLECT_RATIO, normalizeQualityMode, normalizeFpsCapMode, verifyFounderPinInput } from "./combatLogic";
+import { detectClientEnvironment, isPrivateOrDevOrigin, classifyJoinCode, sortItemsByRarityAsc, sortItemsByRarityDesc, isSixDigitCode, computeCameraViewportConfig, computeJoystickDragRadius, DUY_DECOY_REFLECT_RATIO, normalizeQualityMode, normalizeFpsCapMode, verifyFounderPinInput, computeItemSellValue, evaluateShopAutoSellPurchase, STARTING_MATCH_COINS } from "./combatLogic";
 import { MobaLobbyMenu, MobaHeroSelect } from "./MobaLobbyViews";
 import PlayerAccountModal from "./PlayerAccountModal";
 import AuthErrorBanner from "./AuthErrorBanner";
@@ -111,12 +111,12 @@ var Df = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase(), If = (s)
 }, jf = _t("arrow-up-down", [["path", { d: "m21 16-4 4-4-4", key: "f6ql7i" }], ["path", { d: "M17 20V4", key: "1ejh1v" }], ["path", { d: "m3 8 4-4 4 4", key: "11wl7u" }], ["path", { d: "M7 4v16", key: "1glfcx" }]]), Rf = _t("briefcase", [["path", { d: "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", key: "jecpp" }], ["rect", { width: "20", height: "14", x: "2", y: "6", rx: "2", key: "i6l2r4" }]]), zf = _t("check", [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]]), ml = _t("coins", [["circle", { cx: "8", cy: "8", r: "6", key: "3yglwk" }], ["path", { d: "M18.09 10.37A6 6 0 1 1 10.34 18", key: "t5s6rm" }], ["path", { d: "M7 6h1v4", key: "1obek4" }], ["path", { d: "m16.71 13.88.7.71-2.82 2.82", key: "1rbuyh" }]]), $f = _t("heart-pulse", [["path", { d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", key: "mvr1a0" }], ["path", { d: "M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27", key: "auskq0" }]]), Of = _t("layers", [["path", { d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z", key: "zw3jo" }], ["path", { d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12", key: "1wduqc" }], ["path", { d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17", key: "kqbvx6" }]]), Gf = _t("layout-grid", [["rect", { width: "7", height: "7", x: "3", y: "3", rx: "1", key: "1g98yp" }], ["rect", { width: "7", height: "7", x: "14", y: "3", rx: "1", key: "6d4xhi" }], ["rect", { width: "7", height: "7", x: "14", y: "14", rx: "1", key: "nxv5o0" }], ["rect", { width: "7", height: "7", x: "3", y: "14", rx: "1", key: "1bb6yr" }]]), Wf = _t("lightbulb", [["path", { d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5", key: "1gvzjb" }], ["path", { d: "M9 18h6", key: "x1upvd" }], ["path", { d: "M10 22h4", key: "ceow96" }]]), Kf = _t("package-check", [["path", { d: "m16 16 2 2 4-4", key: "gfu2re" }], ["path", { d: "M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14", key: "e7tb2h" }], ["path", { d: "m7.5 4.27 9 5.15", key: "1c824w" }], ["polyline", { points: "3.29 7 12 12 20.71 7", key: "ousv84" }], ["line", { x1: "12", x2: "12", y1: "22", y2: "12", key: "a4e8g8" }]]), mm = _t("rotate-ccw", [["path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", key: "1357e3" }], ["path", { d: "M3 3v5h5", key: "1xhq8a" }]]), pm = _t("search", [["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }], ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]]), Uf = _t("shield", [["path", { d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", key: "oel41y" }]]), gm = _t("shopping-bag", [["path", { d: "M16 10a4 4 0 0 1-8 0", key: "1ltviw" }], ["path", { d: "M3.103 6.034h17.794", key: "awc11p" }], ["path", { d: "M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z", key: "o988cm" }]]), Vf = _t("sparkles", [["path", { d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z", key: "1s2grr" }], ["path", { d: "M20 2v4", key: "1rf3ol" }], ["path", { d: "M22 4h-4", key: "gwowj6" }], ["circle", { cx: "4", cy: "20", r: "2", key: "6kqj1y" }]]), Mm = _t("sword", [["path", { d: "m11 19-6-6", key: "s7kpr" }], ["path", { d: "m5 21-2-2", key: "1kw20b" }], ["path", { d: "m8 16-4 4", key: "1oqv8h" }], ["path", { d: "M9.5 17.5 21 6V3h-3L6.5 14.5", key: "pkxemp" }]]), Gc = _t("x", [["path", { d: "M18 6 6 18", key: "1bl5f8" }], ["path", { d: "m6 6 12 12", key: "d8bk6v" }]]), qf = _t("zap", [["path", { d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z", key: "1xq2db" }]]), Wn = { basic: { key: "basic", label: "Th\u01B0\u1EDDng \xB7 C\u01A1 B\u1EA3n", shortLabel: "Th\u01B0\u1EDDng", rank: 1, color: "#94A3B8", border: "rgba(148, 163, 184, 0.35)", glow: "rgba(148, 163, 184, 0.16)", bgTint: "rgba(148, 163, 184, 0.08)" }, intermediate: { key: "intermediate", label: "Trung C\u1EA5p \xB7 Tinh Luy\u1EC7n", shortLabel: "Trung C\u1EA5p", rank: 2, color: "#60A5FA", border: "rgba(59, 130, 246, 0.55)", glow: "rgba(59, 130, 246, 0.25)", bgTint: "rgba(59, 130, 246, 0.10)" }, advanced: { key: "advanced", label: "Cao C\u1EA5p \xB7 Tinh Anh", shortLabel: "Cao C\u1EA5p", rank: 3, color: "#34D399", border: "rgba(16, 185, 129, 0.55)", glow: "rgba(16, 185, 129, 0.25)", bgTint: "rgba(16, 185, 129, 0.10)" }, rare: { key: "rare", label: "Hi\u1EBFm \xB7 Lam B\u1EA3o", shortLabel: "Hi\u1EBFm", rank: 4, color: "#38BDF8", border: "rgba(6, 182, 212, 0.65)", glow: "rgba(6, 182, 212, 0.30)", bgTint: "rgba(6, 182, 212, 0.12)" }, epic: { key: "epic", label: "S\u1EED Thi \xB7 T\u1EED Quang", shortLabel: "S\u1EED Thi", rank: 5, color: "#C084FC", border: "rgba(168, 85, 247, 0.7)", glow: "rgba(168, 85, 247, 0.35)", bgTint: "rgba(168, 85, 247, 0.14)" }, mythic: { key: "mythic", label: "Th\u1EA7n Tho\u1EA1i \xB7 Ch\xED T\xF4n", shortLabel: "Th\u1EA7n Tho\u1EA1i", rank: 6, color: "#FBBF24", border: "rgba(245, 158, 11, 0.85)", glow: "rgba(245, 158, 11, 0.45)", bgTint: "linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(220, 38, 38, 0.14))" } }, Gn = { weapon: "V\u0169 Kh\xED", armor: "Gi\xE1p Tr\u1EE5", boots: "Gi\xE0y Chi\u1EBFn", gloves: "G\u0103ng Tay", necklace: "Trang S\u1EE9c", relic: "Th\xE1nh V\u1EADt" };
 function fm(s) {
   let a = s.stats || {}, l = /* @__PURE__ */ new Set();
-  if (a.atk || a.crit || a.critExtraDmg || a.as || a.attackRampAs || a.lightningChance || a.bossDmgBonus || a.hitProcCount || a.skillBurstChance || a.bossSkillExtraDmg || a.bleedDps || s.activeSkill?.kind === "blood_frenzy" || s.activeSkill?.kind === "emperor_ascension") l.add("attack");
-  if (a.hp || a.dmgRed || a.ccReduce || a.reflect || a.frostThornsChance || a.thornsBurstDmg || a.lowHpDmgRed || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.waveStartShield || a.skillHitShield || a.excessHealShield || a.revivePct || s.activeSkill?.kind === "aegis_barrier" || s.activeSkill?.kind === "frost_stasis" || s.activeSkill?.kind === "crimson_phase" || s.activeSkill?.kind === "immortal_dome") l.add("defense");
-  if (a.matk || a.aoeAmp || a.skillBurstChance || a.bossSkillExtraDmg || a.lightningChance || a.cdr || s.activeSkill?.kind === "storm_wrath") l.add("magic");
-  if (a.ms || a.as || a.attackRampAs || a.cdr || a.killCdrRefund || a.dashAttackSpeed || a.skillMoveSpeedBonus) l.add("speed");
-  if (a.hpRegen || a.lifesteal || a.lowHpLifesteal || a.critLifestealHeal || a.killHeal || a.healAmp || a.autoHeal20 || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.excessHealShield || a.revivePct || s.activeSkill?.kind === "soul_surge") l.add("recovery");
-  let m = !!(s.activeSkill || a.lightningChance || a.frostThornsChance || a.thornsBurstDmg || a.killHeal || a.reflect || a.ccReduce || a.lowHpDmgRed || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.dashAttackSpeed || a.skillBurstChance || a.bossDmgBonus || a.hitProcCount || a.healAmp || a.bossSkillExtraDmg || a.aoeAmp || a.autoHeal20 || a.waveStartShield || a.skillMoveSpeedBonus || a.excessHealShield || a.skillHitShield || a.revivePct || a.bleedDps || a.killCdrRefund || a.lowHpLifesteal || a.attackRampAs || a.critLifestealHeal);
+  if (a.atk || a.crit || a.critExtraDmg || a.as || a.attackRampAs || a.lightningChance || a.chainLightningCount || a.flyingSwordChance || a.meteorChance || a.orbitalBladeCount || a.executeThreshold || a.bossDmgBonus || a.bossShredPct || a.hitProcCount || a.skillBurstChance || a.bossSkillExtraDmg || a.bleedDps || a.burnOnHitDps || a.rangeBonus || a.pierceBonus || a.splitCount || a.ricochetCount || a.boomerangDmg || a.markPursuitDmg || ["blood_frenzy", "emperor_ascension", "flying_swords_volley", "blade_cyclone", "berserk_overdrive", "doom_mark", "blood_pact_strike", "phantom_slash", "holy_judgement", "void_breaker", "execution_edge", "shadow_ambush", "starfall_barrage", "sky_splitter", "thunder_god_avatar", "phantom_clone"].includes(s.activeSkill?.kind)) l.add("attack");
+  if (a.hp || a.dmgRed || a.ccReduce || a.reflect || a.frostThornsChance || a.thornsBurstDmg || a.lowHpDmgRed || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.waveStartShield || a.skillHitShield || a.excessHealShield || a.critShieldAmt || a.shieldExplodeDmg || a.parryChance || a.revivePct || ["aegis_barrier", "frost_stasis", "crimson_phase", "immortal_dome", "frost_nova_ward", "titan_fortress", "time_freeze_field", "mirage_decoy", "reflect_mirror", "void_shield_pulse", "earth_shatter", "void_swap"].includes(s.activeSkill?.kind)) l.add("defense");
+  if (a.matk || a.aoeAmp || a.skillDmgAmp || a.skillBurstChance || a.bossSkillExtraDmg || a.lightningChance || a.chainLightningCount || a.meteorChance || a.spiritWispCount || a.burnOnHitDps || a.cdr || ["storm_wrath", "chain_lightning_burst", "meteor_apocalypse", "soul_burn_nova", "arcane_overcharge", "gravity_vortex", "nova_explosion", "arcane_beam", "thunder_god_avatar"].includes(s.activeSkill?.kind)) l.add("magic");
+  if (a.ms || a.as || a.attackRampAs || a.cdr || a.killCdrRefund || a.dashAttackSpeed || a.skillMoveSpeedBonus || a.projSpeedBonus || a.timeSlowAura || ["shadow_blink_haste", "wind_step_burst", "time_warp_reset", "time_freeze_field", "blood_frenzy", "crimson_phase", "berserk_overdrive", "phantom_slash", "shadow_ambush"].includes(s.activeSkill?.kind)) l.add("speed");
+  if (a.hpRegen || a.lifesteal || a.lowHpLifesteal || a.critLifestealHeal || a.killHeal || a.healAmp || a.autoHeal20 || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.excessHealShield || a.revivePct || ["soul_surge", "phoenix_rebirth", "sacred_sanctuary", "blood_drain_field", "mana_health_spring", "immortal_dome", "void_shield_pulse"].includes(s.activeSkill?.kind)) l.add("recovery");
+  let m = !!(s.activeSkill || a.lightningChance || a.chainLightningCount || a.flyingSwordChance || a.meteorChance || a.orbitalBladeCount || a.spiritWispCount || a.cloneOnHitChance || a.timeSlowAura || a.frostThornsChance || a.thornsBurstDmg || a.killHeal || a.reflect || a.ccReduce || a.lowHpDmgRed || a.autoShield20 || a.autoShield25 || a.autoShield30 || a.dashAttackSpeed || a.skillBurstChance || a.bossDmgBonus || a.bossShredPct || a.executeThreshold || a.hitProcCount || a.healAmp || a.bossSkillExtraDmg || a.aoeAmp || a.skillDmgAmp || a.autoHeal20 || a.waveStartShield || a.skillMoveSpeedBonus || a.excessHealShield || a.skillHitShield || a.critShieldAmt || a.shieldExplodeDmg || a.revivePct || a.bleedDps || a.burnOnHitDps || a.killCdrRefund || a.lowHpLifesteal || a.attackRampAs || a.critLifestealHeal || a.rangeBonus || a.pierceBonus || a.projSpeedBonus || a.splitCount || a.ricochetCount || a.parryChance || a.boomerangDmg || a.markPursuitDmg);
   if (l.size >= 2 || m) l.add("utility");
   return Array.from(l);
 }
@@ -137,19 +137,40 @@ function ym(s) {
   if (a.healAmp) l.push({ label: "Hiệu quả hồi phục", value: `+${Math.round(a.healAmp * 100)}%`, color: "#6EE7B7" });
   if (a.bossDmgBonus) l.push({ label: "Sát thương lên Boss", value: `+${Math.round(a.bossDmgBonus * 100)}%`, color: "#FCA5A5" });
   if (a.aoeAmp) l.push({ label: "Phạm vi nổ kỹ năng", value: `+${Math.round(a.aoeAmp * 100)}%`, color: "#C084FC" });
+  if (a.skillDmgAmp) l.push({ label: "Sát thương kỹ năng", value: `+${Math.round(a.skillDmgAmp * 100)}%`, color: "#818CF8" });
+  if (a.bossShredPct) l.push({ label: "Xuyên máu Boss mỗi đòn", value: `+${(a.bossShredPct * 100).toFixed(1)}% HP`, color: "#F87171" });
+  if (a.executeThreshold) l.push({ label: "Kết liễu mục tiêu thấp máu", value: `<${Math.round(a.executeThreshold * 100)}% HP (+${Math.round((a.executeBonusPct || 0.3) * 100)}%)`, color: "#EF4444" });
+  if (a.rangeBonus) l.push({ label: "Tầm đánh cộng thêm", value: `+${a.rangeBonus}px`, color: "#38BDF8" });
+  if (a.pierceBonus) l.push({ label: "Đạn xuyên mục tiêu", value: `+${a.pierceBonus}`, color: "#E879F9" });
+  if (a.projSpeedBonus) l.push({ label: "Tốc độ đạn", value: `+${Math.round(a.projSpeedBonus * 100)}%`, color: "#67E8F9" });
   return l;
 }
 function getItemPassives(s) {
   let a = s.stats || {}, list = [];
   if (a.revivePct) list.push({ name: "Nội tại · Phượng Hoàng Tái Sinh", trigger: "Khi nhận sát thương chí tử", effect: `Hồi sinh với ${Math.round(a.revivePct * 100)}% HP tối đa & bất tử tạm thời.`, cooldown: `Hồi chiêu: ${a.reviveCd || 120}s` });
   if (a.lightningChance) list.push({ name: "Nội tại · Sấm Sét Dẫn Truyền", trigger: "Khi đánh thường trúng mục tiêu", effect: `Có ${Math.round(a.lightningChance * 100)}% cơ hội giật tia sét gây thêm ${a.lightningDmg || 35} sát thương.` });
+  if (a.chainLightningCount) list.push({ name: "Nội tại · Lôi Điện Nhảy Mạch", trigger: "Khi đánh thường trúng mục tiêu", effect: `Phóng tia sét nảy ${a.chainLightningCount} mục tiêu lân cận gây ${a.chainLightningDmg || 45} sát thương.` });
+  if (a.flyingSwordChance) list.push({ name: "Nội tại · Ngự Kiếm Phi Thiên", trigger: "Khi đánh thường hoặc tung chiêu", effect: `Có ${Math.round(a.flyingSwordChance * 100)}% xác suất phóng phi kiếm truy kích gây ${a.flyingSwordDmg || 55} sát thương.` });
+  if (a.meteorChance) list.push({ name: "Nội tại · Thiên Thạch Giáng Lâm", trigger: "Khi đánh trúng mục tiêu", effect: `Có ${Math.round(a.meteorChance * 100)}% cơ hội triệu hồi thiên thạch nổ gây ${a.meteorDmg || 90} sát thương diện rộng.` });
+  if (a.orbitalBladeCount) list.push({ name: "Nội tại · Kiếm Khí Hộ Thể", trigger: "Thường trực quanh bản thân", effect: `Duy trì ${a.orbitalBladeCount} thanh kiếm/luân bay xoay quanh chém kẻ địch gây ${a.orbitalBladeDmg || 28} sát thương.` });
+  if (a.spiritWispCount) list.push({ name: "Nội tại · Tinh Linh Hộ Vệ", trigger: "Thường trực quanh bản thân", effect: `Triệu hồi ${a.spiritWispCount} tinh linh bay quanh tự bắn mục tiêu lân cận.` });
+  if (a.cloneOnHitChance) list.push({ name: "Nội tại · Phân Thân Huyễn Ảnh", trigger: "Khi tấn công kẻ địch", effect: `Có ${Math.round(a.cloneOnHitChance * 100)}% cơ hội tạo phân thân ảnh giả tấn công hỗ trợ.` });
+  if (a.ricochetCount) list.push({ name: "Nội tại · Đạn Nảy Truy Kích", trigger: "Khi đạn bắn trúng mục tiêu", effect: `Đạn tự nảy thêm ${a.ricochetCount} lần sang kẻ địch kế tiếp.` });
+  if (a.splitCount) list.push({ name: "Nội tại · Tán Xạ Phân Tách", trigger: "Khi đạn bắn trúng mục tiêu", effect: `Tách thành ${a.splitCount} tia năng lượng phụ quét ngang.` });
+  if (a.boomerangDmg) list.push({ name: "Nội tại · Hồi Hoàn Phi Tiêu", trigger: "Khi đánh trúng mục tiêu", effect: `Phóng luân xoáy gây ${a.boomerangDmg} sát thương và bay ngược về.` });
+  if (a.markPursuitDmg) list.push({ name: "Nội tại · Dấu Ấn Truy Sát", trigger: "Khi đánh mục tiêu đã trúng dấu ấn", effect: `Kích nổ dấu ấn gây thêm ${a.markPursuitDmg} sát thương chuẩn.` });
+  if (a.parryChance) list.push({ name: "Nội tại · Hóa Giải Đòn Đánh", trigger: "Khi bị kẻ địch tấn công", effect: `Có ${Math.round(a.parryChance * 100)}% cơ hội đỡ hoàn toàn đòn đánh và phản chấn.` });
+  if (a.timeSlowAura) list.push({ name: "Nội tại · Trường Thời Gian Ngưng Đọng", trigger: "Thường trực quanh bản thân", effect: `Làm chậm ${Math.round(a.timeSlowAura * 100)}% tốc độ của mọi kẻ địch lân cận.` });
   if (a.frostThornsChance) list.push({ name: "Nội tại · Gai Băng Phản Chấn", trigger: "Khi chịu đòn tấn công từ kẻ địch", effect: `Có ${Math.round(a.frostThornsChance * 100)}% cơ hội làm chậm kẻ tấn công${a.frostSlowDur ? ` trong ${a.frostSlowDur.toFixed(1)} giây` : ""}.` });
   if (a.thornsBurstDmg) list.push({ name: "Nội tại · Phản Chấn Bùng Nổ", trigger: "Khi chịu sát thương từ kẻ địch", effect: `Phát nổ xung kích gây ${a.thornsBurstDmg} sát thương xung quanh.` });
+  if (a.shieldExplodeDmg) list.push({ name: "Nội tại · Khiên Năng Lượng Tự Nổ", trigger: "Khi lá chắn bị phá vỡ hoặc hết hạn", effect: `Kích nổ gây ${a.shieldExplodeDmg} sát thương diện rộng.` });
   if (a.skillHitShield) list.push({ name: "Nội tại · Hộ Thuẫn Kỹ Năng", trigger: "Khi kỹ năng đánh trúng kẻ địch", effect: `Tạo ngay lá chắn hấp thụ ${a.skillHitShield} HP.`, cooldown: `Hồi chiêu: ${a.skillHitShieldCd || 8}s` });
+  if (a.critShieldAmt) list.push({ name: "Nội tại · Khiên Ánh Sáng Chí Mạng", trigger: "Khi đòn đánh kích hoạt chí mạng", effect: `Nhận ngay lá chắn bảo vệ ${a.critShieldAmt} HP.` });
   if (a.excessHealShield) list.push({ name: "Nội tại · Sinh Lực Tràn Đầy", trigger: "Khi nhận hồi máu vượt quá HP tối đa", effect: `Chuyển hóa ${Math.round(a.excessHealShield * 100)}% lượng hồi vượt mức thành lá chắn.` });
   if (a.lowHpDmgRed) list.push({ name: "Nội tại · Ý Chí Bất Khuất", trigger: "Khi HP giảm xuống dưới 40%", effect: `Nhận thêm +${Math.round(a.lowHpDmgRed * 100)}% miễn thương.` });
   if (a.lowHpLifesteal) list.push({ name: "Nội tại · Khát Máu Sinh Tồn", trigger: "Khi HP giảm xuống dưới 45%", effect: `Nhận thêm +${Math.round(a.lowHpLifesteal * 100)}% hút máu.` });
   if (a.bleedDps) list.push({ name: "Nội tại · Vết Thương Sâu", trigger: "Khi đòn đánh trúng mục tiêu", effect: `Gây xuất huyết ${a.bleedDps} sát thương/giây trong 3 giây.` });
+  if (a.burnOnHitDps) list.push({ name: "Nội tại · Lửa Địa Ngục Thiêu Đốt", trigger: "Khi đánh trúng mục tiêu", effect: `Thiêu đốt mục tiêu ${a.burnOnHitDps} sát thương/giây trong 3 giây.` });
   if (a.killCdrRefund) list.push({ name: "Nội tại · Đoạt Mệnh Hồi Chiêu", trigger: "Khi hạ gục kẻ địch", effect: `Giảm ngay ${Number(a.killCdrRefund).toFixed(1)}s thời gian hồi chiêu.` });
   if (a.attackRampAs) list.push({ name: "Nội tại · Cuồng Phong Liên Kích", trigger: "Mỗi đòn đánh trúng mục tiêu", effect: `Tăng +${Math.round(a.attackRampAs * 100)}% tốc độ đánh (tối đa 5 tầng).` });
   if (a.critLifestealHeal) list.push({ name: "Nội tại · Huyết Ảnh Chí Mạng", trigger: "Khi kích hoạt đòn đánh chí mạng", effect: `Hồi phục thêm ${a.critLifestealHeal} HP.` });
@@ -230,29 +251,37 @@ function ShopItemIcon({ item: s, sizeClass: a = "w-14 h-14", showActiveMark: mAc
   let [l, m] = (0, ie.useState)(false), c = Wn[s.tier];
   return (
     <div
-      className={`${a} relative rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-[#060B18]`}
+      className={`${a} relative rounded-lg overflow-hidden shrink-0 flex items-center justify-center bg-[#09070F]`}
       style={{
         border: `1.5px solid ${c.border}`,
-        boxShadow: `inset 0 0 12px rgba(200, 155, 60, 0.14), 0 0 14px ${c.glow}`
+        boxShadow: `inset 0 0 14px rgba(196, 154, 72, 0.16), 0 0 14px ${c.glow}`
       }}
     >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[#F6DB9C]/45"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[#F6DB9C]/45"
+      />
       {!l && s.icon ? (
         <img
           src={s.icon}
           alt={s.name}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain block p-0.5"
+          className="w-full h-full object-contain block p-1"
           onError={() => m(true)}
         />
       ) : (
-        <div className="w-full h-full flex items-center justify-center text-slate-300">
+        <div className="w-full h-full flex items-center justify-center text-[#C49A48]">
           <Mm className="w-6 h-6" />
         </div>
       )}
       {mActive && s.activeSkill && (
         <span
           title={`Kỹ năng chủ động: ${s.activeSkill.label}`}
-          className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-md bg-[#09142A]/95 border border-cyan-400/80 flex items-center justify-center text-cyan-300 shadow"
+          className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded bg-[#081222]/95 border border-cyan-400/80 flex items-center justify-center text-cyan-300 shadow"
         >
           <IconZap className="w-2.5 h-2.5" />
         </span>
@@ -262,7 +291,7 @@ function ShopItemIcon({ item: s, sizeClass: a = "w-14 h-14", showActiveMark: mAc
 }
 var pl = ShopItemIcon;
 var SHOP_SLOT_SHORT = { weapon: "V.Khí", armor: "Giáp", boots: "Giày", gloves: "Găng", necklace: "T.Sức", relic: "T.Vật" };
-var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnlocked = false, onChangeHero: c, onClose: g, onOpenBuilds: p, onCoinsChange: h, onShowToast: f }) => {
+var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward = null, onNextWave = null, onClose: g, onOpenBuilds: p, onCoinsChange: h, onShowToast: f }) => {
   let [v, T] = (0, ie.useState)("all"),
     [b, x] = (0, ie.useState)("all"),
     [C, H] = (0, ie.useState)(""),
@@ -360,25 +389,38 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
       setTimeout(() => {
         ce.current = false;
       }, 180);
-      if (bt(A.id)) {
-        R.playClick();
-        f(`Bạn đã sở hữu ${A.name}!`);
+      let existingEntry = s.heroGear?.[l]?.[A.slot];
+      let currentSlotItem = existingEntry?.itemId ? Si[existingEntry.itemId] || null : null;
+      let res = evaluateShopAutoSellPurchase({
+        playerCoins: s.playerCoins,
+        newItem: A,
+        currentSlotItem,
+        isAlreadyEquipped: je.has(A.id),
+        isInInventory: qe.has(A.id),
+      });
+      if (!res.ok) {
+        if (res.reason === "already_owned") {
+          R.playClick();
+          f(`Bạn đã sở hữu ${A.name}!`);
+        } else {
+          R.playError();
+          f(`Không đủ vàng! Cần ${res.netCost.toLocaleString()} Xu`);
+        }
         return;
       }
-      if (s.playerCoins < A.cost) {
-        R.playError();
-        f(`Không đủ vàng! Cần ${A.cost} Xu`);
-        return;
-      }
-      s.playerCoins -= A.cost;
+      s.playerCoins = res.nextCoins;
       h(s.playerCoins);
-      let O = s.heroGear[l][A.slot];
-      if (O) s.inventory.push(O);
+      if (!s.heroGear[l]) s.heroGear[l] = {};
       s.heroGear[l][A.slot] = { uid: s.nextUid++, itemId: A.id };
       s.saveGame();
       s.computeHeroStats();
+      s.onStateChange?.();
       R.playBuy();
-      f(`Đã mua & trang bị ${A.name}!`);
+      if (res.replacedItem) {
+        f(`Đã mua ${A.name} & tự bán ${res.replacedItem.name} (+${res.sellRefund.toLocaleString()} Xu)!`);
+      } else {
+        f(`Đã mua & trang bị ${A.name}!`);
+      }
       W({ item: A, source: "gear", slotKey: A.slot });
       Me();
     },
@@ -390,6 +432,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
       s.heroGear[l][A.slot] = { uid: s.nextUid++, itemId: A.id };
       s.saveGame();
       s.computeHeroStats();
+      s.onStateChange?.();
       R.playEquip();
       f(`Đã trang bị ${A.name}!`);
       W({ item: A, source: "gear", slotKey: A.slot });
@@ -402,6 +445,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
       s.heroGear[l][O] = null;
       s.saveGame();
       s.computeHeroStats();
+      s.onStateChange?.();
       R.playUnequip();
       f(`Đã tháo ${A.name} vào túi đồ!`);
       W(K ? { item: A, source: "inventory", invUid: K.uid } : { item: A, source: "shop" });
@@ -409,7 +453,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
     },
     _e = (A, O, K, ge) => {
       if (!s) return;
-      let ut = Math.floor(A.cost * 0.6);
+      let ut = computeItemSellValue(A.cost);
       if (O === "inventory" && ge) s.inventory = s.inventory.filter((pt) => pt.uid !== ge);
       else if (O === "gear" && K) {
         s.heroGear[l][K] = null;
@@ -418,8 +462,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
       s.playerCoins += ut;
       h(s.playerCoins);
       s.saveGame();
+      s.onStateChange?.();
       R.playCoin();
-      f(`Đã bán ${A.name} (+${ut} Xu)!`);
+      f(`Đã bán ${A.name} (+${ut.toLocaleString()} Xu)!`);
       W({ item: A, source: "shop" });
       Me();
     };
@@ -432,7 +477,10 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
     mt = bt(Z.id),
     S = je.has(Z.id),
     G = s?.heroGear[l]?.[Z.slot] ? Si[s.heroGear[l][Z.slot].itemId] : null,
-    J = Math.floor(Z.cost * 0.6),
+    J = computeItemSellValue(Z.cost),
+    replaceRefund = N.source === "shop" && !mt && G ? computeItemSellValue(G.cost) : 0,
+    netBuyCost = Math.max(0, Z.cost - replaceRefund),
+    canAffordSelected = a + replaceRefund >= Z.cost,
     ae = s ? Object.values(s.heroGear[l] || {}).filter(Boolean).length : 0,
     invCount = s?.inventory?.length || 0,
     ke = (0, ie.useMemo)(() => {
@@ -444,63 +492,66 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
       if (s) return s.inventory.find((A) => A.itemId === Z.id);
     }, [s, Z.id, qe]);
 
+  let heroShortName = ht.name.split("(")[0].trim();
+
   let renderDetailPanel = (isMobileOverlay = false) => (
-    <div className="flex flex-col h-full min-h-0 bg-[#070E1F]">
+    <div className="flex flex-col h-full min-h-0 df-shop-detail-pane">
       {/* Detail Top Header */}
-      <div className="p-2.5 sm:p-3 border-b border-[#C89B3C]/25 bg-gradient-to-b from-[#0E1A35] to-[#081022] shrink-0">
+      <div className="p-2.5 sm:p-3.5 df-shop-detail-head shrink-0">
         <div className="flex items-start gap-2.5 sm:gap-3">
           <ShopItemIcon item={Z} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark key={Z.id} />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold truncate">
                 <span style={{ color: tt.color }}>{tt.shortLabel}</span>
-                <span className="text-[#C89B3C]/60">·</span>
-                <span className="text-slate-300">{Gn[Z.slot]}</span>
+                <span className="text-[#C49A48]/55">◆</span>
+                <span className="text-[#D6C7B2]">{Gn[Z.slot]}</span>
               </div>
               {isMobileOverlay && (
                 <button
                   type="button"
                   onClick={() => oe(false)}
-                  className="min-w-[36px] min-h-[36px] rounded-lg bg-[#0D1930] border border-[#C89B3C]/50 text-[#FDE68A] flex items-center justify-center shrink-0"
+                  className="min-w-[36px] min-h-[36px] rounded-lg df-iron-btn flex items-center justify-center shrink-0"
                   aria-label="Đóng bảng chi tiết"
                 >
                   <Gc className="w-4 h-4" />
                 </button>
               )}
             </div>
-            <h4 className="font-moba text-sm sm:text-base font-extrabold text-white leading-snug mt-0.5 line-clamp-2">
+            <h4 className="font-title text-sm sm:text-base font-bold text-[#FBF6EA] leading-snug mt-0.5 line-clamp-2 tracking-wide">
               {Z.name}
             </h4>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <div className="flex items-center gap-1 font-mono-numbers text-xs sm:text-sm font-black text-[#FBBF24] tabular-nums">
-                <IconCoins className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+              <div className="flex items-center gap-1 font-mono-numbers text-xs sm:text-sm font-black text-[#F3CD74] tabular-nums">
+                <IconCoins className="w-3.5 h-3.5 text-[#D99E32] shrink-0" />
                 <span>{Z.cost.toLocaleString()} Xu</span>
               </div>
               {S ? (
                 <span className="text-[10px] font-bold text-emerald-400">· Đang trang bị</span>
               ) : mt ? (
-                <span className="text-[10px] font-bold text-sky-400">· Có trong túi</span>
+                <span className="text-[10px] font-bold text-sky-300">· Có trong túi</span>
               ) : null}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Scrollable Info: Chỉ số, Nội tại, Kỹ năng chủ động, Mô tả */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 space-y-2.5 moba-shop-scroll">
+      {/* Scrollable Info */}
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3.5 space-y-3 df-shop-scroll">
         {/* Chỉ số */}
         <div>
-          <div className="text-[11px] font-moba font-bold uppercase tracking-wider text-[#E5C16C] mb-1.5">
-            Chỉ Số Trang Bị
+          <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#D8B467] mb-1.5 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rotate-45 bg-[#C49A48]" />
+            <span>Chỉ Số Rèn Đúc</span>
           </div>
           {re.length > 0 ? (
             <div className="space-y-1">
               {re.map((A, O) => (
                 <div
                   key={O}
-                  className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-[#0B162C] border border-[#C89B3C]/20"
+                  className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-md bg-[#120E19] border border-[#C49A48]/22"
                 >
-                  <span className="text-slate-200">{A.label}</span>
+                  <span className="text-[#E5DDD0]">{A.label}</span>
                   <span className="font-mono-numbers font-extrabold tabular-nums" style={{ color: A.color }}>
                     {A.value}
                   </span>
@@ -508,8 +559,8 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
               ))}
             </div>
           ) : (
-            <div className="text-xs text-slate-300 bg-[#0B162C]/80 border border-[#C89B3C]/20 rounded-lg px-2.5 py-2">
-              Trang bị kích hoạt hiệu ứng chiến đấu chuyên biệt
+            <div className="text-xs text-[#D6C7B2] bg-[#120E19] border border-[#C49A48]/22 rounded-md px-2.5 py-2">
+              Thánh khí kích hoạt hiệu ứng chiến đấu chuyên biệt
             </div>
           )}
         </div>
@@ -517,19 +568,20 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
         {/* Nội tại */}
         {passivesList.length > 0 && (
           <div className="space-y-2">
-            <div className="text-[11px] font-moba font-bold uppercase tracking-wider text-[#FBBF24]">
-              Nội Tại
+            <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#F3CD74] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rotate-45 bg-[#F3CD74]" />
+              <span>Nội Tại Khắc Ấn</span>
             </div>
             {passivesList.map((ps, idx) => (
               <div
                 key={idx}
-                className="rounded-xl bg-gradient-to-br from-[#C89B3C]/12 via-[#0C172E] to-[#081022] border border-[#C89B3C]/45 p-2.5 space-y-1"
+                className="rounded-lg bg-gradient-to-br from-[#C49A48]/12 via-[#15101D] to-[#0D0A13] border border-[#C49A48]/45 p-2.5 space-y-1"
               >
-                <div className="text-xs font-moba font-extrabold text-[#FDE68A]">{ps.name}</div>
-                <div className="text-[11px] text-slate-300">
-                  <span className="text-[#E5C16C] font-semibold">Điều kiện:</span> {ps.trigger}
+                <div className="text-xs font-moba font-extrabold text-[#F9E4A8]">{ps.name}</div>
+                <div className="text-[11px] text-[#C9BDA8]">
+                  <span className="text-[#D8B467] font-semibold">Điều kiện:</span> {ps.trigger}
                 </div>
-                <p className="text-xs text-slate-100 leading-relaxed">{ps.effect}</p>
+                <p className="text-xs text-[#F4EFE4] leading-relaxed">{ps.effect}</p>
                 {ps.cooldown && (
                   <div className="text-[11px] font-mono-numbers font-bold text-cyan-300 tabular-nums pt-0.5">
                     {ps.cooldown}
@@ -543,11 +595,11 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
         {/* Kỹ năng chủ động */}
         {activeSkillInfo && (
           <div className="space-y-1.5">
-            <div className="text-[11px] font-moba font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+            <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-cyan-300 flex items-center gap-1.5">
               <IconZap className="w-3.5 h-3.5 text-cyan-300" />
               <span>Kỹ Năng Chủ Động</span>
             </div>
-            <div className="rounded-xl bg-gradient-to-br from-cyan-500/12 via-[#0A1830] to-[#C89B3C]/10 border border-cyan-400/55 p-2.5 space-y-1.5 shadow-[0_0_16px_rgba(56,189,248,0.12)]">
+            <div className="rounded-lg bg-gradient-to-br from-cyan-500/12 via-[#0D1727] to-[#171120] border border-cyan-400/50 p-2.5 space-y-1.5 shadow-[0_0_16px_rgba(56,189,248,0.1)]">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-moba font-extrabold text-white">
                   Kích hoạt · {activeSkillInfo.label}
@@ -568,30 +620,36 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
 
         {/* Mô tả tổng quan */}
         <div>
-          <div className="text-[11px] font-moba font-bold uppercase tracking-wider text-slate-400 mb-1">
-            Chi Tiết & Công Dụng
+          <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#9C9080] mb-1">
+            Biên Niên & Công Dụng
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed bg-[#091326] border border-slate-800/90 rounded-lg p-2.5">
+          <p className="text-xs text-[#CFC4B2] leading-relaxed bg-[#100C17] border border-[#2C2338] rounded-md p-2.5">
             {Yf(Z)}
           </p>
         </div>
 
-        {/* Ghi chú thay thế ô đang mặc */}
+        {/* Ghi chú thay thế & tự bán đồ cũ (chuẩn Liên Quân) */}
         {N.source === "shop" && !mt && G && (
-          <div className="text-[11px] text-slate-300 bg-[#0B162C] border border-[#C89B3C]/30 rounded-lg px-2.5 py-2">
+          <div className="text-[11px] text-[#E6DAC5] bg-gradient-to-br from-[#9F4226]/20 via-[#18111C] to-[#110D16] border border-[#D49B38]/45 rounded-lg px-2.5 py-2 leading-relaxed">
             Ô <span className="text-white font-semibold">{Gn[Z.slot]}</span> đang mang{" "}
-            <span className="text-[#FDE68A] font-semibold">{G.name}</span> — sẽ tự động cất vào Túi đồ khi mua.
+            <span className="text-[#F9E4A8] font-semibold">{G.name}</span> — khi mua sẽ{" "}
+            <span className="text-emerald-300 font-bold">tự động bán đồ cũ (+{replaceRefund.toLocaleString()} Xu)</span>
+            , thực chi{" "}
+            <span className="font-mono-numbers font-extrabold text-[#F3CD74] tabular-nums">
+              {netBuyCost.toLocaleString()} Xu
+            </span>
+            .
           </div>
         )}
       </div>
 
-      {/* Sticky Footer Action Buttons (MUA / TRANG BỊ / THÁO / BÁN) */}
-      <div className="p-2.5 sm:p-3 border-t border-[#C89B3C]/35 bg-[#060C1A] shrink-0 space-y-2">
+      {/* Sticky Footer Action Buttons */}
+      <div className="p-2.5 sm:p-3 border-t border-[#C49A48]/38 bg-[#0A080F] shrink-0 space-y-2">
         {N.source === "shop" && (
           <>
             {mt ? (
               <div className="space-y-1.5">
-                <div className="w-full py-2 px-3 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/45 font-moba text-[11px] font-extrabold flex items-center justify-center gap-1.5">
+                <div className="w-full py-2 px-3 rounded-lg bg-emerald-950/55 text-emerald-300 border border-emerald-500/45 font-moba text-[11px] font-extrabold flex items-center justify-center gap-1.5">
                   <IconCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>{S ? "ĐANG TRANG BỊ TRÊN TƯỚNG" : "ĐÃ SỞ HỮU TRONG TÚI ĐỒ"}</span>
                 </div>
@@ -600,7 +658,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                     <button
                       type="button"
                       onClick={() => ne(Z, ke)}
-                      className="min-h-[42px] rounded-xl bg-[#11203D] hover:bg-[#192D54] border border-[#C89B3C]/50 text-[#FDE68A] font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
+                      className="min-h-[42px] rounded-lg df-iron-btn font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
                     >
                       <IconUndo className="w-3.5 h-3.5 shrink-0" />
                       <span>Tháo Ra Túi</span>
@@ -608,9 +666,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                     <button
                       type="button"
                       onClick={() => _e(Z, "gear", ke)}
-                      className="min-h-[42px] btn-danger rounded-xl text-xs font-extrabold tabular-nums px-2"
+                      className="min-h-[42px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
                     >
-                      <span>Bán (+{J} Xu)</span>
+                      <span>Bán (+{J.toLocaleString()} Xu)</span>
                     </button>
                   </div>
                 ) : ve ? (
@@ -618,16 +676,16 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                     <button
                       type="button"
                       onClick={() => pe(Z, ve.uid)}
-                      className="min-h-[42px] moba-bronze-btn rounded-xl font-moba text-xs font-black px-2"
+                      className="min-h-[42px] df-forged-btn rounded-lg font-moba text-xs font-black px-2"
                     >
                       Trang Bị Ngay
                     </button>
                     <button
                       type="button"
                       onClick={() => _e(Z, "inventory", undefined, ve.uid)}
-                      className="min-h-[42px] btn-danger rounded-xl text-xs font-extrabold tabular-nums px-2"
+                      className="min-h-[42px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
                     >
-                      <span>Bán (+{J} Xu)</span>
+                      <span>Bán (+{J.toLocaleString()} Xu)</span>
                     </button>
                   </div>
                 ) : null}
@@ -635,24 +693,34 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             ) : (
               <button
                 type="button"
-                disabled={a < Z.cost}
+                disabled={!canAffordSelected}
                 onClick={() => U(Z)}
-                className={`w-full min-h-[44px] sm:min-h-[46px] px-4 rounded-xl font-moba text-xs sm:text-sm font-black tracking-wide flex items-center justify-center gap-2 transition-transform ${
-                  a < Z.cost
-                    ? "bg-rose-950/65 text-rose-200/90 border border-rose-700/60 cursor-not-allowed"
-                    : "moba-bronze-btn"
+                className={`w-full min-h-[44px] sm:min-h-[46px] px-3 rounded-lg font-moba text-xs sm:text-sm font-black tracking-wide flex flex-col items-center justify-center transition-transform ${
+                  !canAffordSelected
+                    ? "bg-[#241016] text-rose-200/85 border border-rose-800/70 cursor-not-allowed"
+                    : "df-forged-btn"
                 }`}
               >
-                {a < Z.cost ? (
-                  <>
+                {!canAffordSelected ? (
+                  <span className="flex items-center gap-1.5 tabular-nums">
                     <IconCoins className="w-4 h-4 shrink-0" />
-                    <span className="tabular-nums">THIẾU VÀNG · {Z.cost.toLocaleString()} Xu</span>
+                    <span>THIẾU VÀNG · Cần {netBuyCost.toLocaleString()} Xu</span>
+                  </span>
+                ) : G ? (
+                  <>
+                    <span className="flex items-center gap-1.5 tabular-nums leading-tight">
+                      <IconBag className="w-4 h-4 shrink-0" />
+                      <span>MUA & THAY THẾ · Trả {netBuyCost.toLocaleString()} Xu</span>
+                    </span>
+                    <span className="text-[10px] font-bold opacity-80 tabular-nums leading-tight">
+                      Giá {Z.cost.toLocaleString()} · Tự bán đồ cũ (+{replaceRefund.toLocaleString()} Xu)
+                    </span>
                   </>
                 ) : (
-                  <>
+                  <span className="flex items-center gap-1.5 tabular-nums">
                     <IconBag className="w-4 h-4 shrink-0" />
-                    <span className="tabular-nums">MUA · {Z.cost.toLocaleString()} Xu</span>
-                  </>
+                    <span>MUA & TRANG BỊ · {Z.cost.toLocaleString()} Xu</span>
+                  </span>
                 )}
               </button>
             )}
@@ -664,7 +732,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             <button
               type="button"
               onClick={() => ne(Z, N.slotKey)}
-              className="min-h-[44px] rounded-xl bg-[#11203D] hover:bg-[#192D54] border border-[#C89B3C]/55 text-[#FDE68A] font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
+              className="min-h-[44px] rounded-lg df-iron-btn font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
             >
               <IconUndo className="w-3.5 h-3.5 shrink-0" />
               <span>Tháo Ra Túi</span>
@@ -672,9 +740,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             <button
               type="button"
               onClick={() => _e(Z, "gear", N.slotKey)}
-              className="min-h-[44px] btn-danger rounded-xl text-xs font-extrabold tabular-nums px-2"
+              className="min-h-[44px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
             >
-              <span>Bán (+{J} Xu)</span>
+              <span>Bán (+{J.toLocaleString()} Xu)</span>
             </button>
           </div>
         )}
@@ -684,16 +752,16 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             <button
               type="button"
               onClick={() => pe(Z, N.invUid)}
-              className="min-h-[44px] moba-bronze-btn rounded-xl font-moba text-xs font-black px-2"
+              className="min-h-[44px] df-forged-btn rounded-lg font-moba text-xs font-black px-2"
             >
               Trang Bị Ngay
             </button>
             <button
               type="button"
               onClick={() => _e(Z, "inventory", undefined, N.invUid)}
-              className="min-h-[44px] btn-danger rounded-xl text-xs font-extrabold tabular-nums px-2"
+              className="min-h-[44px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
             >
-              <span>Bán (+{J} Xu)</span>
+              <span>Bán (+{J.toLocaleString()} Xu)</span>
             </button>
           </div>
         )}
@@ -703,43 +771,35 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
 
   return (
     <div
-      className="modal-backdrop moba-shop-backdrop p-0 sm:p-2 lg:p-4"
+      className="df-shop-backdrop p-0 sm:p-2 lg:p-4"
+      style={{ zIndex: 10010 }}
       role="dialog"
       aria-modal="true"
-      aria-label="Cửa Hàng Trang Bị Arena Hero"
+      aria-label="Kho Rèn Trang Bị Arena Hero"
     >
-      <div className="relative w-full h-full sm:h-[95dvh] max-w-[1440px] moba-shop-shell sm:rounded-2xl flex flex-col overflow-hidden">
-        {/* TOP BAR: Title, Hero Selector, Build Suggestions, Close */}
-        <header className="moba-shop-header px-2.5 sm:px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#C89B3C]/30 to-[#785A28]/20 border border-[#C89B3C]/80 flex items-center justify-center text-[#FDE68A] shrink-0 shadow-[0_0_12px_rgba(200,155,60,0.3)]">
+      <div className="relative w-full h-full sm:h-[95dvh] max-w-[1440px] df-shop-shell sm:rounded-xl flex flex-col overflow-hidden">
+        {/* TOP BAR: Dark Fantasy Forge Header + Active Hero Crest (No Hero Switcher) */}
+        <header className="df-shop-header px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#C49A48]/28 via-[#5D1826]/35 to-[#120E19] border border-[#C49A48]/75 flex items-center justify-center text-[#F6DB9C] shrink-0 shadow-[0_0_14px_rgba(196,154,72,0.28)]">
               <IconBag className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0 flex items-center gap-2 sm:gap-3">
-              <h2 className="font-title text-xs sm:text-base font-black tracking-wider text-[#FDE68A] whitespace-nowrap drop-shadow">
-                <span className="sm:hidden">CỬA HÀNG</span>
-                <span className="hidden sm:inline">CỬA HÀNG TRANG BỊ</span>
+              <h2 className="font-title text-xs sm:text-base font-black tracking-[0.08em] text-[#F6DB9C] whitespace-nowrap drop-shadow">
+                <span className="sm:hidden">KHO RÈN</span>
+                <span className="hidden sm:inline">LÒ RÈN HẮC ÁM</span>
               </h2>
-              <div className="flex items-center gap-1.5 bg-[#060C1B] border border-[#C89B3C]/45 rounded-lg px-2 py-1 min-w-0">
+              <div
+                className="flex items-center gap-1.5 bg-[#0A0810] border border-[#C49A48]/38 rounded-md px-2 py-1 min-w-0"
+                title={`Trang bị cho tướng đang chọn: ${heroShortName}`}
+              >
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-2.5 h-2.5 rotate-45 shrink-0 border border-white/40"
                   style={{ backgroundColor: ht.color }}
                 />
-                <select
-                  value={l}
-                  onChange={(A) => {
-                    R.playClick();
-                    c(A.target.value);
-                  }}
-                  aria-label="Chọn tướng trang bị"
-                  className="bg-transparent text-[11px] sm:text-xs font-moba font-bold text-slate-100 outline-none cursor-pointer max-w-[115px] sm:max-w-[180px] truncate"
-                >
-                  {Mi.map((A) => (
-                    <option key={A.id} value={A.id} className="bg-[#081022] text-white">
-                      {A.isSecretFounder && !founderUnlocked ? `🔒 ${A.name.split("(")[0].trim()}` : A.name.split("(")[0].trim()}
-                    </option>
-                  ))}
-                </select>
+                <span className="text-[11px] sm:text-xs font-moba font-bold text-[#F7F1E3] truncate max-w-[120px] sm:max-w-[200px]">
+                  {heroShortName}
+                </span>
               </div>
             </div>
           </div>
@@ -751,16 +811,16 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                 R.playClick();
                 p();
               }}
-              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 rounded-xl bg-[#0D1933] hover:bg-[#15274D] border border-[#C89B3C]/55 text-[#FDE68A] text-xs font-moba font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 rounded-lg df-iron-btn text-xs font-moba font-bold flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Wf className="w-3.5 h-3.5 text-[#FBBF24] shrink-0" />
+              <Wf className="w-3.5 h-3.5 text-[#F3CD74] shrink-0" />
               <span className="hidden sm:inline">Gợi Ý Lên Đồ</span>
               <span className="sm:hidden">Gợi Ý</span>
             </button>
             <button
               type="button"
               onClick={g}
-              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-xl bg-[#1A1423] hover:bg-rose-950/90 border border-[#C89B3C]/55 hover:border-rose-400/80 text-slate-100 font-moba text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-lg bg-[#21131D] hover:bg-[#4B1420] border border-[#C49A48]/50 hover:border-rose-400/80 text-[#FBF6EA] font-moba text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition-colors"
               aria-label="Đóng cửa hàng"
             >
               <Gc className="w-4 h-4 text-rose-300 shrink-0" />
@@ -769,12 +829,12 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
           </div>
         </header>
 
-        {/* 3-COLUMN MOBA WORKSPACE */}
+        {/* 3-COLUMN DARK FANTASY WORKSPACE */}
         <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
           {/* LEFT: Vertical Category Column */}
           <aside
             aria-label="Danh mục trang bị"
-            className="w-[92px] sm:w-[132px] md:w-[154px] lg:w-[186px] bg-[#050A17]/95 border-r border-[#C89B3C]/35 p-1.5 sm:p-2 flex flex-col gap-1 overflow-y-auto min-h-0 shrink-0 moba-shop-scroll"
+            className="w-[92px] sm:w-[136px] md:w-[158px] lg:w-[188px] df-shop-sidebar p-1.5 sm:p-2 flex flex-col gap-1 overflow-y-auto min-h-0 shrink-0 df-shop-scroll"
           >
             {Qf.map(({ key: A, label: O, Icon: K }) => {
               let ge = v === A;
@@ -788,17 +848,17 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                   }}
                   className={`w-full min-h-[38px] sm:min-h-[42px] flex items-center justify-between gap-1 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-moba font-bold transition-colors border text-left shrink-0 ${
                     ge
-                      ? "bg-gradient-to-r from-[#C89B3C]/28 to-[#C89B3C]/8 text-[#FDE68A] border-[#EAB308]/80 shadow-[inset_3px_0_0_#FBBF24]"
-                      : "bg-[#091225]/80 text-slate-300 border-transparent hover:bg-[#0F1C36] hover:text-white hover:border-[#C89B3C]/25"
+                      ? "bg-gradient-to-r from-[#C49A48]/28 via-[#8B2936]/18 to-transparent text-[#F9E4A8] border-[#C49A48]/80 shadow-[0_0_12px_rgba(196,154,72,0.16)]"
+                      : "bg-[#110D18]/80 text-[#BEB29E] border-transparent hover:bg-[#191324] hover:text-[#FBF6EA] hover:border-[#C49A48]/28"
                   }`}
                 >
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <K className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${ge ? "text-[#FBBF24]" : "text-slate-400"}`} />
+                    <K className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${ge ? "text-[#F3CD74]" : "text-[#8E8272]"}`} />
                     <span className="truncate">{O}</span>
                   </span>
                   <span
                     className={`hidden sm:inline font-mono-numbers text-[10px] tabular-nums shrink-0 ${
-                      ge ? "text-[#FDE68A]" : "text-slate-500"
+                      ge ? "text-[#F9E4A8]" : "text-[#766A5D]"
                     }`}
                   >
                     {Ft[A]}
@@ -808,45 +868,45 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             })}
           </aside>
 
-          {/* CENTER: Search, Slot Filters & Large-Icon Item Grid */}
-          <section className="flex-1 min-w-0 min-h-0 flex flex-col bg-[#040915]/90">
+          {/* CENTER: Search, Slot Filters & Item Forge Grid */}
+          <section className="flex-1 min-w-0 min-h-0 flex flex-col df-shop-grid-pane">
             {/* Compact Filter Toolbar */}
-            <div className="px-2 sm:px-3 pt-2 pb-1.5 border-b border-[#C89B3C]/20 flex flex-col gap-1.5 shrink-0 bg-[#060D1D]/70">
+            <div className="px-2 sm:px-3 pt-2 pb-1.5 df-shop-toolbar flex flex-col gap-1.5 shrink-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <div className="relative flex-1 min-w-0">
-                  <IconSearch className="w-3.5 h-3.5 text-[#C89B3C]/80 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <IconSearch className="w-3.5 h-3.5 text-[#C49A48]/85 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={C}
                     onChange={(A) => H(A.target.value)}
-                    placeholder="Tìm tên, chỉ số, nội tại..."
-                    className="w-full bg-[#091226] border border-[#C89B3C]/35 focus:border-[#FBBF24] rounded-lg pl-8 pr-7 py-1.5 text-xs text-white placeholder-slate-400 outline-none"
+                    placeholder="Tìm tên thánh khí, chỉ số, nội tại..."
+                    className="w-full bg-[#09070D] border border-[#C49A48]/35 focus:border-[#F3CD74] rounded-md pl-8 pr-7 py-1.5 text-xs text-[#FBF6EA] placeholder-[#7B7064] outline-none"
                   />
                   {C && (
                     <button
                       type="button"
                       onClick={() => H("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9E9282] hover:text-white"
                       aria-label="Xóa tìm kiếm"
                     >
                       <Gc className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-1 bg-[#091226] border border-[#C89B3C]/35 rounded-lg px-2 py-1.5 shrink-0">
-                  <IconSort className="w-3.5 h-3.5 text-[#FBBF24] shrink-0" />
+                <div className="flex items-center gap-1 bg-[#09070D] border border-[#C49A48]/35 rounded-md px-2 py-1.5 shrink-0">
+                  <IconSort className="w-3.5 h-3.5 text-[#F3CD74] shrink-0" />
                   <select
                     value={D}
                     onChange={(A) => P(A.target.value)}
                     aria-label="Sắp xếp trang bị"
-                    className="bg-transparent text-[11px] sm:text-xs text-slate-100 outline-none cursor-pointer max-w-[96px] sm:max-w-none"
+                    className="bg-transparent text-[11px] sm:text-xs text-[#F4EFE4] outline-none cursor-pointer max-w-[96px] sm:max-w-none"
                   >
-                    <option value="default" className="bg-[#081022]">Hiếm dần (Mặc định)</option>
-                    <option value="price_asc" className="bg-[#081022]">Giá thấp → cao</option>
-                    <option value="price_desc" className="bg-[#081022]">Giá cao → thấp</option>
-                    <option value="rarity_desc" className="bg-[#081022]">Độ hiếm giảm dần</option>
-                    <option value="newest" className="bg-[#081022]">Mới nhất</option>
-                    <option value="owned_first" className="bg-[#081022]">Đã sở hữu</option>
+                    <option value="default" className="bg-[#0F0B16]">Hiếm dần (Mặc định)</option>
+                    <option value="price_asc" className="bg-[#0F0B16]">Giá thấp → cao</option>
+                    <option value="price_desc" className="bg-[#0F0B16]">Giá cao → thấp</option>
+                    <option value="rarity_desc" className="bg-[#0F0B16]">Độ hiếm giảm dần</option>
+                    <option value="newest" className="bg-[#0F0B16]">Mới nhất</option>
+                    <option value="owned_first" className="bg-[#0F0B16]">Đã sở hữu</option>
                   </select>
                 </div>
               </div>
@@ -864,27 +924,27 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                       }}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-moba font-bold whitespace-nowrap shrink-0 transition-colors border ${
                         O
-                          ? "bg-[#C89B3C]/22 text-[#FDE68A] border-[#C89B3C]/75"
-                          : "bg-[#091326] text-slate-400 border-slate-800 hover:text-slate-200 hover:border-[#C89B3C]/30"
+                          ? "bg-[#C49A48]/24 text-[#F9E4A8] border-[#C49A48]/75"
+                          : "bg-[#120E19] text-[#9B8F7E] border-[#292034] hover:text-[#F4EFE4] hover:border-[#C49A48]/35"
                       }`}
                     >
                       {A.label}
                     </button>
                   );
                 })}
-                <span className="ml-auto text-[11px] text-[#E5C16C]/80 font-mono-numbers tabular-nums whitespace-nowrap shrink-0 pl-1">
+                <span className="ml-auto text-[11px] text-[#D8B467]/90 font-mono-numbers tabular-nums whitespace-nowrap shrink-0 pl-1">
                   {Nt.length} món
                 </span>
               </div>
             </div>
 
             {/* Scrollable Item Grid */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 moba-shop-scroll">
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 df-shop-scroll">
               {Nt.length === 0 ? (
-                <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4 text-slate-400">
-                  <IconSearch className="w-7 h-7 text-[#C89B3C]/50 mb-2" />
-                  <p className="text-sm font-semibold text-slate-200">Không tìm thấy trang bị phù hợp</p>
-                  <p className="text-xs text-slate-400 mt-1">Thử đổi danh mục hoặc từ khóa khác.</p>
+                <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4 text-[#9B8F7E]">
+                  <IconSearch className="w-7 h-7 text-[#C49A48]/55 mb-2" />
+                  <p className="text-sm font-semibold text-[#F4EFE4]">Không tìm thấy trang bị phù hợp</p>
+                  <p className="text-xs text-[#9B8F7E] mt-1">Thử đổi danh mục hoặc từ khóa khác.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 pb-2">
@@ -892,7 +952,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                     let O = Wn[A.tier],
                       K = bt(A.id),
                       ge = je.has(A.id),
-                      ut = a >= A.cost,
+                      slotEq = s?.heroGear[l]?.[A.slot] ? Si[s.heroGear[l][A.slot].itemId] : null,
+                      slotRefund = !K && slotEq ? computeItemSellValue(slotEq.cost) : 0,
+                      ut = a + slotRefund >= A.cost,
                       pt = N.source === "shop" && N.item.id === A.id;
                     return (
                       <button
@@ -902,15 +964,13 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                         onClick={() => {
                           R.playClick();
                           W({ item: A, source: "shop" });
-                          oe(true);
+                          if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
                         }}
-                        className={`group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-xl transition-transform duration-150 border focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                          pt
-                            ? "bg-[#122242] ring-2 ring-[#FBBF24] -translate-y-0.5 shadow-[0_0_20px_rgba(251,191,36,0.28)]"
-                            : "bg-[#091225] hover:bg-[#0E1A35] hover:-translate-y-0.5"
+                        className={`df-shop-card group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg transition-transform duration-150 border focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                          pt ? "is-selected -translate-y-0.5" : "hover:-translate-y-0.5"
                         }`}
                         style={{
-                          borderColor: pt ? "#FBBF24" : O.border,
+                          borderColor: pt ? "#F3CD74" : O.border,
                           backgroundImage: A.tier === "mythic" ? O.bgTint : undefined
                         }}
                       >
@@ -921,9 +981,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                           {ge ? (
                             <span className="text-emerald-400 shrink-0">Đang mặc</span>
                           ) : K ? (
-                            <span className="text-sky-400 shrink-0">Trong túi</span>
+                            <span className="text-sky-300 shrink-0">Trong túi</span>
                           ) : (
-                            <span className="text-slate-400 shrink-0">{Gn[A.slot]}</span>
+                            <span className="text-[#9E9282] shrink-0">{Gn[A.slot]}</span>
                           )}
                         </div>
 
@@ -931,13 +991,13 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                           <ShopItemIcon item={A} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark />
                         </div>
 
-                        <div className="text-[11px] sm:text-xs font-moba font-bold text-white leading-tight mt-1.5 line-clamp-2 min-h-[2rem] flex items-center justify-center">
+                        <div className="text-[11px] sm:text-xs font-moba font-bold text-[#FBF6EA] leading-tight mt-1.5 line-clamp-2 min-h-[2rem] flex items-center justify-center">
                           {A.name}
                         </div>
 
                         <div
-                          className={`mt-1.5 pt-1 w-full border-t border-[#C89B3C]/20 flex items-center justify-center gap-1 font-mono-numbers text-xs font-extrabold tabular-nums ${
-                            K ? "text-emerald-400" : ut ? "text-[#FBBF24]" : "text-rose-400"
+                          className={`mt-1.5 pt-1 w-full border-t border-[#C49A48]/22 flex items-center justify-center gap-1 font-mono-numbers text-xs font-extrabold tabular-nums ${
+                            K ? "text-emerald-400" : ut ? "text-[#F3CD74]" : "text-rose-400"
                           }`}
                         >
                           <IconCoins className="w-3.5 h-3.5 shrink-0" />
@@ -951,52 +1011,52 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             </div>
           </section>
 
-          {/* RIGHT: Docked Detail Panel (Always visible in Mobile Landscape, Tablet & Desktop) */}
+          {/* RIGHT: Docked Detail Panel */}
           <aside
             role="complementary"
             aria-label="Chi tiết trang bị"
-            className="moba-detail-docked w-[228px] sm:w-[252px] md:w-[285px] lg:w-[330px] shrink-0 min-h-0 flex-col border-l border-[#C89B3C]/40 shadow-[-10px_0_28px_rgba(0,0,0,0.45)]"
+            className="moba-detail-docked w-[228px] sm:w-[256px] md:w-[290px] lg:w-[336px] shrink-0 min-h-0 flex-col border-l border-[#C49A48]/38 shadow-[-10px_0_28px_rgba(0,0,0,0.55)]"
           >
             {renderDetailPanel(false)}
           </aside>
 
-          {/* MOBILE PORTRAIT DETAIL SHEET (<560px width portrait only) */}
+          {/* MOBILE PORTRAIT DETAIL SHEET */}
           {V && (
-            <div className="moba-detail-mobile-overlay fixed inset-0 z-[80] flex flex-col justify-end bg-black/65">
+            <div className="moba-detail-mobile-overlay fixed inset-0 z-[80] flex flex-col justify-end bg-black/75">
               <div
                 className="flex-1"
                 onClick={() => oe(false)}
                 aria-hidden="true"
               />
-              <div className="h-[78dvh] w-full rounded-t-2xl border-t-2 border-[#C89B3C]/70 overflow-hidden shadow-2xl">
+              <div className="h-[78dvh] w-full rounded-t-xl border-t-2 border-[#C49A48]/75 overflow-hidden shadow-2xl">
                 {renderDetailPanel(true)}
               </div>
             </div>
           )}
 
-          {/* BAG POPOVER DRAWER (Anchored cleanly above Bottom Bar) */}
+          {/* BAG POPOVER DRAWER */}
           {bagOpen && (
-            <div className="absolute inset-x-0 bottom-0 z-[70] bg-[#060C1C]/98 border-t-2 border-[#C89B3C]/70 shadow-[0_-16px_40px_rgba(0,0,0,0.85)] max-h-[58%] flex flex-col">
-              <div className="px-3 sm:px-4 py-2 border-b border-[#C89B3C]/30 flex items-center justify-between gap-2 bg-[#0A152B] shrink-0">
+            <div className="absolute inset-x-0 bottom-0 z-[70] bg-[#0B0810]/98 border-t-2 border-[#C49A48]/70 shadow-[0_-18px_44px_rgba(0,0,0,0.9)] max-h-[58%] flex flex-col">
+              <div className="px-3 sm:px-4 py-2 border-b border-[#C49A48]/30 flex items-center justify-between gap-2 bg-[#140F1D] shrink-0">
                 <div className="flex items-center gap-2">
-                  <Rf className="w-4 h-4 text-[#FBBF24]" />
-                  <span className="font-moba text-xs sm:text-sm font-extrabold text-[#FDE68A]">
+                  <Rf className="w-4 h-4 text-[#F3CD74]" />
+                  <span className="font-title text-xs sm:text-sm font-bold text-[#F6DB9C] tracking-wide">
                     TÚI ĐỒ SỞ HỮU ({invCount})
                   </span>
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  <span className="text-[11px] text-[#A89B89] hidden sm:inline">
                     · Chạm trang bị để xem chi tiết, trang bị ngay hoặc bán
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBagOpen(false)}
-                  className="min-h-[34px] px-3 rounded-lg bg-[#11203D] border border-[#C89B3C]/45 text-xs font-moba font-bold text-slate-200 flex items-center gap-1"
+                  className="min-h-[34px] px-3 rounded-lg df-iron-btn text-xs font-moba font-bold flex items-center gap-1"
                 >
                   <Gc className="w-3.5 h-3.5" />
                   <span>Đóng Túi</span>
                 </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 moba-shop-scroll">
+              <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 df-shop-scroll">
                 {s?.inventory && s.inventory.length > 0 ? (
                   <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
                     {s.inventory.map((A) => {
@@ -1011,26 +1071,26 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                             R.playClick();
                             W({ item: O, source: "inventory", invUid: A.uid });
                             setBagOpen(false);
-                            oe(true);
+                            if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
                           }}
-                          className={`flex flex-col items-center p-2 rounded-xl border text-center transition-colors ${
+                          className={`flex flex-col items-center p-2 rounded-lg border text-center transition-colors ${
                             sel
-                              ? "bg-[#15264A] border-[#FBBF24]"
-                              : "bg-[#091225] border-[#C89B3C]/30 hover:border-[#FBBF24]"
+                              ? "bg-[#22192B] border-[#F3CD74]"
+                              : "bg-[#120E19] border-[#C49A48]/28 hover:border-[#F3CD74]"
                           }`}
                         >
                           <ShopItemIcon item={O} sizeClass="w-11 h-11" showActiveMark />
-                          <span className="text-[11px] font-moba font-bold text-white mt-1 line-clamp-1 w-full">
+                          <span className="text-[11px] font-moba font-bold text-[#FBF6EA] mt-1 line-clamp-1 w-full">
                             {O.name}
                           </span>
-                          <span className="text-[10px] text-[#E5C16C]">{Gn[O.slot]}</span>
+                          <span className="text-[10px] text-[#D8B467]">{Gn[O.slot]}</span>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="text-xs text-slate-400 text-center py-4">
-                    Túi đồ đang trống. Khi mua trang bị cùng ô, đồ cũ sẽ tự động được cất vào đây.
+                  <div className="text-xs text-[#A89B89] text-center py-4">
+                    Túi đồ đang trống. Trang bị tháo từ tướng hoặc nhặt được sẽ hiển thị tại đây.
                   </div>
                 )}
               </div>
@@ -1038,15 +1098,14 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
           )}
         </div>
 
-        {/* BOTTOM BAR: Owned Equipped Gear (6 Slots), Bag Toggle, Current Gold & Clear ĐÓNG Button */}
-        <footer className="moba-shop-footer px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
-          {/* 6 Equipped Gear Slots + Bag */}
+        {/* BOTTOM BAR: 6 Equipped Gear Slots, Bag Toggle, Gold Vault & Close */}
+        <footer className="df-shop-footer px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto py-0.5">
-            <div className="hidden md:flex flex-col pr-1.5 border-r border-[#C89B3C]/25 shrink-0">
-              <span className="text-[10px] font-moba font-bold uppercase tracking-wider text-[#E5C16C]">
-                Đang Sở Hữu
+            <div className="hidden md:flex flex-col pr-2 border-r border-[#C49A48]/28 shrink-0">
+              <span className="text-[10px] font-title font-bold uppercase tracking-wider text-[#D8B467]">
+                Đang Trang Bị
               </span>
-              <span className="text-[11px] font-mono-numbers font-bold text-white tabular-nums">
+              <span className="text-[11px] font-mono-numbers font-bold text-[#FBF6EA] tabular-nums">
                 {ae}/6 Ô · {invCount} Túi
               </span>
             </div>
@@ -1067,7 +1126,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                         R.playClick();
                         W({ item: eqItem, source: "gear", slotKey });
                         setBagOpen(false);
-                        oe(true);
+                        if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
                       } else {
                         R.playClick();
                         x(slotKey);
@@ -1076,14 +1135,14 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                     className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
                       eqItem
                         ? isSelected
-                          ? "bg-[#16274B] ring-2 ring-[#FBBF24] scale-105"
-                          : "bg-[#091326] hover:bg-[#101E3A]"
-                        : "bg-[#060B18] border border-dashed border-[#C89B3C]/35 hover:border-[#C89B3C]/75"
+                          ? "bg-[#251B2E] ring-2 ring-[#F3CD74] scale-105"
+                          : "bg-[#14101C] hover:bg-[#1E1729]"
+                        : "bg-[#09070D] border border-dashed border-[#C49A48]/35 hover:border-[#C49A48]/75"
                     }`}
                     style={
                       eqItem && tierStyle
                         ? {
-                            border: `1.5px solid ${isSelected ? "#FBBF24" : tierStyle.border}`,
+                            border: `1.5px solid ${isSelected ? "#F3CD74" : tierStyle.border}`,
                             boxShadow: `0 0 10px ${tierStyle.glow}`
                           }
                         : undefined
@@ -1097,7 +1156,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                         className="w-full h-full object-contain p-0.5 rounded-lg"
                       />
                     ) : (
-                      <span className="text-[9px] font-moba font-bold text-slate-500 leading-none text-center px-0.5">
+                      <span className="text-[9px] font-moba font-bold text-[#7A6F62] leading-none text-center px-0.5">
                         {SHOP_SLOT_SHORT[slotKey]}
                       </span>
                     )}
@@ -1112,10 +1171,10 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
                 R.playClick();
                 setBagOpen((prev) => !prev);
               }}
-              className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-lg border font-moba text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-lg font-moba text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                 bagOpen
-                  ? "bg-[#C89B3C] text-[#090D16] border-[#FDE68A]"
-                  : "bg-[#0D1933] hover:bg-[#15274D] text-[#FDE68A] border-[#C89B3C]/50"
+                  ? "df-forged-btn"
+                  : "df-iron-btn"
               }`}
             >
               <Rf className="w-3.5 h-3.5 shrink-0" />
@@ -1123,11 +1182,11 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             </button>
           </div>
 
-          {/* Current Gold + Quick Close */}
+          {/* Gold Vault + Close + Next Wave */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <div className="min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg bg-[#050914] border border-[#C89B3C]/70 shadow-[inset_0_0_12px_rgba(200,155,60,0.16)]">
-              <IconCoins className="w-4 h-4 text-[#FBBF24] shrink-0" />
-              <span className="font-mono-numbers text-xs sm:text-sm font-black text-[#FBBF24] tabular-nums whitespace-nowrap">
+            <div className="min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg bg-[#08060C] border border-[#C49A48]/65 shadow-[inset_0_0_14px_rgba(196,154,72,0.16)]">
+              <IconCoins className="w-4 h-4 text-[#F3CD74] shrink-0" />
+              <span className="font-mono-numbers text-xs sm:text-sm font-black text-[#F3CD74] tabular-nums whitespace-nowrap">
                 {a.toLocaleString()} Xu
               </span>
             </div>
@@ -1135,11 +1194,20 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, founderUnl
             <button
               type="button"
               onClick={g}
-              className="hidden sm:inline-flex min-h-[44px] px-4 rounded-lg bg-[#1A1423] hover:bg-rose-950/90 border border-[#C89B3C]/55 hover:border-rose-400/80 text-white font-moba text-xs font-extrabold items-center gap-1.5 shrink-0"
+              className="hidden sm:inline-flex min-h-[44px] px-4 rounded-lg bg-[#21131D] hover:bg-[#4B1420] border border-[#C49A48]/50 hover:border-rose-400/80 text-[#FBF6EA] font-moba text-xs font-extrabold items-center gap-1.5 shrink-0 transition-colors"
             >
               <Gc className="w-4 h-4 text-rose-300" />
               <span>ĐÓNG</span>
             </button>
+            {waveReward && onNextWave && (
+              <button
+                type="button"
+                onClick={onNextWave}
+                className="min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 rounded-lg df-forged-btn font-moba text-[11px] sm:text-xs font-black whitespace-nowrap shrink-0"
+              >
+                {waveReward.isFinalWave ? "Chinh Phục!" : "Màn Tiếp Theo →"}
+              </button>
+            )}
           </div>
         </footer>
       </div>
@@ -1318,7 +1386,7 @@ function formatWaveClock(sec) {
 }
 function ny() {
   const [initialDeviceSettings] = (0, ie.useState)(() => loadDeviceSettings());
-  let s = (0, ie.useRef)(null), a = (0, ie.useRef)(null), [l, m] = (0, ie.useState)("MENU"), [c, g] = (0, ie.useState)(() => initialDeviceSettings.lang || "vi"), [p, h] = (0, ie.useState)(Mi[4]), [f, v] = (0, ie.useState)(100), [T, b] = (0, ie.useState)(false), [x, C] = (0, ie.useState)(false), [H, D] = (0, ie.useState)(false), [P, N] = (0, ie.useState)(false), [W, V] = (0, ie.useState)(false), [oe, ye] = (0, ie.useState)(false), [De, nt] = (0, ie.useState)(false), [ce, Me] = (0, ie.useState)(null), [ht, je] = (0, ie.useState)("eohyen"), [qe, bt] = (0, ie.useState)(0), [Ft, Nt] = (0, ie.useState)(() => initialDeviceSettings.sfxEnabled), [U, pe] = (0, ie.useState)(() => initialDeviceSettings.sfxVolume), [musicOn, setMusicOn] = (0, ie.useState)(() => initialDeviceSettings.musicOn), [musicVol, setMusicVol] = (0, ie.useState)(() => initialDeviceSettings.musicVol), [ne, _e] = (0, ie.useState)(() => initialDeviceSettings.screenShake), [Z, tt] = (0, ie.useState)(() => initialDeviceSettings.showDamageNumbers), [layoutMode, setLayoutMode] = (0, ie.useState)(() => initialDeviceSettings.layoutMode), [portraitFov, setPortraitFov] = (0, ie.useState)(() => initialDeviceSettings.portraitFov), [qualityMode, setQualityMode] = (0, ie.useState)(() => initialDeviceSettings.qualityMode), [fpsCapMode, setFpsCapMode] = (0, ie.useState)(() => initialDeviceSettings.fpsCapMode), [viewportSize, setViewportSize] = (0, ie.useState)(() => ({
+  let s = (0, ie.useRef)(null), a = (0, ie.useRef)(null), [l, m] = (0, ie.useState)("MENU"), [c, g] = (0, ie.useState)(() => initialDeviceSettings.lang || "vi"), [p, h] = (0, ie.useState)(Mi[4]), [f, v] = (0, ie.useState)(100), [T, b] = (0, ie.useState)(false), [x, C] = (0, ie.useState)(false), [H, D] = (0, ie.useState)(false), [P, N] = (0, ie.useState)(false), [W, V] = (0, ie.useState)(false), [oe, ye] = (0, ie.useState)(false), [De, nt] = (0, ie.useState)(false), [ce, Me] = (0, ie.useState)(null), [qe, bt] = (0, ie.useState)(0), [Ft, Nt] = (0, ie.useState)(() => initialDeviceSettings.sfxEnabled), [U, pe] = (0, ie.useState)(() => initialDeviceSettings.sfxVolume), [musicOn, setMusicOn] = (0, ie.useState)(() => initialDeviceSettings.musicOn), [musicVol, setMusicVol] = (0, ie.useState)(() => initialDeviceSettings.musicVol), [ne, _e] = (0, ie.useState)(() => initialDeviceSettings.screenShake), [Z, tt] = (0, ie.useState)(() => initialDeviceSettings.showDamageNumbers), [layoutMode, setLayoutMode] = (0, ie.useState)(() => initialDeviceSettings.layoutMode), [portraitFov, setPortraitFov] = (0, ie.useState)(() => initialDeviceSettings.portraitFov), [qualityMode, setQualityMode] = (0, ie.useState)(() => initialDeviceSettings.qualityMode), [fpsCapMode, setFpsCapMode] = (0, ie.useState)(() => initialDeviceSettings.fpsCapMode), [viewportSize, setViewportSize] = (0, ie.useState)(() => ({
     w: typeof window !== "undefined" ? window.innerWidth || 1280 : 1280,
     h: typeof window !== "undefined" ? window.innerHeight || 720 : 720
   })), [isFullscreen, setIsFullscreen] = (0, ie.useState)(false), [isPseudoFullscreen, setIsPseudoFullscreen] = (0, ie.useState)(false), [shareGuideOpen, setShareGuideOpen] = (0, ie.useState)(false), [shareCopied, setShareCopied] = (0, ie.useState)(false), [mpLobbyOpen, setMpLobbyOpen] = (0, ie.useState)(false), [mpRoom, setMpRoom] = (0, ie.useState)(null), [mpName, setMpName] = (0, ie.useState)(() => {
@@ -1370,7 +1438,7 @@ function ny() {
     [chroniclesOpen, setChroniclesOpen] = (0, ie.useState)(false),
     [chroniclesTab, setChroniclesTab] = (0, ie.useState)("world"),
     [chroniclesFocusHeroId, setChroniclesFocusHeroId] = (0, ie.useState)(null),
-    [re, vt] = (0, ie.useState)({ heroName: "\xC9o hy\xEAn", level: 1, hp: 960, maxHp: 960, shield: 0, xpPct: 0, wave: 1, kills: 0, waveTotal: 10, totalKilled: 0, totalDamage: 0, waveElapsedTime: 0, lastWaveClearTime: 0, buffsText: "", resourceText: "", thienState: null, droneMode: "attack", droneLabel: "T\u1EA5n C\xF4ng", droneColor: "#38BDF8", cooldowns: [0, 0, 0, 0], padTeleportCds: [0, 0, 0, 0], skillStates: ["ready", "ready", "ready", "ready"], chargeActive: false, chargeProgress: 0, chargeLabel: "", combo: { active: false, rank: "D", hits: 0, score: 0, timer: 0, maxTimer: 3.5, comboName: "", efficiency: 100 }, coopActive: false, localDowned: false, powerMultiplier: 1, teammates: [], boss: null, mapId: "classic", nearbyInteractable: null, citadelSecrets: createDefaultCitadelSecrets(), citadelHud: null, infernoProgress: createDefaultInfernoProgress(), infernoHud: null, frozenTombProgress: createDefaultFrozenTombProgress(), frozenTombHud: null, grudgeForestProgress: createDefaultGrudgeForestProgress(), grudgeForestHud: null, voidCityProgress: createDefaultVoidCityProgress(), voidCityHud: null }),
+    [re, vt] = (0, ie.useState)({ heroName: "\xC9o hy\xEAn", level: 1, hp: 960, maxHp: 960, shield: 0, xpPct: 0, wave: 1, kills: 0, waveTotal: 10, totalKilled: 0, totalDamage: 0, waveElapsedTime: 0, lastWaveClearTime: 0, buffsText: "", resourceText: "", thienState: null, droneMode: "attack", droneLabel: "T\u1EA5n C\xF4ng", droneColor: "#38BDF8", cooldowns: [0, 0, 0, 0], padTeleportCds: [0, 0, 0, 0], skillStates: ["ready", "ready", "ready", "ready"], activeItems: [], chargeActive: false, chargeProgress: 0, chargeLabel: "", combo: { active: false, rank: "D", hits: 0, score: 0, timer: 0, maxTimer: 3.5, comboName: "", efficiency: 100 }, coopActive: false, localDowned: false, powerMultiplier: 1, teammates: [], boss: null, mapId: "classic", nearbyInteractable: null, citadelSecrets: createDefaultCitadelSecrets(), citadelHud: null, infernoProgress: createDefaultInfernoProgress(), infernoHud: null, frozenTombProgress: createDefaultFrozenTombProgress(), frozenTombHud: null, grudgeForestProgress: createDefaultGrudgeForestProgress(), grudgeForestHud: null, voidCityProgress: createDefaultVoidCityProgress(), voidCityHud: null }),
     [aimSkillIdx, setAimSkillIdx] = (0, ie.useState)(-1),
     [mt, S] = (0, ie.useState)(null),
     selectedHeroRef = (0, ie.useRef)(p),
@@ -1519,6 +1587,9 @@ function ny() {
       setResumableRun(w.getSavedRunSnapshot?.() || null);
     }, w.onStateChange = () => {
       m(w.gameState), v(w.playerCoins);
+      if (w.gameState === "PLAYING" && w.player) {
+        vt((prev) => ({ ...prev, activeItems: w.getEquippedActiveItems?.() || prev.activeItems || [] }));
+      }
       setSelectedMapId(w.selectedMapId || "classic");
       setUnlockedMaps([...(w.unlockedMaps || ["classic"])]);
       setCitadelSecrets(normalizeCitadelSecrets(w.citadelSecrets));
@@ -1745,6 +1816,9 @@ function ny() {
     }
     w.onWaveReward = (le) => {
       Me(le), v(le.currentBalance), nt(true);
+      if (!le?.isFinalWave) {
+        N(true);
+      }
       recordCareerProgress(le?.wave || w.wave, false, false);
     }, w.onGameOver = (victory, extra) => {
       extra && setMpMatchResult(extra);
@@ -1761,15 +1835,25 @@ function ny() {
           h(safeHero);
           founderPendingActionRef.current = () => {
             h(requestedHero);
+            N(false);
+            nt(false);
+            Me(null);
+            V(false);
             w.startNewGame(requestedHero);
             m("PLAYING");
+            lastCoinsRef.current = w.playerCoins;
             v(w.playerCoins);
           };
           setFounderModalOpen(true);
         } else {
           h(requestedHero);
+          N(false);
+          nt(false);
+          Me(null);
+          V(false);
           w.startNewGame(requestedHero);
           m("PLAYING");
+          lastCoinsRef.current = w.playerCoins;
           v(w.playerCoins);
         }
       }
@@ -1852,7 +1936,7 @@ function ny() {
             mates.push({ id: mem.id, name: mem.name, heroId: rp?.heroId || mem.heroId, isHost: mem.isHost, hp: Math.max(0, Math.ceil(mHp)), maxHp: Math.max(1, Math.ceil(mMaxHp)), level: rp?.level || mem.level || 1, alive: mAlive });
           }
         }
-        vt({ heroName: w.currentHero.name.split("(")[0].trim(), level: w.player.level, hp: Math.ceil(w.player.hp), maxHp: w.player.maxHp, shield: Math.ceil(w.player.shield), xpPct: Math.min(100, w.player.xp / w.player.xpToNext * 100), wave: w.wave, kills: w.waveKilled, waveTotal: w.waveTotal, totalKilled: w.totalKilled || 0, totalDamage: Math.round(w.player.totalDamage || 0), waveElapsedTime: w.waveElapsedTime || 0, lastWaveClearTime: w.lastWaveClearTime || 0, buffsText: X.join(" \xB7 "), resourceText: we.resourceText, thienState: we.thienState || null, droneMode: we.droneMode || "attack", droneLabel: we.droneLabel || "T\u1EA5n C\xF4ng", droneColor: we.droneColor || "#38BDF8", cooldowns: [...w.player.cooldowns], padTeleportCds: we.padTeleportCds || [0, 0, 0, 0], skillStates: we.skillStates, chargeActive: we.chargeActive, chargeProgress: we.chargeProgress, chargeLabel: we.chargeLabel, combo: we.combo, coopActive: Boolean(w.multiplayer?.active), localDowned: Boolean(w.multiplayer?.localDowned), powerMultiplier: w.multiplayer?.powerMultiplier || 1, teammates: mates, boss: le && le.hp > 0 ? { name: le.name, hp: Math.ceil(le.hp), maxHp: le.maxHp, immune: false, phase: le.phase || 1 } : null, mapId: we.mapId || w.activeMapId || "classic", nearbyInteractable: we.nearbyInteractable || null, citadelSecrets: we.citadelSecrets || w.citadelSecrets || createDefaultCitadelSecrets(), citadelHud: we.citadelHud || null, infernoProgress: we.infernoProgress || normalizeInfernoProgress(w.infernoProgress), infernoHud: we.infernoHud || null, frozenTombProgress: we.frozenTombProgress || normalizeFrozenTombProgress(w.frozenTombProgress), frozenTombHud: we.frozenTombHud || null, grudgeForestProgress: we.grudgeForestProgress || normalizeGrudgeForestProgress(w.grudgeForestProgress), grudgeForestHud: we.grudgeForestHud || null, voidCityProgress: we.voidCityProgress || normalizeVoidCityProgress(w.voidCityProgress), voidCityHud: we.voidCityHud || null });
+        vt({ heroName: w.currentHero.name.split("(")[0].trim(), level: w.player.level, hp: Math.ceil(w.player.hp), maxHp: w.player.maxHp, shield: Math.ceil(w.player.shield), xpPct: Math.min(100, w.player.xp / w.player.xpToNext * 100), wave: w.wave, kills: w.waveKilled, waveTotal: w.waveTotal, totalKilled: w.totalKilled || 0, totalDamage: Math.round(w.player.totalDamage || 0), waveElapsedTime: w.waveElapsedTime || 0, lastWaveClearTime: w.lastWaveClearTime || 0, buffsText: X.join(" \xB7 "), resourceText: we.resourceText, thienState: we.thienState || null, droneMode: we.droneMode || "attack", droneLabel: we.droneLabel || "T\u1EA5n C\xF4ng", droneColor: we.droneColor || "#38BDF8", cooldowns: [...w.player.cooldowns], padTeleportCds: we.padTeleportCds || [0, 0, 0, 0], skillStates: we.skillStates, activeItems: we.activeItems || [], chargeActive: we.chargeActive, chargeProgress: we.chargeProgress, chargeLabel: we.chargeLabel, combo: we.combo, coopActive: Boolean(w.multiplayer?.active), localDowned: Boolean(w.multiplayer?.localDowned), powerMultiplier: w.multiplayer?.powerMultiplier || 1, teammates: mates, boss: le && le.hp > 0 ? { name: le.name, hp: Math.ceil(le.hp), maxHp: le.maxHp, immune: false, phase: le.phase || 1 } : null, mapId: we.mapId || w.activeMapId || "classic", nearbyInteractable: we.nearbyInteractable || null, citadelSecrets: we.citadelSecrets || w.citadelSecrets || createDefaultCitadelSecrets(), citadelHud: we.citadelHud || null, infernoProgress: we.infernoProgress || normalizeInfernoProgress(w.infernoProgress), infernoHud: we.infernoHud || null, frozenTombProgress: we.frozenTombProgress || normalizeFrozenTombProgress(w.frozenTombProgress), frozenTombHud: we.frozenTombHud || null, grudgeForestProgress: we.grudgeForestProgress || normalizeGrudgeForestProgress(w.grudgeForestProgress), grudgeForestHud: we.grudgeForestHud || null, voidCityProgress: we.voidCityProgress || normalizeVoidCityProgress(w.voidCityProgress), voidCityHud: we.voidCityHud || null });
         if (w.playerCoins !== lastCoinsRef.current) {
           lastCoinsRef.current = w.playerCoins;
           v(w.playerCoins);
@@ -1981,6 +2065,7 @@ function ny() {
         setP2pAnswerCode("");
         setP2pIncomingOffer("");
         nt(false);
+        N(false);
         setMpMatchResult(null);
         if (
           msg.matchNonce &&
@@ -2006,9 +2091,11 @@ function ny() {
       } else if (msg.type === "WAVE_STARTED") {
         msg.room && setMpRoom(msg.room);
         nt(false);
+        N(false);
       } else if (msg.type === "MATCH_OVER") {
         msg.room && setMpRoom(msg.room);
         nt(false);
+        N(false);
         setMpMenuOpen(false);
         setMpMatchResult(msg);
         m(msg.victory ? "VICTORY" : "GAME_OVER");
@@ -2493,17 +2580,23 @@ function ny() {
     if (!w || !snapshot) return;
     const validIds = new Set(Object.keys(Si));
     let nextUid = Math.max(w.nextUid || 1, 1);
-    const restoredInv = [];
-    for (const itemId of snapshot.inventoryItemIds || []) {
-      if (validIds.has(itemId)) {
-        restoredInv.push({ uid: nextUid++, itemId });
+    if (w.hasResumableRun?.()) {
+      const restoredInv = [];
+      for (const itemId of snapshot.inventoryItemIds || []) {
+        if (validIds.has(itemId)) {
+          restoredInv.push({ uid: nextUid++, itemId });
+        }
       }
+      const gearRes = deserializeHeroGearEntries(snapshot.heroGearEntries || [], um, nextUid, validIds);
+      w.nextUid = gearRes.nextUid;
+      w.heroGear = gearRes.heroGear;
+      w.inventory = restoredInv;
+      w.playerCoins = Math.max(0, Math.floor(Number(snapshot.coins) || 0));
+    } else if (w.gameState !== "PLAYING" && w.gameState !== "PAUSED") {
+      w.heroGear = um();
+      w.inventory = [];
+      w.playerCoins = STARTING_MATCH_COINS + Math.max(0, Math.floor(Number(w.pendingDailyBonusCoins) || 0));
     }
-    const gearRes = deserializeHeroGearEntries(snapshot.heroGearEntries || [], um, nextUid, validIds);
-    w.nextUid = gearRes.nextUid;
-    w.heroGear = gearRes.heroGear;
-    w.inventory = restoredInv;
-    w.playerCoins = Math.max(0, Math.floor(Number(snapshot.coins) || 0));
     w.currentWaveNumber = Math.max(1, Math.min(27, Math.floor(Number(snapshot.currentWave) || 1)));
     w.highestWaveCleared = Math.max(w.highestWaveCleared || 0, Number(snapshot.highestWave) || 0);
     w.classicCleared = Boolean(w.classicCleared || snapshot.classicCleared);
@@ -2757,7 +2850,11 @@ function ny() {
     const w = a.current;
     if (w) {
       w.playerCoins = (w.playerCoins || 0) + DAILY_CHECKIN_REWARD;
+      if (w.gameState !== "PLAYING" && w.gameState !== "PAUSED") {
+        w.pendingDailyBonusCoins = (w.pendingDailyBonusCoins || 0) + DAILY_CHECKIN_REWARD;
+      }
       w.saveGame();
+      lastCoinsRef.current = w.playerCoins;
       v(w.playerCoins);
     }
     const saved = saveLocalPlayerProfile(
@@ -3257,7 +3354,8 @@ function ny() {
     }
     lastTrackedMatchKillsRef.current = 0;
     lastRecordedEndKeyRef.current = "";
-    R.playClick(), h(w), a.current && (a.current.startNewGame(w, a.current.selectedMapId, { resetCoins: Boolean(a.current.hasResumableRun?.() || a.current._midMatchExited || a.current._matchEndedPendingReset) }), m("PLAYING"), v(a.current.playerCoins), setResumableRun(a.current.getSavedRunSnapshot?.() || null));
+    R.playClick(), h(w), N(false), nt(false), Me(null), V(false), ye(false);
+    a.current && (a.current.startNewGame(w, a.current.selectedMapId), m("PLAYING"), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins), setResumableRun(a.current.getSavedRunSnapshot?.() || null));
     if (w?.isSecretFounder) logFounderAuditEvent("MATCH_STARTED", "solo").catch(() => {});
   }, handleResumeSavedRun = () => {
     const w = a.current;
@@ -3634,7 +3732,7 @@ function ny() {
           fe.player.facing = Math.atan2(Qa.y - fe.player.y, Qa.x - fe.player.x);
         }
         fe.triggerBasicAttack();
-      } else ue.repeat || (ue.code === "Digit1" || ue.code === "KeyQ" ? (ue.preventDefault(), X(fe, 0, ue.code)) : ue.code === "Digit2" || ue.code === "KeyE" ? (ue.preventDefault(), X(fe, 1, ue.code)) : ue.code === "Digit3" || ue.code === "KeyR" ? (ue.preventDefault(), X(fe, 2, ue.code)) : (ue.code === "Digit4" || ue.code === "KeyF") && fe.currentHero.skills.length >= 4 ? (ue.preventDefault(), X(fe, 3, ue.code)) : ue.code === "KeyV" ? (ue.preventDefault(), fe.interactNearestMapNode ? fe.interactNearestMapNode() : fe.interactNearestCitadelNode?.()) : ue.code === "KeyG" && fe.currentHero.id === "thien" ? (ue.preventDefault(), (() => { const gVal = fe.toggleThienGodMode(); if (typeof gVal === "boolean") logFounderAuditEvent("GOD_MODE_TOGGLED", gVal ? "god_on" : "god_off").catch(() => {}); })()) : ue.code === "KeyT" && fe.currentHero.id === "taidu" && (ue.preventDefault(), fe.toggleTaiDuDroneMode()));
+      } else ue.repeat || (ue.code === "Digit1" || ue.code === "KeyQ" ? (ue.preventDefault(), X(fe, 0, ue.code)) : ue.code === "Digit2" || ue.code === "KeyE" ? (ue.preventDefault(), X(fe, 1, ue.code)) : ue.code === "Digit3" || ue.code === "KeyR" ? (ue.preventDefault(), X(fe, 2, ue.code)) : (ue.code === "Digit4" || ue.code === "KeyF") && fe.currentHero.skills.length >= 4 ? (ue.preventDefault(), X(fe, 3, ue.code)) : ue.code === "Digit5" || ue.code === "Digit6" || ue.code === "Digit7" || ue.code === "Digit8" || ue.code === "Digit9" || ue.code === "Digit0" ? (ue.preventDefault(), fe.triggerItemActiveSkill?.({ Digit5: 0, Digit6: 1, Digit7: 2, Digit8: 3, Digit9: 4, Digit0: 5 }[ue.code])) : ue.code === "KeyV" ? (ue.preventDefault(), fe.interactNearestMapNode ? fe.interactNearestMapNode() : fe.interactNearestCitadelNode?.()) : ue.code === "KeyG" ? (ue.preventDefault(), fe.currentHero.id === "thien" ? (() => { const gVal = fe.toggleThienGodMode(); if (typeof gVal === "boolean") logFounderAuditEvent("GOD_MODE_TOGGLED", gVal ? "god_on" : "god_off").catch(() => {}); })() : fe.triggerItemActiveSkill?.(0)) : ue.code === "KeyT" && fe.currentHero.id === "taidu" && (ue.preventDefault(), fe.toggleTaiDuDroneMode()));
     }, rt = (ue) => {
       let fe = a.current;
       if (j.has(ue.code)) {
@@ -3673,7 +3771,7 @@ function ny() {
     let X = j.screenToWorld(he, le);
     w.button === 2 ? (w.preventDefault(), j.player.facing = Math.atan2(X.y - j.player.y, X.x - j.player.x), j.triggerBasicAttack()) : (w.pointerType === "touch" || w.button === 0) && (j.tapDestination = { x: X.x, y: X.y }, j.tapRipple = { x: X.x, y: X.y, radius: 10, alpha: 1 });
   } }), l === "PLAYING" && (0, u.jsxs)("div", { id: "hudLayer", className: isPortraitHud ? "hud-portrait" : void 0, children: [isPortraitHud ? (0, u.jsxs)("div", { className: "hud-portrait-topbar", children: [(0, u.jsxs)("div", { className: "hud-portrait-row", children: [(0, u.jsxs)("div", { className: "hud-portrait-hero", children: [(0, u.jsxs)("div", { className: "flex items-center justify-between gap-1 text-[11px] font-bold leading-none", children: [(0, u.jsx)("span", { className: "text-white font-moba text-neon-cyan truncate", children: re.heroName }), (0, u.jsxs)("span", { className: "text-[#F59E0B] font-mono-numbers shrink-0 tabular-nums", children: ["Lv.", re.level] })] }), (0, u.jsxs)("div", { className: "bar-container h-[8px] mt-1", children: [(0, u.jsx)("div", { className: "bar-fill hp-fill", style: { width: `${re.hp / re.maxHp * 100}%` } }), (0, u.jsx)("div", { className: "shield-fill", style: { width: `${Math.min(100, re.shield / re.maxHp * 100)}%` } })] }), (0, u.jsxs)("div", { className: "flex items-center justify-between text-[9px] text-slate-300 mt-0.5 font-mono-numbers tabular-nums leading-none", children: [(0, u.jsxs)("span", { children: [re.hp, "/", re.maxHp] }), re.shield > 0 && (0, u.jsxs)("span", { className: "text-[#38BDF8]", children: ["+", re.shield] })] }), (0, u.jsx)("div", { className: "bar-container h-[3px] mt-0.5", children: (0, u.jsx)("div", { className: "bar-fill xp-fill", style: { width: `${re.xpPct}%` } }) })] }), (0, u.jsxs)("div", { className: "hud-portrait-wave", children: [(0, u.jsxs)("div", { className: "text-[11px] font-black text-[#F59E0B] font-mono-numbers leading-tight tabular-nums", children: [c === "vi" ? "M" : "W", re.wave, "/27"] }), (0, u.jsxs)("div", { className: "text-[9px] text-slate-300 font-mono-numbers leading-tight tabular-nums", children: [re.kills, "/", re.waveTotal] })] }), (0, u.jsxs)("div", { className: "hud-portrait-actions", children: [(0, u.jsxs)("button", { type: "button", className: "hud-portrait-btn border-amber-500/55 text-amber-300", onClick: () => {
-    R.playClick(), je(p.id), N(true);
+    R.playClick(), N(true);
   }, title: "Cửa Hàng Trang Bị", children: [(0, u.jsx)("span", { children: "🪙" }), (0, u.jsx)("span", { className: "font-mono-numbers tabular-nums", children: f })] }), (0, u.jsx)("button", { type: "button", className: "hud-portrait-btn border-cyan-500/45 text-cyan-200", onClick: () => {
     R.playClick(), ye(true);
   }, title: "Bảng Kỹ Năng", children: "📖" }), (0, u.jsx)("button", { type: "button", className: "hud-portrait-btn border-emerald-500/45 text-emerald-200 hidden min-[390px]:inline-flex", onClick: toggleFullscreen, title: fsActive ? (c === "vi" ? "Thoát toàn màn hình" : "Exit Fullscreen") : (c === "vi" ? "Toàn màn hình" : "Fullscreen"), "aria-label": fsActive ? "Exit Fullscreen" : "Fullscreen", children: fsActive ? "\u2922" : "\u26F6" }), (0, u.jsx)("button", { type: "button", className: "hud-portrait-btn", onClick: ve, title: "Tạm dừng / Cài đặt", children: "❚❚" })] })] }), re.mapId === "blood_citadel" && (0, u.jsxs)("div", { className: "px-2 py-0.5 flex items-center justify-between gap-2 text-[9px] font-moba bg-rose-950/55 border-t border-rose-500/30 text-rose-200", children: [(0, u.jsx)("span", { className: "font-bold truncate", children: c === "vi" ? "🏰 Cổ Thành Huyết Táng" : "🏰 Bloodsoaked Citadel" }), (0, u.jsxs)("span", { className: "font-mono-numbers shrink-0", children: ["Tin ", re.citadelSecrets?.tinClue ? "✓" : "?", " · Bảo ", re.citadelSecrets?.baoClue ? "✓" : "?", " · Ẩn ", re.citadelSecrets?.combinedUnlocked ? "✓" : "?"] })] }), re.mapId === "inferno_ash" && (0, u.jsxs)("div", { className: "px-2 py-0.5 flex items-center justify-between gap-2 text-[9px] font-moba bg-orange-950/60 border-t border-orange-500/35 text-orange-100 pointer-events-auto", children: [(0, u.jsxs)("span", { className: "font-bold truncate", children: ["🔥 ", re.infernoHud?.zoneLabel || (c === "vi" ? "Hỏa Ngục Tàn Tro" : "Inferno of Ashes")] }), (0, u.jsx)("button", { type: "button", onClick: () => { R.playModalOpen(); setInfernoJournalOpen(true); }, className: "font-mono-numbers text-amber-200 hover:text-white shrink-0 cursor-pointer", children: `📜 ${re.infernoHud?.docsCount || 0}/${re.infernoHud?.docsTotal || 13}` })] }), re.mapId === "frozen_tomb" && (0, u.jsxs)("div", { className: "px-2 py-0.5 flex items-center justify-between gap-2 text-[9px] font-moba bg-sky-950/70 border-t border-sky-400/35 text-sky-100 pointer-events-auto", children: [(0, u.jsxs)("span", { className: "font-bold truncate", children: ["❄️ ", re.frozenTombHud?.zoneLabel || (c === "vi" ? "Băng Mộ Vĩnh Cửu" : "Eternal Frozen Tomb"), re.frozenTombHud?.frostBuildup > 0 ? ` · 🥶${Math.round(re.frozenTombHud.frostBuildup * 100)}%` : ""] }), (0, u.jsx)("button", { type: "button", onClick: () => { R.playModalOpen(); setFrozenTombJournalOpen(true); }, className: "font-mono-numbers text-cyan-200 hover:text-white shrink-0 cursor-pointer", children: `📜 ${re.frozenTombProgress?.collectedDocs?.length || 0}/${Object.keys(FROZEN_TOMB_DOCS).length}` })] }), re.mapId === "grudge_forest" && (0, u.jsxs)("div", { className: "px-2 py-0.5 flex items-center justify-between gap-2 text-[9px] font-moba bg-emerald-950/75 border-t border-emerald-400/35 text-emerald-100 pointer-events-auto", children: [(0, u.jsxs)("span", { className: "font-bold truncate", children: ["🌿 ", re.grudgeForestHud?.zoneLabel || (c === "vi" ? "Rừng Oán Niệm" : "Forest of Grudges"), re.grudgeForestHud?.inSilenceZone ? (c === "vi" ? " · 🤫 CÂM LẶNG" : " · 🤫 SILENCE") : ""] }), (0, u.jsx)("button", { type: "button", onClick: () => { R.playModalOpen(); setGrudgeForestJournalOpen(true); }, className: "font-mono-numbers text-emerald-200 hover:text-white shrink-0 cursor-pointer", children: `📜 ${re.grudgeForestHud?.docsCount ?? (re.grudgeForestProgress?.collectedDocs?.length || 0)}/${re.grudgeForestHud?.docsTotal || Object.keys(GRUDGE_FOREST_DOCS).length}` })] }), re.mapId === "void_city" && (0, u.jsxs)("div", { className: "px-2 py-0.5 flex items-center justify-between gap-2 text-[9px] font-moba bg-indigo-950/80 border-t border-sky-400/35 text-sky-100 pointer-events-auto", children: [(0, u.jsxs)("span", { className: "font-bold truncate", children: ["🏛️ ", re.voidCityHud?.zoneLabel || (c === "vi" ? "Thành Phố Vạn Không" : "Void City"), re.voidCityHud?.clockReversed ? " · ↺ REV" : ""] }), (0, u.jsx)("button", { type: "button", onClick: () => { R.playModalOpen(); setVoidCityWorkshopOpen(true); }, className: "font-mono-numbers text-amber-200 hover:text-white shrink-0 cursor-pointer", children: `❖ ${re.voidCityHud?.relicCount ?? countVoidCityRelics(re.voidCityProgress)}/6 · 📜${re.voidCityHud?.docsCount ?? (re.voidCityProgress?.collectedDocIds?.length || 0)}/${re.voidCityHud?.docsTotal || Object.keys(VOID_CITY_DOCS).length}` })] }), re.boss && (0, u.jsxs)("div", { className: "hud-portrait-boss", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center text-[10px] font-bold text-red-300 gap-2 leading-tight", children: [(0, u.jsxs)("span", { className: "font-moba truncate", children: [re.boss.name, re.boss.phase > 1 ? ` · GĐ ${re.boss.phase}` : ""] }), (0, u.jsxs)("span", { className: "font-mono-numbers shrink-0 tabular-nums", children: [re.boss.hp, "/", re.boss.maxHp] })] }), (0, u.jsx)("div", { className: "bar-container h-[6px] mt-0.5 border-red-800", children: (0, u.jsx)("div", { className: "bar-fill boss-hp-fill", style: { width: `${Math.max(0, re.boss.hp / re.boss.maxHp * 100)}%` } }) })]  }), (re.resourceText || re.buffsText || re.combo.active || (re.coopActive && re.teammates && re.teammates.length > 0) || (p.id === "thien" && re.thienState) || re.mapId === "blood_citadel" || re.mapId === "inferno_ash" || re.mapId === "frozen_tomb" || re.mapId === "grudge_forest" || re.mapId === "void_city") && (0, u.jsxs)("div", { className: "hud-portrait-subrow", children: [(0, u.jsxs)("div", { className: "flex flex-col items-start gap-1 max-w-[60vw]", children: [(re.resourceText || re.buffsText) && (0, u.jsx)("div", { className: "px-2 py-0.5 rounded-md bg-slate-950/65 border border-slate-700/50 text-[9px] font-mono-numbers font-bold text-amber-200 truncate max-w-full", children: [re.resourceText, re.buffsText].filter(Boolean).join(" \xB7 ") }), p.id === "thien" && re.thienState && (0, u.jsxs)("div", { className: "thien-eye-wrap pointer-events-auto", children: [(0, u.jsxs)("button", { type: "button", className: "thien-eye-toggle", onClick: () => { R.playTabSwitch(); setThienEyeOpen((vOpen) => !vOpen); }, children: [(0, u.jsx)("span", { children: "👁" }), (0, u.jsx)("span", { children: c === "vi" ? "THIÊN NHÃN" : "HEAVENLY EYE" }), (0, u.jsx)("span", { className: "font-mono-numbers text-sky-300", children: formatWaveClock(re.thienState.waveElapsedTime) }), (0, u.jsx)("span", { className: "text-[9px] opacity-80", children: thienEyeOpen ? "▲" : "▼" })] }), thienEyeOpen && (0, u.jsxs)("div", { className: "thien-eye-panel thien-eye-compact", children: [(0, u.jsxs)("div", { className: "thien-eye-row", children: [(0, u.jsx)("span", { className: "text-slate-400", children: "Boss HP" }), (0, u.jsx)("span", { className: "font-mono-numbers text-rose-300 font-bold truncate max-w-[140px]", children: re.thienState.bosses?.length > 0 ? re.thienState.bosses.map((b) => `${b.name.split(" ")[0]} ${b.hp}/${b.maxHp}`).join(" · ") : (c === "vi" ? "Chưa xuất hiện" : "None") })] }), (0, u.jsxs)("div", { className: "thien-eye-skills", children: [(0, u.jsxs)("span", { children: ["ATK ", (re.thienState.breakdown?.atk || 0).toLocaleString()] }), (0, u.jsxs)("span", { children: ["C1 ", (re.thienState.breakdown?.c1 || 0).toLocaleString()] }), (0, u.jsxs)("span", { children: ["C2 ", (re.thienState.breakdown?.c2 || 0).toLocaleString()] }), (0, u.jsxs)("span", { children: ["C3 ", (re.thienState.breakdown?.c3 || 0).toLocaleString()] }), (0, u.jsxs)("span", { className: "text-amber-300 font-bold", children: ["C4 ", (re.thienState.breakdown?.c4 || 0).toLocaleString()] })] }), (0, u.jsxs)("div", { className: "thien-eye-row pt-0.5 border-t border-sky-500/20", children: [(0, u.jsxs)("span", { className: "font-mono-numbers text-amber-200 font-bold", children: ["Σ ", (re.thienState.totalDamage || 0).toLocaleString()] }), (0, u.jsxs)("span", { className: "font-mono-numbers text-emerald-300", children: ["💀 ", re.thienState.totalKilled || 0] }), (0, u.jsxs)("span", { className: "font-mono-numbers text-cyan-200", children: ["⏱ ", re.thienState.lastWaveClearTime > 0 ? formatWaveClock(re.thienState.lastWaveClearTime) : formatWaveClock(re.thienState.waveElapsedTime)] })] })] })] }), re.coopActive && re.teammates && re.teammates.length > 0 && (0, u.jsx)("div", { className: "flex flex-col gap-0.5 w-[136px]", children: re.teammates.map((mate) => {
@@ -3683,7 +3781,7 @@ function ny() {
     let mateHero = Mi.find((hr) => hr.id === mate.heroId) || Mi[0];
     return (0, u.jsxs)("div", { className: "hud-card py-0.5 px-2 border-cyan-500/40", children: [(0, u.jsxs)("div", { className: "flex items-center justify-between text-[9.5px] gap-1", children: [(0, u.jsxs)("span", { className: "flex items-center gap-1 font-moba font-bold text-slate-100 truncate", children: [(0, u.jsx)("span", { className: "w-1.5 h-1.5 rounded-full shrink-0", style: { backgroundColor: mateHero.color } }), (0, u.jsx)("span", { className: "truncate", children: mate.name })] }), (0, u.jsx)("span", { className: `font-mono-numbers shrink-0 ${mate.alive ? "text-cyan-300" : "text-rose-400"}`, children: mate.alive ? `Lv.${mate.level}` : "\u{1F480} Ng\xE3" })] }), (0, u.jsx)("div", { className: "bar-container h-[3px] mt-0.5", children: (0, u.jsx)("div", { className: `bar-fill ${mate.alive ? "bg-gradient-to-r from-cyan-500 to-sky-400" : "bg-slate-600"}`, style: { width: `${mate.alive ? Math.max(0, Math.min(100, mate.hp / mate.maxHp * 100)) : 0}%` } }) })] }, mate.id);
   }) }), re.combo.active && (0, u.jsxs)("div", { className: "combo-hud", children: [(0, u.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [(0, u.jsx)("span", { className: `combo-rank-badge combo-rank-${re.combo.rank}`, children: re.combo.rank }), (0, u.jsxs)("div", { className: "text-right font-mono-numbers leading-tight", children: [(0, u.jsxs)("div", { className: "text-[11px] font-black text-white tabular-nums", children: [re.combo.hits, " HIT"] }), (0, u.jsxs)("div", { className: "text-[9px] text-amber-300 tabular-nums", children: ["Hi\u1EC7u su\u1EA5t ", re.combo.efficiency, "%"] })] })] }), re.combo.comboName && (0, u.jsx)("div", { className: "text-[9.5px] font-moba font-bold text-cyan-300 mt-0.5 truncate", children: re.combo.comboName }), (0, u.jsx)("div", { className: "bar-container h-[3px] mt-0.5", children: (0, u.jsx)("div", { className: "bar-fill bg-gradient-to-r from-amber-400 to-rose-500", style: { width: `${Math.min(100, re.combo.timer / Math.max(0.1, re.combo.maxTimer) * 100)}%` } }) })] })] }), (0, u.jsxs)("div", { className: "flex flex-col items-center gap-1 pointer-events-none", children: [(0, u.jsxs)("div", { className: "hud-card hud-wave-card text-center px-2.5 py-1 border-amber-500/50", children: [(0, u.jsxs)("div", { className: "text-xs font-black text-[#F59E0B] font-mono-numbers tracking-wider leading-tight", children: [c === "vi" ? "M\xC0N" : "WAVE", " ", re.wave, " / 27"] }), (0, u.jsxs)("div", { className: "text-[10px] text-slate-300 font-mono-numbers mt-0.5 leading-tight", children: [c === "vi" ? "Ti\xEAu di\u1EC7t" : "Slain", ": ", re.kills, " / ", re.waveTotal] }), re.mapId === "blood_citadel" && (0, u.jsxs)("div", { className: "text-[9.5px] font-mono-numbers font-bold text-rose-300 mt-0.5", children: ["🏰 ", c === "vi" ? "Cổ Thành" : "Citadel", " · ", [re.citadelSecrets?.tinClue, re.citadelSecrets?.baoClue, re.citadelSecrets?.combinedUnlocked].filter(Boolean).length, "/3"] }), re.mapId === "inferno_ash" && (0, u.jsxs)("div", { className: "text-[9.5px] font-mono-numbers font-bold text-orange-300 mt-0.5", children: ["🔥 ", re.infernoHud?.zoneLabel || (c === "vi" ? "Hỏa Ngục" : "Inferno"), ` · ${re.infernoHud?.clueCount || 0}/3 · 📜${re.infernoHud?.docsCount || 0}/${re.infernoHud?.docsTotal || 13}`] }), re.mapId === "frozen_tomb" && (0, u.jsxs)("div", { className: "text-[9.5px] font-mono-numbers font-bold text-sky-300 mt-0.5", children: ["❄️ ", re.frozenTombHud?.zoneLabel || (c === "vi" ? "Băng Mộ" : "Frozen Tomb"), ` · 📜${re.frozenTombProgress?.collectedDocs?.length || 0}/${Object.keys(FROZEN_TOMB_DOCS).length}`, re.frozenTombHud?.frostBuildup > 0 ? ` · 🥶${Math.round(re.frozenTombHud.frostBuildup * 100)}%` : ""] }), re.mapId === "grudge_forest" && (0, u.jsxs)("div", { className: "text-[9.5px] font-mono-numbers font-bold text-emerald-300 mt-0.5", children: ["🌿 ", re.grudgeForestHud?.zoneLabel || (c === "vi" ? "Rừng Oán Niệm" : "Grudge Forest"), ` · EE ${re.grudgeForestHud?.secretCount ?? countGrudgeForestSecrets(re.grudgeForestProgress)}/6 · 📜${re.grudgeForestHud?.docsCount ?? (re.grudgeForestProgress?.collectedDocs?.length || 0)}/${re.grudgeForestHud?.docsTotal || Object.keys(GRUDGE_FOREST_DOCS).length}`] }), re.mapId === "void_city" && (0, u.jsxs)("div", { className: "text-[9.5px] font-mono-numbers font-bold text-sky-200 mt-0.5", children: ["🏛️ ", re.voidCityHud?.zoneLabel || (c === "vi" ? "Thành Phố Vạn Không" : "Void City"), ` · ❖ ${re.voidCityHud?.relicCount ?? countVoidCityRelics(re.voidCityProgress)}/6 · 📜${re.voidCityHud?.docsCount ?? (re.voidCityProgress?.collectedDocIds?.length || 0)}/${re.voidCityHud?.docsTotal || Object.keys(VOID_CITY_DOCS).length}`, re.voidCityHud?.clockReversed ? " · ↺ REV" : ""] }), re.coopActive && mpRoom && (0, u.jsxs)("div", { className: "text-[9px] font-mono-numbers font-bold text-cyan-300 mt-0.5", children: ["CO-OP ", mpRoom.roomId, " \xB7 Qu\xE1i ", Math.round((re.powerMultiplier || 1) * 100), "%"] })] }), re.boss && (0, u.jsxs)("div", { className: "hud-card hud-boss-card w-[196px] text-center py-1 px-2 border-red-500/70", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center text-[10.5px] font-bold text-red-300 gap-2 leading-tight", children: [(0, u.jsxs)("span", { className: "font-moba truncate", children: [re.boss.name, re.boss.phase > 1 ? ` · GĐ ${re.boss.phase}` : ""] }), (0, u.jsxs)("span", { className: "font-mono-numbers shrink-0", children: [re.boss.hp, "/", re.boss.maxHp] })] }), (0, u.jsx)("div", { className: "bar-container h-[5px] mt-0.5 border-red-800", children: (0, u.jsx)("div", { className: "bar-fill boss-hp-fill", style: { width: `${Math.max(0, re.boss.hp / re.boss.maxHp * 100)}%` } }) })] })] }), (0, u.jsxs)("div", { className: "flex flex-col items-end gap-1.5 pointer-events-none", children: [(0, u.jsxs)("div", { className: "hud-actions-bar flex items-center gap-1.5 pointer-events-auto", children: [(0, u.jsxs)("div", { className: "hud-action-group", children: [(0, u.jsxs)("button", { type: "button", className: "hud-group-btn text-amber-300", onClick: () => {
-    R.playClick(), je(p.id), N(true);
+    R.playClick(), N(true);
   }, title: c === "vi" ? "Mở Cửa Hàng Trang Bị" : "Open Armory", children: [(0, u.jsx)("span", { children: "🪙" }), (0, u.jsx)("span", { className: "font-mono-numbers tabular-nums font-extrabold", children: f }), (0, u.jsx)("span", { className: "hidden sm:inline text-amber-200/90", children: c === "vi" ? "· Cửa Hàng" : "· Shop" })] }), (0, u.jsx)("button", { type: "button", className: "hud-group-btn text-cyan-200 border-l border-slate-700/80", onClick: () => {
     R.playClick(), ye(true);
   }, title: c === "vi" ? "Bảng Kỹ Năng & Chỉ Số" : "Skills & Stats", children: c === "vi" ? "Kỹ Năng" : "Skills" })] }), (0, u.jsxs)("div", { className: "hud-action-group", children: [(0, u.jsx)("button", { type: "button", className: "hud-group-btn text-emerald-200 px-2", onClick: toggleFullscreen, title: fsActive ? (c === "vi" ? "Thoát toàn màn hình" : "Exit Fullscreen") : (c === "vi" ? "Toàn màn hình" : "Fullscreen"), children: fsActive ? "\u2922" : "\u26F6" }), (0, u.jsx)("button", { type: "button", className: "hud-group-btn text-slate-100 border-l border-slate-700/80 px-2", onClick: ve, title: c === "vi" ? "Tạm dừng / Cài đặt" : "Pause / Settings", children: "\u275A\u275A" })] })] }), re.mapId === "blood_citadel" && (0, u.jsx)(CitadelTacticalMinimap, { hudSnapshot: re, heroId: p?.id, lang: c, compact: false, isOpen: citadelMinimapOpen, onToggle: () => { R.playTabSwitch(); setCitadelMinimapOpen((vOpen) => !vOpen); } }), re.mapId === "inferno_ash" && (0, u.jsx)(InfernoTacticalMinimap, { hudSnapshot: re, heroId: p?.id, lang: c, compact: false, isOpen: infernoMinimapOpen, onToggle: () => { R.playTabSwitch(); setInfernoMinimapOpen((vOpen) => !vOpen); }, onOpenJournal: () => { R.playModalOpen(); setInfernoJournalOpen(true); } }), re.mapId === "frozen_tomb" && (0, u.jsx)(FrozenTombTacticalMinimap, { hudSnapshot: re, heroId: p?.id, lang: c, compact: false, isOpen: frozenTombMinimapOpen, onToggle: () => { R.playTabSwitch(); setFrozenTombMinimapOpen((vOpen) => !vOpen); }, onOpenJournal: () => { R.playModalOpen(); setFrozenTombJournalOpen(true); } }), re.mapId === "grudge_forest" && (0, u.jsx)(GrudgeForestTacticalMinimap, { hudSnapshot: re, heroId: p?.id, lang: c, compact: false, isOpen: grudgeForestMinimapOpen, onToggle: () => { R.playTabSwitch(); setGrudgeForestMinimapOpen((vOpen) => !vOpen); }, onOpenJournal: () => { R.playModalOpen(); setGrudgeForestJournalOpen(true); } }), re.mapId === "void_city" && (0, u.jsx)(VoidCityTacticalMinimap, { hudSnapshot: re, lang: c, compact: false, isOpen: voidCityMinimapOpen, onToggle: () => { R.playTabSwitch(); setVoidCityMinimapOpen((vOpen) => !vOpen); }, onOpenRelics: () => { R.playModalOpen(); setVoidCityWorkshopOpen(true); } })] })] }), re.coopActive && re.localDowned && (0, u.jsx)("div", { className: "pointer-events-none absolute top-[92px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-rose-950/90 border border-rose-400/70 text-rose-100 text-xs font-moba font-bold text-center shadow-lg", children: "\u{1F480} B\u1EA1n \u0111\xE3 ng\xE3 xu\u1ED1ng \u2014 \u0110\u1ED3ng \u0111\u1ED9i \u0111\u1EE9ng g\u1EA7n 2,4s \u0111\u1EC3 h\u1ED3i sinh ngay, ho\u1EB7c ch\u1EDD qua m\xE0n m\u1EDBi!" }), re.mapId === "inferno_ash" && re.infernoHud?.discoveryToast && (0, u.jsx)("div", { className: "pointer-events-none absolute top-[108px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-[#1C0A08]/92 border border-orange-400/75 text-amber-100 text-xs font-moba font-extrabold text-center shadow-[0_0_24px_rgba(249,115,22,0.35)]", children: re.infernoHud.discoveryToast }), re.mapId === "frozen_tomb" && re.frozenTombHud?.discoveryToast && (0, u.jsx)("div", { className: "pointer-events-none absolute top-[108px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-[#07162A]/92 border border-sky-400/75 text-sky-100 text-xs font-moba font-extrabold text-center shadow-[0_0_24px_rgba(56,189,248,0.35)]", children: re.frozenTombHud.discoveryToast }), re.mapId === "grudge_forest" && re.grudgeForestHud?.discoveryToast && (0, u.jsx)("div", { className: "pointer-events-none absolute top-[108px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-[#061D17]/92 border border-emerald-400/75 text-emerald-100 text-xs font-moba font-extrabold text-center shadow-[0_0_24px_rgba(52,211,153,0.35)]", children: re.grudgeForestHud.discoveryToast }), re.mapId === "void_city" && re.voidCityHud?.discoveryToast && (0, u.jsx)("div", { className: "pointer-events-none absolute top-[108px] left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-xl bg-[#0C1022]/92 border border-sky-400/75 text-amber-100 text-xs font-moba font-extrabold text-center shadow-[0_0_24px_rgba(56,189,248,0.35)]", children: re.voidCityHud.discoveryToast }), re.nearbyInteractable && (0, u.jsxs)("button", { type: "button", className: `pointer-events-auto absolute bottom-[126px] sm:bottom-[142px] left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl border text-xs sm:text-sm font-moba font-extrabold flex items-center gap-2 hover:brightness-110 active:scale-95 transition cursor-pointer ${re.mapId === "inferno_ash" ? "bg-gradient-to-r from-[#280D08]/95 via-[#1C090C]/95 to-[#18081C]/95 border-orange-400/85 text-orange-100 shadow-[0_0_24px_rgba(249,115,22,0.38)]" : re.mapId === "frozen_tomb" ? "bg-gradient-to-r from-[#07182C]/95 via-[#091E3A]/95 to-[#160B2B]/95 border-sky-400/85 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.38)]" : re.mapId === "grudge_forest" ? "bg-gradient-to-r from-[#061D17]/95 via-[#0B1420]/95 to-[#1B0A2B]/95 border-emerald-400/85 text-emerald-100 shadow-[0_0_24px_rgba(52,211,153,0.38)]" : re.mapId === "void_city" ? "bg-gradient-to-r from-[#0F172A]/95 via-[#1E1B4B]/95 to-[#130B29]/95 border-sky-400/85 text-amber-100 shadow-[0_0_24px_rgba(129,140,248,0.42)]" : "bg-gradient-to-r from-rose-950/95 via-amber-950/95 to-purple-950/95 border-amber-400/80 text-amber-100 shadow-[0_0_24px_rgba(251,191,36,0.35)]"}`, onPointerDown: (ev) => {
@@ -3705,9 +3803,22 @@ function ny() {
     if (typeof gVal === "boolean") logFounderAuditEvent("GOD_MODE_TOGGLED", gVal ? "god_on" : "god_off").catch(() => {});
   }, title: c === "vi" ? "Bật/Tắt Chế độ Thần Quyền (Phím G)" : "Toggle God Mode (Key G)", children: [(0, u.jsx)("span", { children: "👑" }), (0, u.jsx)("span", { children: re.thienState?.godMode ? (c === "vi" ? "THẦN QUYỀN: BẬT" : "GOD: ON") : (c === "vi" ? "THẦN QUYỀN" : "GOD MODE") })] }), p.id === "taidu" && (0, u.jsxs)("button", { className: "btn-drone-mode", style: { borderColor: re.droneColor || "#38BDF8" }, onPointerDown: (w) => {
     w.preventDefault(), w.stopPropagation(), a.current?.toggleTaiDuDroneMode();
-  }, title: "\u0110\u1ED5i ch\u1EBF \u0111\u1ED9 Drone (Ph\xEDm T)", children: [(0, u.jsx)(Wt, { heroId: "taidu", skillId: "passive", size: isPortraitHud ? 22 : 28, roundedClass: "rounded-full", className: "pointer-events-none", alt: "Drone" }), (0, u.jsx)("span", { className: `${isPortraitHud ? "text-[10px]" : "text-[11px]"} font-moba font-black tracking-tight leading-none`, style: { color: re.droneColor || "#38BDF8" }, children: re.droneLabel || "T\u1EA5n C\xF4ng" })] }), (0, u.jsxs)("button", { className: "btn-attack", onPointerDown: (w) => {
+  }, title: "\u0110\u1ED5i ch\u1EBF \u0111\u1ED9 Drone (Ph\xEDm T)", children: [(0, u.jsx)(Wt, { heroId: "taidu", skillId: "passive", size: isPortraitHud ? 22 : 28, roundedClass: "rounded-full", className: "pointer-events-none", alt: "Drone" }), (0, u.jsx)("span", { className: `${isPortraitHud ? "text-[10px]" : "text-[11px]"} font-moba font-black tracking-tight leading-none`, style: { color: re.droneColor || "#38BDF8" }, children: re.droneLabel || "T\u1EA5n C\xF4ng" })]  }), (0, u.jsxs)("button", { className: "btn-attack", onPointerDown: (w) => {
     w.preventDefault(), w.stopPropagation(), a.current?.triggerBasicAttack();
-  }, title: p.weapon[c], children: [(0, u.jsxs)("div", { className: "lq-atk-core", children: [(0, u.jsx)(Wt, { heroId: p.id, skillId: "atk", size: isPortraitHud ? 96 : 116, roundedClass: "rounded-full", bare: true, className: "pointer-events-none", alt: p.weapon[c] }), (0, u.jsx)("div", { className: "lq-atk-vignette" })] }), (0, u.jsx)(LienQuanAttackBezel, {}), (0, u.jsx)("span", { className: "lq-atk-plate", children: ze.atk })] })] }), (0, u.jsxs)("div", { id: "cancelSkillZone", className: p.skills.length >= 4 ? "is-four-skills" : void 0, ref: Ye, children: [(0, u.jsx)("div", { className: "lq-cancel-orb", children: (0, u.jsx)("svg", { viewBox: "0 0 24 24", className: "w-6 h-6", fill: "none", stroke: "currentColor", strokeWidth: "3", strokeLinecap: "round", children: (0, u.jsx)("path", { d: "M6 6 L18 18 M18 6 L6 18" }) }) }), (0, u.jsx)("span", { className: "lq-cancel-label", children: ze.cancelSkill })] })] }), l === "MENU" && (0, u.jsx)(MobaLobbyMenu, { lang: c, strings: ze, heroes: Mi, selectedHero: p, coins: f, sfxEnabled: Ft, musicEnabled: musicOn, isFullscreen: fsActive, mpRoom, envInfo, SkillIcon: Wt, founderUnlocked, playerProfile, googleUser, highestWave: Math.max(a.current?.highestWaveCleared || 0, playerProfile?.highestWave || 0), canDailyCheckIn: canClaimDailyCheckIn(playerProfile?.dailyCheckInDate || "", getTodayDateKey()), onClaimDailyCheckIn: handleClaimDailyCheckIn, onOpenAccountModal: handleOpenAccountModal, onSignInGoogle: handlePlayerGoogleSignIn, authError: accountAuthError, authDetails: accountAuthDetails, onClearAuthError: () => { setAccountAuthError(""); setAccountAuthDetails(null); }, onCopyText: handleCopyText, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
+  }, title: p.weapon[c], children: [(0, u.jsxs)("div", { className: "lq-atk-core", children: [(0, u.jsx)(Wt, { heroId: p.id, skillId: "atk", size: isPortraitHud ? 96 : 116, roundedClass: "rounded-full", bare: true, className: "pointer-events-none", alt: p.weapon[c] }), (0, u.jsx)("div", { className: "lq-atk-vignette" })] }), (0, u.jsx)(LienQuanAttackBezel, {}), (0, u.jsx)("span", { className: "lq-atk-plate", children: ze.atk })] })] }), (re.activeItems?.length || 0) > 0 && (0, u.jsx)("div", { className: "hud-active-items-dock", children: re.activeItems.map((it, idx) => {
+    let rem = it.remainingCd || 0;
+    let onCd = rem > 0.05;
+    let cdRatio = onCd ? Math.max(0, Math.min(1, rem / Math.max(0.5, it.cooldown || 15))) : 0;
+    let revealedDeg = (1 - cdRatio) * 360;
+    let keyLabels = ["5", "6", "7", "8", "9", "0"];
+    let keyBadge = idx === 0 && p.id !== "thien" ? "G/5" : keyLabels[idx] || String(idx + 5);
+    let activeOn = (it.activeRemaining || 0) > 0.05;
+    return (0, u.jsxs)("button", { type: "button", className: `btn-active-item${activeOn ? " state-active-on" : ""}${onCd ? " on-cooldown" : ""}`, style: { "--item-accent": it.color || "#d4a954" }, onPointerDown: (w) => {
+      w.preventDefault();
+      w.stopPropagation();
+      a.current?.triggerItemActiveSkill?.(it.itemId);
+    }, title: `${it.name} · ${it.label} (${keyBadge})`, children: [(0, u.jsx)("img", { src: it.icon, alt: it.name, referrerPolicy: "no-referrer" }), onCd && (0, u.jsx)("div", { className: "item-cd-pie", style: { background: `conic-gradient(from 0deg, transparent 0deg ${revealedDeg.toFixed(1)}deg, rgba(3, 7, 18, 0.84) ${revealedDeg.toFixed(1)}deg 360deg)` } }), onCd && (0, u.jsx)("span", { className: "item-cd-text", children: rem >= 3 ? Math.ceil(rem) : rem.toFixed(1) }), activeOn && (0, u.jsx)("span", { className: "item-active-tag", children: `${it.activeRemaining.toFixed(1)}s` }), (0, u.jsx)("span", { className: "item-key-tag", children: keyBadge })] }, it.itemId);
+  }) }), (0, u.jsxs)("div", { id: "cancelSkillZone", className: p.skills.length >= 4 ? "is-four-skills" : void 0, ref: Ye, children: [(0, u.jsx)("div", { className: "lq-cancel-orb", children: (0, u.jsx)("svg", { viewBox: "0 0 24 24", className: "w-6 h-6", fill: "none", stroke: "currentColor", strokeWidth: "3", strokeLinecap: "round", children: (0, u.jsx)("path", { d: "M6 6 L18 18 M18 6 L6 18" }) }) }), (0, u.jsx)("span", { className: "lq-cancel-label", children: ze.cancelSkill })] })] }), l === "MENU" && (0, u.jsx)(MobaLobbyMenu, { lang: c, strings: ze, heroes: Mi, selectedHero: p, coins: f, sfxEnabled: Ft, musicEnabled: musicOn, isFullscreen: fsActive, mpRoom, envInfo, SkillIcon: Wt, founderUnlocked, playerProfile, googleUser, highestWave: Math.max(a.current?.highestWaveCleared || 0, playerProfile?.highestWave || 0), canDailyCheckIn: canClaimDailyCheckIn(playerProfile?.dailyCheckInDate || "", getTodayDateKey()), onClaimDailyCheckIn: handleClaimDailyCheckIn, onOpenAccountModal: handleOpenAccountModal, onSignInGoogle: handlePlayerGoogleSignIn, authError: accountAuthError, authDetails: accountAuthDetails, onClearAuthError: () => { setAccountAuthError(""); setAccountAuthDetails(null); }, onCopyText: handleCopyText, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
     h(w);
     if (!(w?.isSecretFounder && !founderUnlockedRef.current) && a.current) {
       a.current.currentHero = w;
@@ -3724,7 +3835,6 @@ function ny() {
     setMpError("");
     setMpLobbyOpen(true);
   }, onOpenShop: () => {
-    je(p.isSecretFounder && !founderUnlockedRef.current ? Mi[4].id : p.id);
     N(true);
   }, onOpenGuide: () => C(true), onOpenSettings: () => D(true), onOpenPatchNotes: () => b(true), onOpenChronicles: (tabName = "world", heroIdArg = null) => { setChroniclesTab(tabName); setChroniclesFocusHeroId(heroIdArg); setChroniclesOpen(true); }, onOpenShareGuide: () => setShareGuideOpen(true), onDownloadOrShare: ba, onToggleSfx: () => Nt((prev) => !prev), onToggleMusic: () => setMusicOn((prev) => !prev), onToggleFullscreen: toggleFullscreen, onToggleLang: J }), l === "HERO_SELECT" && (0, u.jsx)(MobaHeroSelect, { lang: c, strings: ze, heroes: Mi, selectedHero: p, coins: f, equippedCount: a.current ? Object.values(a.current.heroGear[p.id] || {}).filter(Boolean).length : 0, isFullscreen: fsActive, SkillIcon: Wt, getSkillAimMeta: vm, founderUnlocked, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
     if (w?.isSecretFounder && !founderUnlockedRef.current) {
@@ -3737,7 +3847,6 @@ function ny() {
     h(w);
     a.current && (a.current.currentHero = w, a.current.selectedHeroId = w.id, a.current.saveGame());
   }, onEnterArena: (w) => ke(w), onOpenShop: () => {
-    je(p.isSecretFounder && !founderUnlockedRef.current ? Mi[4].id : p.id);
     N(true);
   }, onOpenChronicles: (tabName = "heroes", heroIdArg = null) => {
     setChroniclesTab(tabName);
@@ -3783,7 +3892,7 @@ function ny() {
   }, children: opt.label }, opt.k)) }), (0, u.jsx)("div", { className: "grid grid-cols-4 gap-1", children: [{ k: "auto", label: "Auto" }, { k: "60", label: "60" }, { k: "45", label: "45" }, { k: "30", label: "30" }].map((opt) => (0, u.jsx)("button", { type: "button", className: `py-1 rounded-lg text-[10px] font-mono-numbers font-bold ${fpsCapMode === opt.k ? "bg-amber-500 text-slate-950" : "bg-slate-800 text-slate-300"}`, onClick: () => {
     R.playClick(), setFpsCapMode(opt.k);
   }, children: opt.k === "auto" ? "Auto" : `${opt.label}fps` }, opt.k)) })] })] }), (0, u.jsxs)("div", { className: "grid grid-cols-2 gap-1.5", children: [(0, u.jsx)("button", { className: "btn-secondary py-2 text-xs border-cyan-500/40 text-cyan-200", onClick: () => ye(true), children: c === "vi" ? "📖 Kỹ Năng" : "📖 Skills" }), (0, u.jsx)("button", { className: "btn-secondary py-2 text-xs border-amber-500/40 text-amber-200", onClick: () => {
-    je(p.id), N(true);
+    N(true);
   }, children: c === "vi" ? "🪙 Cửa Hàng" : "🪙 Armory" })] }), (0, u.jsx)("button", { type: "button", className: "btn-secondary py-1.5 text-xs border-emerald-500/40 text-emerald-200", onClick: toggleFullscreen, children: fsActive ? "\u2922 Tho\xE1t To\xE0n M\xE0n H\xECnh" : "\u26F6 B\u1EADt To\xE0n M\xE0n H\xECnh" }), a.current?.multiplayer?.active ? (0, u.jsxs)(u.Fragment, { children: [mpRoom?.hostId === mpClient.playerId && (0, u.jsx)("button", { className: "btn-secondary py-2 text-xs sm:text-sm border-emerald-500/40 text-emerald-200", onClick: () => {
     R.playClick();
     mpClient.restartMatch();
@@ -3792,11 +3901,11 @@ function ny() {
     handleLeaveRoom();
     m("MENU");
   }, children: "\u{1F6AA} R\u1EDDi Ph\xF2ng Co-op" })] }) : (0, u.jsxs)("div", { className: "grid grid-cols-2 gap-1.5", children: [(0, u.jsx)("button", { className: "btn-secondary py-2 text-xs", onClick: () => {
-    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", a.current.startNewGame(p, a.current.selectedMapId, { resetCoins: true }), v(a.current.playerCoins)), m("PLAYING");
+    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
   }, children: ze.restart }), (0, u.jsx)("button", { className: "btn-secondary py-2 text-xs text-slate-300", onClick: () => {
-    a.current && (a.current._midMatchExited = true, a.current.captureCurrentRunCheckpoint?.(), a.current.saveGame(), a.current.gameState = "MENU", setResumableRun(a.current.getSavedRunSnapshot?.() || null)), m("MENU");
+    a.current && (N(false), nt(false), Me(null), V(false), ye(false), a.current._midMatchExited = true, a.current.captureCurrentRunCheckpoint?.(), a.current.saveGame(), a.current.gameState = "MENU", setResumableRun(a.current.getSavedRunSnapshot?.() || null)), m("MENU");
   }, children: ze.mainMenu })] })] })] }) }), De && ce && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[480px] text-center", children: [(0, u.jsx)("div", { className: "text-amber-400 font-mono-numbers text-xs font-bold tracking-wider", children: c === "vi" ? "CHI\u1EBEN TH\u1EAENG \u0110\u1EE2T QU\xC1I" : "WAVE CLEARED" }), (0, u.jsx)("h3", { className: "font-moba text-2xl font-black text-white mt-1", children: c === "vi" ? `Ho\xE0n Th\xE0nh M\xE0n ${ce.wave}` : `Wave ${ce.wave} Complete` }), (0, u.jsxs)("div", { className: `speed-badge ${ce.speedClass} my-3 mx-auto`, children: [(0, u.jsx)("span", { children: "\u26A1" }), (0, u.jsx)("span", { children: ce.speedText })] }), (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-left text-xs text-slate-300", children: [(0, u.jsxs)("div", { className: "flex justify-between py-1 border-b border-slate-800", children: [(0, u.jsx)("span", { className: "text-slate-400", children: "Th\u1EDDi gian:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-cyan-400", children: [ce.elapsedFormatted, " / ", ce.targetFormatted] })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1 border-b border-slate-800", children: [(0, u.jsx)("span", { className: "text-slate-400", children: "Qu\xE1i ti\xEAu di\u1EC7t:" }), (0, u.jsx)("span", { className: "font-mono-numbers font-bold text-white", children: ce.kills })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1", children: [(0, u.jsx)("span", { children: "Xu c\u01A1 b\u1EA3n:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-amber-300", children: ["+", ce.baseCoins, " Xu"] })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1", children: [(0, u.jsx)("span", { children: "Th\u01B0\u1EDFng t\u1ED1c \u0111\u1ED9:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-cyan-300", children: ["+", ce.speedCoins, " Xu"] })] }), ce.bossCoins > 0 && (0, u.jsxs)("div", { className: "flex justify-between py-1 text-red-300 font-bold", children: [(0, u.jsx)("span", { children: "Th\u01B0\u1EDFng h\u1EA1 g\u1EE5c Boss:" }), (0, u.jsxs)("span", { className: "font-mono-numbers", children: ["+", ce.bossCoins, " Xu"] })] }), (0, u.jsxs)("div", { className: "mt-2 pt-2 border-t border-slate-800 flex justify-between items-baseline font-black", children: [(0, u.jsx)("span", { className: "text-white text-sm", children: "T\u1ED5ng Xu Nh\u1EADn \u0110\u01B0\u1EE3c:" }), (0, u.jsxs)("span", { className: "font-mono-numbers text-xl text-amber-400", children: ["+", ce.totalEarned, " \u{1FA99}"] })] })] }), a.current?.multiplayer?.active && mpRoom?.members && (0, u.jsxs)("div", { className: "mt-2.5 bg-slate-900/90 border border-cyan-500/35 rounded-xl p-2.5 text-left text-[11px]", children: [(0, u.jsx)("div", { className: "font-moba font-bold text-cyan-300 mb-1.5", children: "TR\u1EA0NG TH\xC1I \u0110\u1ED2NG \u0110\u1ED8I" }), (0, u.jsx)("div", { className: "grid grid-cols-2 gap-1.5", children: mpRoom.members.map((mem) => (0, u.jsxs)("div", { className: "flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1 gap-1", children: [(0, u.jsx)("span", { className: "truncate text-slate-200 font-semibold", children: mem.name }), (0, u.jsx)("span", { className: `shrink-0 font-bold ${mem.isHost ? "text-amber-300" : mem.readyNextWave ? "text-emerald-400" : "text-slate-400"}`, children: mem.isHost ? "\u{1F451} Ch\u1EE7" : mem.readyNextWave ? "\u2713 S\u1EB5n" : "\u23F3 Ch\u1EDD" })] }, mem.id)) })] }), (0, u.jsxs)("div", { className: "mt-4 flex gap-2.5", children: [(0, u.jsx)("button", { className: "btn-secondary flex-1 py-2.5 text-xs border-amber-500/40 text-amber-200", onClick: () => {
-    je(p.id), N(true);
+    N(true);
   }, children: "\u{1FA99} V\xE0o C\u1EEDa H\xE0ng" }), a.current?.multiplayer?.active && mpRoom ? (() => {
     let isHost = mpRoom.hostId === mpClient.playerId;
     let myMem = mpRoom.members?.find((mem) => mem.id === mpClient.playerId);
@@ -3836,41 +3945,69 @@ function ny() {
     handleLeaveRoom();
     m("MENU");
   }, children: "\u{1F3E0} R\u1EDDi Ph\xF2ng V\u1EC1 Menu" })] }) : (0, u.jsxs)(u.Fragment, { children: [(0, u.jsx)("button", { className: "btn-primary py-2.5 text-xs font-bold", onClick: () => {
-    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", a.current.startNewGame(p, a.current.selectedMapId, { resetCoins: true }), v(a.current.playerCoins)), m("PLAYING");
-  }, children: ze.restart }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs", onClick: () => m("HERO_SELECT"), children: ze.changeHero }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs text-slate-400", onClick: () => m("MENU"), children: ze.mainMenu })] })] })] })  }), P && (0, u.jsx)(Jf, { engine: a.current, coins: f, shopHeroId: ht, buildRevision: qe, founderUnlocked, onChangeHero: (w) => {
-    if (w === "thien" && !founderUnlockedRef.current) {
-      requireFounderUnlock(() => je("thien"));
+    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
+  }, children: ze.restart }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs", onClick: () => {
+    N(false), nt(false), Me(null), V(false), ye(false);
+    if (a.current?._matchEndedPendingReset) {
+      a.current.resetMatchEconomy({ includePendingBonus: true, saveNow: true });
+      a.current._matchEndedPendingReset = false;
+      lastCoinsRef.current = a.current.playerCoins;
+      v(a.current.playerCoins);
+    }
+    m("HERO_SELECT");
+  }, children: ze.changeHero }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs text-slate-400", onClick: () => {
+    N(false), nt(false), Me(null), V(false), ye(false);
+    if (a.current?._matchEndedPendingReset) {
+      a.current.resetMatchEconomy({ includePendingBonus: true, saveNow: true });
+      a.current._matchEndedPendingReset = false;
+      lastCoinsRef.current = a.current.playerCoins;
+      v(a.current.playerCoins);
+    }
+    m("MENU");
+  }, children: ze.mainMenu })] })] })] })  }), P && (0, u.jsx)(Jf, { engine: a.current, coins: f, shopHeroId: p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id, buildRevision: qe, waveReward: De && ce ? ce : null, onNextWave: De && ce && !(a.current?.multiplayer?.active && mpRoom && mpRoom.hostId !== mpClient.playerId) ? () => {
+    N(false);
+    if (a.current?.multiplayer?.active && mpRoom) {
+      R.playClick();
+      mpClient.nextWave();
       return;
     }
-    je(w);
-  }, onClose: () => {
+    nt(false);
+    let w = a.current;
+    w && (w.waitingReward = false, w.waveCleared = false, w.wave >= 27 ? (w._matchEndedPendingReset = true, w.gameState = "VICTORY", w.clearSavedRun?.(false), w.unlockCitadelIfEligible?.(), w.saveGame(), w.onGameOver?.(true), m("VICTORY")) : w.startWave(w.wave + 1));
+  } : null, onClose: () => {
     R.playModalClose(), N(false);
     if (googleUserRef.current?.uid) {
       void syncCloudProgress(googleUserRef.current, playerProfileRef.current, null, false);
     }
   }, onOpenBuilds: () => {
     R.playModalOpen(), V(true);
-  }, onCoinsChange: (w) => v(w), onShowToast: G }), W && (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 1e4 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[760px] max-h-[85vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-2.5", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: "G\u1EE3i \xDD L\u1ED1i L\xEAn \u0110\u1ED3" }), (0, u.jsx)("p", { className: "text-[11px] text-slate-400", children: "Trang b\u1ECB nhanh c\xE1c m\xF3n \u0111\u1ED3 b\u1EA1n \u0110\xC3 C\xD3 trong kho \u0111\u1ED3 m\xE0 kh\xF4ng t\u1EF1 \u0111\u1ED9ng mua m\xF3n ch\u01B0a s\u1EDF h\u1EEFu." })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
-    R.playModalClose(), V(false);
-  }, children: "\u2715" })] }), (0, u.jsx)("div", { className: "flex-1 overflow-y-auto mt-3 flex flex-col gap-3", children: (Ff[ht] || []).map((w) => (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center mb-2", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-bold text-amber-400", children: w.name }), (0, u.jsx)("p", { className: "text-[10px] text-slate-400", children: w.desc })] }), (0, u.jsx)("button", { className: "btn-primary text-xs px-3 py-1.5", onClick: () => {
-    let j = a.current;
-    if (!j) return;
-    let ee = 0;
-    w.items.forEach((he) => {
-      let le = Si[he];
-      if (!le) return;
-      let X = j.inventory.findIndex((we) => we.itemId === he);
-      if (X !== -1) {
-        let we = le.slot, rt = j.heroGear[ht][we];
-        rt && j.inventory.push(rt), j.inventory.splice(X, 1), j.heroGear[ht][we] = { uid: j.nextUid++, itemId: le.id }, ee++;
-      }
-    }), j.saveGame(), j.computeHeroStats(), bt((he) => he + 1), ee > 0 ? (R.playEquip(), G(`\u0110\xE3 trang b\u1ECB ${ee} m\xF3n \u0111\u1ED3 c\xF3 s\u1EB5n!`)) : (R.playError(), G("Kh\xF4ng c\xF3 m\xF3n \u0111\u1ED3 n\xE0o c\u1EE7a b\u1ED9 n\xE0y trong t\xFAi."));
-  }, children: "Trang B\u1ECB \u0110\u1ED3 \u0110\xE3 C\xF3" })] }), (0, u.jsx)("div", { className: "grid grid-cols-3 sm:grid-cols-6 gap-2", children: w.items.map((j) => {
-    let ee = Si[j];
-    if (!ee) return null;
-    let he = a.current?.inventory?.some((X) => X.itemId === j), le = a.current?.heroGear[ht] && Object.values(a.current.heroGear[ht]).some((X) => X && X.itemId === j);
-    return (0, u.jsxs)("div", { className: "bg-slate-950 p-2 rounded-lg text-center border border-slate-800 flex flex-col items-center gap-1", children: [(0, u.jsx)("img", { src: ee.icon, alt: ee.name, referrerPolicy: "no-referrer", className: "w-9 h-9 rounded-md object-contain bg-[#090D16] border border-slate-700" }), (0, u.jsx)("div", { className: "text-[10px] font-bold text-white truncate w-full", children: ee.name }), (0, u.jsx)("div", { className: "text-[9px]", children: le ? (0, u.jsx)("span", { className: "text-emerald-400", children: "\u0110ang m\u1EB7c" }) : he ? (0, u.jsx)("span", { className: "text-amber-400", children: "C\xF3 trong t\xFAi" }) : (0, u.jsx)("span", { className: "text-slate-500", children: "Ch\u01B0a c\xF3" }) })] }, j);
-  }) })] }, w.id)) })] }) }), oe && (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 1e4 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[780px] max-h-[88vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 gap-2", children: [(0, u.jsxs)("div", { className: "flex items-center gap-3", children: [(0, u.jsx)(Wt, { heroId: p.id, skillId: p.skills.length >= 4 ? "c4" : "c3", size: 44, roundedClass: "rounded-xl" }), (0, u.jsxs)("div", { children: [(0, u.jsxs)("h3", { className: "font-moba text-lg font-black text-white", children: ["B\u1EA3ng K\u1EF9 N\u0103ng & N\xE2ng C\u1EA5p \xB7 ", p.name.split("(")[0].trim()] }), (0, u.jsxs)("div", { className: "text-xs text-amber-400 font-semibold", children: [p.title[c], " \xB7 C\u1EA5p ", a.current?.player?.level || 1] })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-3 py-1.5 text-sm", onClick: () => {
+  }, onCoinsChange: (w) => {
+    lastCoinsRef.current = w;
+    v(w);
+  }, onShowToast: G }), W && (() => {
+    const activeBuildHeroId = p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id;
+    return (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 10020 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[760px] max-h-[85vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-2.5", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: "G\u1EE3i \xDD L\u1ED1i L\xEAn \u0110\u1ED3" }), (0, u.jsx)("p", { className: "text-[11px] text-slate-400", children: "Trang b\u1ECB nhanh c\xE1c m\xF3n \u0111\u1ED3 b\u1EA1n \u0110\xC3 C\xD3 trong kho \u0111\u1ED3 m\xE0 kh\xF4ng t\u1EF1 \u0111\u1ED9ng mua m\xF3n ch\u01B0a s\u1EDF h\u1EEFu." })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
+      R.playModalClose(), V(false);
+    }, children: "\u2715" })] }), (0, u.jsx)("div", { className: "flex-1 overflow-y-auto mt-3 flex flex-col gap-3", children: (Ff[activeBuildHeroId] || []).map((w) => (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center mb-2", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-bold text-amber-400", children: w.name }), (0, u.jsx)("p", { className: "text-[10px] text-slate-400", children: w.desc })] }), (0, u.jsx)("button", { className: "btn-primary text-xs px-3 py-1.5", onClick: () => {
+      let j = a.current;
+      if (!j) return;
+      let ee = 0;
+      w.items.forEach((he) => {
+        let le = Si[he];
+        if (!le) return;
+        let X = j.inventory.findIndex((we) => we.itemId === he);
+        if (X !== -1) {
+          let we = le.slot, rt = j.heroGear[activeBuildHeroId][we];
+          rt && j.inventory.push(rt), j.inventory.splice(X, 1), j.heroGear[activeBuildHeroId][we] = { uid: j.nextUid++, itemId: le.id }, ee++;
+        }
+      }), j.saveGame(), j.computeHeroStats(), j.onStateChange?.(), bt((he) => he + 1), ee > 0 ? (R.playEquip(), G(`\u0110\xE3 trang b\u1ECB ${ee} m\xF3n \u0111\u1ED3 c\xF3 s\u1EB5n!`)) : (R.playError(), G("Kh\xF4ng c\xF3 m\xF3n \u0111\u1ED3 n\xE0o c\u1EE7a b\u1ED9 n\xE0y trong t\xFAi."));
+    }, children: "Trang B\u1ECB \u0110\u1ED3 \u0110\xE3 C\xF3" })] }), (0, u.jsx)("div", { className: "grid grid-cols-3 sm:grid-cols-6 gap-2", children: w.items.map((j) => {
+      let ee = Si[j];
+      if (!ee) return null;
+      let he = a.current?.inventory?.some((X) => X.itemId === j), le = a.current?.heroGear[activeBuildHeroId] && Object.values(a.current.heroGear[activeBuildHeroId]).some((X) => X && X.itemId === j);
+      return (0, u.jsxs)("div", { className: "bg-slate-950 p-2 rounded-lg text-center border border-slate-800 flex flex-col items-center gap-1", children: [(0, u.jsx)("img", { src: ee.icon, alt: ee.name, referrerPolicy: "no-referrer", className: "w-9 h-9 rounded-md object-contain bg-[#090D16] border border-slate-700" }), (0, u.jsx)("div", { className: "text-[10px] font-bold text-white truncate w-full", children: ee.name }), (0, u.jsx)("div", { className: "text-[9px]", children: le ? (0, u.jsx)("span", { className: "text-emerald-400", children: "\u0110ang m\u1EB7c" }) : he ? (0, u.jsx)("span", { className: "text-amber-400", children: "C\xF3 trong t\xFAi" }) : (0, u.jsx)("span", { className: "text-slate-500", children: "Ch\u01B0a c\xF3" }) })] }, j);
+    }) })] }, w.id)) })] }) });
+  })(), oe && (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 1e4 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[780px] max-h-[88vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 gap-2", children: [(0, u.jsxs)("div", { className: "flex items-center gap-3", children: [(0, u.jsx)(Wt, { heroId: p.id, skillId: p.skills.length >= 4 ? "c4" : "c3", size: 44, roundedClass: "rounded-xl" }), (0, u.jsxs)("div", { children: [(0, u.jsxs)("h3", { className: "font-moba text-lg font-black text-white", children: ["B\u1EA3ng K\u1EF9 N\u0103ng & N\xE2ng C\u1EA5p \xB7 ", p.name.split("(")[0].trim()] }), (0, u.jsxs)("div", { className: "text-xs text-amber-400 font-semibold", children: [p.title[c], " \xB7 C\u1EA5p ", a.current?.player?.level || 1] })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-3 py-1.5 text-sm", onClick: () => {
     R.playModalClose(), ye(false);
   }, children: "\u2715" })] }), a.current && (() => {
     let w = a.current, j = w.getHeroGearStats(p.id), ee = Math.round(w.getEffectiveDamage()), he = Math.round(w.getEffectiveMoveSpeed()), le = (1 / Math.max(0.09, w.getEffectiveAttackInterval())).toFixed(2), X = p.id === "dung" && typeof w.getDungEffectiveCrit === "function" ? Math.round(w.getDungEffectiveCrit().critChance * 100) : Math.round(Math.min(p.maxCrit, p.baseCrit + j.crit) * 100), we = Math.round(Math.min(0.45, j.cdr) * 100);

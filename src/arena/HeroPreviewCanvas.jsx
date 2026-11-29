@@ -453,15 +453,19 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
   if (heroId === "bach") {
     ctx.save();
-    // Counter-rotating cyan-orchid phantom wind ribbons & crescent shuriken arcs
+    // Counter-rotating cyan-orchid phantom wind ribbons & dark-rimmed crescent shuriken arcs
     ctx.rotate(t * 2.5 * activeBoost);
-    ctx.strokeStyle = "rgba(34, 211, 238, 0.58)";
-    ctx.lineWidth = 1.7;
-    ctx.lineCap = "round";
     for (let seg = 0; seg < 3; seg++) {
       const a0 = (Math.PI * 2 * seg) / 3 + 0.18;
+      ctx.strokeStyle = "rgba(2, 6, 23, 0.72)";
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = "round";
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.08, a0, a0 + 1.35);
+      ctx.stroke();
+
+      ctx.strokeStyle = seg === 0 ? "rgba(232, 121, 249, 0.78)" : "rgba(34, 211, 238, 0.72)";
+      ctx.lineWidth = 1.8;
       ctx.stroke();
     }
 
@@ -470,11 +474,15 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       ctx.save();
       ctx.rotate(a);
       ctx.fillStyle = i % 2 === 0 ? "#67E8F9" : "#E879F9";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.moveTo(auraR * 1.06, -5.5);
-      ctx.quadraticCurveTo(auraR * 1.28, 0, auraR * 1.06, 5.5);
-      ctx.quadraticCurveTo(auraR * 1.14, 0, auraR * 1.06, -5.5);
+      ctx.moveTo(auraR * 1.05, -6.0);
+      ctx.quadraticCurveTo(auraR * 1.32, 0, auraR * 1.05, 6.0);
+      ctx.quadraticCurveTo(auraR * 1.15, 0, auraR * 1.05, -6.0);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
     ctx.restore();
@@ -483,15 +491,19 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
   if (heroId === "thai") {
     ctx.save();
-    // Imperial crimson-gold Colosseum boundary ring & 6 arena pillars
+    // Imperial crimson-gold Colosseum boundary ring & 6 crisp beveled arena pillars
     ctx.rotate(t * 1.05 * activeBoost);
-    ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
-    ctx.lineWidth = 2.1;
     ctx.lineCap = "round";
     for (let seg = 0; seg < 6; seg++) {
       const a0 = (Math.PI / 3) * seg + 0.14;
+      ctx.strokeStyle = "rgba(69, 10, 10, 0.72)";
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.12, a0, a0 + 0.72);
+      ctx.stroke();
+
+      ctx.strokeStyle = seg % 2 === 0 ? "rgba(245, 158, 11, 0.85)" : "rgba(239, 68, 68, 0.78)";
+      ctx.lineWidth = 2.0;
       ctx.stroke();
     }
 
@@ -500,13 +512,13 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       const px = Math.cos(a) * auraR * 1.12;
       const py = Math.sin(a) * auraR * 1.12;
       ctx.fillStyle = i % 2 === 0 ? "#EF4444" : "#FDE047";
-      ctx.strokeStyle = "#7F1D1D";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#450A0A";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(px, py - 4.4);
-      ctx.lineTo(px + 4.4, py);
-      ctx.lineTo(px, py + 4.4);
-      ctx.lineTo(px - 4.4, py);
+      ctx.moveTo(px, py - 4.8);
+      ctx.lineTo(px + 4.8, py);
+      ctx.lineTo(px, py + 4.8);
+      ctx.lineTo(px - 4.8, py);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -517,25 +529,33 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
   if (heroId === "khair") {
     ctx.save();
-    // High-tech rotating golden-sky ballistic rangefinder reticle
+    // Precision rotating emerald-gold ballistic rangefinder reticle
     ctx.rotate(-t * 1.3 * activeBoost);
-    ctx.strokeStyle = "rgba(250, 204, 21, 0.65)";
-    ctx.lineWidth = 1.6;
     ctx.lineCap = "round";
     for (let seg = 0; seg < 4; seg++) {
       const a0 = (Math.PI * 0.5) * seg + 0.22;
+      ctx.strokeStyle = "rgba(2, 6, 23, 0.72)";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.1, a0, a0 + 1.0);
+      ctx.stroke();
+
+      ctx.strokeStyle = seg % 2 === 0 ? "rgba(250, 204, 21, 0.82)" : "rgba(16, 185, 129, 0.78)";
+      ctx.lineWidth = 1.65;
       ctx.stroke();
     }
 
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI / 2) * i;
-      ctx.strokeStyle = i % 2 === 0 ? "#FACC15" : "#38BDF8";
-      ctx.lineWidth = 2.0;
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * auraR * 0.94, Math.sin(a) * auraR * 0.94);
-      ctx.lineTo(Math.cos(a) * auraR * 1.22, Math.sin(a) * auraR * 1.22);
+      ctx.lineTo(Math.cos(a) * auraR * 1.24, Math.sin(a) * auraR * 1.24);
+      ctx.stroke();
+
+      ctx.strokeStyle = i % 2 === 0 ? "#FACC15" : "#34D399";
+      ctx.lineWidth = 1.9;
       ctx.stroke();
     }
     ctx.restore();
@@ -544,15 +564,19 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
   if (heroId === "uyen") {
     ctx.save();
-    // Celestial Fate-Thread Lyre Rings & orbiting resonance notes
+    // Celestial Fate-Thread Lyre Rings & orbiting winged resonance notes
     ctx.rotate(t * 0.85 * activeBoost);
-    ctx.strokeStyle = "rgba(45, 212, 191, 0.72)";
-    ctx.lineWidth = 2.0;
     ctx.lineCap = "round";
     for (let seg = 0; seg < 4; seg++) {
       const a0 = (Math.PI * 0.5) * seg + 0.2;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.7)";
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.1, a0, a0 + 0.95);
+      ctx.stroke();
+
+      ctx.strokeStyle = seg % 2 === 0 ? "rgba(45, 212, 191, 0.86)" : "rgba(253, 230, 138, 0.78)";
+      ctx.lineWidth = 1.9;
       ctx.stroke();
     }
     for (let i = 0; i < 3; i++) {
@@ -560,9 +584,16 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       const nx = Math.cos(a) * auraR * 1.12;
       const ny = Math.sin(a) * auraR * 1.12;
       ctx.fillStyle = i === 0 ? "#FDE68A" : "#2DD4BF";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(nx, ny, 3.8, 0, Math.PI * 2);
+      ctx.moveTo(nx, ny - 4.6);
+      ctx.lineTo(nx + 4.2, ny);
+      ctx.lineTo(nx, ny + 4.6);
+      ctx.lineTo(nx - 4.2, ny);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
     return;
@@ -572,26 +603,33 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
     ctx.save();
     // 4-Directional Vital Bearing Compass & Crimson Chain Pips
     ctx.rotate(-t * 1.15 * activeBoost);
-    ctx.strokeStyle = "rgba(225, 29, 72, 0.72)";
-    ctx.lineWidth = 2.0;
     for (let seg = 0; seg < 4; seg++) {
       const a0 = (Math.PI * 0.5) * seg - 0.35;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.75)";
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.1, a0, a0 + 0.7);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+      ctx.lineWidth = 1.9;
       ctx.stroke();
     }
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI * 0.5) * i;
       const vx = Math.cos(a) * auraR * 1.15;
       const vy = Math.sin(a) * auraR * 1.15;
-      ctx.fillStyle = i === 0 ? "#F43F5E" : "#CBD5E1";
+      ctx.fillStyle = i === 0 ? "#FB7185" : "#E2E8F0";
+      ctx.strokeStyle = "#0F172A";
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(vx, vy - 4);
-      ctx.lineTo(vx + 4, vy);
-      ctx.lineTo(vx, vy + 4);
-      ctx.lineTo(vx - 4, vy);
+      ctx.moveTo(vx, vy - 4.8);
+      ctx.lineTo(vx + 4.2, vy);
+      ctx.lineTo(vx, vy + 4.8);
+      ctx.lineTo(vx - 4.2, vy);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
     return;
@@ -601,8 +639,6 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
     ctx.save();
     // Rotating Calligraphy Bagua Octagon & Tri-Element Seals (Fire, Thunder, Void)
     ctx.rotate(t * 0.9 * activeBoost);
-    ctx.strokeStyle = "rgba(37, 99, 235, 0.7)";
-    ctx.lineWidth = 1.9;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
       const a = (Math.PI / 4) * i;
@@ -611,17 +647,55 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
     }
     ctx.closePath();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.75)";
+    ctx.lineWidth = 3.4;
     ctx.stroke();
+    ctx.strokeStyle = "rgba(96, 165, 250, 0.84)";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
     const sealCols = ["#F97316", "#38BDF8", "#A855F7"];
     for (let i = 0; i < 3; i++) {
       const a = t * 1.4 + (Math.PI * 2 * i) / 3;
+      const sx = Math.cos(a) * auraR * 1.12;
+      const sy = Math.sin(a) * auraR * 1.12;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a + Math.PI * 0.25);
       ctx.fillStyle = sealCols[i];
-      ctx.strokeStyle = "#FBBF24";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#FDE047";
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(Math.cos(a) * auraR * 1.12, Math.sin(a) * auraR * 1.12, 4.1, 0, Math.PI * 2);
+      ctx.rect(-3.6, -4.6, 7.2, 9.2);
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  } else if (heroId === "sany") {
+    // Mộng Điệp Thôi Miên — Spiraling Rose-Pink Lotus Rings + Golden Dũng Oath Crest
+    ctx.save();
+    ctx.strokeStyle = "rgba(236, 72, 153, 0.42)";
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, auraR * 1.04, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let i = 0; i < 6; i++) {
+      const a = t * 1.6 + (Math.PI * i) / 3;
+      const sx = Math.cos(a) * auraR * 1.1;
+      const sy = Math.sin(a) * auraR * 1.1;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a);
+      ctx.fillStyle = i % 2 === 0 ? "#F472B6" : "#FDE047";
+      ctx.strokeStyle = "#4A044E";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.2, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -904,11 +978,18 @@ export default function HeroPreviewCanvas({
         thanh_c3Timer: hero.id === "thanh" && st.skillTimer > 0 ? 1 : 0,
         nhi_ammoType: previewNhiAmmo,
         bachDashing: hero.id === "bach" && st.skillTimer > 0,
+        bach_passiveStacks: hero.id === "bach" ? 2 : 0,
+        bach_empoweredBasic: hero.id === "bach" && st.skillTimer > 0,
         thai_inArena: hero.id === "thai" && st.skillTimer > 0,
+        thai_fervorStacks: hero.id === "thai" ? 4 : 0,
         khair_aimZoomBlend: hero.id === "khair" && st.skillTimer > 0 ? 1 : 0,
+        khair_shotCount: hero.id === "khair" ? 2 : 0,
         uyen_c3Timer: hero.id === "uyen" && st.skillTimer > 0 ? 1 : 0,
+        uyen_noteStep: hero.id === "uyen" ? 2 : 0,
         hau_parryTimer: hero.id === "hau" && st.skillTimer > 0 ? 1 : 0,
+        hau_bloodSeals: hero.id === "hau" ? 2 : 0,
         lam_queuedSeal: hero.id === "lam" ? ["hoa", "loi", "huyen"][Math.floor(t / 1.4) % 3] : "hoa",
+        sany_immuneTimer: hero.id === "sany" && st.skillTimer > 0 ? 1.5 : 0,
       };
 
       if (st.atkTimer > 0) {
@@ -931,6 +1012,7 @@ export default function HeroPreviewCanvas({
           uyen: "uyen_note_cast",
           hau: "hau_sickle_sweep",
           lam: "lam_ink_cast",
+          sany: "sany_charm_cast",
         };
         const slashKind = previewSlashMap[hero.id] || "cast_muzzle";
         const isMuzzleKind = slashKind === "cast_muzzle" || slashKind === "khair_sniper_muzzle";
@@ -1018,6 +1100,7 @@ export default function HeroPreviewCanvas({
             uyenActive: hero.id === "uyen" && st.skillTimer > 0,
             hauParrying: hero.id === "hau" && st.skillTimer > 0,
             lamSeal: fakePlayer.lam_queuedSeal,
+            sanyActive: hero.id === "sany" && st.skillTimer > 0,
             isMono: false,
             hitFlash: false,
             isUlt: hero.id === "thien" || st.skillTimer > 0,

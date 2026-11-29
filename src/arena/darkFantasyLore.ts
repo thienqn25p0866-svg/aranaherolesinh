@@ -679,6 +679,26 @@ export const HERO_CHRONICLES: Record<string, HeroChronicleEntry> = {
       en: "Unrolled the Five-Pillar Heaven Scroll across the Citadel nave, triggering a chain of Tri-Seal detonations that erased an entire legion.",
     },
   },
+  sany: {
+    heroId: "sany",
+    faction: { vi: "Huyền Mộng Lôi Thệ", en: "Crimson Hypnos & Thunder Oath" },
+    originTitle: {
+      vi: "Mộng Điệp Thôi Miên Mang Lời Thề Của Dũng",
+      en: "Mesmerist Empress Guarded by Dũng's Eternal Oath",
+    },
+    epitaph: {
+      vi: "“Đừng lo sợ bóng tối — chỉ cần một cái búng tay của ta, cả binh đoàn ác mộng sẽ quay giáo chém lẫn nhau, còn Dũng sẽ mãi đứng trước mặt che chở cho ta.”",
+      en: "“Fear not the horde — one snap of my fingers turns nightmares upon themselves, while Dũng stands eternal between me and death.”",
+    },
+    story: {
+      vi: "Sa Ny là nữ huyễn sư mang Huyết Ấn Giao Ước với Dũng. Nàng dệt Vùng Thôi Miên khiến lũ quái vật mất trí chém giết nhau hỗn loạn hoặc quay sang hội đồng cả Đại Trùm đang bị tê liệt, đồng thời dựng Trường Lực Hấp Thụ làm chậm 90% kẻ thù để hút sinh lực. Khi tuyệt kỹ khai mở hoặc lúc cận kề cửa tử, Dũng Yêu Sa Ny liền giáng thế trong hình hài Tam Đầu Khuyển che chắn 100% sát thương.",
+      en: "Sa Ny is an enchantress bound to Dũng by an unbreakable thunder oath. Her Hypnosis Zone drives hordes into frenzied infighting or forces every monster to gang up on a completely paralyzed Boss, while her Gravitic Force Field cripples foes by 90% to siphon life per second. When summoned—or when lethal doom strikes—Dũng bursts forth in Cerberus form to shoulder 100% of her pain.",
+    },
+    citadelBond: {
+      vi: "Giữa vây hãm của Cổ Thành, nàng thôi miên cả quân đoàn ma binh quay ngược mũi thương hạ gục chính chủ tướng của chúng.",
+      en: "Surrounded inside the Blood Citadel, she entranced an entire demonic vanguard into tearing down their own warlord.",
+    },
+  },
 };
 
 export const BOSS_CHRONICLES: BossChronicleEntry[] = [

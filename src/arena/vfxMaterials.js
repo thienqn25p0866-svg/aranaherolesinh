@@ -149,14 +149,14 @@ export function drawGroundLightPool(ctx, opts = {}) {
   const radius = safeRadius(opts.radius, 36);
   const tiltY = clamp(safeNum(opts.tiltY, 0.68), 0.35, 1.05);
   const isMono = Boolean(opts.isMono);
-  const alpha = clamp(safeNum(opts.alpha, 0.34), 0, 0.72);
+  const alpha = clamp(safeNum(opts.alpha, 0.28), 0, 0.48);
   if (alpha <= 0.01) return;
   const col = opts.color || "#38BDF8";
   const sec = opts.secondaryColor || col;
 
-  // Soft outer ambient pool + crisp inner focal bounce
-  drawCachedGlowPool(ctx, x, y, radius, col, alpha * 0.65, tiltY, isMono);
-  drawCachedGlowPool(ctx, x, y, radius * 0.56, sec, alpha * 0.55, tiltY, isMono);
+  // Soft outer ambient pool + crisp inner focal bounce (rebalanced so hero silhouettes stay crisp)
+  drawCachedGlowPool(ctx, x, y, radius, col, alpha * 0.42, tiltY, isMono);
+  drawCachedGlowPool(ctx, x, y, radius * 0.56, sec, alpha * 0.34, tiltY, isMono);
 }
 
 export function drawStage4DissipationOverlay(ctx, opts = {}) {
@@ -1145,28 +1145,28 @@ export function drawStructuralExplosion(ctx, opts = {}) {
   }
 
   // 3A. Translucent feathered "khói mờ" swirling smoke wisps (ZERO opaque circles!)
-  const mistCount = 6;
+  const mistCount = 4;
   const mistRingScale = 0.42 + easeOut * 0.42;
   for (let i = 0; i < mistCount; i++) {
     const a = (Math.PI * 2 / mistCount) * i + seed * 0.65 + p * 0.55;
     const dist = rBlast * (0.38 + ((i * 37) % 10) * 0.03) * mistRingScale;
-    const lr = safeRadius(rBlast * (0.28 + (i % 3) * 0.06), 3);
+    const lr = safeRadius(rBlast * (0.26 + (i % 3) * 0.05), 3);
     const lx = Math.cos(a) * dist;
     const ly = Math.sin(a) * dist * 0.82 - p * radius * 0.08;
     const mg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
     const mistCol = i % 2 === 0 ? pal.shadow : pal.primary;
-    mg.addColorStop(0, colorWithAlpha(mistCol, 0.20));
-    mg.addColorStop(0.52, colorWithAlpha(mistCol, 0.08));
+    mg.addColorStop(0, colorWithAlpha(mistCol, 0.16));
+    mg.addColorStop(0.52, colorWithAlpha(mistCol, 0.06));
     mg.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = mg;
-    ctx.globalAlpha = fade * 0.85;
+    ctx.globalAlpha = fade * 0.78;
     ctx.beginPath();
     ctx.arc(lx, ly, lr, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // 3B. Sculpted radiating flame / energy tongues curving outward (keeps inner center eye open & clear!)
-  const tongueCount = 7;
+  const tongueCount = 5;
   for (let i = 0; i < tongueCount; i++) {
     const a = (Math.PI * 2 / tongueCount) * i + seed * 0.85 + p * 0.35;
     const innerDist = rBlast * (0.24 + p * 0.26);
@@ -1222,14 +1222,14 @@ export function drawStructuralExplosion(ctx, opts = {}) {
     ctx.fill();
   }
 
-  ctx.globalAlpha = fade * 0.68;
+  ctx.globalAlpha = fade * 0.62;
   ctx.strokeStyle = pal.highlight;
   ctx.lineCap = "round";
-  for (let ni = 0; ni < 8; ni++) {
-    const na = (Math.PI * 0.25) * ni + seed * 0.7;
-    const innerR = rBlast * (0.52 + p * 0.3);
-    const outerR = rBlast * (0.96 + p * 0.26);
-    ctx.lineWidth = Math.max(1.0, (1 - p * 0.75) * 2.1);
+  for (let ni = 0; ni < 6; ni++) {
+    const na = (Math.PI / 3) * ni + seed * 0.7;
+    const innerR = rBlast * (0.54 + p * 0.3);
+    const outerR = rBlast * (0.96 + p * 0.24);
+    ctx.lineWidth = Math.max(1.0, (1 - p * 0.75) * 2.0);
     ctx.beginPath();
     ctx.moveTo(Math.cos(na) * innerR, Math.sin(na) * innerR * 0.82);
     ctx.lineTo(Math.cos(na) * outerR, Math.sin(na) * outerR * 0.82);
@@ -1238,7 +1238,7 @@ export function drawStructuralExplosion(ctx, opts = {}) {
 
   // 5. Directional 3D parabolic debris with perspective ground shadows
   ctx.globalAlpha = fade;
-  const debrisCount = 12;
+  const debrisCount = 8;
   for (let d = 0; d < debrisCount; d++) {
     const a = (Math.PI * 2 / debrisCount) * d + seed * 0.9 + Math.sin(d * 3.1) * 0.25;
     const travel = rBlast * (0.54 + 0.6 * easeOut + (d % 3) * 0.11);

@@ -243,6 +243,10 @@ import {
   evaluateLamSealReaction,
   computeLamAnchorLinkPairs,
   computeLamRefractedShardDamage,
+  SHOP_SELL_REFUND_RATIO,
+  STARTING_MATCH_COINS,
+  computeItemSellValue,
+  evaluateShopAutoSellPurchase,
 } from './combatLogic.ts';
 import {
   DAILY_CHECKIN_REWARD,
@@ -915,15 +919,15 @@ test('Tai Du drone cycling, Luan portal boost, item parry/reflect, and Danh Drag
   assert.equal(dragonOn.transformsC1C2ToFireBreath, true);
 });
 
-test('Upgraded Arena Hero roster (26 standard + 1 secret Founder = 27 heroes) and 220-item catalog satisfy exact design specs', async () => {
+test('Upgraded Arena Hero roster (27 standard + 1 secret Founder = 28 heroes) and 320-item catalog satisfy exact design specs', async () => {
   const { Mi, zr, Ff } = await import('./gameData.js');
   const { HERO_SKILL_ICONS } = await import('./skillIcons.js');
 
-  assert.equal(Mi.length, 27, 'Must preserve all 26 standard heroes + secret Founder hero Thien');
-  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 26, 'Standard unlocked roster must be 26 heroes');
+  assert.equal(Mi.length, 28, 'Must preserve all 27 standard heroes + secret Founder hero Thien');
+  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 27, 'Standard unlocked roster must be 27 heroes');
   const heroIds = new Set(Mi.map((h: any) => h.id));
-  assert.equal(heroIds.size, 27);
-  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'thien']) {
+  assert.equal(heroIds.size, 28);
+  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'thien']) {
     assert.ok(heroIds.has(id), `Missing hero ${id}`);
   }
 
@@ -1006,26 +1010,26 @@ test('Upgraded Arena Hero roster (26 standard + 1 secret Founder = 27 heroes) an
   assert.ok(HERO_SKILL_ICONS.dang?.atk && HERO_SKILL_ICONS.dang?.passive && HERO_SKILL_ICONS.dang?.c1 && HERO_SKILL_ICONS.dang?.c2 && HERO_SKILL_ICONS.dang?.c3);
   assert.ok(Ff.dang && Ff.dang.length >= 3);
 
-  assert.equal(zr.length, 220, 'Item catalog must contain 140 existing + 80 new = 220 items');
+  assert.equal(zr.length, 320, 'Item catalog must contain 220 existing + 100 new = 320 items');
   const itemIds = new Set(zr.map((it: any) => it.id));
   const itemNames = new Set(zr.map((it: any) => it.name));
-  assert.equal(itemIds.size, 220, 'All 220 item IDs must be unique');
-  assert.equal(itemNames.size, 220, 'All 220 item names must be unique');
+  assert.equal(itemIds.size, 320, 'All 320 item IDs must be unique');
+  assert.equal(itemNames.size, 320, 'All 320 item names must be unique');
 
-  const newItems = zr.slice(140);
-  assert.equal(newItems.length, 80);
+  const newItems = zr.slice(220);
+  assert.equal(newItems.length, 100);
   const slotCounts: Record<string, number> = { weapon: 0, armor: 0, gloves: 0, boots: 0, necklace: 0, relic: 0 };
   for (const it of newItems) {
     slotCounts[it.slot] = (slotCounts[it.slot] || 0) + 1;
     assert.ok(it.icon && it.icon.startsWith('data:image/svg+xml'), `Item ${it.id} missing icon`);
     assert.ok(it.cost > 0, `Item ${it.id} invalid cost`);
   }
-  assert.deepEqual(slotCounts, { weapon: 16, armor: 14, gloves: 12, boots: 12, necklace: 14, relic: 12 });
+  assert.deepEqual(slotCounts, { weapon: 20, armor: 16, gloves: 16, boots: 16, necklace: 16, relic: 16 });
 
   const activeItems = zr.filter((it: any) => Boolean(it.activeSkill));
-  assert.equal(activeItems.length, 24, 'Must have 8 existing + 16 new = 24 active items');
+  assert.equal(activeItems.length, 50, 'Must have 24 existing + 26 new = 50 active items');
   const activeKinds = new Set(activeItems.map((it: any) => it.activeSkill.kind));
-  assert.equal(activeKinds.size, 24, 'All 24 active items must have distinct activeSkill.kind');
+  assert.equal(activeKinds.size, 50, 'All 50 active items must have distinct activeSkill.kind');
 
   const ffMap = Ff as Record<string, Array<{ id: string; name: string; desc: string; items: string[] }>>;
   for (const h of Mi) {
@@ -1799,9 +1803,9 @@ test('Waves 15-27 upgraded bosses render bodies/weapons safely across phases/ani
   }
 });
 
-test('MOBA hero role classification & filtering covers all 27 champions accurately', async () => {
+test('MOBA hero role classification & filtering covers all 28 champions accurately', async () => {
   const { Mi } = await import('./gameData.js');
-  assert.equal(Mi.length, 27);
+  assert.equal(Mi.length, 28);
   assert.deepEqual(HERO_ROLE_ORDER, ['all', 'fighter', 'assassin', 'marksman', 'mage', 'tank']);
 
   const allFiltered = filterHeroesByRole(Mi, 'all');
@@ -1826,7 +1830,7 @@ test('SoundEngine lobby, UI, combat SFX & music modes execute cleanly with and w
   const prevWindow = (globalThis as any).window;
 
   const invokeAllSounds = () => {
-    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'thien'];
+    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'thien'];
     for (const id of heroIds) {
       R.lastCooldowns.clear();
       R.playHeroSelect(id);
@@ -4591,7 +4595,7 @@ test('Cổ Thành Huyết Táng interactive Easter eggs (Tin, Bảo, and Combine
   assert.equal(doneTarget, null);
 });
 
-test('Dark Fantasy lore covers all 27 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
+test('Dark Fantasy lore covers all 28 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
   const { Mi, hm } = await import('./gameData.js');
 
   assert.ok(CHRONICLE_CHAPTERS.length >= 3);
@@ -4600,7 +4604,7 @@ test('Dark Fantasy lore covers all 27 heroes, all 9 bosses, and Citadel dossier 
     assert.ok(ch.paragraphs.vi.length >= 2 && ch.paragraphs.en.length >= 2);
   }
 
-  assert.equal(Mi.length, 27);
+  assert.equal(Mi.length, 28);
   for (const hero of Mi) {
     const entry = HERO_CHRONICLES[hero.id];
     assert.ok(entry, `Missing HERO_CHRONICLES entry for ${hero.id}`);
@@ -4967,7 +4971,7 @@ test('deviceStorage multi-layer persistence, device memory, settings, environmen
   }
 });
 
-test('GameEngine preserves coins/inventory/gear across startNewGame and restores solo savedRun checkpoint on revisit', async () => {
+test('GameEngine resets stale lobby economy on startNewGame and preserves coins/inventory/gear across mid-run savedRun checkpoint resume', async () => {
   const { GameEngine } = await import('./GameEngine.js');
   const { Mi, zr } = await import('./gameData.js');
 
@@ -5016,22 +5020,25 @@ test('GameEngine preserves coins/inventory/gear across startNewGame and restores
     const eohyenHero = Mi.find((h: any) => h.id === 'eohyen') || Mi[0];
     const sampleItem = zr[0];
 
-    // Give coins + inventory + equipped gear in Lobby before starting
+    // Stale coins + inventory + equipped gear before starting a brand-new match must NOT leak into the new match
     e1.playerCoins = 2400;
-    const itemInstance = { uid: e1.nextUid++, itemId: sampleItem.id };
-    e1.inventory = [itemInstance];
-    e1.heroGear[eohyenHero.id] = { ...(e1.heroGear[eohyenHero.id] || {}), weapon: itemInstance.uid };
+    const staleItem = { uid: e1.nextUid++, itemId: sampleItem.id };
+    e1.inventory = [staleItem];
+    e1.heroGear[eohyenHero.id] = { ...(e1.heroGear[eohyenHero.id] || {}), weapon: staleItem };
     e1.highestWaveCleared = 9;
     e1.saveGame();
 
-    // startNewGame() must NOT wipe lobby coins, inventory, or equipped gear
     e1.startNewGame(eohyenHero, 'classic');
-    assert.equal(e1.playerCoins, 2400);
-    assert.equal(e1.inventory.length, 1);
-    assert.equal(e1.heroGear[eohyenHero.id]?.weapon, itemInstance.uid);
+    assert.equal(e1.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(e1.inventory.length, 0);
+    assert.equal(e1.heroGear[eohyenHero.id]?.weapon, null);
     assert.equal(e1.hasResumableRun(), true);
 
-    // Advance player state mid-run and capture checkpoint at wave 6
+    // Earn coins & equip gear mid-run, advance to wave 6, and capture checkpoint
+    e1.playerCoins = 2400;
+    const midRunItem = { uid: e1.nextUid++, itemId: sampleItem.id };
+    e1.inventory = [midRunItem];
+    e1.heroGear[eohyenHero.id] = { ...(e1.heroGear[eohyenHero.id] || {}), weapon: midRunItem };
     e1.wave = 6;
     e1.player.level = 7;
     e1.player.xp = 180;
@@ -5045,7 +5052,7 @@ test('GameEngine preserves coins/inventory/gear across startNewGame and restores
     assert.equal(e2.playerCoins, 2400);
     assert.equal(e2.highestWaveCleared, 9);
     assert.equal(e2.inventory.length, 1);
-    assert.equal(e2.heroGear[eohyenHero.id]?.weapon, itemInstance.uid);
+    assert.equal(e2.heroGear[eohyenHero.id]?.weapon?.itemId, sampleItem.id);
     assert.equal(e2.hasResumableRun(), true);
     const snap = e2.getSavedRunSnapshot();
     assert.equal(snap?.wave, 6);
@@ -5061,11 +5068,15 @@ test('GameEngine preserves coins/inventory/gear across startNewGame and restores
     assert.equal(e2.player.hp, 777);
     assert.equal(e2.totalKilled, 65);
     assert.equal(e2.playerCoins, 2400);
+    assert.equal(e2.heroGear[eohyenHero.id]?.weapon?.itemId, sampleItem.id);
 
-    // Clear savedRun explicitly and verify fresh engine no longer shows resumable run
+    // Once savedRun is cleared (ended match), reloading must NOT resurrect prior match's gold or gear
     e2.clearSavedRun(true);
     const e3: any = new GameEngine(makeCanvas());
     assert.equal(e3.hasResumableRun(), false);
+    assert.equal(e3.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(e3.inventory.length, 0);
+    assert.equal(e3.heroGear[eohyenHero.id]?.weapon, null);
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
@@ -6095,9 +6106,9 @@ test('GameEngine runs Map 3 (frozen_tomb) boss wave 27, ending sequence, ice phy
   }
 });
 
-test('GameEngine resets playerCoins to 100 on replay after defeat, Wave 27 victory, or explicit resetCoins', async () => {
+test('GameEngine resets playerCoins & gear cleanly on every new match, defeat/victory replay, and co-op match while honoring pendingDailyBonusCoins once', async () => {
   const { GameEngine } = await import('./GameEngine.js');
-  const { Mi } = await import('./gameData.js');
+  const { Mi, zr } = await import('./gameData.js');
 
   const prevWindow = (globalThis as any).window;
   const prevLocalStorage = (globalThis as any).localStorage;
@@ -6143,31 +6154,56 @@ test('GameEngine resets playerCoins to 100 on replay after defeat, Wave 27 victo
     };
     const engine: any = new GameEngine(canvasStub);
     const hero = Mi.find((h: any) => h.id === 'eohyen') || Mi[0];
+    const weapon = (zr as any[]).find((it: any) => it.slot === 'weapon') || zr[0];
 
-    // Fresh engine preserves lobby balance on first startNewGame
+    // Starting any brand-new match resets stale coins & gear to 100 xu and empty loadout
     engine.playerCoins = 2400;
+    engine.heroGear[hero.id].weapon = { uid: 91, itemId: weapon.id };
+    engine.inventory = [{ uid: 92, itemId: weapon.id }];
     engine.startNewGame(hero, 'classic');
-    assert.equal(engine.playerCoins, 2400);
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(engine.heroGear[hero.id].weapon, null);
+    assert.equal(engine.inventory.length, 0);
 
-    // Explicit { resetCoins: true } resets to 100 xu
-    engine.playerCoins = 4250;
-    engine.startNewGame(hero, 'classic', { resetCoins: true });
-    assert.equal(engine.playerCoins, 100);
+    // Unclaimed Lobby daily check-in bonus is added once on the next new match and then consumed
+    engine.pendingDailyBonusCoins = 150;
+    engine.startNewGame(hero, 'classic');
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS + 150);
+    assert.equal(engine.pendingDailyBonusCoins, 0);
+    engine.startNewGame(hero, 'classic');
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
 
-    // Defeat sets _matchEndedPendingReset -> next startNewGame resets to 100 xu
+    // Defeat sets _matchEndedPendingReset -> next startNewGame resets to 100 xu & clears gear
     engine.playerCoins = 1850;
+    engine.heroGear[hero.id].weapon = { uid: 93, itemId: weapon.id };
     engine._matchEndedPendingReset = true;
     engine.startNewGame(hero, 'classic');
-    assert.equal(engine.playerCoins, 100);
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(engine.heroGear[hero.id].weapon, null);
     assert.equal(engine._matchEndedPendingReset, false);
 
-    // Wave 27 Solo Victory marks _matchEndedPendingReset -> next startNewGame resets to 100 xu
+    // Wave 27 Solo Victory marks _matchEndedPendingReset -> next startNewGame resets to 100 xu & clears gear
     engine.wave = 27;
     engine.playerCoins = 9999;
+    engine.heroGear[hero.id].weapon = { uid: 94, itemId: weapon.id };
     engine.handleWaveCompleted();
     assert.equal(engine._matchEndedPendingReset, true);
     engine.startNewGame(hero, 'classic');
-    assert.equal(engine.playerCoins, 100);
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(engine.heroGear[hero.id].weapon, null);
+
+    // Co-op startCoopMatch also resets prior match coins and gear cleanly
+    engine.playerCoins = 7777;
+    engine.heroGear[hero.id].weapon = { uid: 95, itemId: weapon.id };
+    engine.startCoopMatch(
+      hero,
+      { roomId: '123456', hostId: 'p1', seed: 42, mapId: 'classic', members: [{ id: 'p1', name: 'P1', heroId: hero.id, isHost: true }] },
+      {},
+    );
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(engine.heroGear[hero.id].weapon, null);
+    assert.equal(engine.inventory.length, 0);
+    engine.stopCoopMode();
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
@@ -8439,7 +8475,7 @@ test('Runtime & VFX end-to-end: Bách, Thái, và Khải thực thi đầy đủ
   }
 });
 
-test('Full visual upgrade smoke test: all 27 circular heroes, 14 monster kinds, 5 void variants, mini-bosses, Wave 3-27 bosses, and map bosses render cleanly with zero shadowBlur', async () => {
+test('Full visual upgrade smoke test: all 28 circular heroes, 14 monster kinds, 5 void variants, mini-bosses, Wave 3-27 bosses, and map bosses render cleanly with zero shadowBlur', async () => {
   const { Mi } = await import('./gameData.js');
   const { GameEngine } = await import('./GameEngine.js');
   const {
@@ -8482,7 +8518,7 @@ test('Full visual upgrade smoke test: all 27 circular heroes, 14 monster kinds, 
     createLinearGradient: () => ({ addColorStop() {} }),
   };
 
-  assert.equal(Mi.length, 27, 'Expected 27 heroes');
+  assert.equal(Mi.length, 28, 'Expected 28 heroes');
   for (const hero of Mi) {
     for (const isUlt of [false, true]) {
       for (const isMono of [false, true]) {
@@ -9294,8 +9330,8 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
     assert.equal(engine.ultimateSequences.length, 1, 'applyRemoteVfx should handle ult_seq');
     assert.ok(engine.impactBursts.some((b: any) => b.tier === 'finisher'), 'applyRemoteVfx should handle impact_tier');
 
-    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 27 heroes and render in color + monochrome
-    assert.equal(Mi.length, 27, 'Expected 27 heroes in roster');
+    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 28 heroes and render in color + monochrome
+    assert.equal(Mi.length, 28, 'Expected 28 heroes in roster');
     for (const hero of Mi) {
       const heroEngine: any = new GameEngine({
         width: 1280,
@@ -9343,14 +9379,14 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
     (globalThis as any).cancelAnimationFrame = prevCaf;
   }
 
-  assert.equal(shadowBlurWrites, 0, 'GameEngine VFX overhaul must have zero shadowBlur writes across all 27 heroes');
+  assert.equal(shadowBlurWrites, 0, 'GameEngine VFX overhaul must have zero shadowBlur writes across all 28 heroes');
 });
 
-test('PROJECT VFX REBIRTH: All 27 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
+test('PROJECT VFX REBIRTH: All 28 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
   const { Mi } = await import('./gameData.js');
   const wr: any = await import('./weaponRenderer.js');
 
-  assert.equal(Mi.length, 27);
+  assert.equal(Mi.length, 28);
   let shadowBlurWrites = 0;
   let drawCountsByHero: Record<string, number> = {};
   let activeOps = 0;
@@ -10726,5 +10762,842 @@ test('UYÊN, HẬU, LÂM: pure combat mechanics, world renderers, status VFX, an
   }
 });
 
+test('Bach, Thai, and Khair basic attack cadence mechanics calculate stacks, shockwaves, and overcharged shots cleanly', async () => {
+  const {
+    computeBachPhantomCadence,
+    computeThaiGladiatorFervor,
+    evaluateKhairPrecisionCadence,
+    THAI_FERVOR_MAX_STACKS,
+    THAI_FERVOR_DURATION,
+  } = await import('./combatLogic');
 
+  // Bach 3-step cadence and dash-empowered follow-up
+  const b0 = computeBachPhantomCadence({ stacks: 0, step: 0, dashEmpowered: false, atk: 60, ap: 20 });
+  assert.equal(b0.nextStacks, 1);
+  assert.equal(b0.nextStep, 1);
+  assert.equal(b0.fireGaleBlade, false);
+
+  const b2 = computeBachPhantomCadence({ stacks: 2, step: 2, dashEmpowered: false, atk: 60, ap: 20 });
+  assert.equal(b2.fireGaleBlade, true);
+  assert.equal(b2.nextStacks, 0);
+  assert.equal(b2.nextStep, 0);
+  assert.equal(b2.bonusWindMarks, 1);
+  assert.ok(b2.galeDamage > 40);
+
+  const bDash = computeBachPhantomCadence({ stacks: 1, step: 0, dashEmpowered: true, atk: 60, ap: 20 });
+  assert.equal(bDash.fireGaleBlade, true);
+  assert.equal(bDash.consumeDashEmpower, true);
+  assert.equal(bDash.bonusWindMarks, 2);
+  assert.ok(bDash.galeDamage > b2.galeDamage);
+
+  // Thai Gladiator Fervor ramp & 3rd-hit full-stack shockwave
+  const t1 = computeThaiGladiatorFervor({ stacks: 0, hitCount: 1, insideArena: false, isThirdStep: false, maxHp: 1400, atk: 60 });
+  assert.equal(t1.nextStacks, 1);
+  assert.equal(t1.duration, THAI_FERVOR_DURATION);
+  assert.equal(t1.triggerShockwave, false);
+
+  const tArena = computeThaiGladiatorFervor({ stacks: 3, hitCount: 2, insideArena: true, isThirdStep: true, maxHp: 1400, atk: 60 });
+  assert.equal(tArena.nextStacks, THAI_FERVOR_MAX_STACKS);
+  assert.equal(tArena.triggerShockwave, true);
+  assert.ok(tArena.waveDamage > 90);
+  assert.ok(tArena.shieldAmt > 0 && tArena.bonusHealAmt > 0);
+  assert.ok(tArena.atkMult > 1.15 && tArena.asBonus >= 0.24);
+
+  const tMiss = computeThaiGladiatorFervor({ stacks: 4, hitCount: 0, insideArena: false, isThirdStep: true, maxHp: 1400, atk: 60 });
+  assert.equal(tMiss.nextStacks, 4);
+  assert.equal(tMiss.triggerShockwave, false);
+
+  // Khair 3rd-shot Precision Overcharge & C2 refund
+  const k1 = evaluateKhairPrecisionCadence({ shotCount: 0, inBeacon: false });
+  assert.equal(k1.isOvercharged, false);
+  assert.equal(k1.nextShotCount, 1);
+  assert.equal(k1.pierceCount, 2);
+
+  const k3 = evaluateKhairPrecisionCadence({ shotCount: 2, inBeacon: true });
+  assert.equal(k3.isOvercharged, true);
+  assert.equal(k3.nextShotCount, 0);
+  assert.equal(k3.pierceCount, 3);
+  assert.ok(k3.dmgMult > 1.3);
+  assert.ok(k3.speed > 1400);
+  assert.ok(k3.c2CooldownRefund > 0.8);
+});
+
+test('Redesigned unique mechanics pure helpers (Bách clones, Thái wall slam & bounce, Khải prism & orbital, Uyên soul link & convert, Hậu chain collision & flank, Lâm Bagua modes & lasers)', async () => {
+  const {
+    BACH_MAX_CLONES,
+    BACH_CLONE_DURATION,
+    BACH_C2_RECAST_WINDOW,
+    computeBachCloneMirrorDamage,
+    THAI_WALL_SLAM_STUN_SEC,
+    THAI_C1_SHOVE_DIST,
+    THAI_C1_ARENA_SHOVE_DIST,
+    computeThaiWallSlamOutcome,
+    checkThaiArenaBoundaryBounce,
+    KHAIR_PRISM_REFRACT_RANGE,
+    KHAIR_ORBITAL_STRIKE_COUNT,
+    KHAIR_ORBITAL_STRIKE_INTERVAL,
+    computeKhairPrismRefraction,
+    computeKhairOrbitalStrikeDamage,
+    UYEN_SOUL_LINK_DURATION,
+    UYEN_SOUL_LINK_SHARE_RATIO,
+    UYEN_SOUL_LINK_MAX_TARGETS,
+    computeUyenSoulLinkSplash,
+    computeUyenReflectedNoteDamage,
+    HAU_CHAIN_COLLISION_STUN_SEC,
+    computeHauChainCollisionDamage,
+    computeHauRiposteTeleportPos,
+    evaluateLamBaguaMode,
+    computeLamConstellationBeamDamage,
+  } = await import('./combatLogic');
+
+  // 1. Bách
+  assert.equal(BACH_MAX_CLONES, 2);
+  assert.equal(BACH_CLONE_DURATION, 5.5);
+  assert.equal(BACH_C2_RECAST_WINDOW, 2.5);
+  const bMirror = computeBachCloneMirrorDamage({ atk: 80, ap: 20, isC2Volley: false });
+  const bVolley = computeBachCloneMirrorDamage({ atk: 80, ap: 20, isC2Volley: true });
+  assert.ok(bVolley.mirrorDmg > bMirror.mirrorDmg);
+  assert.ok(bMirror.cloneImplosionDmg > bVolley.mirrorDmg);
+
+  // 2. Thái
+  assert.equal(THAI_WALL_SLAM_STUN_SEC, 1.35);
+  assert.ok(THAI_C1_ARENA_SHOVE_DIST > THAI_C1_SHOVE_DIST);
+  const wsOut = computeThaiWallSlamOutcome({ atk: 70, ap: 30, targetMaxHp: 1000, insideArena: false });
+  const wsIn = computeThaiWallSlamOutcome({ atk: 70, ap: 30, targetMaxHp: 1000, insideArena: true });
+  assert.ok(wsIn.bonusDmg > wsOut.bonusDmg);
+  assert.ok(wsIn.stunDur > wsOut.stunDur);
+  assert.ok(wsIn.shieldAmt > wsOut.shieldAmt);
+
+  const bInside = checkThaiArenaBoundaryBounce({ enemyX: 1050, enemyY: 1000, enemyRadius: 20, arenaX: 1000, arenaY: 1000, arenaRadius: 430 });
+  assert.equal(bInside.bounced, false);
+  const bRim = checkThaiArenaBoundaryBounce({ enemyX: 1420, enemyY: 1000, enemyRadius: 20, arenaX: 1000, arenaY: 1000, arenaRadius: 430 });
+  assert.equal(bRim.bounced, true);
+  assert.ok(bRim.nextX < 1410);
+  assert.ok(Math.abs(Math.abs(bRim.inwardAngle) - Math.PI) < 0.05);
+
+  // 3. Khải
+  assert.equal(KHAIR_PRISM_REFRACT_RANGE, 650);
+  assert.equal(KHAIR_ORBITAL_STRIKE_COUNT, 3);
+  assert.equal(KHAIR_ORBITAL_STRIKE_INTERVAL, 0.45);
+  const refMain = computeKhairPrismRefraction({ baseProjDmg: 100, isC2Rail: true, targetAngles: [0.2, -0.4, 1.1] });
+  assert.equal(refMain.amplifiedMainDmg, 125);
+  assert.equal(refMain.splitAngles.length, 2);
+  assert.equal(refMain.splitDmg, 56);
+  const o0 = computeKhairOrbitalStrikeDamage({ atk: 80, ap: 20, strikeIndex: 0 });
+  const o2 = computeKhairOrbitalStrikeDamage({ atk: 80, ap: 20, strikeIndex: 2 });
+  assert.equal(o0.isFinal, false);
+  assert.equal(o2.isFinal, true);
+  assert.ok(o2.dmg > o0.dmg && o2.radius > o0.radius);
+
+  // 4. Uyên
+  assert.equal(UYEN_SOUL_LINK_DURATION, 4.5);
+  assert.equal(UYEN_SOUL_LINK_SHARE_RATIO, 0.38);
+  assert.equal(UYEN_SOUL_LINK_MAX_TARGETS, 5);
+  assert.equal(computeUyenSoulLinkSplash({ sourceDamage: 100, linkedCount: 1 }), 0);
+  assert.equal(computeUyenSoulLinkSplash({ sourceDamage: 100, linkedCount: 3 }), 38);
+  assert.ok(computeUyenReflectedNoteDamage({ ap: 80, atk: 50, incomingProjDmg: 60 }) > computeUyenReflectedNoteDamage({ ap: 80, atk: 50, incomingProjDmg: 10 }));
+
+  // 5. Hậu
+  assert.equal(HAU_CHAIN_COLLISION_STUN_SEC, 0.85);
+  assert.equal(computeHauChainCollisionDamage({ atk: 80, collidedCount: 1 }).triggered, false);
+  const col2 = computeHauChainCollisionDamage({ atk: 80, collidedCount: 2 });
+  const col3 = computeHauChainCollisionDamage({ atk: 80, collidedCount: 3 });
+  assert.equal(col2.triggered, true);
+  assert.equal(col2.stunDur, 0.85);
+  assert.ok(col3.bonusDmg > col2.bonusDmg);
+  const flankPos = computeHauRiposteTeleportPos({ attackerX: 500, attackerY: 500, vitalAngle: 0, flankDist: 56 });
+  assert.equal(flankPos.x, 556);
+  assert.equal(flankPos.y, 500);
+  assert.ok(Math.abs(Math.abs(flankPos.facingAngle) - Math.PI) < 0.05);
+
+  // 6. Lâm
+  const mHoa = evaluateLamBaguaMode('hoa');
+  const mLoi = evaluateLamBaguaMode('loi');
+  const mHuyen = evaluateLamBaguaMode('huyen');
+  assert.equal(mHoa.mode, 'furnace_vortex');
+  assert.ok(mHoa.pullStrength > 0);
+  assert.equal(mLoi.mode, 'lightning_conduit');
+  assert.ok(mLoi.asBonus >= 0.25 && mLoi.msBonus >= 0.18 && mLoi.chainCount === 3);
+  assert.equal(mHuyen.mode, 'stasis_mirror');
+  assert.ok(mHuyen.slowFactor >= 0.55 && mHuyen.weakenRatio >= 0.25 && mHuyen.refractHealRatio >= 0.025);
+  assert.ok(computeLamConstellationBeamDamage({ ap: 90, atk: 45, anchorCount: 3 }) > computeLamConstellationBeamDamage({ ap: 90, atk: 45, anchorCount: 1 }));
+});
+
+test('GameEngine integration: redesigned active mechanics for Bách, Thái, Khải, Uyên, Hậu, and Lâm execute end-to-end', async () => {
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  const noop = () => {};
+  const grad = { addColorStop() {} };
+  const ctxStub: any = {
+    save: noop, restore: noop, translate: noop, rotate: noop, scale: noop,
+    beginPath: noop, closePath: noop, arc: noop, ellipse: noop, rect: noop,
+    moveTo: noop, lineTo: noop, quadraticCurveTo: noop, bezierCurveTo: noop,
+    fill: noop, stroke: noop, fillRect: noop, strokeRect: noop, fillText: noop,
+    strokeText: noop, setLineDash: noop, clip: noop, roundRect: noop, setTransform: noop, clearRect: noop,
+    createLinearGradient: () => grad, createRadialGradient: () => grad, measureText: () => ({ width: 24 }),
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1, font: '12px sans-serif',
+    textAlign: 'center', textBaseline: 'middle', lineCap: 'round', lineJoin: 'round',
+  };
+
+  try {
+    (globalThis as any).window = {
+      innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+      location: { protocol: 'https:', host: 'arena.example.com', origin: 'https://arena.example.com' },
+    };
+    (globalThis as any).localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+    (globalThis as any).requestAnimationFrame = () => 1;
+    (globalThis as any).cancelAnimationFrame = () => {};
+
+    const { GameEngine } = await import('./GameEngine.js');
+    const { Mi } = await import('./gameData.js');
+    const newEngine = () => new GameEngine({ width: 1280, height: 720, getBoundingClientRect: () => ({ width: 1280, height: 720 }), getContext: () => ctxStub });
+
+    // 1. BÁCH: C1 spawns Wind Clone, basic attack mirrors gale blade, C2 opens Swap Recast & implodes clones, C3 spawns 2 clones on final slash
+    const bach: any = newEngine();
+    bach.startNewGame(Mi.find((h: any) => h.id === 'bach'));
+    bach.enemies = [{ id: 11, kind: 'grunt', x: bach.player.x + 220, y: bach.player.y, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90 }];
+    bach.player.cooldowns = [0, 0, 0];
+    bach.castSkill(0, 0, bach.player.x + 200, bach.player.y); // Step 1 -> spawns Wind Clone
+    assert.equal(bach.bachClones.length, 1, 'Bách C1 Step 1 spawns 1 Wind Clone');
+    bach.player.attackTimer = 0;
+    bach.triggerBasicAttack();
+    assert.ok(bach.projectiles.some((p: any) => p.kind === 'bach_gale_blade'), 'Wind Clone mirrors basic attack with gale blade');
+    bach.castSkill(1, 0, bach.player.x + 200, bach.player.y); // C2 with live clone -> opens recast
+    assert.ok(bach.player.bach_c2_recastTimer > 0, 'Bách C2 opens Swap Recast when clones exist');
+    assert.equal(bach.canActivateSkill(1), true);
+    bach.player.hp = Math.round(bach.player.maxHp * 0.5);
+    const hpBeforeSwap = bach.player.hp;
+    bach.castSkill(1, 0, bach.player.x, bach.player.y); // Recast Swap & Implode
+    assert.equal(bach.bachClones.filter((c: any) => !c.visualOnly).length, 0, 'Bách C2 recast implodes clones');
+    assert.ok(bach.player.hp > hpBeforeSwap, 'Bách C2 swap implode heals player');
+    bach.castSkill(0, 0, bach.player.x + 200, bach.player.y); // Step 1 clone
+    bach.castSkill(0, 0, bach.player.x + 220, bach.player.y); // Step 2 Cross-Clone Rift
+    assert.ok(bach.bachDashRifts.length >= 2, 'Bách C1 Step 2 carves Cross-Clone Rift');
+    bach.castSkill(2, 0, bach.player.x + 200, bach.player.y);
+    for (let k = 0; k < 20; k++) bach.updateBachThaiKhairSystems(0.08);
+    assert.ok(bach.bachClones.length >= 2, 'Bách C3 finisher spawns 2 flanking Wind Clones');
+
+    // 2. THÁI: C1 shove & wall slam, C2 leap over range > 45px, C3 Colosseum barrier rebounds fleeing mobs
+    const thai: any = newEngine();
+    thai.startNewGame(Mi.find((h: any) => h.id === 'thai'));
+    thai.player.x = thai.mapWidth - 95;
+    thai.player.y = 600;
+    thai.enemies = [{ id: 21, kind: 'grunt', x: thai.player.x + 30, y: 600, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90 }];
+    thai.player.cooldowns = [0, 0, 0];
+    thai.castSkill(0, 0, thai.mapWidth, 600);
+    assert.equal(thai.player.dashKind, 'thai_c1', 'Thái C1 starts shove dash');
+    for (let k = 0; k < 12 && !thai.player.thai_wallSlammed; k++) thai.update(0.03);
+    assert.equal(thai.player.thai_wallSlammed, true, 'Thái C1 triggers Wall Slam at map edge');
+    assert.ok(thai.enemies[0].stunTimer >= 1.2, 'Thái Wall Slam stuns shoved enemy');
+
+    thai.player.x = 700;
+    thai.player.y = 700;
+    thai.player.dashActive = false;
+    thai.player.cooldowns = [0, 0, 0];
+    thai.castSkill(1, 0, 940, 700); // > 45px -> leap
+    assert.equal(thai.player.dashKind, 'thai_c2_leap', 'Thái C2 target > 45px initiates leap');
+    assert.equal(thai.player.dashIgnoreObstacles, true, 'Thái C2 leap ignores obstacles mid-air');
+    for (let k = 0; k < 12; k++) thai.update(0.03);
+    assert.equal(thai.player.dashIgnoreObstacles, false, 'Thái C2 leap restores obstacle collision on landing');
+    assert.ok(thai.player.x > 850, 'Thái C2 leaped to target zone');
+
+    thai.castSkill(2, 0, thai.player.x, thai.player.y); // C3 Colosseum Arena
+    const arena = thai.thaiArenas[0];
+    assert.ok(arena, 'Thái C3 creates arena');
+    const runner: any = { id: 22, kind: 'grunt', x: arena.x + arena.radius - 6, y: arena.y, vx: 0, vy: 0, radius: 20, hp: 4000, maxHp: 4000, speed: 90 };
+    thai.enemies = [runner];
+    thai.updateBachThaiKhairSystems(0.05);
+    assert.ok(runner.x < arena.x + arena.radius - 20, 'Colosseum barrier bounces fleeing mob inward');
+    assert.ok(runner.stunTimer >= 0.7, 'Colosseum barrier bounce stuns mob');
+
+    // 3. KHẢI: C1 Optical Prism refracts bullets & C3 shell triggers 3-stage Orbital Strike
+    const khair: any = newEngine();
+    khair.startNewGame(Mi.find((h: any) => h.id === 'khair'));
+    const kpx = khair.player.x, kpy = khair.player.y;
+    khair.enemies = [
+      { id: 31, kind: 'grunt', x: kpx + 420, y: kpy - 90, vx: 0, vy: 0, radius: 22, hp: 6000, maxHp: 6000, speed: 90 },
+      { id: 32, kind: 'grunt', x: kpx + 420, y: kpy + 90, vx: 0, vy: 0, radius: 22, hp: 6000, maxHp: 6000, speed: 90 },
+    ];
+    khair.player.cooldowns = [0, 0, 0];
+    khair.castSkill(0, 0, kpx + 180, kpy);
+    assert.equal(khair.khairBeacons.length, 1);
+    khair.projectiles.push({
+      id: 9901, fromPlayer: true, kind: 'khair_bullet', style: 'khair_bullet',
+      x: kpx + 170, y: kpy, vx: 1200, vy: 0, radius: 10, damage: 100, color: '#4ADE80',
+      angle: 0, distanceTraveled: 0, maxDistance: 800, pierceLeft: 2, hitIds: new Set(),
+    });
+    khair.updateProjectiles(0.016);
+    assert.ok(khair.projectiles.some((p: any) => p.fromPrismRefract), 'Khải bullet refracts through Optical Prism into homing prism bolts');
+
+    khair.castSkill(2, 0, kpx + 420, kpy);
+    const c3Shell = khair.projectiles.find((p: any) => p.kind === 'khair_c3_shell');
+    assert.ok(c3Shell, 'Khải C3 launches plasma shell');
+    c3Shell.distanceTraveled = c3Shell.maxDistance + 10;
+    khair.updateProjectiles(0.016);
+    assert.equal(khair.khairOrbitalStrikes.length, 1, 'Khải C3 shell impact queues 3-stage Orbital Strike');
+    for (let k = 0; k < 25; k++) khair.updateBachThaiKhairSystems(0.06);
+    assert.ok(khair.khairRailBeams.some((b: any) => b.isOrbital), 'Khải Orbital Strike fires sky-laser beams');
+
+    // 4. UYÊN: C1 links enemies & damageEnemy splashes 38% across links; C2 converts projectile with new scaling
+    const uyen: any = newEngine();
+    uyen.startNewGame(Mi.find((h: any) => h.id === 'uyen'));
+    const upx = uyen.player.x, upy = uyen.player.y;
+    const uMob1: any = { id: 41, kind: 'grunt', x: upx + 120, y: upy, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90 };
+    const uMob2: any = { id: 42, kind: 'grunt', x: upx + 200, y: upy, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90 };
+    uyen.enemies = [uMob1, uMob2];
+    uyen.player.cooldowns = [0, 0, 0];
+    uyen.castSkill(0, 0, upx + 220, upy);
+    for (let k = 0; k < 15; k++) uyen.updateProjectiles(0.025);
+    assert.ok(uyen.uyenSoulLinks.length >= 2, 'Uyên C1 Boomerang links multiple struck enemies');
+    const mob2HpBefore = uMob2.hp;
+    uyen.damageEnemy(uMob1, 400, 0, 0, true);
+    assert.ok(uMob2.hp < mob2HpBefore, 'Damage dealt to one Soul-Linked enemy splashes to linked ally');
+    uyen.castSkill(1, 0, upx, upy);
+    uyen.projectiles.push({ id: 9902, fromPlayer: false, kind: 'enemy_orb', x: upx + 40, y: upy, vx: -100, vy: 0, radius: 10, damage: 70, color: '#EF4444', angle: Math.PI, distanceTraveled: 0, maxDistance: 500 });
+    uyen.updateProjectiles(0.016);
+    assert.ok(uyen.projectiles.some((p: any) => p.fromPlayer && p.kind === 'uyen_note' && p.isResonantChord), 'Uyên C2 Dome converts intercepted enemy orb into Golden Counter-Note');
+
+    // 5. HẬU: C1 multi-mob collision slam, C2 shadow-step behind attacker + resets C1, C3 cross-sever recast
+    const hau: any = newEngine();
+    hau.startNewGame(Mi.find((h: any) => h.id === 'hau'));
+    const hpx = hau.player.x, hpy = hau.player.y;
+    const hMob1: any = { id: 51, kind: 'grunt', x: hpx + 130, y: hpy, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90, hau_vitalAngle: Math.PI };
+    const hMob2: any = { id: 52, kind: 'grunt', x: hpx + 190, y: hpy, vx: 0, vy: 0, radius: 22, hp: 5000, maxHp: 5000, speed: 90, hau_vitalAngle: Math.PI };
+    hau.enemies = [hMob1, hMob2];
+    hau.player.cooldowns = [0, 0, 0];
+    hau.castSkill(0, 0, hpx + 200, hpy);
+    for (let k = 0; k < 10; k++) hau.updateProjectiles(0.025);
+    assert.ok(hMob1.stunTimer >= 0.8 && hMob2.stunTimer >= 0.8, 'Hậu C1 hitting 2+ mobs triggers Chain Collision Slam & 0.85s stun');
+    hau.player.cooldowns[0] = 5;
+    hau.castSkill(1, 0, hpx, hpy);
+    hau.damagePlayer(200, hMob1);
+    assert.equal(hau.player.cooldowns[0], 0, 'Hậu C2 Riposte resets C1 cooldown');
+    assert.ok(Math.hypot(hau.player.x - hMob1.x, hau.player.y - hMob1.y) < 95, 'Hậu C2 Riposte shadow-steps directly to attacker Vital flank');
+    hau.castSkill(2, 0, hpx + 160, hpy);
+    assert.equal(hau.hau_execZones.length, 1);
+    assert.equal(hau.hau_execZones[0].recastReady, true);
+    hau.hau_execZones[0].recastLock = 0;
+    assert.equal(hau.canActivateSkill(2), true);
+    hau.castSkill(2, 0, hpx + 160, hpy); // C3 Cross-Sever recast
+    assert.equal(hau.hau_execZones.length, 0, 'Hậu C3 Cross-Sever recast consumes cage and triggers cooldown');
+    assert.ok(hau.player.cooldowns[2] > 0);
+
+    // 6. LÂM: C1 curved pincers converge, C2 'loi' grants AS/MS buff & 'huyen' weakens enemies, C3 fires Constellation Ink Lasers
+    const lam: any = newEngine();
+    lam.startNewGame(Mi.find((h: any) => h.id === 'lam'));
+    const lpx = lam.player.x, lpy = lam.player.y;
+    const lMob: any = { id: 61, kind: 'grunt', x: lpx + 200, y: lpy, vx: 0, vy: 0, radius: 22, hp: 6000, maxHp: 6000, speed: 90 };
+    lam.enemies = [lMob];
+    lam.player.cooldowns = [0, 0, 0];
+    lam.castSkill(0, 0, lpx + 220, lpy);
+    const pLeft = lam.projectiles.find((p: any) => p.kind === 'lam_pincer_left');
+    const pRight = lam.projectiles.find((p: any) => p.kind === 'lam_pincer_right');
+    assert.ok(pLeft && pRight && typeof pLeft.lamStartX === 'number' && pLeft.lamCurveSide === -1 && pRight.lamCurveSide === 1);
+    lam.updateProjectiles(0.08);
+    assert.ok(Math.abs(pLeft.y - pRight.y) > 40, 'Lâm C1 curved pincers arc outward symmetrically');
+    lam.player.lam_queuedSeal = 'loi';
+    lam.castSkill(1, 0, lpx, lpy);
+    lam.updateUyenHauLamSystems(0.05);
+    assert.equal(lam.player.lam_inLoiBagua, true, 'Lâm standing inside Lôi Bagua activates AS/MS buff');
+    lam.spawnLamAnchor(lpx + 180, lpy - 80, 'hoa');
+    lam.spawnLamAnchor(lpx + 240, lpy + 90, 'loi');
+    lam.castSkill(2, 0, lpx + 120, lpy);
+    lam.lam_scrollDomains[0].pulseTick = 0.01;
+    lam.updateUyenHauLamSystems(0.05);
+    assert.ok(lam.khairRailBeams.some((b: any) => b.isLamLaser), 'Lâm C3 fires Constellation Ink Lasers between Anchors and Scroll');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('Canvas renderers for redesigned effects (drawBachClones, drawKhairOrbitalStrikes, drawThaiArenaDomains, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects) enforce zero shadowBlur, zero setLineDash, zero lighter blend, and finite radii >= 0.25', async () => {
+  const {
+    drawBachClones,
+    drawKhairOrbitalStrikes,
+    drawThaiArenaDomains,
+    drawUyenWorldEffects,
+    drawHauWorldEffects,
+    drawLamWorldEffects,
+  } = await import('./weaponRenderer.js');
+
+  const violations: string[] = [];
+  const grad = { addColorStop() {} };
+  const makeStrictCtx = (tag: string) => {
+    let _shadowBlur = 0;
+    let _comp = 'source-over';
+    const checkFinite = (fn: string, vals: number[]) => {
+      for (const v of vals) {
+        if (!Number.isFinite(v)) violations.push(`${tag} ${fn} non-finite arg ${v}`);
+      }
+    };
+    const ctx: any = {
+      get shadowBlur() { return _shadowBlur; },
+      set shadowBlur(v: number) { _shadowBlur = v; if (v !== 0) violations.push(`${tag} shadowBlur=${v}`); },
+      get globalCompositeOperation() { return _comp; },
+      set globalCompositeOperation(v: string) { _comp = v; if (v === 'lighter') violations.push(`${tag} globalCompositeOperation=lighter`); },
+      setLineDash(arr: number[]) { if (Array.isArray(arr) && arr.length > 0) violations.push(`${tag} setLineDash(${JSON.stringify(arr)})`); },
+      save() {}, restore() {}, translate(x: number, y: number) { checkFinite('translate', [x, y]); },
+      rotate(a: number) { checkFinite('rotate', [a]); }, scale(x: number, y: number) { checkFinite('scale', [x, y]); },
+      beginPath() {}, closePath() {},
+      arc(x: number, y: number, r: number, s: number, e: number) {
+        checkFinite('arc', [x, y, r, s, e]);
+        if (r < 0.25) violations.push(`${tag} arc radius=${r} < 0.25`);
+      },
+      ellipse(x: number, y: number, rx: number, ry: number, rot: number, s: number, e: number) {
+        checkFinite('ellipse', [x, y, rx, ry, rot, s, e]);
+        if (rx < 0.25 || ry < 0.25) violations.push(`${tag} ellipse radius < 0.25`);
+      },
+      rect(x: number, y: number, w: number, h: number) { checkFinite('rect', [x, y, w, h]); },
+      moveTo(x: number, y: number) { checkFinite('moveTo', [x, y]); },
+      lineTo(x: number, y: number) { checkFinite('lineTo', [x, y]); },
+      quadraticCurveTo(a: number, b: number, c: number, d: number) { checkFinite('qCurve', [a, b, c, d]); },
+      bezierCurveTo(a: number, b: number, c: number, d: number, e: number, f: number) { checkFinite('bCurve', [a, b, c, d, e, f]); },
+      fill() {}, stroke() {}, fillRect() {}, strokeRect() {}, fillText() {}, strokeText() {},
+      clip() {}, roundRect() {},
+      createLinearGradient: () => grad, createRadialGradient: () => grad,
+      fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1,
+      font: '12px sans-serif', textAlign: 'center', textBaseline: 'middle', lineCap: 'round', lineJoin: 'round',
+    };
+    return ctx;
+  };
+
+  const enemies = [
+    { id: 1, kind: 'grunt', x: 260, y: 200, radius: 20, hp: 500, maxHp: 500, hau_vitalAngle: 0.4, lam_seal: 'hoa' },
+    { id: 2, kind: 'brute', x: 380, y: 260, radius: 24, hp: 900, maxHp: 900, hau_vitalAngle: Math.PI, lam_seal: 'loi' },
+  ];
+
+  for (const isMono of [false, true]) {
+    const c1 = makeStrictCtx(`bachClones(${isMono})`);
+    drawBachClones(c1, [{ id: 1, x: 200, y: 200, facing: 0.5, life: 3.5, maxLife: 5.5 }], 2.4, isMono);
+
+    const c2 = makeStrictCtx(`khairOrbital(${isMono})`);
+    drawKhairOrbitalStrikes(c2, [{ id: 1, targetId: 1, x: 260, y: 200, timer: 0.25, strikeIdx: 1, strikesLeft: 2 }], enemies, 2.4, isMono);
+
+    const c3 = makeStrictCtx(`thaiArena(${isMono})`);
+    drawThaiArenaDomains(c3, [{ id: 1, x: 300, y: 300, radius: 430, timer: 1.8, duration: 7.5 }], 2.4, isMono);
+
+    const c4 = makeStrictCtx(`uyenWorld(${isMono})`);
+    drawUyenWorldEffects(c4, {
+      player: { x: 200, y: 200, uyen_domeTimer: 2, uyen_domeRadius: 215, uyen_c3Timer: 3, uyen_c3Radius: 340 },
+      uyenSoulLinks: [{ enemyId: 1, life: 3.5, maxLife: 4.5 }, { enemyId: 2, life: 3.5, maxLife: 4.5 }],
+      enemies,
+    }, 2.4, isMono);
+
+    const c5 = makeStrictCtx(`hauWorld(${isMono})`);
+    drawHauWorldEffects(c5, {
+      player: { x: 200, y: 200, hau_parryTimer: 0.6 },
+      hau_execZones: [{ id: 1, x: 300, y: 220, radius: 260, life: 3.2, maxLife: 5.0, recastReady: true, shatterCount: 2 }],
+      enemies,
+    }, 2.4, isMono);
+
+    const c6 = makeStrictCtx(`lamWorld(${isMono})`);
+    drawLamWorldEffects(c6, {
+      lam_anchors: [
+        { id: 1, x: 180, y: 180, seal: 'hoa', life: 5, maxLife: 8 },
+        { id: 2, x: 320, y: 190, seal: 'loi', life: 5, maxLife: 8 },
+        { id: 3, x: 250, y: 310, seal: 'huyen', life: 5, maxLife: 8 },
+      ],
+      lam_baguaRings: [{ id: 4, x: 250, y: 220, radius: 190, seal: 'huyen', life: 3, maxLife: 5 }],
+      lam_scrollDomains: [{ id: 5, x: 250, y: 220, radius: 320, life: 4, maxLife: 6 }],
+    }, 2.4, isMono);
+  }
+
+  assert.deepEqual(violations, [], `Renderer violations found: ${violations.join('; ')}`);
+});
+
+test('Sa Ny (Nữ Pháp Sư Thôi Miên & Hộ Vệ Tình Thề): pure helpers, Canvas VFX safety, and GameEngine C1/C2/C3/Passive mechanics', async () => {
+  const {
+    SANY_C1_DURATION,
+    SANY_C1_RADIUS,
+    SANY_C2_RADIUS,
+    SANY_C2_DURATION,
+    SANY_C2_SLOW_FACTOR,
+    SANY_C3_DURATION,
+    SANY_PASSIVE_SHIELD_DUR,
+    SANY_PASSIVE_HEAL_RATIO,
+    SANY_PASSIVE_CD,
+    computeSanyC2HealPerSec,
+    evaluateSanyPassiveSave,
+    selectSanyHypnotizedTarget,
+    computeSanyHypnotizedHitDamage,
+    computeSanyDungSummonDamage,
+  } = await import('./combatLogic');
+  const wr: any = await import('./weaponRenderer.js');
+  const { Mi } = await import('./gameData.js');
+  const { GameEngine } = await import('./GameEngine.js');
+
+  // 1. Constants & Pure Helpers
+  assert.equal(SANY_C1_DURATION, 6.75);
+  assert.equal(SANY_C2_SLOW_FACTOR, 0.9);
+  assert.equal(SANY_C3_DURATION, 10.5);
+  assert.equal(SANY_PASSIVE_SHIELD_DUR, 3.5);
+  assert.equal(SANY_PASSIVE_HEAL_RATIO, 0.5);
+  assert.equal(SANY_PASSIVE_CD, 32);
+
+  const heal0 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 0 });
+  const heal1 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 1 });
+  const heal4 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 4 });
+  assert.equal(heal0, 0);
+  assert.ok(heal1 > 0 && heal4 > heal1 * 2, 'C2 heal/s must scale strongly with more affected targets');
+
+  const nonLethal = evaluateSanyPassiveSave({ currentHp: 500, incomingDamage: 200, maxHp: 1000, passiveCd: 0 });
+  assert.equal(nonLethal.triggered, false);
+
+  const lethalSave = evaluateSanyPassiveSave({ currentHp: 120, incomingDamage: 900, maxHp: 1000, passiveCd: 0 });
+  assert.equal(lethalSave.triggered, true);
+  assert.equal(lethalSave.shieldDur, 3.5);
+  assert.equal(lethalSave.healAmt, 500);
+  assert.ok(lethalSave.totalInstantHeal > 500 && lethalSave.hotPerSec > 0);
+  assert.equal(lethalSave.nextCd, 32);
+
+  const onCdSave = evaluateSanyPassiveSave({ currentHp: 120, incomingDamage: 900, maxHp: 1000, passiveCd: 15 });
+  assert.equal(onCdSave.triggered, false);
+
+  const mobList = [
+    { id: 1, kind: 'grunt', hp: 500 },
+    { id: 2, kind: 'brute', hp: 700 },
+    { id: 9, kind: 'boss', hp: 5000 },
+  ];
+  const withBoss = selectSanyHypnotizedTarget({ selfId: 1, candidates: mobList });
+  assert.equal(withBoss.mode, 'boss');
+  assert.equal(withBoss.target?.id, 9);
+
+  const withoutBoss = selectSanyHypnotizedTarget({ selfId: 1, candidates: mobList.slice(0, 2) });
+  assert.equal(withoutBoss.mode, 'random');
+  assert.equal(withoutBoss.target?.id, 2);
+  assert.ok(computeSanyHypnotizedHitDamage({ attackerDamage: 30, targetIsBoss: true, ap: 80 }) > computeSanyHypnotizedHitDamage({ attackerDamage: 30, targetIsBoss: false, ap: 80 }));
+  assert.ok(computeSanyDungSummonDamage({ atk: 42, ap: 80, isFinisherHit: true }) > computeSanyDungSummonDamage({ atk: 42, ap: 80, isFinisherHit: false }));
+
+  // 2. Canvas render safety for drawSanyWorldEffects & enemy hypnosis visuals
+  const violations: string[] = [];
+  let drawOps = 0;
+  const grad = { addColorStop() {} };
+  const strictCtx: any = {
+    canvas: { width: 1280, height: 720 },
+    set shadowBlur(v: number) { if (v > 0) violations.push(`shadowBlur=${v}`); },
+    get shadowBlur() { return 0; },
+    set globalCompositeOperation(v: string) { if (v === 'lighter') violations.push(`gco=${v}`); },
+    get globalCompositeOperation() { return 'source-over'; },
+    setLineDash(arr: number[]) { if (Array.isArray(arr) && arr.length > 0) violations.push('setLineDash'); },
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {},
+    arc(x: number, y: number, r: number) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r < 0.25) violations.push(`bad arc r=${r}`);
+      drawOps++;
+    },
+    ellipse(x: number, y: number, rx: number, ry: number) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(rx) || !Number.isFinite(ry) || rx < 0.25 || ry < 0.25) violations.push(`bad ellipse`);
+      drawOps++;
+    },
+    rect() { drawOps++; }, moveTo() { drawOps++; }, lineTo() { drawOps++; },
+    quadraticCurveTo() { drawOps++; }, bezierCurveTo() { drawOps++; },
+    fill() { drawOps++; }, stroke() { drawOps++; }, fillRect() { drawOps++; }, strokeRect() { drawOps++; },
+    fillText() {}, strokeText() {}, clip() {}, roundRect() {}, setTransform() {}, clearRect() {},
+    measureText: () => ({ width: 20 }),
+    createLinearGradient: () => grad, createRadialGradient: () => grad,
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1, font: '12px sans-serif',
+    textAlign: 'center', textBaseline: 'middle', lineCap: 'round', lineJoin: 'round',
+  };
+
+  for (const isMono of [false, true]) {
+    wr.drawSanyWorldEffects(strictCtx, {
+      player: { heroId: 'sany', x: 500, y: 400, sany_immuneTimer: 2.5 },
+      sanyHypnosisZones: [{ id: 1, x: 640, y: 400, radius: SANY_C1_RADIUS, life: 5.2, maxLife: SANY_C1_DURATION, bossLocked: true }],
+      sanyForceFields: [{ id: 2, x: 500, y: 400, radius: SANY_C2_RADIUS, life: 4.0, maxLife: SANY_C2_DURATION, affectedCount: 4 }],
+      sanyDungSummons: [{ id: 3, x: 560, y: 410, facing: 0.3, radius: 22, life: 8.5, maxLife: SANY_C3_DURATION, isPassiveGuard: false, swingTimer: 0.14 }],
+    }, 3.2, isMono);
+
+    wr.drawEnemyStatusVfx(strictCtx, {
+      x: 640, y: 400, radius: 36, kind: 'boss',
+      sany_hypnosisLockTimer: 4.5, sany_fieldSlowTimer: 1.0,
+    }, 3.2, isMono, true);
+    wr.drawEnemyStatusVfx(strictCtx, {
+      x: 680, y: 420, radius: 20, kind: 'grunt',
+      sany_hypnotizedTimer: 4.5, sany_fieldSlowTimer: 1.0,
+    }, 3.2, isMono, true);
+  }
+  assert.deepEqual(violations, []);
+  assert.ok(drawOps > 120, `Expected rich Sa Ny canvas draw ops, got ${drawOps}`);
+
+  // 3. GameEngine end-to-end verification
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  (globalThis as any).window = {
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const engine: any = new GameEngine({
+      width: 1280, height: 720,
+      getBoundingClientRect: () => ({ width: 1280, height: 720 }),
+      getContext: () => strictCtx,
+    });
+    const sanyHero = Mi.find((h: any) => h.id === 'sany');
+    assert.ok(sanyHero, 'Sa Ny must exist in hero roster Mi');
+    engine.startNewGame(sanyHero);
+    const px = engine.player.x;
+    const py = engine.player.y;
+
+    const boss: any = {
+      id: 701, kind: 'boss', bossWave: 6, name: 'TestBoss', radius: 42,
+      x: px + 240, y: py, vx: 0, vy: 0, hp: 10000, maxHp: 10000, speed: 95, damage: 40,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 0.1,
+    };
+    const mobA: any = {
+      id: 702, kind: 'grunt', name: 'MobA', radius: 18,
+      x: px + 210, y: py - 25, vx: 0, vy: 0, hp: 3000, maxHp: 3000, speed: 100, damage: 35,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 0.05,
+    };
+    const mobB: any = {
+      id: 703, kind: 'grunt', name: 'MobB', radius: 18,
+      x: px + 225, y: py + 30, vx: 0, vy: 0, hp: 3000, maxHp: 3000, speed: 100, damage: 35,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 0.05,
+    };
+    engine.enemies = [boss, mobA, mobB];
+
+    // Basic attack emits sany_charm_orb
+    engine.triggerBasicAttack(0);
+    assert.ok(engine.projectiles.some((p: any) => p.kind === 'sany_charm_orb'), 'Sa Ny basic attack fires charm orb');
+
+    // C1 creates 6.75s hypnosis zone, locks Boss completely, and forces monsters to focus-attack the Boss
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(0, 0, px + 230, py);
+    assert.equal(engine.sanyHypnosisZones.length, 1);
+    assert.equal(engine.sanyHypnosisZones[0].duration || engine.sanyHypnosisZones[0].maxLife, 6.75);
+    const bossHpBefore = boss.hp;
+    const bossStartX = boss.x;
+    for (let i = 0; i < 14; i++) engine.update(0.05);
+    assert.ok(boss.sany_hypnosisLockTimer > 0, 'Boss inside C1 hypnosis zone must be completely locked');
+    assert.ok(Math.hypot(boss.x - bossStartX, boss.y - py) < 2, 'Locked Boss must not move or act');
+    assert.ok(mobA.sany_hypnotizedTimer > 0 && mobB.sany_hypnotizedTimer > 0, 'Monsters in C1 zone are hypnotized');
+    assert.equal(mobA.sany_hypnoBossId, boss.id, 'Monsters prioritize Boss when Boss is in C1 zone');
+    assert.ok(boss.hp < bossHpBefore, 'Hypnotized monsters must focus-attack and damage the Boss');
+
+    // C2 creates 90% slow force field & heals scaling with enemy count
+    engine.enemies = [
+      { ...mobA, id: 710, x: px + 80, y: py, sany_hypnotizedTimer: 0 },
+      { ...mobB, id: 711, x: px - 80, y: py, sany_hypnotizedTimer: 0 },
+      { ...mobA, id: 712, x: px, y: py + 80, sany_hypnotizedTimer: 0 },
+    ];
+    engine.player.hp = 350;
+    const hpBeforeC2 = engine.player.hp;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(1, 0, px, py);
+    assert.equal(engine.sanyForceFields.length, 1);
+    for (let i = 0; i < 12; i++) engine.update(0.05);
+    assert.ok(engine.enemies.every((e: any) => e.slowFactor >= 0.9 - 1e-6), 'C2 force field must slow affected targets by 90%');
+    assert.ok(engine.player.hp > hpBeforeC2, 'C2 force field must heal Sa Ny over time');
+
+    // C3 summons Dũng Yêu Sa Ny in C3 ultimate form for 10.5s, chasing/attacking nearest enemy then vanishing
+    const targetDummy: any = {
+      id: 720, kind: 'brute', name: 'TargetDummy', radius: 22,
+      x: px + 140, y: py, vx: 0, vy: 0, hp: 8000, maxHp: 8000, speed: 60, damage: 10,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 1,
+    };
+    engine.enemies = [targetDummy];
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(2, 0, px + 100, py);
+    const activeDung = engine.sanyDungSummons.find((s: any) => !s.shieldMode);
+    assert.ok(activeDung, 'C3 must summon Dũng Yêu Sa Ny');
+    assert.equal(activeDung.maxLife, 10.5);
+    const dummyHpBefore = targetDummy.hp;
+    for (let i = 0; i < 18; i++) engine.update(0.05);
+    assert.ok(targetDummy.hp < dummyHpBefore, 'Summoned Dũng must attack nearest enemy');
+    // Fast-forward past 10.5s -> Dũng vanishes
+    for (let i = 0; i < 200; i++) engine.updateSanySystems(0.05);
+    assert.equal(engine.sanyDungSummons.filter((s: any) => !s.shieldMode).length, 0, 'Dũng must vanish after 10.5s');
+
+    // Passive: lethal damage triggers Dũng guard for 3.5s, 100% damage block, +50% Max HP + bonus heal
+    engine.player.sany_passiveCd = 0;
+    engine.player.sany_immuneTimer = 0;
+    engine.player.hp = 100;
+    engine.damagePlayer(99999);
+    assert.ok(engine.player.hp > 0 && engine.gameState === 'PLAYING', 'Passive must prevent lethal hit');
+    assert.ok(engine.player.sany_immuneTimer >= 3.45, 'Passive must grant 3.5s 100% damage block');
+    assert.ok(engine.player.hp >= engine.player.maxHp * 0.5, 'Passive must restore at least 50% Max HP');
+    assert.ok(engine.sanyDungSummons.some((s: any) => s.shieldMode), 'Passive must summon Dũng to guard Sa Ny');
+    assert.ok(engine.player.sany_passiveCd > 0, 'Passive enters cooldown');
+    const hpProtected = engine.player.hp;
+    engine.damagePlayer(5000);
+    assert.equal(engine.player.hp, hpProtected, 'Dũng blocks 100% incoming damage during 3.5s shield');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('Active equipment skills expose HUD dock buttons and execute combat effects across all 50 active kinds', async () => {
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  try {
+    const store = new Map<string, string>();
+    (globalThis as any).localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, String(v)); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+    (globalThis as any).window = {
+      innerWidth: 1280,
+      innerHeight: 720,
+      devicePixelRatio: 1,
+      location: { search: '' },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    (globalThis as any).requestAnimationFrame = () => 1;
+    (globalThis as any).cancelAnimationFrame = () => {};
+
+    const fakeCtx = new Proxy({}, {
+      get: (_t, prop) => {
+        if (prop === 'createLinearGradient' || prop === 'createRadialGradient') {
+          return () => ({ addColorStop() {} });
+        }
+        if (prop === 'measureText') return () => ({ width: 20 });
+        return () => {};
+      },
+    });
+    const fakeCanvas: any = {
+      width: 1280,
+      height: 720,
+      parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) },
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => fakeCtx,
+    };
+
+    const { GameEngine } = await import('./GameEngine.js');
+    const { Mi, zr } = await import('./gameData.js');
+    const eohyen: any = Mi.find((h: any) => h.id === 'eohyen') || Mi[0];
+    const engine: any = new GameEngine(fakeCanvas);
+    engine.startNewGame(eohyen, 'classic', { resetCoins: true });
+
+    const allActiveItems: any[] = (zr as any[]).filter((it: any) => Boolean(it.activeSkill));
+    assert.equal(allActiveItems.length, 50);
+
+    // Equip one active weapon + one active relic from the new item set
+    const flyingSwordItem: any = allActiveItems.find((it: any) => it.activeSkill.kind === 'flying_swords_volley');
+    const timeFreezeItem: any = allActiveItems.find((it: any) => it.activeSkill.kind === 'time_freeze_field');
+    assert.ok(flyingSwordItem && timeFreezeItem);
+
+    engine.heroGear[eohyen.id][flyingSwordItem.slot] = { uid: 9001, itemId: flyingSwordItem.id };
+    engine.heroGear[eohyen.id][timeFreezeItem.slot] = { uid: 9002, itemId: timeFreezeItem.id };
+    engine.computeHeroStats();
+
+    const snap = engine.getHudSnapshot();
+    assert.equal(snap.activeItems.length, 2, 'Equipped active items must be exposed in HUD snapshot');
+    assert.ok(snap.activeItems.some((a: any) => a.itemId === flyingSwordItem.id && a.remainingCd === 0));
+    assert.ok(snap.activeItems.some((a: any) => a.itemId === timeFreezeItem.id && a.remainingCd === 0));
+
+    const px = engine.player.x;
+    const py = engine.player.y;
+    const dummyEnemy: any = {
+      id: 9901, kind: 'brute', name: 'Dummy', radius: 22,
+      x: px + 140, y: py, vx: 0, vy: 0, hp: 10000, maxHp: 10000, speed: 90, damage: 20,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 1,
+    };
+    engine.enemies = [dummyEnemy];
+
+    // Trigger flying_swords_volley via index 0
+    assert.equal(engine.triggerItemActiveSkill(0), true);
+    assert.ok(engine.itemFlyingSwords.length > 0, 'flying_swords_volley must spawn flying swords');
+    assert.equal(engine.triggerItemActiveSkill(0), false, 'Active item on cooldown cannot fire twice');
+
+    // Trigger time_freeze_field via itemId
+    assert.equal(engine.triggerItemActiveSkill(timeFreezeItem.id), true);
+    assert.ok(engine.itemActiveZones.some((z: any) => z.kind === 'time_freeze_field'), 'time_freeze_field must spawn freeze zone');
+    engine.updateItemSystems(0.05);
+    assert.ok(dummyEnemy.slowTimer > 0 && dummyEnemy.slowFactor >= 0.6, 'time_freeze_field must slow nearby enemies');
+
+    // Trigger every one of the 50 active items safely
+    for (const item of allActiveItems) {
+      engine.heroGear[eohyen.id] = { weapon: null, armor: null, gloves: null, boots: null, necklace: null, relic: null };
+      engine.heroGear[eohyen.id][item.slot] = { uid: 9100, itemId: item.id };
+      engine.player.itemActiveCooldowns = {};
+      engine.player.hp = Math.min(engine.player.maxHp, 500);
+      engine.enemies = [{ ...dummyEnemy, id: 9950, hp: 10000, maxHp: 10000, x: engine.player.x + 120, y: engine.player.y }];
+      const triggered = engine.triggerItemActiveSkill(item.id);
+      assert.equal(triggered, true, `Active item ${item.id} (${item.activeSkill.kind}) must trigger cleanly`);
+      assert.ok((engine.player.itemActiveCooldowns[item.id] || 0) > 0, `Cooldown set for ${item.id}`);
+    }
+    engine.update(0.05);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('evaluateShopAutoSellPurchase implements Liên Quân slot auto-sell with 60% refund', () => {
+  assert.equal(SHOP_SELL_REFUND_RATIO, 0.6);
+  assert.equal(computeItemSellValue(500), 300);
+  assert.equal(computeItemSellValue(125), 75);
+
+  const oldWeapon = { id: 'blade_t1', name: 'Đoản Kiếm', cost: 500, slot: 'weapon' };
+  const newWeapon = { id: 'blade_t2', name: 'Thánh Kiếm', cost: 750, slot: 'weapon' };
+
+  // 1. Buying into empty slot deducts full price
+  const emptyBuy = evaluateShopAutoSellPurchase({
+    playerCoins: 800,
+    newItem: oldWeapon,
+    currentSlotItem: null,
+  });
+  assert.equal(emptyBuy.ok, true);
+  assert.equal(emptyBuy.reason, 'purchased');
+  assert.equal(emptyBuy.sellRefund, 0);
+  assert.equal(emptyBuy.netCost, 500);
+  assert.equal(emptyBuy.nextCoins, 300);
+  assert.equal(emptyBuy.replacedItem, null);
+
+  // 2. Buying into occupied slot auto-sells old item (500 * 0.6 = 300 refund), allowing 500 + 300 >= 750
+  const replaceBuy = evaluateShopAutoSellPurchase({
+    playerCoins: 500,
+    newItem: newWeapon,
+    currentSlotItem: oldWeapon,
+  });
+  assert.equal(replaceBuy.ok, true);
+  assert.equal(replaceBuy.reason, 'purchased_and_replaced');
+  assert.equal(replaceBuy.sellRefund, 300);
+  assert.equal(replaceBuy.netCost, 450);
+  assert.equal(replaceBuy.nextCoins, 50);
+  assert.deepEqual(replaceBuy.replacedItem, oldWeapon);
+
+  // 3. Insufficient gold even after auto-sell refund fails cleanly
+  const tooPoor = evaluateShopAutoSellPurchase({
+    playerCoins: 400,
+    newItem: newWeapon,
+    currentSlotItem: oldWeapon,
+  });
+  assert.equal(tooPoor.ok, false);
+  assert.equal(tooPoor.reason, 'insufficient_gold');
+  assert.equal(tooPoor.nextCoins, 400);
+  assert.equal(tooPoor.netCost, 450);
+
+  // 4. Guards against duplicate purchase if already equipped or in bag
+  const equippedGuard = evaluateShopAutoSellPurchase({
+    playerCoins: 2000,
+    newItem: oldWeapon,
+    currentSlotItem: oldWeapon,
+    isAlreadyEquipped: true,
+  });
+  assert.equal(equippedGuard.ok, false);
+  assert.equal(equippedGuard.reason, 'already_equipped');
+});
 

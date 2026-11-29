@@ -969,6 +969,7 @@ export const HERO_ROLE_CATALOG: Record<string, HeroClassRole> = {
   uyen: 'tank',
   hau: 'assassin',
   lam: 'mage',
+  sany: 'mage',
 };
 
 export const HERO_ROLE_ORDER: HeroRoleFilter[] = [
@@ -2980,7 +2981,7 @@ export const LAM_BAGUA_DURATION = 5.0;
 export const LAM_BAGUA_RADIUS = 165;
 export const LAM_SCROLL_DURATION = 5.0;
 export const LAM_SCROLL_RADIUS = 250;
-export const LAM_SCROLL_CDR_HASTE = 1.35;
+export const LAM_SCROLL_CDR_HASTE = 1.45;
 
 export function cycleLamSeal(current: LamElementSeal | string = 'hoa'): LamElementSeal {
   const idx = LAM_SEAL_ORDER.indexOf(current as LamElementSeal);
@@ -3149,6 +3150,636 @@ export function computeLamBaguaEmpoweredStats({
     pierceLeft: safePierce + 1,
   };
 }
+
+export const BACH_PHANTOM_REND_STACKS = 3;
+
+export function computeBachPhantomCadence({
+  stacks = 0,
+  step = 0,
+  dashEmpowered = false,
+  atk = 54,
+  ap = 18,
+}: {
+  stacks?: number;
+  step?: number;
+  dashEmpowered?: boolean;
+  atk?: number;
+  ap?: number;
+}): {
+  nextStacks: number;
+  nextStep: number;
+  fireGaleBlade: boolean;
+  consumeDashEmpower: boolean;
+  bonusWindMarks: number;
+  galeDamage: number;
+  atkSpeedBurst: number;
+} {
+  const safeStacks = Math.max(0, Math.min(BACH_PHANTOM_REND_STACKS, Math.floor(Number.isFinite(stacks) ? stacks : 0)));
+  const safeStep = ((Math.floor(Number.isFinite(step) ? step : 0) % 3) + 3) % 3;
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 54);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 18);
+  const isThird = safeStep === 2;
+  const fireGaleBlade = isThird || Boolean(dashEmpowered) || safeStacks >= BACH_PHANTOM_REND_STACKS;
+  const nextStacks = fireGaleBlade ? 0 : Math.min(BACH_PHANTOM_REND_STACKS, safeStacks + 1);
+  const nextStep = (safeStep + 1) % 3;
+  const galeDamage = Math.max(1, Math.round(safeAtk * (dashEmpowered ? 0.95 : 0.78) + safeAp * 0.25));
+  return {
+    nextStacks,
+    nextStep,
+    fireGaleBlade,
+    consumeDashEmpower: Boolean(dashEmpowered),
+    bonusWindMarks: dashEmpowered ? 2 : isThird ? 1 : 0,
+    galeDamage,
+    atkSpeedBurst: fireGaleBlade ? 0.22 : 0,
+  };
+}
+
+export const THAI_FERVOR_MAX_STACKS = 5;
+export const THAI_FERVOR_DURATION = 5.0;
+export const THAI_FERVOR_ATK_PER_STACK = 0.04;
+export const THAI_FERVOR_AS_PER_STACK = 0.05;
+
+export function computeThaiGladiatorFervor({
+  stacks = 0,
+  hitCount = 0,
+  insideArena = false,
+  isThirdStep = false,
+  maxHp = 1320,
+  atk = 52,
+}: {
+  stacks?: number;
+  hitCount?: number;
+  insideArena?: boolean;
+  isThirdStep?: boolean;
+  maxHp?: number;
+  atk?: number;
+}): {
+  nextStacks: number;
+  duration: number;
+  atkMult: number;
+  asBonus: number;
+  triggerShockwave: boolean;
+  waveDamage: number;
+  shieldAmt: number;
+  bonusHealAmt: number;
+} {
+  const safeStacks = Math.max(0, Math.min(THAI_FERVOR_MAX_STACKS, Math.floor(Number.isFinite(stacks) ? stacks : 0)));
+  const safeHits = Math.max(0, Math.floor(Number.isFinite(hitCount) ? hitCount : 0));
+  const safeMaxHp = Math.max(100, Number.isFinite(maxHp) ? maxHp : 1320);
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 52);
+  const gain = safeHits > 0 ? (insideArena ? 2 : 1) : 0;
+  const nextStacks = Math.min(THAI_FERVOR_MAX_STACKS, safeStacks + gain);
+  const triggerShockwave = safeHits > 0 && Boolean(isThirdStep) && nextStacks >= THAI_FERVOR_MAX_STACKS;
+  return {
+    nextStacks,
+    duration: safeHits > 0 ? THAI_FERVOR_DURATION : 0,
+    atkMult: 1 + nextStacks * THAI_FERVOR_ATK_PER_STACK,
+    asBonus: nextStacks * THAI_FERVOR_AS_PER_STACK,
+    triggerShockwave,
+    waveDamage: triggerShockwave ? Math.max(1, Math.round(58 + safeAtk * 0.95)) : 0,
+    shieldAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.04)) : 0,
+    bonusHealAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.025)) : 0,
+  };
+}
+
+export const KHAIR_PRECISION_INTERVAL = 3;
+
+export function evaluateKhairPrecisionCadence({
+  shotCount = 0,
+  inBeacon = false,
+}: {
+  shotCount?: number;
+  inBeacon?: boolean;
+}): {
+  isOvercharged: boolean;
+  nextShotCount: number;
+  dmgMult: number;
+  pierceCount: number;
+  speed: number;
+  slowFactor: number;
+  slowDur: number;
+  c2CooldownRefund: number;
+} {
+  const safeCount = Math.max(0, Math.floor(Number.isFinite(shotCount) ? shotCount : 0));
+  const nextRaw = safeCount + 1;
+  const isOvercharged = nextRaw >= KHAIR_PRECISION_INTERVAL;
+  return {
+    isOvercharged,
+    nextShotCount: isOvercharged ? 0 : nextRaw,
+    dmgMult: isOvercharged ? 1.35 : 1.0,
+    pierceCount: isOvercharged ? 3 : 2,
+    speed: isOvercharged ? 1520 : 1240,
+    slowFactor: isOvercharged ? 0.3 : 0,
+    slowDur: isOvercharged ? 0.35 : 0,
+    c2CooldownRefund: isOvercharged ? (inBeacon ? 0.9 : 0.6) : 0,
+  };
+}
+
+// === REDESIGNED UNIQUE MECHANICS HELPERS (BÁCH, THÁI, KHẢI, UYÊN, HẬU, LÂM) ===
+
+// 1. BÁCH — Wind Clones, Mirror Daggers & Cross-Clone Rift Swap
+export const BACH_MAX_CLONES = 2;
+export const BACH_CLONE_DURATION = 5.5;
+export const BACH_C2_RECAST_WINDOW = 2.5;
+
+export function computeBachCloneMirrorDamage({
+  atk,
+  ap,
+  isC2Volley = false,
+}: {
+  atk: number;
+  ap: number;
+  isC2Volley?: boolean;
+}): { mirrorDmg: number; cloneImplosionDmg: number } {
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 54);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 18);
+  return {
+    mirrorDmg: Math.max(1, Math.round(safeAtk * (isC2Volley ? 0.72 : 0.65) + safeAp * 0.22)),
+    cloneImplosionDmg: Math.max(1, Math.round(98 + safeAtk * 1.32 + safeAp * 0.45)),
+  };
+}
+
+// 2. THÁI — Colosseum Wall-Slam, Sky-Breaker Leap & Live Barrier Bounce
+export const THAI_WALL_SLAM_STUN_SEC = 1.35;
+export const THAI_C1_SHOVE_DIST = 250;
+export const THAI_C1_ARENA_SHOVE_DIST = 310;
+
+export function computeThaiWallSlamOutcome({
+  atk,
+  ap,
+  targetMaxHp,
+  insideArena = false,
+  isBoss = false,
+}: {
+  atk: number;
+  ap: number;
+  targetMaxHp: number;
+  insideArena?: boolean;
+  isBoss?: boolean;
+}): { bonusDmg: number; stunDur: number; shieldAmt: number } {
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 52);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 30);
+  const safeHp = Math.max(1, Number.isFinite(targetMaxHp) ? targetMaxHp : 600);
+  const hpBonus = Math.min(isBoss ? 260 : 200, Math.round(safeHp * (insideArena ? 0.11 : 0.08)));
+  return {
+    bonusDmg: Math.max(1, Math.round(85 + safeAtk * 1.25 + safeAp * 0.45 + hpBonus)),
+    stunDur: insideArena ? THAI_WALL_SLAM_STUN_SEC + 0.25 : THAI_WALL_SLAM_STUN_SEC,
+    shieldAmt: insideArena ? Math.max(1, Math.round(safeAtk * 1.1 + 65)) : Math.max(1, Math.round(safeAtk * 0.75 + 40)),
+  };
+}
+
+export function checkThaiArenaBoundaryBounce({
+  enemyX,
+  enemyY,
+  enemyRadius = 20,
+  arenaX,
+  arenaY,
+  arenaRadius = THAI_ARENA_RADIUS,
+}: {
+  enemyX: number;
+  enemyY: number;
+  enemyRadius?: number;
+  arenaX: number;
+  arenaY: number;
+  arenaRadius?: number;
+}): { bounced: boolean; nextX: number; nextY: number; inwardAngle: number } {
+  const dx = (enemyX || 0) - (arenaX || 0);
+  const dy = (enemyY || 0) - (arenaY || 0);
+  const dist = Math.hypot(dx, dy);
+  const rimLimit = Math.max(40, (arenaRadius || THAI_ARENA_RADIUS) - (enemyRadius || 20));
+  if (dist <= rimLimit || dist > (arenaRadius || THAI_ARENA_RADIUS) + 65) {
+    return { bounced: false, nextX: enemyX, nextY: enemyY, inwardAngle: 0 };
+  }
+  const nx = dx / Math.max(1, dist);
+  const ny = dy / Math.max(1, dist);
+  const pushInDist = Math.max(36, rimLimit - 32);
+  return {
+    bounced: true,
+    nextX: (arenaX || 0) + nx * pushInDist,
+    nextY: (arenaY || 0) + ny * pushInDist,
+    inwardAngle: Math.atan2(-ny, -nx),
+  };
+}
+
+// 3. KHẢI — Optical Prism Refraction & 3-Stage Orbital Lock-On Strike
+export const KHAIR_PRISM_REFRACT_RANGE = 650;
+export const KHAIR_ORBITAL_STRIKE_COUNT = 3;
+export const KHAIR_ORBITAL_STRIKE_INTERVAL = 0.45;
+
+export function computeKhairPrismRefraction({
+  baseProjDmg,
+  isC2Rail = false,
+  targetAngles = [],
+}: {
+  baseProjDmg: number;
+  isC2Rail?: boolean;
+  targetAngles?: readonly number[];
+}): { amplifiedMainDmg: number; splitAngles: number[]; splitDmg: number } {
+  const safeBase = Math.max(1, Number.isFinite(baseProjDmg) ? baseProjDmg : 80);
+  const validAngles = (targetAngles || []).filter((a) => Number.isFinite(a)).slice(0, 2);
+  return {
+    amplifiedMainDmg: Math.round(safeBase * (isC2Rail ? 1.25 : 1.18)),
+    splitAngles: validAngles,
+    splitDmg: Math.max(1, Math.round(safeBase * (isC2Rail ? 0.56 : 0.62))),
+  };
+}
+
+export function computeKhairOrbitalStrikeDamage({
+  atk,
+  ap,
+  strikeIndex = 0,
+}: {
+  atk: number;
+  ap: number;
+  strikeIndex?: number;
+}): { dmg: number; radius: number; isFinal: boolean } {
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 78);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 25);
+  const idx = Math.max(0, Math.min(KHAIR_ORBITAL_STRIKE_COUNT - 1, Math.floor(strikeIndex || 0)));
+  const isFinal = idx === KHAIR_ORBITAL_STRIKE_COUNT - 1;
+  const mult = isFinal ? 1.42 : 0.85 + idx * 0.15;
+  return {
+    dmg: Math.max(1, Math.round((115 + safeAtk * 1.35 + safeAp * 0.55) * mult)),
+    radius: isFinal ? 185 : 140,
+    isFinal,
+  };
+}
+
+// 4. UYÊN — Soul-Link Harp Tethers & Projectile-to-Note Conversion
+export const UYEN_SOUL_LINK_DURATION = 4.5;
+export const UYEN_SOUL_LINK_SHARE_RATIO = 0.38;
+export const UYEN_SOUL_LINK_MAX_TARGETS = 5;
+
+export function computeUyenSoulLinkSplash({
+  sourceDamage,
+  linkedCount,
+}: {
+  sourceDamage: number;
+  linkedCount: number;
+}): number {
+  const safeDmg = Math.max(0, Number.isFinite(sourceDamage) ? sourceDamage : 0);
+  if (safeDmg <= 0 || (linkedCount || 0) < 2) return 0;
+  return Math.max(1, Math.round(safeDmg * UYEN_SOUL_LINK_SHARE_RATIO));
+}
+
+export function computeUyenReflectedNoteDamage({
+  ap,
+  atk,
+  incomingProjDmg = 25,
+}: {
+  ap: number;
+  atk: number;
+  incomingProjDmg?: number;
+}): number {
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 68);
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 46);
+  const safeInc = Math.max(0, Number.isFinite(incomingProjDmg) ? incomingProjDmg : 25);
+  return Math.max(18, Math.round(28 + safeAp * 0.55 + safeAtk * 0.35 + Math.min(90, safeInc * 0.65)));
+}
+
+// 5. HẬU — Multi-Mob Chain Collision Slam & Behind-Attacker Shadow-Step Riposte
+export const HAU_CHAIN_COLLISION_STUN_SEC = 0.85;
+
+export function computeHauChainCollisionDamage({
+  atk,
+  collidedCount,
+}: {
+  atk: number;
+  collidedCount: number;
+}): { triggered: boolean; bonusDmg: number; stunDur: number } {
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 72);
+  const count = Math.max(0, Math.floor(collidedCount || 0));
+  if (count < 2) {
+    return { triggered: false, bonusDmg: 0, stunDur: 0 };
+  }
+  const extraScale = Math.min(3, count - 1);
+  return {
+    triggered: true,
+    bonusDmg: Math.max(1, Math.round((78 + safeAtk * 1.15) * (1 + (extraScale - 1) * 0.32))),
+    stunDur: HAU_CHAIN_COLLISION_STUN_SEC,
+  };
+}
+
+export function computeHauRiposteTeleportPos({
+  attackerX,
+  attackerY,
+  vitalAngle = 0,
+  flankDist = 56,
+}: {
+  attackerX: number;
+  attackerY: number;
+  vitalAngle?: number;
+  flankDist?: number;
+}): { x: number; y: number; facingAngle: number } {
+  const tx = Number.isFinite(attackerX) ? attackerX : 0;
+  const ty = Number.isFinite(attackerY) ? attackerY : 0;
+  const va = Number.isFinite(vitalAngle) ? vitalAngle : 0;
+  const dist = Math.max(28, Number.isFinite(flankDist) ? flankDist : 56);
+  const x = tx + Math.cos(va) * dist;
+  const y = ty + Math.sin(va) * dist;
+  return {
+    x,
+    y,
+    facingAngle: Math.atan2(ty - y, tx - x),
+  };
+}
+
+// 6. LÂM — Curved Calligraphic Pincer Steering, Seal-Morphed Bagua & Constellation Lasers
+export function evaluateLamBaguaMode(seal: LamElementSeal | string = 'hoa'): {
+  seal: LamElementSeal;
+  mode: 'furnace_vortex' | 'lightning_conduit' | 'stasis_mirror';
+  pullStrength: number;
+  slowFactor: number;
+  weakenRatio: number;
+  chainCount: number;
+  asBonus: number;
+  msBonus: number;
+  refractHealRatio: number;
+  color: string;
+} {
+  if (seal === 'loi') {
+    return {
+      seal: 'loi',
+      mode: 'lightning_conduit',
+      pullStrength: 0,
+      slowFactor: 0.2,
+      weakenRatio: 0,
+      chainCount: 3,
+      asBonus: 0.25,
+      msBonus: 0.18,
+      refractHealRatio: 0,
+      color: '#38BDF8',
+    };
+  }
+  if (seal === 'huyen') {
+    return {
+      seal: 'huyen',
+      mode: 'stasis_mirror',
+      pullStrength: 0,
+      slowFactor: 0.55,
+      weakenRatio: 0.25,
+      chainCount: 0,
+      asBonus: 0,
+      msBonus: 0,
+      refractHealRatio: 0.025,
+      color: '#A855F7',
+    };
+  }
+  return {
+    seal: 'hoa',
+    mode: 'furnace_vortex',
+    pullStrength: 95,
+    slowFactor: 0.15,
+    weakenRatio: 0,
+    chainCount: 0,
+    asBonus: 0,
+    msBonus: 0,
+    refractHealRatio: 0,
+    color: '#F97316',
+  };
+}
+
+export function computeLamConstellationBeamDamage({
+  ap,
+  atk,
+  anchorCount = 1,
+}: {
+  ap: number;
+  atk: number;
+  anchorCount?: number;
+}): number {
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 76);
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 44);
+  const cnt = Math.max(1, Math.min(3, Math.floor(anchorCount || 1)));
+  return Math.max(1, Math.round((88 + safeAp * 1.18 + safeAtk * 0.35) * (1 + (cnt - 1) * 0.15)));
+}
+
+// --- SA NY: NỮ PHÁP SƯ THÔI MIÊN & HỘ VỆ TÌNH THỀ ---
+export const SANY_C1_DURATION = 6.75;
+export const SANY_C1_RADIUS = 195;
+export const SANY_C2_RADIUS = 225;
+export const SANY_C2_DURATION = 5.0;
+export const SANY_C2_SLOW_FACTOR = 0.9;
+export const SANY_C3_DURATION = 10.5;
+export const SANY_PASSIVE_SHIELD_DUR = 3.5;
+export const SANY_PASSIVE_HEAL_RATIO = 0.5;
+export const SANY_PASSIVE_BONUS_HEAL_RATIO = 0.08;
+export const SANY_PASSIVE_HOT_RATIO = 0.04;
+export const SANY_PASSIVE_CD = 32;
+
+export function computeSanyC2HealPerSec({
+  maxHp,
+  ap,
+  affectedCount,
+}: {
+  maxHp: number;
+  ap: number;
+  affectedCount: number;
+}): number {
+  const cnt = Math.max(0, Math.floor(Number.isFinite(affectedCount) ? affectedCount : 0));
+  if (cnt <= 0) return 0;
+  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 960);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
+  const basePerSec = safeMaxHp * 0.02 + safeAp * 0.34;
+  const multiScale = 1 + (cnt - 1) * 0.42;
+  return Math.max(1, Math.round(basePerSec * multiScale));
+}
+
+export function evaluateSanyPassiveSave({
+  currentHp,
+  incomingDamage,
+  maxHp,
+  passiveCd,
+}: {
+  currentHp: number;
+  incomingDamage: number;
+  maxHp: number;
+  passiveCd: number;
+}): {
+  triggered: boolean;
+  survivingHp: number;
+  healAmt: number;
+  bonusInstantHeal: number;
+  totalInstantHeal: number;
+  hotPerSec: number;
+  shieldDur: number;
+  nextCd: number;
+} {
+  const safeHp = Math.max(0, Number.isFinite(currentHp) ? currentHp : 0);
+  const safeDmg = Math.max(0, Number.isFinite(incomingDamage) ? incomingDamage : 0);
+  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 960);
+  const safeCd = Math.max(0, Number.isFinite(passiveCd) ? passiveCd : 0);
+
+  if (safeHp > 0 && safeDmg > 0 && safeHp - safeDmg <= 0 && safeCd <= 0) {
+    const healAmt = Math.max(1, Math.round(safeMaxHp * SANY_PASSIVE_HEAL_RATIO));
+    const bonusInstantHeal = Math.max(1, Math.round(safeMaxHp * SANY_PASSIVE_BONUS_HEAL_RATIO));
+    const hotPerSec = Math.max(1, Math.round(safeMaxHp * SANY_PASSIVE_HOT_RATIO));
+    return {
+      triggered: true,
+      survivingHp: Math.max(1, Math.round(safeHp)),
+      healAmt,
+      bonusInstantHeal,
+      totalInstantHeal: healAmt + bonusInstantHeal,
+      hotPerSec,
+      shieldDur: SANY_PASSIVE_SHIELD_DUR,
+      nextCd: SANY_PASSIVE_CD,
+    };
+  }
+
+  return {
+    triggered: false,
+    survivingHp: Math.max(0, safeHp - safeDmg),
+    healAmt: 0,
+    bonusInstantHeal: 0,
+    totalInstantHeal: 0,
+    hotPerSec: 0,
+    shieldDur: 0,
+    nextCd: safeCd,
+  };
+}
+
+export function selectSanyHypnotizedTarget<
+  T extends { id: number; kind?: string; hp: number }
+>({
+  selfId,
+  candidates,
+  randomFn = Math.random,
+}: {
+  selfId: number;
+  candidates: T[];
+  randomFn?: () => number;
+}): { mode: 'boss' | 'random' | 'none'; target: T | null } {
+  const living = (candidates || []).filter((e) => e && e.hp > 0);
+  const boss = living.find((e) => e.kind === 'boss' && e.id !== selfId);
+  if (boss) {
+    return { mode: 'boss', target: boss };
+  }
+  const others = living.filter((e) => e.id !== selfId && e.kind !== 'boss');
+  if (others.length === 0) {
+    return { mode: 'none', target: null };
+  }
+  const r = Math.max(0, Math.min(0.999999, Number.isFinite(randomFn()) ? randomFn() : 0));
+  const idx = Math.floor(r * others.length);
+  return { mode: 'random', target: others[idx] };
+}
+
+export function computeSanyHypnotizedHitDamage({
+  attackerDamage,
+  targetIsBoss,
+  ap,
+}: {
+  attackerDamage: number;
+  targetIsBoss: boolean;
+  ap: number;
+}): number {
+  const safeDmg = Math.max(1, Number.isFinite(attackerDamage) ? attackerDamage : 22);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
+  return Math.max(12, Math.round(safeDmg * (targetIsBoss ? 1.35 : 1.15) + safeAp * 0.25));
+}
+
+export function computeSanyDungSummonDamage({
+  atk,
+  ap,
+  isFinisherHit = false,
+}: {
+  atk: number;
+  ap: number;
+  isFinisherHit?: boolean;
+}): number {
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 42);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
+  return Math.max(24, Math.round((safeAtk * 1.15 + safeAp * 0.85) * (isFinisherHit ? 1.45 : 1.0)));
+}
+
+export const SHOP_SELL_REFUND_RATIO = 0.6;
+export const STARTING_MATCH_COINS = 100;
+
+export function computeItemSellValue(cost: number): number {
+  const safeCost = Number.isFinite(cost) ? Math.max(0, cost) : 0;
+  return Math.floor(safeCost * SHOP_SELL_REFUND_RATIO);
+}
+
+export interface ShopPurchaseItemLike {
+  id: string;
+  name: string;
+  cost: number;
+  slot: string;
+}
+
+export interface ShopAutoSellPurchaseResult<T extends ShopPurchaseItemLike = ShopPurchaseItemLike> {
+  ok: boolean;
+  reason: 'already_equipped' | 'already_in_inventory' | 'insufficient_gold' | 'purchased' | 'purchased_and_replaced';
+  nextCoins: number;
+  sellRefund: number;
+  netCost: number;
+  replacedItem: T | null;
+}
+
+export function evaluateShopAutoSellPurchase<T extends ShopPurchaseItemLike>({
+  playerCoins,
+  newItem,
+  currentSlotItem,
+  isAlreadyEquipped = false,
+  isInInventory = false,
+}: {
+  playerCoins: number;
+  newItem: T;
+  currentSlotItem: T | null | undefined;
+  isAlreadyEquipped?: boolean;
+  isInInventory?: boolean;
+}): ShopAutoSellPurchaseResult<T> {
+  const coins = Math.max(0, Math.floor(Number.isFinite(playerCoins) ? playerCoins : 0));
+  const itemCost = Math.max(0, Math.floor(Number.isFinite(newItem?.cost) ? newItem.cost : 0));
+  const replacedItem = currentSlotItem && currentSlotItem.id !== newItem.id ? currentSlotItem : null;
+  const sellRefund = replacedItem ? computeItemSellValue(replacedItem.cost) : 0;
+
+  if (isAlreadyEquipped) {
+    return {
+      ok: false,
+      reason: 'already_equipped',
+      nextCoins: coins,
+      sellRefund: 0,
+      netCost: 0,
+      replacedItem: null,
+    };
+  }
+  if (isInInventory) {
+    return {
+      ok: false,
+      reason: 'already_in_inventory',
+      nextCoins: coins,
+      sellRefund: 0,
+      netCost: 0,
+      replacedItem: null,
+    };
+  }
+
+  const netCost = Math.max(0, itemCost - sellRefund);
+  if (coins + sellRefund < itemCost) {
+    return {
+      ok: false,
+      reason: 'insufficient_gold',
+      nextCoins: coins,
+      sellRefund,
+      netCost,
+      replacedItem,
+    };
+  }
+
+  const nextCoins = Math.max(0, coins - itemCost + sellRefund);
+  return {
+    ok: true,
+    reason: replacedItem ? 'purchased_and_replaced' : 'purchased',
+    nextCoins,
+    sellRefund,
+    netCost,
+    replacedItem,
+  };
+}
+
+
+
+
 
 
 
