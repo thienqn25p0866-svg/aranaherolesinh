@@ -1802,22 +1802,22 @@ export function resolvePerformanceProfile({
       targetFps,
       maxDpr: hw.isIOS ? 1.25 : 1.15,
       maxCanvasDim: hw.isMobile ? 1600 : 1920,
-      particleBudgetScale: 0.45,
-      maxParticles: 80,
-      maxFlames: 46,
-      maxBlood: 38,
-      maxCrystals: 38,
-      maxSmoke: 34,
-      maxFloatingTexts: 28,
-      maxCracks: 22,
-      maxScorch: 22,
-      maxCorpses: 18,
-      maxAfterimages: 24,
-      maxSlashes: 36,
-      maxLightnings: 26,
-      maxExplosions: 14,
-      maxImpactBursts: 20,
-      maxXpOrbs: 90,
+      particleBudgetScale: 0.38,
+      maxParticles: 56,
+      maxFlames: 30,
+      maxBlood: 26,
+      maxCrystals: 24,
+      maxSmoke: 22,
+      maxFloatingTexts: 22,
+      maxCracks: 14,
+      maxScorch: 14,
+      maxCorpses: 12,
+      maxAfterimages: 16,
+      maxSlashes: 24,
+      maxLightnings: 18,
+      maxExplosions: 8,
+      maxImpactBursts: 14,
+      maxXpOrbs: 85,
       enableRadialGlows: false,
       enableSecondaryGradients: false,
       gridStepPx: 200,
@@ -1831,24 +1831,24 @@ export function resolvePerformanceProfile({
     return {
       effectiveTier,
       targetFps,
-      maxDpr: hw.isMobile ? 1.5 : 1.65,
+      maxDpr: hw.isMobile ? 1.45 : 1.6,
       maxCanvasDim: hw.isIOS ? 2048 : 2560,
-      particleBudgetScale: 0.75,
-      maxParticles: 135,
-      maxFlames: 82,
-      maxBlood: 64,
-      maxCrystals: 62,
-      maxSmoke: 52,
-      maxFloatingTexts: 42,
-      maxCracks: 38,
-      maxScorch: 32,
-      maxCorpses: 28,
-      maxAfterimages: 34,
-      maxSlashes: 54,
-      maxLightnings: 38,
-      maxExplosions: 22,
-      maxImpactBursts: 28,
-      maxXpOrbs: 140,
+      particleBudgetScale: 0.62,
+      maxParticles: 84,
+      maxFlames: 46,
+      maxBlood: 38,
+      maxCrystals: 36,
+      maxSmoke: 30,
+      maxFloatingTexts: 28,
+      maxCracks: 22,
+      maxScorch: 18,
+      maxCorpses: 18,
+      maxAfterimages: 22,
+      maxSlashes: 32,
+      maxLightnings: 22,
+      maxExplosions: 11,
+      maxImpactBursts: 18,
+      maxXpOrbs: 130,
       enableRadialGlows: true,
       enableSecondaryGradients: !hw.isMobile,
       gridStepPx: 100,
@@ -1862,24 +1862,24 @@ export function resolvePerformanceProfile({
   return {
     effectiveTier,
     targetFps,
-    maxDpr: hw.isMobile ? 1.75 : 2,
+    maxDpr: hw.isMobile ? 1.7 : 2,
     maxCanvasDim: 2880,
-    particleBudgetScale: 1,
-    maxParticles: 200,
-    maxFlames: 130,
-    maxBlood: 100,
-    maxCrystals: 92,
-    maxSmoke: 78,
-    maxFloatingTexts: 64,
-    maxCracks: 58,
-    maxScorch: 46,
-    maxCorpses: 40,
-    maxAfterimages: 50,
-    maxSlashes: 76,
-    maxLightnings: 54,
-    maxExplosions: 34,
-    maxImpactBursts: 38,
-    maxXpOrbs: 200,
+    particleBudgetScale: 0.78,
+    maxParticles: 110,
+    maxFlames: 60,
+    maxBlood: 48,
+    maxCrystals: 44,
+    maxSmoke: 36,
+    maxFloatingTexts: 34,
+    maxCracks: 28,
+    maxScorch: 24,
+    maxCorpses: 22,
+    maxAfterimages: 28,
+    maxSlashes: 38,
+    maxLightnings: 26,
+    maxExplosions: 14,
+    maxImpactBursts: 22,
+    maxXpOrbs: 180,
     enableRadialGlows: true,
     enableSecondaryGradients: true,
     gridStepPx: 100,
@@ -3778,9 +3778,39 @@ export function evaluateShopAutoSellPurchase<T extends ShopPurchaseItemLike>({
   };
 }
 
+export const HERO_GLOBAL_ATTACK_PACE_MULT = 1;
+
+export function computeEffectiveHeroAttackInterval({
+  baseInterval,
+  attackSpeedMultiplier = 1,
+  minInterval = 0.048,
+  paceMult = HERO_GLOBAL_ATTACK_PACE_MULT,
+}: {
+  baseInterval: number;
+  attackSpeedMultiplier?: number;
+  minInterval?: number;
+  paceMult?: number;
+}): number {
+  const safeBase = Number.isFinite(baseInterval) && baseInterval > 0 ? baseInterval : 0.52;
+  const safeMult = Number.isFinite(attackSpeedMultiplier) && attackSpeedMultiplier > 0.1 ? attackSpeedMultiplier : 1;
+  const safeMin = Number.isFinite(minInterval) && minInterval > 0.02 ? minInterval : 0.048;
+  const safePace = Number.isFinite(paceMult) && paceMult > 0.2 ? paceMult : HERO_GLOBAL_ATTACK_PACE_MULT;
+  return Math.max(safeMin, (safeBase * safePace) / safeMult);
+}
+
 export const NHAT_PASSIVE_MAX_BONUS = 0.4;
 export const NHAT_PASSIVE_MIN_DIST = 60;
 export const NHAT_PASSIVE_MAX_DIST = 460;
+
+export const NHAT_HIT_HEAL_BASE_RATIO = 0.024;
+export const NHAT_HIT_HEAL_MISSING_RATIO = 0.055;
+export const NHAT_C1_SPLIT_HEAL_MULT = 0.55;
+export const NHAT_C2_CAST_HEAL_MAXHP_PCT = 0.16;
+export const NHAT_C2_CAST_HEAL_MISSING_PCT = 0.22;
+export const NHAT_C3_CAST_HEAL_MAXHP_PCT = 0.30;
+export const NHAT_C3_CAST_HEAL_MISSING_PCT = 0.25;
+export const NHAT_C3_REGEN_MAXHP_PER_SEC = 0.06;
+export const NHAT_KILL_HEAL_RATIO = 0.06;
 
 export const NHAT_C1_SPLIT_ANGLE_RAD = Math.PI / 6; // ±30 deg -> 60 deg separation between split javelins
 export const NHAT_C1_STUN_SEC = 0.8;
@@ -3801,6 +3831,117 @@ export function computeNhatDistanceDamageMult(distance: number): number {
   const span = Math.max(1, NHAT_PASSIVE_MAX_DIST - NHAT_PASSIVE_MIN_DIST);
   const t = Math.max(0, Math.min(1, (safeDist - NHAT_PASSIVE_MIN_DIST) / span));
   return 1 + NHAT_PASSIVE_MAX_BONUS * t;
+}
+
+export function computeNhatJavelinHitHeal({
+  playerHp,
+  playerMaxHp,
+  dmgDealt,
+  atk = 64,
+  distance = 220,
+  isC1Split = false,
+  isC2Empowered = false,
+  isC3Active = false,
+}: {
+  playerHp: number;
+  playerMaxHp: number;
+  dmgDealt: number;
+  atk?: number;
+  distance?: number;
+  isC1Split?: boolean;
+  isC2Empowered?: boolean;
+  isC3Active?: boolean;
+}): number {
+  const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
+  const safeHp = Number.isFinite(playerHp) ? Math.max(0, Math.min(safeMaxHp, playerHp)) : safeMaxHp;
+  const missingHp = Math.max(0, safeMaxHp - safeHp);
+  const safeDmg = Number.isFinite(dmgDealt) ? Math.max(0, dmgDealt) : 0;
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  const distMult = computeNhatDistanceDamageMult(distance);
+
+  const baseMaxHeal = safeMaxHp * NHAT_HIT_HEAL_BASE_RATIO;
+  const missingHeal = missingHp * NHAT_HIT_HEAL_MISSING_RATIO;
+  const atkHeal = safeAtk * 0.34 + safeDmg * 0.14;
+  let total = (baseMaxHeal + missingHeal + atkHeal) * distMult;
+  if (isC2Empowered) total *= 1.35;
+  if (isC3Active) total *= 1.45;
+  if (isC1Split) total *= NHAT_C1_SPLIT_HEAL_MULT;
+  return Math.max(12, Math.round(total));
+}
+
+export function computeNhatC2ActivateHeal({
+  playerHp,
+  playerMaxHp,
+  atk = 64,
+}: {
+  playerHp: number;
+  playerMaxHp: number;
+  atk?: number;
+}): number {
+  const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
+  const safeHp = Number.isFinite(playerHp) ? Math.max(0, Math.min(safeMaxHp, playerHp)) : safeMaxHp;
+  const missingHp = Math.max(0, safeMaxHp - safeHp);
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  return Math.max(
+    60,
+    Math.round(
+      safeMaxHp * NHAT_C2_CAST_HEAL_MAXHP_PCT +
+        missingHp * NHAT_C2_CAST_HEAL_MISSING_PCT +
+        safeAtk * 0.65
+    )
+  );
+}
+
+export function computeNhatC3ActivateHeal({
+  playerHp,
+  playerMaxHp,
+  atk = 64,
+}: {
+  playerHp: number;
+  playerMaxHp: number;
+  atk?: number;
+}): number {
+  const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
+  const safeHp = Number.isFinite(playerHp) ? Math.max(0, Math.min(safeMaxHp, playerHp)) : safeMaxHp;
+  const missingHp = Math.max(0, safeMaxHp - safeHp);
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  return Math.max(
+    120,
+    Math.round(
+      safeMaxHp * NHAT_C3_CAST_HEAL_MAXHP_PCT +
+        missingHp * NHAT_C3_CAST_HEAL_MISSING_PCT +
+        safeAtk * 1.15
+    )
+  );
+}
+
+export function computeNhatC3TickHeal({
+  playerMaxHp,
+  atk = 64,
+  dtSec = 0.5,
+}: {
+  playerMaxHp: number;
+  atk?: number;
+  dtSec?: number;
+}): number {
+  const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  const safeDt = Number.isFinite(dtSec) ? Math.max(0.05, dtSec) : 0.5;
+  return Math.max(
+    10,
+    Math.round((safeMaxHp * NHAT_C3_REGEN_MAXHP_PER_SEC + safeAtk * 0.45) * safeDt)
+  );
+}
+
+export function computeNhatKillHeal({
+  playerMaxHp,
+  isBoss = false,
+}: {
+  playerMaxHp: number;
+  isBoss?: boolean;
+}): number {
+  const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
+  return Math.max(20, Math.round(safeMaxHp * (isBoss ? 0.24 : NHAT_KILL_HEAL_RATIO)));
 }
 
 export function computeNhatC1SplitAngles(baseAngle: number): [number, number] {
@@ -3825,6 +3966,138 @@ export function computeNhatC3TargetBonusDamage({
   const ratio = computeNhatC3BonusMaxHpRatio(atk);
   return Math.max(1, Math.round(safeMaxHp * ratio));
 }
+
+export const LONGHOI_FOXFIRE_MAX_PER_CAST = 2;
+
+export function computeLongHoiFoxfireDamage({
+  effectiveDamage,
+  stacks = 0,
+}: {
+  effectiveDamage: number;
+  stacks?: number;
+}): number {
+  const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 41;
+  const safeStacks = Number.isFinite(stacks) ? Math.max(0, Math.min(LONGHOI_MAX_BURN_STACKS, stacks)) : 0;
+  return Math.max(18, Math.round(safeDmg * 0.58 + safeStacks * 1.25));
+}
+
+export function computeLongHoiC2BlastDamage({
+  effectiveDamage,
+}: {
+  effectiveDamage: number;
+}): number {
+  const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 41;
+  return Math.max(40, Math.round(safeDmg * 1.55));
+}
+
+export const DUCCONG_WARP_ARRIVAL_RADIUS = 125;
+export const DUCCONG_WARP_SHIELD_RATIO = 0.07;
+export const DUCCONG_WARP_CD_REFUND_SEC = 0.5;
+
+export function computeDucCongOrbResonance({
+  baseExplodeDmg,
+  baseRadius,
+  resonanceTriggered,
+}: {
+  baseExplodeDmg: number;
+  baseRadius: number;
+  resonanceTriggered: boolean;
+}): {
+  damage: number;
+  radius: number;
+  vortexExtendSec: number;
+  resonanceTriggered: boolean;
+} {
+  const safeDmg = Number.isFinite(baseExplodeDmg) ? Math.max(1, baseExplodeDmg) : 190;
+  const safeRad = Number.isFinite(baseRadius) ? Math.max(40, baseRadius) : 145;
+  if (!resonanceTriggered) {
+    return {
+      damage: Math.round(safeDmg),
+      radius: Math.round(safeRad),
+      vortexExtendSec: 0,
+      resonanceTriggered: false,
+    };
+  }
+  return {
+    damage: Math.round(safeDmg * 1.32),
+    radius: Math.min(175, Math.round(safeRad * 1.14)),
+    vortexExtendSec: 0.6,
+    resonanceTriggered: true,
+  };
+}
+
+export function computeDucCongWarpArrival({
+  skillIdx,
+  effectiveDamage,
+  maxHp,
+}: {
+  skillIdx: number;
+  effectiveDamage: number;
+  maxHp: number;
+}): {
+  damage: number;
+  radius: number;
+  shield: number;
+  slowFactor: number;
+  slowDur: number;
+  otherCdRefundSec: number;
+} {
+  const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 40;
+  const safeMaxHp = Number.isFinite(maxHp) ? Math.max(100, maxHp) : 1010;
+  const isUltPad = skillIdx === 2;
+  return {
+    damage: Math.round(safeDmg * (isUltPad ? 3.4 : 2.35)),
+    radius: DUCCONG_WARP_ARRIVAL_RADIUS,
+    shield: Math.max(40, Math.round(safeMaxHp * DUCCONG_WARP_SHIELD_RATIO)),
+    slowFactor: 0.45,
+    slowDur: 1.8,
+    otherCdRefundSec: DUCCONG_WARP_CD_REFUND_SEC,
+  };
+}
+
+export const EOHYEN_PILLAR_RESONANCE_RANGE = 260;
+export const EOHYEN_PILLAR_RESONANCE_MAX = 4;
+export const EOHYEN_PILLAR_SHARD_RANGE = 290;
+
+export function computeEohyenPillarResonance({
+  effectiveDamage,
+  pillarCount,
+}: {
+  effectiveDamage: number;
+  pillarCount: number;
+}): {
+  activePillars: number;
+  pulseDamage: number;
+  shardDamage: number;
+  pulseRadius: number;
+  slowFactor: number;
+  slowDur: number;
+} {
+  const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 41;
+  const activePillars = Math.min(
+    EOHYEN_PILLAR_RESONANCE_MAX,
+    Math.max(0, Number.isFinite(pillarCount) ? Math.floor(pillarCount) : 0)
+  );
+  return {
+    activePillars,
+    pulseDamage: Math.round(safeDmg * 0.88),
+    shardDamage: Math.round(safeDmg * 0.94),
+    pulseRadius: 85,
+    slowFactor: 0.35,
+    slowDur: 1.8,
+  };
+}
+
+export function computeEohyenC3DurationAndIcicles(pillarCount: number): {
+  duration: number;
+  totalIcicles: number;
+} {
+  const safeCount = Math.max(0, Math.min(30, Number.isFinite(pillarCount) ? Math.floor(pillarCount) : 0));
+  const duration = Math.max(4.5, Math.min(18, 4.5 + (safeCount / 30) * 13.5));
+  const totalIcicles = Math.max(36, safeCount * 10 + 24);
+  return { duration, totalIcicles };
+}
+
 
 
 

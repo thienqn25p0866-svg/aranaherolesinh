@@ -5,7 +5,7 @@ import { FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT, FROZEN_TOMB_SPAWN, FROZEN_TOMB_Z
 import { GRUDGE_FOREST_WIDTH, GRUDGE_FOREST_HEIGHT, GRUDGE_FOREST_SPAWN, GRUDGE_FOREST_DOCS, createDefaultGrudgeForestProgress, normalizeGrudgeForestProgress, mergeGrudgeForestProgress, countGrudgeForestSecrets, createInitialGrudgeForestRuntimeState, getGrudgeForestZoneAt, getActiveGrudgeForestObstacles, damageGrudgeForestVinesAt, findNearestGrudgeForestInteractable, evaluateGrudgeForestProximityEvents, buildGrudgeForestEndingPayload, evaluateGrudgeForestInteraction, getGrudgeForestCompassTarget, stepGrudgeForestHazards } from "./grudgeForestMap";
 import { VOID_CITY_WIDTH, VOID_CITY_HEIGHT, VOID_CITY_SPAWN, VOID_CITY_DOCS, createDefaultVoidCityProgress, normalizeVoidCityProgress, mergeVoidCityProgress, countVoidCityRelics, computeVoidCityRewardStatBonuses, createInitialVoidCityRuntimeState, getVoidCityZoneAt, getVoidCityCompassTarget, getActiveVoidCityObstacles, toggleVoidCityClockReversal, stepVoidCityHazards, findNearestVoidCityInteractable, evaluateVoidCityInteraction, solveVoidCityRelicPuzzle, applyStarShardUpgrade, exchangeStarShardForGold, applyReflectionCoreSubstat, toggleVoidCityCollectiblePerk, buildVoidCityEndingPayload } from "./voidCityMap";
 import { drawHeroWeapon, drawBaoDagger, drawUpgradedProjectile, drawUpgradedSlash, drawCurvedLightning, drawImpactBurst, drawGroundCrack, drawHeroBody, drawMonsterEntity, drawBossWeapon, drawUpgradedBossBody, drawDanhDragonForm, drawTaperedArc, drawLuanPortal, drawLuanRift, drawLuanBeam, drawTaiDuDrone, drawTaiDuTurret, drawNguyenSatellites, drawNguyenSanctuaryWave, drawTaiDuCarpetStrike, drawNguyenSanctuaryField, drawNguyenBastionAura, drawDuyDecoy, drawDuyHealOrb, drawPhongIllusion, drawThienSwords, drawThienTimeZone, drawThienSpatialPortal, drawThienSunJudgement, drawThanhSpiritSnakes, drawThanhDevourSerpents, drawNhiPoisonTethers, drawNhiToxicMist, drawDungCerberusForm, drawDungCerberusUlt, drawMinhSanctuaries, drawMinhPrisons, drawDucAnhMeteorLeaps, drawThaiArenaDomains, drawBachClones, drawKhairMedBeacons, drawBachDashRifts, drawBachWindSeals, drawKhairRailBeams, drawKhairOrbitalStrikes, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects, drawSanyWorldEffects, drawWindRibbon, drawStylizedAfterimage, drawWarpRing, drawUltimateSequence, drawCosmicSpatialTear, drawHeroPassiveAura, drawEnemyStatusVfx } from "./weaponRenderer";
-import { drawStructuralExplosion, drawVolumetricSmokeLobe, drawViscousDroplet, drawFacetedShard, drawBranchingArc, drawWindStreamRibbon, drawPerspectiveZoneBase, drawArcaneMagicCircle, drawEnergyVortexPillar, drawImpactCraterDecal } from "./vfxMaterials";
+import { drawStructuralExplosion, drawVolumetricSmokeLobe, drawViscousDroplet, drawFacetedShard, drawBranchingArc, drawWindStreamRibbon, drawEnergyVortexPillar, drawImpactCraterDecal } from "./vfxMaterials";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal } from "./heroSkillVfx";
 import { renderBloodCitadelFloor as drawBloodCitadelFloorScene, renderBloodCitadelStructuresAndProps as drawBloodCitadelStructuresScene, renderBloodCitadelAtmosphere as drawBloodCitadelAtmosphereScene, getBloodCitadelZoneLabel } from "./bloodCitadelRenderer";
@@ -14,7 +14,7 @@ import { renderFrozenTombFloor as drawFrozenTombFloorScene, renderFrozenTombStru
 import { renderGrudgeForestFloor as drawGrudgeForestFloorScene, renderGrudgeForestStructures as drawGrudgeForestStructuresScene, renderGrudgeForestPlayerEffects as drawGrudgeForestPlayerEffectsScene, renderGrudgeForestBossEntity as drawGrudgeForestBossEntityScene, renderGrudgeForestAtmosphere as drawGrudgeForestAtmosphereScene, getGrudgeForestZoneLabel } from "./grudgeForestRenderer";
 import { drawVoidCityFloorScene, drawVoidCityStructuresScene, drawVoidCityHeroAura, drawVoidCityBossEntityScene, renderVoidCityAtmosphere, getVoidCityZoneLabel } from "./voidCityRenderer";
 import { drawClassicArenaFloor, drawClassicArenaAtmosphereScene } from "./classicArenaRenderer";
-import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage } from "./combatLogic";
+import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage, HERO_GLOBAL_ATTACK_PACE_MULT, computeEffectiveHeroAttackInterval, computeNhatJavelinHitHeal, computeNhatC2ActivateHeal, computeNhatC3ActivateHeal, computeNhatC3TickHeal, computeNhatKillHeal, LONGHOI_FOXFIRE_MAX_PER_CAST, computeLongHoiFoxfireDamage, computeLongHoiC2BlastDamage, DUCCONG_WARP_ARRIVAL_RADIUS, DUCCONG_WARP_SHIELD_RATIO, DUCCONG_WARP_CD_REFUND_SEC, computeDucCongOrbResonance, computeDucCongWarpArrival, EOHYEN_PILLAR_RESONANCE_RANGE, EOHYEN_PILLAR_RESONANCE_MAX, EOHYEN_PILLAR_SHARD_RANGE, computeEohyenPillarResonance, computeEohyenC3DurationAndIcicles } from "./combatLogic";
 import { mpClient } from "./multiplayerClient";
 import { readDeviceKey, writeDeviceKey, recordDeviceSave, normalizeSavedRun } from "./deviceStorage";
 
@@ -53,8 +53,8 @@ const HERO_VFX_PALETTES = {
 export class GameEngine {
   constructor(s) {
     this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1, this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 }, this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this.lastTime = performance.now(), this.loop = (a) => {
-      if (this.uiModalCovering && !this.multiplayer.active && (this.gameState !== "PLAYING" || this.waitingReward || this.waveCleared)) {
-        if (this.animFrameId !== null) this.animFrameId = requestAnimationFrame(this.loop);
+      if (this.uiModalCovering && !this.multiplayer.active) {
+        this.animFrameId = null;
         return;
       }
       let hidden = typeof document !== "undefined" ? Boolean(document.hidden) : false;
@@ -174,12 +174,18 @@ export class GameEngine {
     if (this.uiModalCovering === next) return;
     this.uiModalCovering = next;
     this.lastTime = performance.now();
-    if (!next && this.canvas && this.ctx) {
-      try {
-        this.render();
-      } catch (err) {
-        console.error("GameEngine modal close render error:", err);
+    if (next && !this.multiplayer.active && this.animFrameId !== null) {
+      cancelAnimationFrame(this.animFrameId);
+      this.animFrameId = null;
+    } else if (!next) {
+      if (this.canvas && this.ctx) {
+        try {
+          this.render();
+        } catch (err) {
+          console.error("GameEngine modal close render error:", err);
+        }
       }
+      this.start();
     }
   }
   isEasterEggInvulnerable() {
@@ -2577,8 +2583,8 @@ export class GameEngine {
     l.ccReduce = Math.min(0.6, l.ccReduce);
     l.parryChance = Math.min(0.35, l.parryChance);
     l.bossShredPct = Math.min(0.1, l.bossShredPct);
-    let asCapBonus = hasActiveBuff ? 0.85 : 0;
-    s === "dung" ? (l.as = Math.min(1.15 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(0.85 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.55, l.crit + 0.08)) : s === "taidu" ? (l.as = Math.min(1.0 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.05 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.72, l.crit + 0.22)) : s === "thai" ? (l.as = Math.min(1.1 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.58, l.crit + 0.16)) : s === "khair" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : (l.as = Math.min(1.0 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
+    let asCapBonus = hasActiveBuff ? 0.95 : 0;
+    s === "dung" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.6, l.crit + 0.1)) : s === "taidu" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.38 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.55 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.72, l.crit + 0.22)) : s === "thai" ? (l.as = Math.min(1.42 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.58, l.crit + 0.16)) : s === "khair" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : s === "nhat" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.82, l.crit)) : (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
     return l;
   }
   getDungEffectiveCrit() {
@@ -2597,7 +2603,7 @@ export class GameEngine {
     this.killStreakCount = 0;
     this.killStreakTimer = 0;
     this._lastComboRank = "D";
-    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
+    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_empoweredShots: 0, longhoi_basicHitCount: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_basicCount: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, nhat_healTextCd: 0, nhat_c3RegenTick: 0, frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
     this.resolveEntityObstacles(this.player, 14);
   }
   computeHeroStats() {
@@ -2619,17 +2625,17 @@ export class GameEngine {
     return Math.round(((this.currentHero.stats.ap || 0) + (this.player.bonusLevelAp || 0) + (s.matk || 0)) * this.player.damageMultiplier * thienMult * (ab.damageMult || 1));
   }
   getEffectiveAttackInterval() {
-    let s = this.getHeroGearStats(this.currentHero.id), a = 1.18 + this.player.attackSpeedBonus + s.as * 1.18;
+    let s = this.getHeroGearStats(this.currentHero.id), a = 1.0 + this.player.attackSpeedBonus + s.as;
     this.player.berserkTimer > 0 && (a += 0.25), this.player.dung_c3_buff_timer > 0 && (a += 0.55), this.player.kin_asBuffTimer > 0 && (a += 0.35), this.player.dashBuffAsTimer > 0 && (a += 0.2), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (a += 0.18), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (a += 0.15), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (a += computeDanhDragonFormModifiers(true).attackSpeedMult - 1), this.currentHero.id === "dang" && this.player.dang_c3_asTimer > 0 && (a += DANG_C3_AS_BONUS), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 && (a += 0.35), this.player.thien_godMode && (a += 0.65)), this.currentHero.id === "thai" && (this.player.thai_inArena && (a += THAI_ARENA_AS_BONUS), (this.player.thai_fervorStacks || 0) > 0 && (a += this.player.thai_fervorStacks * THAI_FERVOR_AS_PER_STACK)), this.currentHero.id === "khair" && this.player.khair_inBeacon && (a += KHAIR_C1_AS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (a += 0.25), this.currentHero.id === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 && (a += NHAT_C2_AS_BONUS);
-    let l = this.currentHero.stats.attackInterval || 0.55;
-    let minInt = this.currentHero.id === "khair" ? 1 / (this.currentHero.maxAtkRate || 2.4) : 0.065;
-    return Math.max(minInt, l / a);
+    let l = this.currentHero.stats.attackInterval || 0.5;
+    let minInt = this.currentHero.id === "khair" ? 1 / (this.currentHero.maxAtkRate || 3.0) : 0.048;
+    return computeEffectiveHeroAttackInterval({ baseInterval: l, attackSpeedMultiplier: a, minInterval: minInt });
   }
   getEffectiveMoveSpeed() {
     if (this.player.stunTimer > 0 || this.player.rootTimer > 0 || this.player.ducanh_leapActive) return 0;
     let s = 1 + this.getHeroGearStats(this.currentHero.id).ms, tdSpeed = this.currentHero.id === "taidu" ? getTaiDuDroneProfile(this.player.taidu_droneMode || "attack").pursuitSpeedBonus || 0 : 0;
     let bachProt = this.currentHero.id === "bach" ? computeBachDashProtection({ dashActive: this.player.dashActive && String(this.player.dashKind || "").startsWith("bach"), dashGraceTimer: this.player.bach_dashProtectTimer || 0, ultActive: (this.player.bach_c3Timer || 0) > 0 }) : null;
-    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.12), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (s += 0.12), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
+    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.18), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (s += 0.12), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
   }
   isBossImmune(s) {
     return false;
@@ -2804,7 +2810,7 @@ export class GameEngine {
     this.player.shield = Math.max(this.player.shield, g), this.player.shieldTimer = Math.max(this.player.shieldTimer, a), expDmg > 0 && (this.player.shieldExplodeDmg = Math.max(this.player.shieldExplodeDmg || 0, expDmg)), expRad > 0 && (this.player.shieldExplodeRadius = Math.max(this.player.shieldExplodeRadius || 0, expRad)), c > 0 && (this.player.shieldDmgRed = Math.max(this.player.shieldDmgRed, c)), this.addFloatingText(this.player.x, this.player.y - 22, `KHI\xCAN +${g}`, "#38BDF8", 15), R.playHeal();
   }
   addShake(s, a) {
-    this.gameSettings.screenShake && (this.shakeMagnitude = Math.max(this.shakeMagnitude, s), this.shakeTimer = Math.max(this.shakeTimer, a));
+    this.gameSettings.screenShake && (this.shakeMagnitude = Math.max(this.shakeMagnitude, Math.min(10, s)), this.shakeTimer = Math.max(this.shakeTimer, Math.min(0.32, a)));
   }
   addFloatingText(s, a, l, m, c = 15) {
     if (!(this.gameSettings.showDamageNumbers || l.startsWith("+") || l.includes("LV") || l.includes("M\xC0N"))) return;
@@ -2825,25 +2831,27 @@ export class GameEngine {
   }
   spawnImpactBurst(x, y, color = "#38BDF8", tierOrIsCrit = false, angle = 0, opts = null) {
     let prof = this.getPerformanceProfile();
-    let tier = typeof tierOrIsCrit === "string" ? tierOrIsCrit : (tierOrIsCrit ? "heavy" : "light");
+    let tier = tierOrIsCrit === "finisher" || tierOrIsCrit === "heavy" || tierOrIsCrit === "light"
+      ? tierOrIsCrit
+      : (tierOrIsCrit ? "heavy" : "light");
     let isFinisher = tier === "finisher", isHeavy = tier === "heavy" || isFinisher;
     let heroId = opts?.heroId || this.currentHero?.id || null;
     let skillIdx = opts?.skillIdx ?? (this.player?.weaponSkillIdx >= 0 ? this.player.weaponSkillIdx + 1 : 0);
     if (this.impactBursts.length < prof.maxImpactBursts) {
       this.impactBursts.push({
         x, y, color, tier, isCrit: isHeavy, angle, heroId, skillIdx,
-        radius: isFinisher ? 52 : isHeavy ? 36 : 20,
+        radius: isFinisher ? 40 : isHeavy ? 28 : 16,
         life: 0,
-        maxLife: isFinisher ? 0.68 : isHeavy ? 0.50 : 0.36,
+        maxLife: isFinisher ? 0.52 : isHeavy ? 0.42 : 0.28,
       });
     }
     if (isFinisher || (isHeavy && prof.effectiveTier !== "saver")) {
-      this.spawnWarpRing(x, y, isFinisher ? 96 : 54, color, isFinisher ? "#F43F5E" : "#FEF08A", isFinisher ? 0.64 : 0.44, angle, 0.72);
+      this.spawnWarpRing(x, y, isFinisher ? 68 : 42, color, isFinisher ? "#F43F5E" : "#FEF08A", isFinisher ? 0.48 : 0.34, angle, 0.72);
     }
     if (isHeavy && this.gameSettings.particles) {
-      let cnt = isFinisher ? 6 : 3;
+      let cnt = isFinisher ? 4 : 2;
       let pal = HERO_VFX_PALETTES[heroId] || [color, "#FFFFFF"];
-      this.spawnParticles(x, y, pal[0] || color, cnt, isFinisher ? 95 : 70, isFinisher ? 260 : 190, isFinisher ? 4.2 : 3.2, isFinisher ? 0.78 : 0.56, isFinisher ? "shard" : "streak", { drag: 0.9, spin: 8, angle, spread: isFinisher ? Math.PI * 2 : 1.7, additive: false });
+      this.spawnParticles(x, y, pal[0] || color, cnt, isFinisher ? 85 : 65, isFinisher ? 210 : 160, isFinisher ? 3.5 : 2.8, isFinisher ? 0.55 : 0.42, isFinisher ? "shard" : "streak", { drag: 0.9, spin: 8, angle, spread: isFinisher ? Math.PI * 2 : 1.5, additive: false });
     }
   }
   spawnSkillWindup(opts = {}, sync = true) {
@@ -2875,21 +2883,21 @@ export class GameEngine {
     let hid = opts.heroId || this.currentHero?.id || "dung";
     let hProf = HERO_SKILL_VFX_PROFILES[hid] || HERO_SKILL_VFX_PROFILES.dung;
     let perf = this.getPerformanceProfile();
-    let maxCap = perf.effectiveTier === "saver" ? 12 : perf.effectiveTier === "balanced" ? 24 : 36;
+    let maxCap = perf.effectiveTier === "saver" ? 8 : perf.effectiveTier === "balanced" ? 12 : 18;
     if (this.heroSkillDecals.length >= maxCap) swapRemoveAt(this.heroSkillDecals, 0);
     let rec = {
       x: opts.x ?? 0,
       y: opts.y ?? 0,
-      radius: opts.radius || 64,
+      radius: Math.min(115, opts.radius || 58),
       angle: opts.angle || 0,
       heroId: hid,
       motif: opts.motif || hProf.element || "iron_quake",
       color: opts.color || hProf.primary,
       secondaryColor: opts.secondaryColor || hProf.secondary,
-      alpha: opts.alpha ?? 0.56,
+      alpha: Math.min(0.42, opts.alpha ?? 0.38),
       seed: opts.seed ?? Math.random() * 1000,
       life: 0,
-      maxLife: opts.maxLife || 4.8,
+      maxLife: Math.min(2.6, opts.maxLife || 2.5),
     };
     this.heroSkillDecals.push(rec);
     opts.sync && this.queueVfx("skill_decal", { x: rec.x, y: rec.y, radius: rec.radius, angle: rec.angle, heroId: rec.heroId, motif: rec.motif, color: rec.color, secondaryColor: rec.secondaryColor, alpha: rec.alpha, maxLife: rec.maxLife });
@@ -2928,31 +2936,33 @@ export class GameEngine {
     if (this.warpRings.length >= maxRings) swapRemoveAt(this.warpRings, 0);
     this.warpRings.push({ id: this.nextEntityId++, x, y, maxRadius, color, accentColor, life: 0, maxLife, angle, tiltY, alpha: 0.88 });
   }
-  spawnUltimateSequence(heroId, x, y, angle = 0, radius = 210, maxLife = 2.45, sync = true) {
+  spawnUltimateSequence(heroId, x, y, angle = 0, radius = 150, maxLife = 2.45, sync = true) {
     if (!this.ultimateSequences) this.ultimateSequences = [];
     let prof = this.getPerformanceProfile();
     let pal = HERO_VFX_PALETTES[heroId] || [this.currentHero?.color || "#FACC15", this.currentHero?.accentColor || "#38BDF8"];
-    if (this.ultimateSequences.length >= 6) swapRemoveAt(this.ultimateSequences, 0);
-    this.ultimateSequences.push({ id: this.nextEntityId++, heroId, x, y, angle, radius, color: pal[0], accentColor: pal[1], life: 0, maxLife, s3Done: false });
-    this.spawnWarpRing(x, y, Math.max(95, radius * 0.58), pal[0], pal[1], 0.68, angle, 0.72);
+    let rCap = Math.min(155, radius || 150);
+    let durCap = Math.min(2.45, maxLife || 2.45);
+    if (this.ultimateSequences.length >= 4) swapRemoveAt(this.ultimateSequences, 0);
+    this.ultimateSequences.push({ id: this.nextEntityId++, heroId, x, y, angle, radius: rCap, color: pal[0], accentColor: pal[1], life: 0, maxLife: durCap, s3Done: false });
+    this.spawnWarpRing(x, y, Math.max(76, rCap * 0.52), pal[0], pal[1], 0.52, angle, 0.72);
     if (this.gameSettings.particles && prof.effectiveTier !== "saver") {
-      let count = prof.effectiveTier === "balanced" ? 6 : 10;
+      let count = prof.effectiveTier === "balanced" ? 4 : 6;
       for (let i = 0; i < count; i++) {
         let pa = (Math.PI * 2 / count) * i + Math.random() * 0.4;
-        let dist = radius * (0.45 + Math.random() * 0.45);
+        let dist = rCap * (0.4 + Math.random() * 0.4);
         let px = x + Math.cos(pa) * dist, py = y + Math.sin(pa) * dist;
-        let spd = dist / 0.48;
+        let spd = dist / 0.42;
         let cap = Math.max(0, prof.maxParticles - this.particles.length);
         if (cap <= 0) break;
         this.particles.push(this._acquireVfxObj("particles", (o) => {
           o.x = px; o.y = py; o.vx = -Math.cos(pa) * spd; o.vy = -Math.sin(pa) * spd;
-          o.radius = 3.2; o.color = i % 2 === 0 ? pal[0] : pal[1]; o.shape = "streak";
-          o.life = 0; o.maxLife = 0.52; o.drag = 0.94; o.gravity = 0; o.growRate = 0;
+          o.radius = 2.8; o.color = i % 2 === 0 ? pal[0] : pal[1]; o.shape = "streak";
+          o.life = 0; o.maxLife = 0.42; o.drag = 0.94; o.gravity = 0; o.growRate = 0;
           o.spin = 0; o.angle = pa + Math.PI; o.additive = false;
         }));
       }
     }
-    sync && this.queueVfx("ult_seq", { heroId, x, y, angle, radius, maxLife });
+    sync && this.queueVfx("ult_seq", { heroId, x, y, angle, radius: rCap, maxLife: durCap });
   }
   spawnParticles(s, a, l, m, c = 40, g = 150, p = 3.5, h = 0.45, shape = "circle", opts = null) {
     if (!this.gameSettings.particles) return;
@@ -3043,14 +3053,14 @@ export class GameEngine {
     }
     h.push({ x: l, y: m }), this.lightnings.push({ points: h, color: c, life: 0, maxLife: 0.42, width: g });
   }
-  createCataclysmicExplosion(s, a, l = 140, m = "#EF4444", element = null, opts = null) {
+  createCataclysmicExplosion(s, a, l = 120, m = "#EF4444", element = null, opts = null) {
     let prof = this.getPerformanceProfile();
     if (this.cataclysmicExplosions.length >= prof.maxExplosions) this.cataclysmicExplosions.shift();
-    let shake = opts && typeof opts.shake === "number" ? opts.shake : 16;
-    let shakeDur = opts && typeof opts.shakeDur === "number" ? opts.shakeDur : 0.4;
-    let flash = opts && typeof opts.flash === "number" ? opts.flash : 0.05;
-    this.cataclysmicExplosions.push({ x: s, y: a, radius: 0, maxRadius: l, life: 0, maxLife: 1.05, color: m, element }), shake > 0 && this.addShake(shake, shakeDur), flash > 0 && (this.screenFlashWhite = Math.max(this.screenFlashWhite, flash)), R.playExplosion(), this.spawnFlameParticles(s, a, "red", 18, 60, 240), this.spawnRedCrystals(s, a, 12, 80, 260);
-    for (let c = 0; c < 6; c++) this.spawnSmokePuff(s + (Math.random() - 0.5) * 40, a + (Math.random() - 0.5) * 40, 12 + Math.random() * 9);
+    let radCap = Math.min(148, l || 120);
+    let shake = Math.min(9, opts && typeof opts.shake === "number" ? opts.shake : 9);
+    let shakeDur = Math.min(0.28, opts && typeof opts.shakeDur === "number" ? opts.shakeDur : 0.25);
+    this.cataclysmicExplosions.push({ x: s, y: a, radius: 0, maxRadius: radCap, life: 0, maxLife: 0.72, color: m, element }), shake > 0 && this.addShake(shake, shakeDur), R.playExplosion(), this.spawnFlameParticles(s, a, "red", 8, 55, 190), this.spawnRedCrystals(s, a, 5, 65, 200);
+    for (let c = 0; c < 3; c++) this.spawnSmokePuff(s + (Math.random() - 0.5) * 28, a + (Math.random() - 0.5) * 28, 9 + Math.random() * 6);
   }
   spawnGroundCrack(s, a, l, m, c = "#EA580C", g = "#FEF08A") {
     let prof = this.getPerformanceProfile();
@@ -3093,7 +3103,7 @@ export class GameEngine {
   }
   fireRocket(s, a, l, m, c, g = false, p = "#F97316", meta = null) {
     let h = Math.atan2(m - a, l - s), f = g ? 600 : 340;
-    this.rocketProjectiles.push({ id: this.nextEntityId++, x: s, y: a, vx: Math.cos(h) * f, vy: Math.sin(h) * f, angle: h, damage: c, isFromPlayer: g, color: p, radius: 9, distanceTraveled: 0, maxDistance: Math.hypot(l - s, m - a) + 40, smokeTimer: 0, heroId: meta?.heroId, skillIdx: meta?.skillIdx, skillKey: meta?.skillKey }), R.playFire(0.22, 0.18);
+    this.rocketProjectiles.push({ id: this.nextEntityId++, x: s, y: a, vx: Math.cos(h) * f, vy: Math.sin(h) * f, angle: h, damage: c, isFromPlayer: g, color: p, radius: 9, distanceTraveled: 0, maxDistance: Math.hypot(l - s, m - a) + 40, smokeTimer: 0, heroId: meta?.heroId, skillIdx: meta?.skillIdx, skillKey: meta?.skillKey, applyBurnStacks: meta?.applyBurnStacks || 0 }), R.playFire(0.22, 0.18);
   }
   summonGiantMeteor(s, a, l, m = 215, c = true, g, p = 0, h = "#F97316", f = 46, v = 0.65) {
     this.giantMeteors.push({ id: this.nextEntityId++, startX: s - 280, startY: a - 560, targetX: s, targetY: a, currentX: s - 280, currentY: a - 560, timer: 0, duration: v, damage: l, radius: m, meteorSize: f, fromPlayer: c, ccType: g, ccDur: p, color: h }), R.playFire(0.45, 0.22);
@@ -3162,8 +3172,8 @@ export class GameEngine {
         v = true;
         f = Math.round(f * (isDung ? dungCrit.critDmgRatio : (this.currentHero.critDmgRatio || 1.5)));
         h.critExtraDmg > 0 && (f += h.critExtraDmg);
-        this.player.weaponCritTimer = 0.36;
-        this.spawnRedCrystals(s.x, s.y, 4, 60, 150);
+        this.player.weaponCritTimer = 0.32;
+        this.spawnRedCrystals(s.x, s.y, 2, 55, 130);
         this.spawnImpactBurst(s.x, s.y, isDung && (this.player.dung_c3_buff_timer || 0) > 0 ? "#FDE047" : "#F59E0B", true, Math.atan2(s.y - this.player.y, s.x - this.player.x), { heroId: killerId, skillIdx: impactSkillIdx });
       }
       if (isDung && this.player.hp > 0) {
@@ -3184,7 +3194,7 @@ export class GameEngine {
     } else {
       let critProb = isDung ? dungCrit.critChance : h.crit;
       let critMult = isDung ? dungCrit.critDmgRatio : (this.currentHero.critDmgRatio || 1.5);
-      if (v = Math.random() < critProb, v && (f = Math.round(f * critMult), h.critExtraDmg > 0 && (f += h.critExtraDmg), this.player.weaponCritTimer = 0.36, this.spawnRedCrystals(s.x, s.y, 4, 60, 150), this.spawnImpactBurst(s.x, s.y, isDung && (this.player.dung_c3_buff_timer || 0) > 0 ? "#FDE047" : "#F59E0B", true, Math.atan2(s.y - this.player.y, s.x - this.player.x), { heroId: killerId, skillIdx: impactSkillIdx })), h.lightningChance > 0 && !p?.fromItemPassive && Math.random() < h.lightningChance) {
+      if (v = Math.random() < critProb, v && (f = Math.round(f * critMult), h.critExtraDmg > 0 && (f += h.critExtraDmg), this.player.weaponCritTimer = 0.32, this.spawnRedCrystals(s.x, s.y, 2, 55, 130), this.spawnImpactBurst(s.x, s.y, isDung && (this.player.dung_c3_buff_timer || 0) > 0 ? "#FDE047" : "#F59E0B", true, Math.atan2(s.y - this.player.y, s.x - this.player.x), { heroId: killerId, skillIdx: impactSkillIdx })), h.lightningChance > 0 && !p?.fromItemPassive && Math.random() < h.lightningChance) {
         let H = h.lightningDmg || 35;
         f += H, R.playElectricZap(), this.createBranchingLightning(this.player.x, this.player.y, s.x, s.y, "#FCD34D", 2.8), this.queueVfx("lightning", { x1: this.player.x, y1: this.player.y, x2: s.x, y2: s.y, color: "#FCD34D", width: 2.8 }), this.addFloatingText(s.x, s.y - 20, `SẤM +${H}`, "#FCD34D", 13);
       }
@@ -3328,8 +3338,8 @@ export class GameEngine {
       v ? R.playCritHit() : R.playHit();
       this.spawnImpactBurst(s.x, s.y, v ? "#F59E0B" : this.currentHero.accentColor, v ? "heavy" : "light", hitAng, { heroId: killerId, skillIdx: impactSkillIdx });
       this.spawnEnemyHitReact(s, killerId, hitAng, v);
-      let b = v ? "#F59E0B" : s.kind === "boss" ? "#FBBF24" : "#F8FAFC", x = v ? 20 : f > 140 ? 18 : 14;
-      this.addFloatingText(s.x, s.y - s.radius, v ? `${f}!` : `${f}`, b, x), this.spawnParticles(s.x, s.y, v ? "#F59E0B" : s.color, v ? 10 : 5, 45, 130, 3, 0.3), this.spawnBloodSplatter(s.x, s.y, v ? 8 : 4, hitAng, 0.9);
+      let b = v ? "#F59E0B" : s.kind === "boss" ? "#FBBF24" : "#F8FAFC", x = v ? 19 : f > 140 ? 17 : 14;
+      this.addFloatingText(s.x, s.y - s.radius, v ? `${f}!` : `${f}`, b, x), this.spawnParticles(s.x, s.y, v ? "#F59E0B" : s.color, v ? 5 : 2, 45, 120, 2.8, 0.25), this.spawnBloodSplatter(s.x, s.y, v ? 4 : 2, hitAng, 0.8);
       mpClient.send({
         type: "DAMAGE_ENEMY",
         enemyId: s.id,
@@ -3357,27 +3367,164 @@ export class GameEngine {
     v ? R.playCritHit() : R.playHit();
     this.spawnImpactBurst(s.x, s.y, v ? "#F59E0B" : this.currentHero.accentColor, v ? "heavy" : "light", hitAng, { heroId: killerId, skillIdx: impactSkillIdx });
     this.spawnEnemyHitReact(s, killerId, hitAng, v);
-    let b = v ? "#F59E0B" : s.kind === "boss" ? "#FBBF24" : "#F8FAFC", x = v ? 20 : f > 140 ? 18 : 14;
-    return this.addFloatingText(s.x, s.y - s.radius, v ? `${f}!` : `${f}`, b, x), this.spawnParticles(s.x, s.y, v ? "#F59E0B" : s.color, v ? 10 : 5, 45, 130, 3, 0.3), this.spawnBloodSplatter(s.x, s.y, v ? 8 : 4, hitAng, 0.9), s.hp <= 0 && (this.handleEnemyKilled(s), true);
+    let b = v ? "#F59E0B" : s.kind === "boss" ? "#FBBF24" : "#F8FAFC", x = v ? 19 : f > 140 ? 17 : 14;
+    return this.addFloatingText(s.x, s.y - s.radius, v ? `${f}!` : `${f}`, b, x), this.spawnParticles(s.x, s.y, v ? "#F59E0B" : s.color, v ? 5 : 2, 45, 120, 2.8, 0.25), this.spawnBloodSplatter(s.x, s.y, v ? 4 : 2, hitAng, 0.8), s.hp <= 0 && (this.handleEnemyKilled(s), true);
   }
   applyDucCongHitRefund(s, a, l) {
     if (this.currentHero.id !== "duccong" || this.player.cooldowns[s] <= 0 || l && l.has(a)) return;
     l && l.add(a);
     let m = this.player.skillRefundAccumulated[s] || 0;
-    if (m >= 3) return;
-    let c = Math.min(0.5, 3 - m);
+    if (m >= 4) return;
+    let c = Math.min(0.5, 4 - m);
     c > 0 && (this.player.skillRefundAccumulated[s] = m + c, this.player.cooldowns[s] = Math.max(0, this.player.cooldowns[s] - c), this.addFloatingText(this.player.x + (s - 1) * 22, this.player.y - 32, `-0.5s C${s + 1}`, "#C084FC", 13), R.playTone(660, 990, 0.08, "sine", 0.12));
   }
   applyDucCongKillRefundAll() {
     if (this.currentHero.id === "duccong") {
       for (let s = 0; s < 3; s++) if (this.player.cooldowns[s] > 0) {
         let a = this.player.skillRefundAccumulated[s] || 0;
-        if (a < 3) {
-          let l = Math.min(1, 3 - a);
+        if (a < 4) {
+          let l = Math.min(1, 4 - a);
           this.player.skillRefundAccumulated[s] = a + l, this.player.cooldowns[s] = Math.max(0, this.player.cooldowns[s] - l), this.addFloatingText(this.player.x + (s - 1) * 22, this.player.y - 36, `-1s C${s + 1}`, "#E9D5FF", 14);
         }
       }
     }
+  }
+  spawnLongHoiFoxfire(sx, sy, targetEnemy, effDmg, stacks = 5) {
+    let tgt = targetEnemy && targetEnemy.hp > 0 ? targetEnemy : null;
+    if (!tgt) {
+      let bestBurn = null, bestDist = 520;
+      for (let en of this.enemies) {
+        if (en.hp <= 0) continue;
+        let d = Math.hypot(en.x - sx, en.y - sy);
+        if (d <= 520 && ((en.longhoiBurnStacks || 0) > 0 && (!bestBurn || (en.longhoiBurnStacks || 0) > (bestBurn.longhoiBurnStacks || 0)) || d < bestDist)) {
+          if ((en.longhoiBurnStacks || 0) > 0) bestBurn = en;
+          else if (!bestBurn) bestDist = d, tgt = en;
+        }
+      }
+      tgt = bestBurn || tgt;
+    }
+    let ang = tgt ? Math.atan2(tgt.y - sy, tgt.x - sx) : (this.player?.facing || 0);
+    let spd = 640;
+    let dmg = computeLongHoiFoxfireDamage({ effectiveDamage: effDmg, stacks });
+    this.projectiles.push({
+      id: this.nextEntityId++,
+      fromPlayer: true,
+      kind: "longhoi_foxfire",
+      homingTargetId: tgt?.id || null,
+      x: sx,
+      y: sy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      radius: 9,
+      damage: dmg,
+      color: "#FB923C",
+      angle: ang,
+      distanceTraveled: 0,
+      maxDistance: 460,
+      pierceLeft: 1,
+      hitIds: /* @__PURE__ */ new Set()
+    });
+    this.queueVfx("proj_vis", { kind: "longhoi_foxfire", x: sx, y: sy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, radius: 9, color: "#FB923C", angle: ang, maxDistance: 460, pierceLeft: 1 });
+    this.slashes.push({ x: sx, y: sy, angle: ang, radius: 52, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", life: 0, maxLife: 0.22, kind: "longhoi_foxfire_burst", heroId: "longhoi" });
+    this.queueVfx("slash", { x: sx, y: sy, angle: ang, radius: 52, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", maxLife: 0.22, kind: "longhoi_foxfire_burst", heroId: "longhoi" });
+    return true;
+  }
+  applyLongHoiEmberHit(p, stacksToAdd, effDmg, allowFoxfire = true, foxfireBatch = null) {
+    if (!p || p.hp <= 0) return { detonated: false, foxfireSpawned: false, stacks: 0 };
+    if (this.isBossImmune(p)) {
+      p.longhoiBurnStacks = 0, p.longhoiBurnTimer = 0, p.longhoiBurnAmpTimer = 0, this.notifyBossImmune(p, "MIỄN NHIỄM THIÊU ĐỐT");
+      return { detonated: false, foxfireSpawned: false, stacks: 0 };
+    }
+    let res = computeLongHoiBurnApplication({
+      currentStacks: p.longhoiBurnStacks || 0,
+      wasBurning: (p.longhoiBurnTimer || 0) > 0,
+      currentAmpTimer: p.longhoiBurnAmpTimer || 0,
+      stacksToAdd,
+      effectiveDamage: effDmg
+    });
+    p.longhoiBurnStacks = res.newStacks;
+    p.longhoiBurnTimer = res.newBurnTimer;
+    p.longhoiBurnAmpTimer = res.newBurnAmpTimer;
+    p.longhoiBurnEffDmg = effDmg;
+    this.addFloatingText(p.x, p.y - 18, `🔥 THIÊU ĐỐT x${p.longhoiBurnStacks}`, "#EA580C", 12);
+    this.spawnFlameParticles(p.x, p.y, "red", 4, 30, 80);
+    let foxfireSpawned = false;
+    if (res.detonationsTriggered > 0 && res.detonationDamage > 0) {
+      R.playFire(0.28, 0.22);
+      this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
+      this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
+      this.spawnFlameParticles(p.x, p.y, "red", 12, 45, 140);
+      this.queueVfx("particles", { x: p.x, y: p.y, flame: true, flameColor: "red", count: 12, minSpd: 45, maxSpd: 140 });
+      this.addFloatingText(p.x, p.y - 34, `💥 HỎA BỘC PHÁT +${res.detonationDamage}!`, "#FEF08A", 15);
+      this.damageEnemy(p, res.detonationDamage, 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
+      for (let f of [...this.enemies]) {
+        if (f !== p && f.hp > 0 && Math.hypot(f.x - p.x, f.y - p.y) <= 90 + f.radius) {
+          this.damageEnemy(f, Math.round(res.detonationDamage * 0.75), 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
+          if (!this.isBossImmune(f)) {
+            f.longhoiBurnStacks = Math.min(100, (f.longhoiBurnStacks || 0) + 2);
+            f.longhoiBurnTimer = Math.max(f.longhoiBurnTimer || 0, 3);
+            f.longhoiBurnEffDmg = effDmg;
+          }
+        }
+      }
+      if (allowFoxfire && (!foxfireBatch || foxfireBatch.spawned < LONGHOI_FOXFIRE_MAX_PER_CAST)) {
+        if (foxfireBatch) foxfireBatch.spawned += 1;
+        this.spawnLongHoiFoxfire(p.x, p.y, p.hp > 0 ? p : null, effDmg, res.newStacks);
+        foxfireSpawned = true;
+      }
+    }
+    return { detonated: res.detonationsTriggered > 0, foxfireSpawned, stacks: res.newStacks };
+  }
+  triggerEohyenPillarResonance(cx, cy, effDmg) {
+    let candidates = (this.icePillars || [])
+      .filter((p) => !p.visualOnly && p.state === "planted")
+      .map((p) => ({ p, d: Math.hypot(p.x - cx, p.y - cy) }))
+      .filter((entry) => entry.d <= EOHYEN_PILLAR_RESONANCE_RANGE)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, EOHYEN_PILLAR_RESONANCE_MAX);
+    if (candidates.length === 0) return 0;
+    let res = computeEohyenPillarResonance({ effectiveDamage: effDmg, pillarCount: candidates.length });
+    R.playIceSlash();
+    for (let { p } of candidates) {
+      p.resonanceFlash = 0.48;
+      this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: res.pulseRadius, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#E0F2FE", life: 0, maxLife: 0.28, kind: "eohyen_pillar_pulse", heroId: "eohyen" });
+      this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: res.pulseRadius, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#E0F2FE", maxLife: 0.28, kind: "eohyen_pillar_pulse", heroId: "eohyen" });
+      this.spawnParticles(p.x, p.y, "#BAE6FD", 6, 35, 110, 2.6, 0.28);
+      for (let en of [...this.enemies]) {
+        if (en.hp > 0 && Math.hypot(en.x - p.x, en.y - p.y) <= res.pulseRadius + en.radius) {
+          this.damageEnemy(en, res.pulseDamage, 0, 0, true, null, { heroId: "eohyen", skillKey: "c1" });
+          this.isBossImmune(en) || (en.slowFactor = Math.max(en.slowFactor || 0, res.slowFactor), en.slowTimer = Math.max(en.slowTimer || 0, res.slowDur));
+        }
+      }
+      let tgt = this.findNearestEnemy(EOHYEN_PILLAR_SHARD_RANGE, p.x, p.y);
+      if (tgt) {
+        let sAng = Math.atan2(tgt.y - p.y, tgt.x - p.x), spd = 760;
+        this.projectiles.push({
+          id: this.nextEntityId++,
+          fromPlayer: true,
+          kind: "eohyen_ice_shard",
+          homingTargetId: tgt.id,
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(sAng) * spd,
+          vy: Math.sin(sAng) * spd,
+          radius: 9,
+          damage: res.shardDamage,
+          slowFactor: res.slowFactor,
+          slowDur: res.slowDur,
+          color: "#38BDF8",
+          angle: sAng,
+          distanceTraveled: 0,
+          maxDistance: 320,
+          pierceLeft: 1,
+          hitIds: /* @__PURE__ */ new Set(),
+          skillKey: "c1"
+        });
+        this.queueVfx("proj_vis", { kind: "eohyen_ice_shard", x: p.x, y: p.y, vx: Math.cos(sAng) * spd, vy: Math.sin(sAng) * spd, radius: 9, color: "#38BDF8", angle: sAng, maxDistance: 320, pierceLeft: 1 });
+      }
+    }
+    this.addFloatingText(this.player.x, this.player.y - 34, `❄️ CỘNG HƯỞNG x${res.activePillars} CỌC!`, "#BAE6FD", 14);
+    return res.activePillars;
   }
   grantTinResonance(stacksAdded = 1, crystalReset = false) {
     if (this.currentHero.id !== "tin") return;
@@ -4627,6 +4774,10 @@ export class GameEngine {
           R.playPhongDeathFlurry();
           this.comboManager.record({ heroId: "phong", action: "passive_proc", hitCount: 1 });
         }
+      }
+      if (this.currentHero.id === "nhat" && this.player.hp > 0) {
+        let nHeal = computeNhatKillHeal({ playerMaxHp: this.player.maxHp, isBoss: s.kind === "boss" });
+        this.healPlayer(nHeal, "HEAL", s.kind === "boss" ? `+${nHeal} HP (NHẬT QUANG TRẢM BOSS)` : `+${nHeal} HP (NHẬT HỒI)`);
       }
       this.killStreakTimer = 3.2;
       this.killStreakCount = (this.killStreakCount || 0) + 1;
@@ -6664,8 +6815,19 @@ export class GameEngine {
       if (sc.life <= 0) this.lam_scrollDomains.splice(i, 1);
     }
     this.updateSanySystems(a);
+    if ((this.player.nhat_healTextCd || 0) > 0) this.player.nhat_healTextCd = Math.max(0, this.player.nhat_healTextCd - a);
     if ((this.player.nhat_c2BuffTimer || 0) > 0) this.player.nhat_c2BuffTimer = Math.max(0, this.player.nhat_c2BuffTimer - a);
-    if ((this.player.nhat_c3Timer || 0) > 0) this.player.nhat_c3Timer = Math.max(0, this.player.nhat_c3Timer - a);
+    if ((this.player.nhat_c3Timer || 0) > 0) {
+      this.player.nhat_c3Timer = Math.max(0, this.player.nhat_c3Timer - a);
+      if (this.currentHero.id === "nhat" && this.player.hp > 0) {
+        this.player.nhat_c3RegenTick = (this.player.nhat_c3RegenTick ?? 0.5) - a;
+        if (this.player.nhat_c3RegenTick <= 0) {
+          this.player.nhat_c3RegenTick += 0.5;
+          let regenAmt = computeNhatC3TickHeal({ playerMaxHp: this.player.maxHp, atk: this.getEffectiveDamage(), dtSec: 0.5 });
+          this.healPlayer(regenAmt, "REGEN_QUIET", `+${regenAmt} HP (NHẬT THỰC)`);
+        }
+      }
+    }
   }
   updateSanySystems(a) {
     if ((this.player.sany_passiveCd || 0) > 0) this.player.sany_passiveCd = Math.max(0, this.player.sany_passiveCd - a);
@@ -7054,25 +7216,45 @@ export class GameEngine {
     } else if (this.currentHero.id === "eohyen") {
       R.playIceSlash(), this.player.eohyen_passive = (this.player.eohyen_passive || 0) + 1;
       let c = 0, g = false;
-      this.player.eohyen_passive >= 4 && (this.player.eohyen_passive = 0, c = 40, g = true, this.addFloatingText(this.player.x, this.player.y - 20, "H\xC0N NGUY\u1EC6T! +40 PH\xC9P", "#38BDF8", 14), this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(this.player.x + Math.cos(l) * 75, this.player.y + Math.sin(l) * 75, s + 20, 0)), this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + 15, spread: 1.25, dir: this.player.attackSwingParity, color: "#38BDF8", life: 0, maxLife: 0.2, kind: "eohyen_frost_slash" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + 15, spread: 1.25, dir: this.player.attackSwingParity, color: "#38BDF8", maxLife: 0.2, kind: "eohyen_frost_slash" }), this.spawnFlameParticles(this.player.x, this.player.y, "blue", 3, 30, 80), this.spawnParticles(this.player.x + Math.cos(l) * 28, this.player.y + Math.sin(l) * 28, "#BAE6FD", 5, 45, 130, 2.3, 0.22, "spark");
+      this.player.eohyen_passive >= 4 && (this.player.eohyen_passive = 0, c = 50, g = true, this.addFloatingText(this.player.x, this.player.y - 20, "H\xC0N NGUY\u1EC6T! +50 PH\xC9P", "#38BDF8", 14), this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(this.player.x + Math.cos(l) * 75, this.player.y + Math.sin(l) * 75, s + 20, 0)), this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + 15, spread: 1.25, dir: this.player.attackSwingParity, color: "#38BDF8", life: 0, maxLife: 0.2, kind: "eohyen_frost_slash" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + 15, spread: 1.25, dir: this.player.attackSwingParity, color: "#38BDF8", maxLife: 0.2, kind: "eohyen_frost_slash" }), this.spawnFlameParticles(this.player.x, this.player.y, "blue", 3, 30, 80), this.spawnParticles(this.player.x + Math.cos(l) * 28, this.player.y + Math.sin(l) * 28, "#BAE6FD", 5, 45, 130, 2.3, 0.22, "spark");
       let p = false;
       for (let h of [...this.enemies]) {
         let f = h.x - this.player.x, v = h.y - this.player.y, T = Math.hypot(f, v) - h.radius;
-        T <= s + 14 && (Math.abs(Math.atan2(Math.sin(Math.atan2(v, f) - l), Math.cos(Math.atan2(v, f) - l))) <= 0.85 || T < 32) && (h.hp > 0 && (p = true), this.damageEnemy(h, m + c, 0, 0, c > 0), g && (this.isBossImmune(h) ? this.notifyBossImmune(h, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (h.slowFactor = Math.max(h.slowFactor, 0.25), h.slowTimer = Math.max(h.slowTimer, 2.5), this.spawnParticles(h.x, h.y, "#E0F2FE", 8, 30, 90, 3, 0.3))));
+        T <= s + 14 && (Math.abs(Math.atan2(Math.sin(Math.atan2(v, f) - l), Math.cos(Math.atan2(v, f) - l))) <= 0.85 || T < 32) && (h.hp > 0 && (p = true), this.damageEnemy(h, m + c, 0, 0, c > 0), g && (this.isBossImmune(h) ? this.notifyBossImmune(h, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (h.slowFactor = Math.max(h.slowFactor, 0.35), h.slowTimer = Math.max(h.slowTimer, 2.5), h.chillTimer = Math.max(h.chillTimer || 0, 2.5), this.spawnParticles(h.x, h.y, "#E0F2FE", 8, 30, 90, 3, 0.3))));
       }
+      if (g) this.triggerEohyenPillarResonance(this.player.x + Math.cos(l) * 65, this.player.y + Math.sin(l) * 65, m);
       if (p && g && R.playIceShatter(), p && this.player.eohyen_heal_cd <= 0) {
         this.player.eohyen_heal_cd = 0.8;
-        let h = Math.round(this.player.maxHp * 0.025);
+        let h = Math.round(this.player.maxHp * 0.03);
         this.healPlayer(h, "HEAL", `+${h} HP (B\u0102NG NGUY\u1EC6T)`), this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 6, 20, 60, 2.5, 0.3);
       }
     } else if (this.currentHero.id === "longhoi") {
       R.playFox();
-      let c = 0;
+      let c = 0, isEmpowered = false;
       let msx = this.player.x + Math.cos(l) * 30, msy = this.player.y + Math.sin(l) * 30;
-      this.player.longhoi_nextAtkBonus > 0 && (c = this.player.longhoi_nextAtkBonus, this.player.longhoi_nextAtkBonus = 0, this.addFloatingText(this.player.x, this.player.y - 20, `H\u1ED2 B\u1ED8 K\xCDCH +${c}`, "#F97316", 15)), this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "longhoi_arrow", isBurnArrow: true, x: msx, y: msy, vx: Math.cos(l) * 740, vy: Math.sin(l) * 740, radius: 8, damage: m + c, color: "#FB923C", angle: l, distanceTraveled: 0, maxDistance: s + 85, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: "longhoi_arrow", x: msx, y: msy, vx: Math.cos(l) * 740, vy: Math.sin(l) * 740, radius: 8, color: "#FB923C", angle: l, maxDistance: s + 85, pierceLeft: 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: c > 0 ? 34 : 26, spread: 0.75, color: "#FB923C", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: c > 0 ? 34 : 26, spread: 0.75, color: "#FB923C", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnFlameParticles(this.player.x, this.player.y, "red", 4, 30, 80), this.spawnParticles(msx, msy, "#FEF08A", 4, 50, 140, 2.2, 0.2, "spark");
+      if ((this.player.longhoi_empoweredShots || 0) > 0) {
+        this.player.longhoi_empoweredShots -= 1;
+        c += 34;
+        isEmpowered = true;
+      }
+      if (this.player.longhoi_nextAtkBonus > 0) {
+        c += this.player.longhoi_nextAtkBonus;
+        this.player.longhoi_nextAtkBonus = 0;
+        isEmpowered = true;
+      }
+      if (isEmpowered) {
+        this.addFloatingText(this.player.x, this.player.y - 20, `C\u1EECU V\u0128 TI\u1EC4N +${c}`, "#F97316", 15);
+      }
+      let arrowKind = isEmpowered ? "fox_arrow" : "longhoi_arrow";
+      this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: arrowKind, isBurnArrow: true, burnStacksOnHit: isEmpowered ? 2 : 1, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : 8, damage: m + c, color: isEmpowered ? "#FDE047" : "#FB923C", angle: l, distanceTraveled: 0, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: arrowKind, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : 8, color: isEmpowered ? "#FDE047" : "#FB923C", angle: l, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnFlameParticles(this.player.x, this.player.y, "red", 4, 30, 80), this.spawnParticles(msx, msy, "#FEF08A", 4, 50, 140, 2.2, 0.2, "spark");
     } else if (this.currentHero.id === "duccong") {
+      this.player.duccong_basicCount = (this.player.duccong_basicCount || 0) + 1;
+      let isTwin = this.player.duccong_basicCount >= 3;
+      if (isTwin) this.player.duccong_basicCount = 0;
       let msx = this.player.x + Math.cos(l) * 30, msy = this.player.y + Math.sin(l) * 30;
-      R.playCosmic(), this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "duccong_orb", x: msx, y: msy, vx: Math.cos(l) * 500, vy: Math.sin(l) * 500, radius: 10, damage: m, color: "#A78BFA", angle: l, distanceTraveled: 0, maxDistance: s + 70, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() }), this.queueVfx("proj_vis", { kind: "duccong_orb", x: msx, y: msy, vx: Math.cos(l) * 500, vy: Math.sin(l) * 500, radius: 10, color: "#A78BFA", angle: l, maxDistance: s + 70, pierceLeft: 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: 28, spread: 0.85, color: "#A78BFA", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: 28, spread: 0.85, color: "#A78BFA", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnParticles(msx, msy, "#C084FC", 5, 40, 120, 2.3, 0.22, "spark");
+      let orbDmg = isTwin ? Math.round(m * 1.18) : m;
+      let twinSplashDmg = isTwin ? Math.round(m * 0.65) : 0;
+      R.playCosmic(), this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "duccong_orb", isTwinVoid: isTwin, twinSplashDmg, twinSplashRadius: 56, x: msx, y: msy, vx: Math.cos(l) * (isTwin ? 560 : 500), vy: Math.sin(l) * (isTwin ? 560 : 500), radius: isTwin ? 12 : 10, damage: orbDmg, color: isTwin ? "#67E8F9" : "#A78BFA", angle: l, distanceTraveled: 0, maxDistance: s + (isTwin ? 95 : 70), pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() }), this.queueVfx("proj_vis", { kind: "duccong_orb", isTwinVoid: isTwin, x: msx, y: msy, vx: Math.cos(l) * (isTwin ? 560 : 500), vy: Math.sin(l) * (isTwin ? 560 : 500), radius: isTwin ? 12 : 10, color: isTwin ? "#67E8F9" : "#A78BFA", angle: l, maxDistance: s + (isTwin ? 95 : 70), pierceLeft: 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: isTwin ? 36 : 28, spread: 0.9, color: isTwin ? "#67E8F9" : "#A78BFA", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: isTwin ? 36 : 28, spread: 0.9, color: isTwin ? "#67E8F9" : "#A78BFA", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnParticles(msx, msy, isTwin ? "#67E8F9" : "#C084FC", isTwin ? 8 : 5, 40, 120, 2.3, 0.22, "spark");
     } else if (this.currentHero.id === "gau") {
       let c = this.player.gau_cuongHungTimer > 0, g = this.player.gau_basicStep, p = g === 0 ? 1 : g === 1 ? 1.05 : 1.15;
       let punchDir = g === 1 ? -1 : 1;
@@ -7703,10 +7885,25 @@ export class GameEngine {
       this.tapDestination = null;
       pad.teleportCd = 1.5;
       this.player.weaponSkillTimer = 0.45, this.player.weaponSkillDur = 0.45;
+      this.player.duccong_basicCount = 2; // Prime next basic as Twin Void Star
+      let warpOutcome = computeDucCongWarpArrival({ skillIdx: s, effectiveDamage: this.getEffectiveDamage(), maxHp: this.player.maxHp });
+      this.addPlayerShield(warpOutcome.shield, 3.0, 0, 0, 0);
+      for (let oi = 0; oi < 3; oi++) {
+        if (oi !== s && (this.player.cooldowns[oi] || 0) > 0) {
+          this.player.cooldowns[oi] = Math.max(0, this.player.cooldowns[oi] - warpOutcome.otherCdRefundSec);
+        }
+      }
+      for (let en of [...this.enemies]) {
+        if (en.hp > 0 && Math.hypot(en.x - this.player.x, en.y - this.player.y) <= warpOutcome.radius + en.radius) {
+          this.damageEnemy(en, warpOutcome.damage, 0, 0, true, s, { heroId: "duccong", skillKey: s === 2 ? "c3" : "c2" });
+          this.isBossImmune(en) || (en.slowFactor = Math.max(en.slowFactor || 0, warpOutcome.slowFactor), en.slowTimer = Math.max(en.slowTimer || 0, warpOutcome.slowDur));
+        }
+      }
       R.playCosmic(), R.playDash();
       this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 68, spread: Math.PI * 2, color: "#E9D5FF", life: 0, maxLife: 0.3, kind: "duccong_pad_warp", heroId: "duccong" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 68, spread: Math.PI * 2, color: "#E9D5FF", maxLife: 0.3, kind: "duccong_pad_warp", heroId: "duccong" });
+      this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: warpOutcome.radius, spread: Math.PI * 2, color: "#67E8F9", accentColor: "#C084FC", life: 0, maxLife: 0.34, kind: "duccong_warp_shockwave", heroId: "duccong" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: warpOutcome.radius, spread: Math.PI * 2, color: "#67E8F9", accentColor: "#C084FC", maxLife: 0.34, kind: "duccong_warp_shockwave", heroId: "duccong" });
       this.spawnParticles(this.player.x, this.player.y, "#E9D5FF", 14, 50, 160, 3.2, 0.38);
-      this.addFloatingText(this.player.x, this.player.y - 28, `\u{1F30C} D\u1ECACH CHUY\u1EC2N \xD4 C${s + 1}!`, "#E9D5FF", 15);
+      this.addFloatingText(this.player.x, this.player.y - 28, `\u{1F30C} D\u1ECACH CHUY\u1EC2N \xD4 C${s + 1}! +${warpOutcome.shield} KHI\xCAN`, "#67E8F9", 15);
       return;
     }
     if (this.player.cooldowns[s] > 0 && !(this.currentHero.id === "tin" && s === 0 && this.player.tin_c1_recast_timer > 0)) return;
@@ -7883,8 +8080,11 @@ export class GameEngine {
       if (s === 0) {
         R.playIceSlash();
         let b = g.range || 140;
-        this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(this.player.x + Math.cos(a) * (b * 0.65), this.player.y + Math.sin(a) * (b * 0.65), 110, 0);
-        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: b, spread: 1.6, color: "#38BDF8", life: 0, maxLife: 0.28, kind: "eohyen_frost_slash", heroId: "eohyen" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: b, spread: 1.6, color: "#38BDF8", maxLife: 0.28, kind: "eohyen_frost_slash", heroId: "eohyen" }), this.spawnSkillDecal({ x: this.player.x + Math.cos(a) * (b * 0.55), y: this.player.y + Math.sin(a) * (b * 0.55), radius: 66, angle: a, heroId: "eohyen", maxLife: 2.6, sync: true }), this.spawnFlameParticles(this.player.x, this.player.y, "blue", 6, 40, 100), this.spawnParticles(this.player.x + Math.cos(a) * 28, this.player.y + Math.sin(a) * 28, "#E0F2FE", 8, 50, 150, 2.5, 0.24, "spark");
+        let arcCx = this.player.x + Math.cos(a) * (b * 0.6), arcCy = this.player.y + Math.sin(a) * (b * 0.6);
+        this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(arcCx, arcCy, 110, 0);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: b, spread: 1.6, color: "#38BDF8", life: 0, maxLife: 0.28, kind: "eohyen_frost_slash", heroId: "eohyen" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: b, spread: 1.6, color: "#38BDF8", maxLife: 0.28, kind: "eohyen_frost_slash", heroId: "eohyen" }), this.spawnSkillDecal({ x: arcCx, y: arcCy, radius: 66, angle: a, heroId: "eohyen", maxLife: 2.6, sync: true }), this.spawnFlameParticles(this.player.x, this.player.y, "blue", 6, 40, 100), this.spawnParticles(this.player.x + Math.cos(a) * 28, this.player.y + Math.sin(a) * 28, "#E0F2FE", 8, 50, 150, 2.5, 0.24, "spark");
+        // Resonate existing planted pillars near the slash BEFORE planting new ones
+        this.triggerEohyenPillarResonance(arcCx, arcCy, 100 * v);
         for (let x = -1; x <= 1; x++) if (this.icePillars.length < 30) {
           let C = a + x * 0.35, H = this.player.x + b * 0.8 * Math.cos(C), D = this.player.y + b * 0.8 * Math.sin(C), P = x === 0, pRot = Math.random() * Math.PI, pSz = 16 + Math.random() * 8;
           this.icePillars.push({ id: this.nextEntityId++, x: H, y: D, rot: pRot, size: pSz, maxSize: 22, active: true, state: P ? "plunging" : "rising", animTimer: 0, maxAnimTimer: 0.3, plungeOffset: P ? 160 : 0, riseProgress: +!!P, levitateHeight: 0, glowAlpha: 0.85 }), this.queueVfx("eohyen_pillar_vis", { ownerId: mpClient.playerId, x: H, y: D, rot: Math.round(pRot * 100) / 100, size: Math.round(pSz), state: P ? "plunging" : "rising" }), this.spawnGroundCrack(H, D, C, 38, "#38BDF8", "#E0F2FE"), this.queueVfx("crack", { x: H, y: D, angle: C, len: 38, color: "#38BDF8", glowColor: "#E0F2FE" }), this.spawnParticles(H, D, "#BAE6FD", 8, 30, 90, 3, 0.3);
@@ -7892,70 +8092,90 @@ export class GameEngine {
         for (let x of [...this.enemies]) {
           let C = x.x - this.player.x, H = x.y - this.player.y, D = Math.hypot(C, H) - x.radius;
           if (D <= b && (Math.abs(Math.atan2(Math.sin(Math.atan2(H, C) - a), Math.cos(Math.atan2(H, C) - a))) <= 0.95 || D < 32)) {
-            let P = 100 * v;
-            (x.slowFactor > 0 || x.slowTimer > 0) && (P += 25 * v, this.addFloatingText(x.x, x.y - 20, "+25 B\u0102NG!", "#38BDF8", 14)), this.damageEnemy(x, P, 0, 0, true), this.isBossImmune(x) ? this.notifyBossImmune(x, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (x.slowFactor = Math.max(x.slowFactor, 0.3), x.slowTimer = Math.max(x.slowTimer, 2.5));
+            let P = 115 * v;
+            (x.slowFactor > 0 || x.slowTimer > 0) && (P += 32 * v, this.addFloatingText(x.x, x.y - 20, "+32 B\u0102NG!", "#38BDF8", 14)), this.damageEnemy(x, P, 0, 0, true), this.isBossImmune(x) ? this.notifyBossImmune(x, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (x.slowFactor = Math.max(x.slowFactor, 0.35), x.slowTimer = Math.max(x.slowTimer, 2.5), x.chillTimer = Math.max(x.chillTimer || 0, 2.5));
           }
         }
       } else if (s === 1) {
-        let b = Math.round(this.player.maxHp * 0.08);
-        R.playIceShield(), this.addPlayerShield(b, 3, 70 * v, 110, 0.15), this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#38BDF8", life: 0, maxLife: 0.36, kind: "eohyen_c2_ice_bastion", heroId: "eohyen" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#38BDF8", maxLife: 0.36, kind: "eohyen_c2_ice_bastion", heroId: "eohyen" }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 78, angle: a, heroId: "eohyen", maxLife: 2.8, sync: true }), this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 40, 120, 3.5, 0.4);
+        let b = Math.round(this.player.maxHp * 0.1);
+        R.playIceShield(), this.addPlayerShield(b, 3, 95 * v, 115, 0.16), this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#38BDF8", life: 0, maxLife: 0.36, kind: "eohyen_c2_ice_bastion", heroId: "eohyen" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#38BDF8", maxLife: 0.36, kind: "eohyen_c2_ice_bastion", heroId: "eohyen" }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 78, angle: a, heroId: "eohyen", maxLife: 2.8, sync: true }), this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 40, 120, 3.5, 0.4);
         this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(this.player.x, this.player.y, 125, 1);
-        for (let x = 0; x < 6; x++) if (this.icePillars.length < 30) {
+        for (let x = 0; x < 6; x++) {
           let C = Math.PI * 2 / 6 * x, H = this.player.x + Math.cos(C) * 78, D = this.player.y + Math.sin(C) * 78, P = x % 2 == 0, pRot = Math.random() * Math.PI, pSz = 16 + Math.random() * 6;
-          this.icePillars.push({ id: this.nextEntityId++, x: H, y: D, rot: pRot, size: pSz, maxSize: 22, active: true, state: P ? "plunging" : "rising", animTimer: 0, maxAnimTimer: 0.28, plungeOffset: P ? 150 : 0, riseProgress: +!!P, levitateHeight: 0, glowAlpha: 0.9 }), this.queueVfx("eohyen_pillar_vis", { ownerId: mpClient.playerId, x: H, y: D, rot: Math.round(pRot * 100) / 100, size: Math.round(pSz), state: P ? "plunging" : "rising" }), this.spawnGroundCrack(H, D, C, 32, "#38BDF8", "#E0F2FE"), this.queueVfx("crack", { x: H, y: D, angle: C, len: 32, color: "#38BDF8", glowColor: "#E0F2FE" }), this.spawnParticles(H, D, "#E0F2FE", 6, 25, 75, 2.5, 0.3);
+          if (this.icePillars.length < 30) {
+            this.icePillars.push({ id: this.nextEntityId++, x: H, y: D, rot: pRot, size: pSz, maxSize: 22, active: true, state: P ? "plunging" : "rising", animTimer: 0, maxAnimTimer: 0.28, plungeOffset: P ? 150 : 0, riseProgress: +!!P, levitateHeight: 0, glowAlpha: 0.9 }), this.queueVfx("eohyen_pillar_vis", { ownerId: mpClient.playerId, x: H, y: D, rot: Math.round(pRot * 100) / 100, size: Math.round(pSz), state: P ? "plunging" : "rising" }), this.spawnGroundCrack(H, D, C, 32, "#38BDF8", "#E0F2FE"), this.queueVfx("crack", { x: H, y: D, angle: C, len: 32, color: "#38BDF8", glowColor: "#E0F2FE" }), this.spawnParticles(H, D, "#E0F2FE", 6, 25, 75, 2.5, 0.3);
+          }
+          // Outward Cryo Counter-Lances
+          let lanceSpd = 740, lanceDmg = Math.round(42 * v);
+          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "eohyen_ice_shard", x: H, y: D, vx: Math.cos(C) * lanceSpd, vy: Math.sin(C) * lanceSpd, radius: 9, damage: lanceDmg, slowFactor: 0.4, slowDur: 2.0, color: "#38BDF8", angle: C, distanceTraveled: 0, maxDistance: 270, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), skillKey: "c2" });
+          this.queueVfx("proj_vis", { kind: "eohyen_ice_shard", x: H, y: D, vx: Math.cos(C) * lanceSpd, vy: Math.sin(C) * lanceSpd, radius: 9, color: "#38BDF8", angle: C, maxDistance: 270, pierceLeft: 1 });
         }
-        this.addFloatingText(this.player.x, this.player.y - 24, `❄️ CẮM CỌC BĂNG (${this.icePillars.filter((p) => !p.visualOnly).length}/30)`, "#BAE6FD", 14);
+        this.addFloatingText(this.player.x, this.player.y - 24, `❄️ CỌC BĂNG & 6 GIÁO BĂNG (${this.icePillars.filter((p) => !p.visualOnly).length}/30)`, "#BAE6FD", 14);
       } else if (s === 2) {
-        let b = Math.round(this.player.maxHp * 0.18);
+        let b = Math.round(this.player.maxHp * 0.22);
         this.healPlayer(b, "HEAL", `+${b} HP (BĂNG PHÁN QUYẾT)`), R.playIceStorm();
         let ownPillars = this.icePillars.filter((p) => !p.visualOnly);
-        let x = Math.max(40, Math.min(this.mapWidth - 40, l)), C = Math.max(40, Math.min(this.mapHeight - 40, m)), H = ownPillars.length, D = Math.max(3, Math.min(18, 3 + H / 30 * 15)), P = Math.max(25, H * 9 + 18);
+        let x = Math.max(40, Math.min(this.mapWidth - 40, l)), C = Math.max(40, Math.min(this.mapHeight - 40, m)), H = ownPillars.length;
+        let c3Cfg = computeEohyenC3DurationAndIcicles(H);
+        let D = c3Cfg.duration, P = c3Cfg.totalIcicles;
         this.activeMapId === "frozen_tomb" && this.handleEohyenFrozenReaction(x, C, 185, 2);
         for (let N = 0; N < ownPillars.length; N++) {
           let W = ownPillars[N];
-          W.state = "levitating", W.animTimer = 0, W.maxAnimTimer = 0.25 + N / Math.max(1, H) * 1.1, W.levitateHeight = 0, W.levitateTarget = { x: x + (Math.random() - 0.5) * 80, y: C + (Math.random() - 0.5) * 80, dmg: 42 * v }, this.spawnParticles(W.x, W.y, "#E0F2FE", 8, 40, 110, 3.5, 0.35), this.spawnGroundCrack(W.x, W.y, Math.random() * Math.PI * 2, 28, "#38BDF8", "#E0F2FE");
+          W.state = "levitating", W.animTimer = 0, W.maxAnimTimer = 0.25 + N / Math.max(1, H) * 1.1, W.levitateHeight = 0, W.levitateTarget = { x: x + (Math.random() - 0.5) * 80, y: C + (Math.random() - 0.5) * 80, dmg: 46 * v }, this.spawnParticles(W.x, W.y, "#E0F2FE", 8, 40, 110, 3.5, 0.35), this.spawnGroundCrack(W.x, W.y, Math.random() * Math.PI * 2, 28, "#38BDF8", "#E0F2FE");
         }
         this.queueVfx("eohyen_pillars_launch_vis", { ownerId: mpClient.playerId, x, y: C });
         this.slashes.push({ x, y: C, angle: a, radius: 175, spread: Math.PI * 2, color: "#38BDF8", life: 0, maxLife: 0.44, kind: "eohyen_c3_blizzard_crown", heroId: "eohyen" }), this.queueVfx("slash", { x, y: C, angle: a, radius: 175, spread: Math.PI * 2, color: "#38BDF8", maxLife: 0.44, kind: "eohyen_c3_blizzard_crown", heroId: "eohyen" }), this.spawnSkillDecal({ x, y: C, radius: 120, angle: a, heroId: "eohyen", maxLife: 3.4, sync: true });
-        this.frostBarrages.push({ id: this.nextEntityId++, x, y: C, radius: 175, duration: D, timer: 0, totalIcicles: P, iciclesFired: 0, interval: D / P, tickTimer: 0, damagePerHit: 36 * v }), this.queueVfx("frost_barrage_vis", { x, y: C, radius: 175, duration: D, totalIcicles: P }), this.spawnUltimateSequence("eohyen", x, C, a, 185), this.queueVfx("particles", { x, y: C, color: "#BAE6FD", count: 16, minSpd: 45, maxSpd: 140, size: 3.5, life: 0.4 }), this.addFloatingText(x, C - 32, `🌪️ BÃO BĂNG EVITA ${D.toFixed(1)}s! (${H} CỌC BAY LƠ LỬNG)`, "#38BDF8", 16), this.addShake(14, 0.5);
+        this.frostBarrages.push({ id: this.nextEntityId++, x, y: C, radius: 175, duration: D, timer: 0, totalIcicles: P, iciclesFired: 0, interval: D / P, tickTimer: 0, damagePerHit: 40 * v }), this.queueVfx("frost_barrage_vis", { x, y: C, radius: 175, duration: D, totalIcicles: P }), this.spawnUltimateSequence("eohyen", x, C, a, 185), this.queueVfx("particles", { x, y: C, color: "#BAE6FD", count: 16, minSpd: 45, maxSpd: 140, size: 3.5, life: 0.4 }), this.addFloatingText(x, C - 32, `🌪️ BÃO BĂNG EVITA ${D.toFixed(1)}s! (${H} CỌC BAY LƠ LỬNG)`, "#38BDF8", 16), this.addShake(14, 0.5);
       }
     } else if (this.currentHero.id === "longhoi") {
       if (s === 0) {
         R.playFox();
+        let foxfireBatch = { spawned: 0 };
         for (let b = -1; b <= 1; b++) {
           let x = a + b * 0.18;
-          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "fox_arrow", isBurnArrow: true, x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 750, vy: Math.sin(x) * 750, radius: 9, damage: 28 * v, color: "#FB923C", angle: x, distanceTraveled: 0, maxDistance: g.range, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: "fox_arrow", x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 750, vy: Math.sin(x) * 750, radius: 9, color: "#FB923C", angle: x, maxDistance: g.range, pierceLeft: 1 });
+          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "fox_arrow", isBurnArrow: true, burnStacksOnHit: 2, foxfireBatch, x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, damage: 38 * v, color: "#FB923C", angle: x, distanceTraveled: 0, maxDistance: g.range, pierceLeft: 2, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: "fox_arrow", x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, color: "#FB923C", angle: x, maxDistance: g.range, pierceLeft: 2 });
         }
         this.spawnFlameParticles(this.player.x, this.player.y, "red", 5, 30, 80), this.spawnParticles(this.player.x + Math.cos(a) * 24, this.player.y + Math.sin(a) * 24, "#FEF08A", 8, 55, 160, 2.5, 0.24, "spark");
         this.slashes.push({ x: this.player.x + Math.cos(a) * 18, y: this.player.y + Math.sin(a) * 18, angle: a, radius: 84, spread: 1.4, color: "#FB923C", accentColor: "#FEF08A", life: 0, maxLife: 0.26, kind: "longhoi_c1_fox_fan", heroId: "longhoi" });
         this.queueVfx("slash", { x: this.player.x + Math.cos(a) * 18, y: this.player.y + Math.sin(a) * 18, angle: a, radius: 84, spread: 1.4, color: "#FB923C", accentColor: "#FEF08A", maxLife: 0.26, kind: "longhoi_c1_fox_fan", heroId: "longhoi" });
       } else if (s === 1) {
+        let originX = this.player.x, originY = this.player.y;
         R.playFire(0.26, 0.2), R.playDash(), T(), this.player.dashActive = true, this.player.dashKind = "fox_dash", this.player.dashTimer = 0.18;
         let b = g.range / 0.18;
-        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.longhoi_msBuffTimer = 2, this.player.longhoi_nextAtkBonus = 20;
-        let x = Math.round(this.player.maxHp * 0.05);
-        this.addPlayerShield(x, 2), this.healPlayer(Math.round(this.player.maxHp * 0.03), "HEAL", "+3% HP (HỒ BỘ)"), this.addFloatingText(this.player.x, this.player.y - 20, "HỒ BỘ CỬU VĨ LỬA! +20 ĐÒN KẾ", "#F97316", 15), this.spawnFlameParticles(this.player.x, this.player.y, "red", 10, 40, 110);
+        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.longhoi_msBuffTimer = 2.4, this.player.longhoi_nextAtkBonus = 0, this.player.longhoi_empoweredShots = 2;
+        let x = Math.round(this.player.maxHp * 0.08);
+        this.addPlayerShield(x, 2.5), this.healPlayer(Math.round(this.player.maxHp * 0.04), "HEAL", "+4% HP (HỒ BỘ)"), this.addFloatingText(this.player.x, this.player.y - 20, "HỒ BỘ CỬU VĨ! 2 TÊN HỎA HỒ", "#F97316", 15), this.spawnFlameParticles(originX, originY, "red", 10, 40, 110);
+        // 9-Tailed Afterimage Flame Blast at origin
+        let blastDmg = computeLongHoiC2BlastDamage({ effectiveDamage: this.getEffectiveDamage() });
+        this.slashes.push({ x: originX, y: originY, angle: a, radius: 95, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", life: 0, maxLife: 0.34, kind: "longhoi_nine_tails_clone", heroId: "longhoi" });
+        this.queueVfx("slash", { x: originX, y: originY, angle: a, radius: 95, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", maxLife: 0.34, kind: "longhoi_nine_tails_clone", heroId: "longhoi" });
+        for (let en of [...this.enemies]) {
+          if (en.hp > 0 && Math.hypot(en.x - originX, en.y - originY) <= 95 + en.radius) {
+            this.damageEnemy(en, blastDmg, 0, 0, true, null, { heroId: "longhoi", skillKey: "c2" });
+            en.hp > 0 && this.applyLongHoiEmberHit(en, 2, this.getEffectiveDamage(), false);
+          }
+        }
         this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.28, kind: "longhoi_c2_fox_step", heroId: "longhoi" });
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: Math.PI * 2, color: "#F97316", maxLife: 0.28, kind: "longhoi_c2_fox_step", heroId: "longhoi" });
         this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 60, angle: a, heroId: "longhoi", maxLife: 2.5, sync: true });
-        this.queueVfx("afterimage", { x: this.player.x, y: this.player.y, facing: a, color: "#F97316", alpha: 0.85, maxLife: 0.34 });
-        this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * (g.range || 160), this.player.y + Math.sin(a) * (g.range || 160), "#FB923C", "#FEF08A", 10, 0.34, 1);
-        this.queueVfx("particles", { x: this.player.x, y: this.player.y, flame: true, flameColor: "red", count: 12, minSpd: 40, maxSpd: 115 });
+        this.queueVfx("afterimage", { x: originX, y: originY, facing: a, color: "#F97316", alpha: 0.85, maxLife: 0.34 });
+        this.spawnWindRibbon(originX, originY, originX + Math.cos(a) * (g.range || 160), originY + Math.sin(a) * (g.range || 160), "#FB923C", "#FEF08A", 10, 0.34, 1);
+        this.queueVfx("particles", { x: originX, y: originY, flame: true, flameColor: "red", count: 12, minSpd: 40, maxSpd: 115 });
       } else if (s === 2) {
         R.playFox(), R.playDragonRoar();
         let b = Math.max(40, Math.min(this.mapWidth - 40, l)), x = Math.max(40, Math.min(this.mapHeight - 40, m));
-        this.addShake(14, 0.45), this.zones.push({ id: this.nextEntityId++, kind: "fox_king_rain", x: b, y: x, radius: g.radius || 145, timer: 0, duration: 3, tickTimer: 0, tickInterval: 0.45, damagePerTick: 32 * v, maxTicksPerTarget: 6, hitCountMap: {}, rotation: 0 }), this.queueVfx("zone_vis", { kind: "fox_king_rain", x: b, y: x, radius: g.radius || 145, duration: 3 }), this.spawnUltimateSequence("longhoi", b, x, a, g.radius || 145), this.slashes.push({ x: b, y: x, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.queueVfx("slash", { x: b, y: x, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.spawnSkillDecal({ x: b, y: x, radius: (g.radius || 145) * 0.72, angle: a, heroId: "longhoi", maxLife: 3.4, sync: true }), this.spawnFlameParticles(b, x, "red", 14, 45, 145);
-        for (let C = 0; C < 4; C++) setTimeout(() => {
+        this.addShake(14, 0.45), this.zones.push({ id: this.nextEntityId++, kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, timer: 0, duration: 3.5, tickTimer: 0, tickInterval: 0.45, damagePerTick: 40 * v, maxTicksPerTarget: 7, hitCountMap: {}, rotation: 0 }), this.queueVfx("zone_vis", { kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, duration: 3.5 }), this.spawnUltimateSequence("longhoi", b, x, a, g.radius || 155), this.slashes.push({ x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.queueVfx("slash", { x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.spawnSkillDecal({ x: b, y: x, radius: (g.radius || 155) * 0.72, angle: a, heroId: "longhoi", maxLife: 3.4, sync: true }), this.spawnFlameParticles(b, x, "red", 14, 45, 145);
+        for (let C = 0; C < 5; C++) setTimeout(() => {
           if (this.gameState === "PLAYING") {
             let rx = b + (Math.random() - 0.5) * 100, ry = x + (Math.random() - 0.5) * 100;
-            this.fireRocket(this.player.x, this.player.y, rx, ry, 34 * v, true, "#EA580C"), this.queueVfx("rocket_vis", { sx: this.player.x, sy: this.player.y, tx: rx, ty: ry, color: "#EA580C", isFromPlayer: true });
+            this.fireRocket(this.player.x, this.player.y, rx, ry, 46 * v, true, "#EA580C", { heroId: "longhoi", skillKey: "c3", applyBurnStacks: 1 }), this.queueVfx("rocket_vis", { sx: this.player.x, sy: this.player.y, tx: rx, ty: ry, color: "#EA580C", isFromPlayer: true });
           }
-        }, C * 160);
+        }, C * 145);
       }
     } else if (this.currentHero.id === "duccong") {
       this.player.duccong_passive = (this.player.duccong_passive || 0) + 1;
       let b = 0;
-      if (this.player.duccong_passive >= 3 && (this.player.duccong_passive = 0, b = 45, this.addFloatingText(this.player.x, this.player.y - 24, "TINH T\xDA H\u1ED8I T\u1EE4! +45 DMG PH\xC9P", "#C084FC", 15)), s === 0) R.playCosmic(), this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "duccong_push_orb", x: this.player.x + Math.cos(a) * 28, y: this.player.y + Math.sin(a) * 28, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, radius: 30, timer: 0, duration: 3.0, explodeRadius: 145, damage: (175 + b) * v, color: "#A855F7", angle: a, distanceTraveled: 0, maxDistance: 9999, pierceLeft: 999, hitIds: /* @__PURE__ */ new Set(), ccBonusDmg: 25 * v, skillIdx: 0, hasHealedPlayer: false, refundedEnemyIds: /* @__PURE__ */ new Set() }), this.queueVfx("proj_vis", { kind: "duccong_push_orb", x: this.player.x + Math.cos(a) * 28, y: this.player.y + Math.sin(a) * 28, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, radius: 30, color: "#A855F7", angle: a, maxDistance: 440, pierceLeft: 999 }), this.slashes.push({ x: this.player.x + Math.cos(a) * 24, y: this.player.y + Math.sin(a) * 24, angle: a, radius: 82, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", life: 0, maxLife: 0.28, kind: "duccong_c1_orb_launch", heroId: "duccong" }), this.queueVfx("slash", { x: this.player.x + Math.cos(a) * 24, y: this.player.y + Math.sin(a) * 24, angle: a, radius: 82, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", maxLife: 0.28, kind: "duccong_c1_orb_launch", heroId: "duccong" }), this.spawnParticles(this.player.x + Math.cos(a) * 26, this.player.y + Math.sin(a) * 26, "#C084FC", 9, 45, 145, 2.5, 0.25, "spark");
+      if (this.player.duccong_passive >= 3 && (this.player.duccong_passive = 0, b = 55, this.addFloatingText(this.player.x, this.player.y - 24, "TINH T\xDA H\u1ED8I T\u1EE4! +55 DMG PH\xC9P", "#C084FC", 15)), s === 0) R.playCosmic(), this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "duccong_push_orb", x: this.player.x + Math.cos(a) * 28, y: this.player.y + Math.sin(a) * 28, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, radius: 30, timer: 0, duration: 3.0, explodeRadius: 145, damage: (190 + b) * v, trailDmg: Math.round((45 + b * 0.35) * v), trailTickTimer: 0, color: "#A855F7", angle: a, distanceTraveled: 0, maxDistance: 9999, pierceLeft: 999, hitIds: /* @__PURE__ */ new Set(), ccBonusDmg: 30 * v, skillIdx: 0, hasHealedPlayer: false, refundedEnemyIds: /* @__PURE__ */ new Set() }), this.queueVfx("proj_vis", { kind: "duccong_push_orb", x: this.player.x + Math.cos(a) * 28, y: this.player.y + Math.sin(a) * 28, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, radius: 30, color: "#A855F7", angle: a, maxDistance: 440, pierceLeft: 999 }), this.slashes.push({ x: this.player.x + Math.cos(a) * 24, y: this.player.y + Math.sin(a) * 24, angle: a, radius: 82, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", life: 0, maxLife: 0.28, kind: "duccong_c1_orb_launch", heroId: "duccong" }), this.queueVfx("slash", { x: this.player.x + Math.cos(a) * 24, y: this.player.y + Math.sin(a) * 24, angle: a, radius: 82, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", maxLife: 0.28, kind: "duccong_c1_orb_launch", heroId: "duccong" }), this.spawnParticles(this.player.x + Math.cos(a) * 26, this.player.y + Math.sin(a) * 26, "#C084FC", 9, 45, 145, 2.5, 0.25, "spark");
       else if (s === 1) {
         R.playBlackHole();
         let x = Math.max(40, Math.min(this.mapWidth - 40, l)), C = Math.max(40, Math.min(this.mapHeight - 40, m));
@@ -7963,7 +8183,7 @@ export class GameEngine {
           let clr = findClearPointNear(x, C, 24, this.getEntityCollisionObstacles(), this.mapWidth, this.mapHeight, 16);
           x = clr.x; C = clr.y;
         }
-        this.summonGalaxyVortex(x, C, g.radius || 145, 3, 24 * v, (65 + b) * v, false, true, 1), this.queueVfx("vortex_vis", { x, y: C, radius: g.radius || 145, duration: 3, isGalaxy: false }), this.slashes.push({ x, y: C, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", life: 0, maxLife: 0.36, kind: "duccong_c2_singularity", heroId: "duccong" }), this.queueVfx("slash", { x, y: C, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", maxLife: 0.36, kind: "duccong_c2_singularity", heroId: "duccong" }), this.spawnSkillDecal({ x, y: C, radius: (g.radius || 145) * 0.72, angle: a, heroId: "duccong", maxLife: 3.1, sync: true });
+        this.summonGalaxyVortex(x, C, g.radius || 145, 3, 24 * v, (78 + b) * v, false, true, 1), this.queueVfx("vortex_vis", { x, y: C, radius: g.radius || 145, duration: 3, isGalaxy: false }), this.slashes.push({ x, y: C, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", life: 0, maxLife: 0.36, kind: "duccong_c2_singularity", heroId: "duccong" }), this.queueVfx("slash", { x, y: C, angle: a, radius: g.radius || 145, spread: Math.PI * 2, color: "#A855F7", accentColor: "#38BDF8", maxLife: 0.36, kind: "duccong_c2_singularity", heroId: "duccong" }), this.spawnSkillDecal({ x, y: C, radius: (g.radius || 145) * 0.72, angle: a, heroId: "duccong", maxLife: 3.1, sync: true });
       } else if (s === 2) {
         let x = Math.round(this.player.maxHp * 0.2);
         this.healPlayer(x, "HEAL", `+${x} HP (THI\xCAN H\xC0 S\u1EE4P \u0110\u1ED4)`), R.playBlackHole();
@@ -7972,7 +8192,7 @@ export class GameEngine {
           let clr = findClearPointNear(C, H, 24, this.getEntityCollisionObstacles(), this.mapWidth, this.mapHeight, 16);
           C = clr.x; H = clr.y;
         }
-        this.summonGalaxyVortex(C, H, g.radius || 175, 2, 32 * v, (260 + b) * v, true, true, 2), this.queueVfx("vortex_vis", { x: C, y: H, radius: g.radius || 175, duration: 2, isGalaxy: true }), this.slashes.push({ x: C, y: H, angle: a, radius: g.radius || 175, spread: Math.PI * 2, color: "#C084FC", accentColor: "#FDE047", life: 0, maxLife: 0.42, kind: "duccong_c3_galaxy_collapse", heroId: "duccong" }), this.queueVfx("slash", { x: C, y: H, angle: a, radius: g.radius || 175, spread: Math.PI * 2, color: "#C084FC", accentColor: "#FDE047", maxLife: 0.42, kind: "duccong_c3_galaxy_collapse", heroId: "duccong" }), this.spawnSkillDecal({ x: C, y: H, radius: (g.radius || 175) * 0.78, angle: a, heroId: "duccong", maxLife: 3.4, sync: true }), this.spawnUltimateSequence("duccong", C, H, a, g.radius || 175), this.addShake(15, 0.45);
+        this.summonGalaxyVortex(C, H, g.radius || 175, 2, 32 * v, (285 + b) * v, true, true, 2), this.queueVfx("vortex_vis", { x: C, y: H, radius: g.radius || 175, duration: 2, isGalaxy: true }), this.slashes.push({ x: C, y: H, angle: a, radius: g.radius || 175, spread: Math.PI * 2, color: "#C084FC", accentColor: "#FDE047", life: 0, maxLife: 0.42, kind: "duccong_c3_galaxy_collapse", heroId: "duccong" }), this.queueVfx("slash", { x: C, y: H, angle: a, radius: g.radius || 175, spread: Math.PI * 2, color: "#C084FC", accentColor: "#FDE047", maxLife: 0.42, kind: "duccong_c3_galaxy_collapse", heroId: "duccong" }), this.spawnSkillDecal({ x: C, y: H, radius: (g.radius || 175) * 0.78, angle: a, heroId: "duccong", maxLife: 3.4, sync: true }), this.spawnUltimateSequence("duccong", C, H, a, g.radius || 175), this.addShake(15, 0.45);
       }
     } else if (this.currentHero.id === "gau") {
       let b = this.getEffectiveDamage(), x = this.player.gau_cuongHungTimer > 0;
@@ -9292,23 +9512,28 @@ export class GameEngine {
         this.player.dashVx = Math.cos(a) * dashSpd;
         this.player.dashVy = Math.sin(a) * dashSpd;
         this.player.nhat_c2BuffTimer = NHAT_C2_DURATION;
-        this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#F59E0B", alpha: 0.85, life: 0, maxLife: 0.3, radius: this.player.radius });
-        this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * NHAT_C2_DASH_DIST, this.player.y + Math.sin(a) * NHAT_C2_DASH_DIST, "#F59E0B", "#FEF08A", 9, 0.3, 1);
-        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 92, spread: 1.5, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.28, kind: "nhat_c2_dash", heroId: "nhat" });
-        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 92, spread: 1.5, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.28, kind: "nhat_c2_dash", heroId: "nhat" });
-        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 10, 45, 165, 2.8, 0.28, "spark");
-        this.addFloatingText(this.player.x, this.player.y - 34, "⚡ +60% TỐC ĐÁNH & XUYÊN 5 MỤC TIÊU (5,5s)!", "#FDE047", 15);
+        let c2Heal = computeNhatC2ActivateHeal({ playerHp: this.player.hp, playerMaxHp: this.player.maxHp, atk });
+        this.healPlayer(c2Heal, "HEAL", `+${c2Heal} HP (NHẬT QUANG HỒI)`);
+        this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#F59E0B", alpha: 0.78, life: 0, maxLife: 0.28, radius: this.player.radius });
+        this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * NHAT_C2_DASH_DIST, this.player.y + Math.sin(a) * NHAT_C2_DASH_DIST, "#F59E0B", "#FEF08A", 8, 0.28, 1);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 76, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.24, kind: "nhat_c2_dash", heroId: "nhat" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 76, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.24, kind: "nhat_c2_dash", heroId: "nhat" });
+        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 6, 45, 145, 2.5, 0.24, "spark");
+        this.addFloatingText(this.player.x, this.player.y - 34, "⚡ +60% TỐC ĐÁNH · XUYÊN 5 · HỒI HP!", "#FDE047", 15);
         this.comboManager.record({ heroId: "nhat", action: "c2", hitCount: 1, empowered: true });
       } else if (s === 2) {
         R.playNhatUltAwaken();
         this.player.nhat_c3Timer = NHAT_C3_DURATION;
+        this.player.nhat_c3RegenTick = 0.5;
+        let c3Heal = computeNhatC3ActivateHeal({ playerHp: this.player.hp, playerMaxHp: this.player.maxHp, atk });
+        this.healPlayer(c3Heal, "HEAL", `☀️ +${c3Heal} HP (NHẬT THỰC HỒI SINH)`);
         let pctText = Math.round(computeNhatC3BonusMaxHpRatio(atk) * 100);
-        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 140, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", life: 0, maxLife: 0.42, kind: "nhat_c3_awaken", heroId: "nhat" });
-        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 140, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", maxLife: 0.42, kind: "nhat_c3_awaken", heroId: "nhat" });
-        this.spawnUltimateSequence("nhat", this.player.x, this.player.y, a, 175);
-        this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 95, angle: a, heroId: "nhat", maxLife: 3.4, sync: true });
-        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 14, 55, 195, 3.2, 0.36, "spark");
-        this.addFloatingText(this.player.x, this.player.y - 40, `☀️ LAO HỎA NHẬT THỰC (+${pctText}% MAX HP · 12s)!`, "#EF4444", 17);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 112, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", life: 0, maxLife: 0.34, kind: "nhat_c3_awaken", heroId: "nhat" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 112, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", maxLife: 0.34, kind: "nhat_c3_awaken", heroId: "nhat" });
+        this.spawnUltimateSequence("nhat", this.player.x, this.player.y, a, 142, 1.35);
+        this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 82, angle: a, heroId: "nhat", maxLife: 2.4, sync: true });
+        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 8, 50, 165, 2.8, 0.3, "spark");
+        this.addFloatingText(this.player.x, this.player.y - 40, `☀️ NHẬT THỰC (+${pctText}% MAX HP · HỒI 6%/s)!`, "#EF4444", 16);
         this.comboManager.record({ heroId: "nhat", action: "c3", hitCount: 1, empowered: true });
       }
     }
@@ -10923,9 +11148,29 @@ export class GameEngine {
       !this.waitingReward && !this.waveCleared && this.waveSpawned >= this.waveTotal && this.enemies.length === 0 && this.handleWaveCompleted();
     }
   }
+  clearTransientVfxOnWaveEnd() {
+    this.particles.length = 0;
+    this.flameParticles.length = 0;
+    this.bloodParticles.length = 0;
+    this.redCrystals.length = 0;
+    this.smokePuffs.length = 0;
+    this.slashes.length = 0;
+    this.lightnings.length = 0;
+    this.impactBursts.length = 0;
+    if (this.warpRings) this.warpRings.length = 0;
+    this.cataclysmicExplosions.length = 0;
+    if (this.ultimateSequences) this.ultimateSequences.length = 0;
+    if (this.enemyHitReacts) this.enemyHitReacts.length = 0;
+    this.afterimages.length = 0;
+    this.floatingTexts.length = 0;
+    this.screenFlashWhite = 0;
+    this.shakeTimer = 0;
+    this.shakeMagnitude = 0;
+  }
   handleWaveCompleted(serverReward = null) {
     if (this.multiplayer.active && !serverReward) return;
     this.waveCleared = true, this.waitingReward = true, this.lastWaveClearTime = this.waveElapsedTime || 0;
+    this.clearTransientVfxOnWaveEnd();
     if (serverReward) {
       let earned = serverReward.totalEarned || 0;
       this.waveRewardClaimed || (this.waveRewardClaimed = true, this.playerCoins += earned, this.wave > this.highestWaveCleared && (this.highestWaveCleared = this.wave), this.unlockCitadelIfEligible(), this.saveGame(), this.wave >= MAX_WAVES ? R.playVictory() : R.playWaveClear());
@@ -10962,20 +11207,51 @@ export class GameEngine {
       let l = this.projectiles[a], m = l.vx * s, c = l.vy * s;
       if (l.fromPlayer && l.kind === "duccong_push_orb") {
         l.timer = (l.timer || 0) + s;
+        l.trailTickTimer = (l.trailTickTimer || 0) + s;
+        let triggeredResonance = false;
+        let resOutcome = null;
         if (!l.visualOnly) {
           let spd = Math.hypot(l.vx, l.vy) || 1, nx = l.vx / spd, ny = l.vy / spd;
-          for (let p of [...this.enemies]) if (p.hp > 0 && Math.hypot(p.x - l.x, p.y - l.y) <= l.radius + p.radius + 14) {
+          let doTrailTick = l.trailTickTimer >= 0.45;
+          if (doTrailTick) l.trailTickTimer -= 0.45;
+          for (let p of [...this.enemies]) if (p.hp > 0 && Math.hypot(p.x - l.x, p.y - l.y) <= l.radius + p.radius + 18) {
             p.x = Math.max(p.radius + 14, Math.min(this.mapWidth - p.radius - 14, p.x + m + nx * 18 * s)), p.y = Math.max(p.radius + 14, Math.min(this.mapHeight - p.radius - 14, p.y + c + ny * 18 * s)), p.slowFactor = Math.max(p.slowFactor, 0.35), p.slowTimer = Math.max(p.slowTimer, 0.25), this.applyDucCongHitRefund(0, p.id, l.refundedEnemyIds);
+            if (doTrailTick && l.trailDmg > 0) this.damageEnemy(p, l.trailDmg, 0, 0, true, 0, l);
+          }
+          l.x += m, l.y += c;
+          let hitVortex = (this.galaxyVortices || []).find((gv) => gv.fromPlayer && !gv.visualOnly && Math.hypot(gv.x - l.x, gv.y - l.y) <= l.radius + gv.radius * 0.72);
+          let hitPad = !hitVortex && this.duccong_pads ? [1, 2].map((pi) => this.duccong_pads[pi]).find((pd) => pd && Math.hypot(pd.x - l.x, pd.y - l.y) <= l.radius + (pd.radius || 36) + 14) : null;
+          if (hitVortex || hitPad) {
+            triggeredResonance = true;
+            resOutcome = computeDucCongOrbResonance({ baseExplodeDmg: l.damage, baseRadius: l.explodeRadius || 145, resonanceTriggered: true });
+            if (hitVortex) {
+              hitVortex.duration += resOutcome.vortexExtendSec;
+              for (let p of this.enemies) {
+                if (p.hp <= 0 || this.isBossImmune(p)) continue;
+                let gdx = hitVortex.x - p.x, gdy = hitVortex.y - p.y, gd = Math.hypot(gdx, gdy);
+                if (gd > 8 && gd <= resOutcome.radius + 95) {
+                  let pull = p.kind === "boss" ? 14 : 42;
+                  this.moveEntityWithObstacles(p, p.x + (gdx / gd) * pull, p.y + (gdy / gd) * pull, 14, false);
+                }
+              }
+            }
           }
         } else {
           l.x += m, l.y += c;
         }
         Math.random() < 0.65 && this.spawnParticles(l.x, l.y, "#C084FC", 2, 20, 70, 2.8, 0.28);
-        if (l.timer >= (l.duration || 3) || l.x <= 30 || l.x >= this.mapWidth - 30 || l.y <= 30 || l.y >= this.mapHeight - 30) {
-          let er = l.explodeRadius || 145;
-          this.createCataclysmicExplosion(l.x, l.y, er, "#A855F7"), this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: er, spread: Math.PI * 2, color: "#C084FC", life: 0, maxLife: 0.35, kind: "duccong_c1_orb_nova", heroId: "duccong" }), !l.visualOnly && this.spawnSkillDecal({ x: l.x, y: l.y, radius: er * 0.7, angle: l.angle || 0, heroId: "duccong", maxLife: 2.8, sync: true });
+        if (triggeredResonance || l.timer >= (l.duration || 3) || l.x <= 30 || l.x >= this.mapWidth - 30 || l.y <= 30 || l.y >= this.mapHeight - 30) {
+          let er = resOutcome ? resOutcome.radius : (l.explodeRadius || 145);
+          let dmg = resOutcome ? resOutcome.damage : l.damage;
+          this.createCataclysmicExplosion(l.x, l.y, er, triggeredResonance ? "#67E8F9" : "#A855F7");
+          if (triggeredResonance) {
+            this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: er, spread: Math.PI * 2, color: "#67E8F9", accentColor: "#E879F9", life: 0, maxLife: 0.36, kind: "duccong_resonance_nova", heroId: "duccong" });
+            this.queueVfx("slash", { x: l.x, y: l.y, angle: 0, radius: er, spread: Math.PI * 2, color: "#67E8F9", accentColor: "#E879F9", maxLife: 0.36, kind: "duccong_resonance_nova", heroId: "duccong" });
+            this.addFloatingText(l.x, l.y - 34, `🌌 CỘNG HƯỞNG DỊ THƯỜNG! ${dmg}`, "#67E8F9", 16);
+          }
+          this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: er, spread: Math.PI * 2, color: "#C084FC", life: 0, maxLife: 0.35, kind: "duccong_c1_orb_nova", heroId: "duccong" }), !l.visualOnly && this.spawnSkillDecal({ x: l.x, y: l.y, radius: er * 0.7, angle: l.angle || 0, heroId: "duccong", maxLife: 2.8, sync: true });
           if (!l.visualOnly) {
-            for (let p of [...this.enemies]) Math.hypot(p.x - l.x, p.y - l.y) <= er + p.radius && this.damageEnemy(p, l.damage + (p.slowFactor > 0 || p.stunTimer > 0 || p.rootTimer > 0 ? l.ccBonusDmg || 0 : 0), 0, 0, true, 0, l);
+            for (let p of [...this.enemies]) Math.hypot(p.x - l.x, p.y - l.y) <= er + p.radius && this.damageEnemy(p, dmg + (p.slowFactor > 0 || p.stunTimer > 0 || p.rootTimer > 0 ? l.ccBonusDmg || 0 : 0), 0, 0, true, 0, l);
           }
           this.projectiles.splice(a, 1);
         }
@@ -11006,10 +11282,14 @@ export class GameEngine {
           c = l.vy * s;
         }
       }
-      if (l.fromPlayer && (l.kind === "lam_star_shard" || l.kind === "uyen_note" || l.kind === "lam_ink_bolt" || l.kind === "khair_bullet") && l.homingTargetId && !l.visualOnly) {
-        let tgt = this.enemies.find((e) => e.id === l.homingTargetId && e.hp > 0);
+      if (l.fromPlayer && (l.kind === "lam_star_shard" || l.kind === "uyen_note" || l.kind === "lam_ink_bolt" || l.kind === "khair_bullet" || l.kind === "longhoi_foxfire" || l.kind === "eohyen_ice_shard") && !l.visualOnly) {
+        let tgt = l.homingTargetId ? this.enemies.find((e) => e.id === l.homingTargetId && e.hp > 0) : null;
+        if (!tgt && l.kind === "longhoi_foxfire") {
+          tgt = this.enemies.find((e) => e.hp > 0 && (e.longhoiBurnStacks || 0) > 0 && Math.hypot(e.x - l.x, e.y - l.y) <= 380) || this.findNearestEnemy(380, l.x, l.y);
+          if (tgt) l.homingTargetId = tgt.id;
+        }
         if (tgt) {
-          let spd = Math.hypot(l.vx, l.vy) || 820;
+          let spd = Math.hypot(l.vx, l.vy) || 760;
           let ang = Math.atan2(tgt.y - l.y, tgt.x - l.x);
           l.angle = ang;
           l.vx = Math.cos(ang) * spd;
@@ -11209,42 +11489,12 @@ export class GameEngine {
           } else {
             let h = l.damage;
             if (l.bonusFirstDmg && l.hitIds.size === 1 && (h += l.bonusFirstDmg), (l.kind === "longhoi_arrow" || l.kind === "fox_arrow")) {
-              if (this.isBossImmune(p)) {
-                p.longhoiBurnStacks = 0, p.longhoiBurnTimer = 0, p.longhoiBurnAmpTimer = 0, this.notifyBossImmune(p, "MIỄN NHIỄM THIÊU ĐỐT");
-              } else {
-                let effDmg = this.getEffectiveDamage();
-                let res = computeLongHoiBurnApplication({
-                  currentStacks: p.longhoiBurnStacks || 0,
-                  wasBurning: (p.longhoiBurnTimer || 0) > 0,
-                  currentAmpTimer: p.longhoiBurnAmpTimer || 0,
-                  stacksToAdd: l.kind === "fox_arrow" ? 2 : 1,
-                  effectiveDamage: effDmg
-                });
-                p.longhoiBurnStacks = res.newStacks;
-                p.longhoiBurnTimer = res.newBurnTimer;
-                p.longhoiBurnAmpTimer = res.newBurnAmpTimer;
-                p.longhoiBurnEffDmg = effDmg;
-                this.addFloatingText(p.x, p.y - 18, `🔥 THIÊU ĐỐT x${p.longhoiBurnStacks}`, "#EA580C", 12);
-                this.spawnFlameParticles(p.x, p.y, "red", 4, 30, 80);
-                if (res.detonationsTriggered > 0 && res.detonationDamage > 0) {
-                  R.playFire(0.28, 0.22);
-                  this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
-                  this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
-                  this.spawnFlameParticles(p.x, p.y, "red", 12, 45, 140);
-                  this.queueVfx("particles", { x: p.x, y: p.y, flame: true, flameColor: "red", count: 12, minSpd: 45, maxSpd: 140 });
-                  this.addFloatingText(p.x, p.y - 34, `💥 HỎA BỘC PHÁT +${res.detonationDamage}!`, "#FEF08A", 15);
-                  this.damageEnemy(p, res.detonationDamage, 0, 0, true);
-                  for (let f of [...this.enemies]) {
-                    if (f !== p && Math.hypot(f.x - p.x, f.y - p.y) <= 90 + f.radius) {
-                      this.damageEnemy(f, Math.round(res.detonationDamage * 0.75), 0, 0, true);
-                      if (!this.isBossImmune(f)) {
-                        f.longhoiBurnStacks = Math.min(100, (f.longhoiBurnStacks || 0) + 2);
-                        f.longhoiBurnTimer = Math.max(f.longhoiBurnTimer || 0, 3);
-                        f.longhoiBurnEffDmg = effDmg;
-                      }
-                    }
-                  }
-                }
+              let effDmg = this.getEffectiveDamage();
+              let preBurnStacks = p.longhoiBurnStacks || 0;
+              let emberRes = this.applyLongHoiEmberHit(p, l.burnStacksOnHit || (l.kind === "fox_arrow" ? 2 : 1), effDmg, true, l.foxfireBatch);
+              if (l.kind === "fox_arrow" && preBurnStacks >= 5 && !emberRes.foxfireSpawned && (!l.foxfireBatch || l.foxfireBatch.spawned < LONGHOI_FOXFIRE_MAX_PER_CAST)) {
+                if (l.foxfireBatch) l.foxfireBatch.spawned += 1;
+                this.spawnLongHoiFoxfire(p.x, p.y, p.hp > 0 ? p : null, effDmg, emberRes.stacks || preBurnStacks);
               }
               if (!l.hasLifestolen && p.hp > 0 && this.currentHero.id === "longhoi") {
                 l.hasLifestolen = true;
@@ -11642,18 +11892,51 @@ export class GameEngine {
                 let curAtk = Math.max(l.nhatAtkSnap || 0, this.getEffectiveDamage());
                 let maxHpBonus = c3Active ? computeNhatC3TargetBonusDamage({ atk: curAtk, targetMaxHp: p.maxHp || 1 }) : 0;
                 let hitDmg = h + maxHpBonus;
+                let nhatDist = Math.hypot(p.x - this.player.x, p.y - this.player.y);
                 this.damageEnemy(p, hitDmg, Math.cos(l.angle) * 5, Math.sin(l.angle) * 5, false, null, { ...l, heroId: "nhat", skillKey: "atk" });
+                if (this.currentHero.id === "nhat" && this.player.hp > 0) {
+                  let jHeal = computeNhatJavelinHitHeal({
+                    playerHp: this.player.hp,
+                    playerMaxHp: this.player.maxHp,
+                    dmgDealt: hitDmg,
+                    atk: curAtk,
+                    distance: nhatDist,
+                    isC1Split: false,
+                    isC2Empowered: (this.player.nhat_c2BuffTimer || 0) > 0,
+                    isC3Active: c3Active,
+                  });
+                  let showHealText = (this.player.nhat_healTextCd || 0) <= 0;
+                  let actualHealed = this.healPlayer(jHeal, showHealText ? "LIFESTEAL_QUIET" : "SILENT_VAMP", showHealText ? `+${jHeal} HP (NHẬT HỒI)` : void 0);
+                  showHealText && actualHealed > 0 && (this.player.nhat_healTextCd = 0.34);
+                }
                 if (c3Active && maxHpBonus > 0) {
                   this.addFloatingText(p.x, p.y - 26, `☀️ +${maxHpBonus}`, "#EF4444", 13);
                 }
-                this.spawnParticles(p.x, p.y, c3Active ? "#EF4444" : "#FDE047", 6, 40, 140, 2.6, 0.24, "spark");
+                this.spawnParticles(p.x, p.y, c3Active ? "#EF4444" : "#FDE047", 3, 40, 120, 2.4, 0.2, "spark");
               } else if (l.kind === "nhat_c1_javelin") {
                 l.pierceLeft = 1;
+                let curAtk = this.getEffectiveDamage();
+                let nhatDist = Math.hypot(p.x - this.player.x, p.y - this.player.y);
                 this.damageEnemy(p, h, Math.cos(l.angle) * 8, Math.sin(l.angle) * 8, true, null, { ...l, heroId: "nhat", skillKey: "c1" });
+                if (this.currentHero.id === "nhat" && this.player.hp > 0) {
+                  let c1Heal = computeNhatJavelinHitHeal({
+                    playerHp: this.player.hp,
+                    playerMaxHp: this.player.maxHp,
+                    dmgDealt: h,
+                    atk: curAtk,
+                    distance: nhatDist,
+                    isC1Split: (l.splitDepth || 0) > 0,
+                    isC2Empowered: (this.player.nhat_c2BuffTimer || 0) > 0,
+                    isC3Active: (this.player.nhat_c3Timer || 0) > 0,
+                  });
+                  let showHealText = (this.player.nhat_healTextCd || 0) <= 0;
+                  let actualHealed = this.healPlayer(c1Heal, showHealText ? "LIFESTEAL_QUIET" : "SILENT_VAMP", showHealText ? `+${c1Heal} HP (LAO QUANG)` : void 0);
+                  showHealText && actualHealed > 0 && (this.player.nhat_healTextCd = 0.32);
+                }
                 if (p.hp > 0) this.applyEnemyHardCC(p, "stun", NHAT_C1_STUN_SEC);
-                this.slashes.push({ x: p.x, y: p.y, angle: l.angle, radius: 74, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.24, kind: "nhat_c1_split", heroId: "nhat" });
-                this.queueVfx("slash", { x: p.x, y: p.y, angle: l.angle, radius: 74, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.24, kind: "nhat_c1_split", heroId: "nhat" });
-                this.spawnParticles(p.x, p.y, "#FDE047", 8, 45, 165, 2.8, 0.26, "spark");
+                this.slashes.push({ x: p.x, y: p.y, angle: l.angle, radius: 62, spread: 1.3, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.22, kind: "nhat_c1_split", heroId: "nhat" });
+                this.queueVfx("slash", { x: p.x, y: p.y, angle: l.angle, radius: 62, spread: 1.3, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.22, kind: "nhat_c1_split", heroId: "nhat" });
+                this.spawnParticles(p.x, p.y, "#FDE047", 4, 45, 135, 2.5, 0.22, "spark");
                 let nextDepth = (l.splitDepth || 0) + 1;
                 let castState = l.castState || { spawnedCount: 0 };
                 if (nextDepth <= NHAT_C1_MAX_SPLIT_DEPTH && castState.spawnedCount + 2 <= NHAT_C1_MAX_CAST_SPAWNS) {
@@ -11685,6 +11968,31 @@ export class GameEngine {
                     this.queueVfx("proj_vis", { kind: "nhat_c1_javelin", x: p.x + Math.cos(sa) * 8, y: p.y + Math.sin(sa) * 8, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, radius: l.radius || 13, color: "#FDE047", angle: sa, maxDistance: l.maxDistance || 460, pierceLeft: 1 });
                   }
                 }
+              } else if (l.kind === "longhoi_foxfire") {
+                this.damageEnemy(p, h, 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
+                p.hp > 0 && this.applyLongHoiEmberHit(p, 1, this.getEffectiveDamage(), false);
+                if (this.currentHero.id === "longhoi" && this.player.hp > 0) {
+                  let fHeal = Math.max(1, Math.round(this.player.maxHp * 0.015));
+                  this.healPlayer(fHeal, "LIFESTEAL_QUIET");
+                }
+                this.slashes.push({ x: p.x, y: p.y, angle: l.angle, radius: 54, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", life: 0, maxLife: 0.22, kind: "longhoi_foxfire_burst", heroId: "longhoi" });
+                this.queueVfx("slash", { x: p.x, y: p.y, angle: l.angle, radius: 54, spread: Math.PI * 2, color: "#FB923C", accentColor: "#FEF08A", maxLife: 0.22, kind: "longhoi_foxfire_burst", heroId: "longhoi" });
+                this.spawnFlameParticles(p.x, p.y, "red", 5, 30, 95);
+              } else if (l.kind === "eohyen_ice_shard") {
+                this.damageEnemy(p, h, Math.cos(l.angle) * 6, Math.sin(l.angle) * 6, true, null, { heroId: "eohyen", skillKey: l.skillKey || "c1" });
+                p.hp > 0 && !this.isBossImmune(p) && (p.slowFactor = Math.max(p.slowFactor || 0, l.slowFactor || 0.35), p.slowTimer = Math.max(p.slowTimer || 0, l.slowDur || 1.8));
+                this.spawnParticles(p.x, p.y, "#BAE6FD", 5, 35, 110, 2.5, 0.22);
+              } else if (l.kind === "duccong_orb") {
+                this.damageEnemy(p, h, 0, 0, Boolean(l.isTwinVoid), null, l);
+                if (l.isTwinVoid && (l.twinSplashDmg || 0) > 0) {
+                  for (let other of [...this.enemies]) {
+                    if (other !== p && other.hp > 0 && Math.hypot(other.x - p.x, other.y - p.y) <= 56 + other.radius) {
+                      this.damageEnemy(other, l.twinSplashDmg, 0, 0, true, null, l);
+                    }
+                  }
+                  this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 56, spread: Math.PI * 2, color: "#67E8F9", life: 0, maxLife: 0.22, kind: "duccong_c1_orb_nova", heroId: "duccong" });
+                }
+                this.spawnParticles(p.x, p.y, l.isTwinVoid ? "#67E8F9" : "#A78BFA", l.isTwinVoid ? 7 : 4, 30, 100, 2.4, 0.22);
               } else l.kind === "danh_kiem_khi" ? (this.damageEnemy(p, h, Math.cos(l.angle) * 14, Math.sin(l.angle) * 14, true), this.spawnFlameParticles(p.x, p.y, "red", 4, 30, 80)) : l.kind === "cosmic_pursuit" && this.currentHero.id === "duccong" ? (l.ccBonusDmg && (p.slowFactor > 0 || p.stunTimer > 0) && (h += l.ccBonusDmg), this.damageEnemy(p, h, 0, 0, true, 0, l)) : this.damageEnemy(p, h, 0, 0, l.kind !== "kin_arrow" && l.kind !== "longhoi_arrow" && l.kind !== "trung_orb" && l.kind !== "taidu_bolt" && l.kind !== "nguyen_bolt", 0, l);
             if ((l.itemSplitCount || 0) > 0 && !l.isItemSplitChild) {
               let spCnt = Math.min(3, l.itemSplitCount);
@@ -11905,7 +12213,7 @@ export class GameEngine {
         }
         if (!l.visualOnly && l.kind !== "blizzard_vortex" && l.kind !== "acid_pool" && l.kind !== "blood_sanctuary" && l.kind !== "boss_emp_field" && l.kind !== "boss_storm_field") {
           let craterHit = false;
-          for (let m of [...this.enemies]) Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (craterHit = true, l.slowFactor && (this.isBossImmune(m) ? this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (m.slowFactor = Math.max(m.slowFactor, l.slowFactor), m.slowTimer = Math.max(m.slowTimer, 0.7))), (l.kind === "thanh_poison_zone" || l.kind === "nhi_poison_zone") && this.applyEnemyPoison(m, 1.8, 1), l.kind === "fox_king_rain" ? (l.hitCountMap = l.hitCountMap || {}, l.hitCountMap[m.id] = (l.hitCountMap[m.id] || 0) + 1, l.hitCountMap[m.id] <= (l.maxTicksPerTarget || 6) && this.damageEnemy(m, l.damagePerTick, 0, 0, true)) : this.damageEnemy(m, l.damagePerTick, 0, 0, true));
+          for (let m of [...this.enemies]) Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (craterHit = true, l.slowFactor && (this.isBossImmune(m) ? this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (m.slowFactor = Math.max(m.slowFactor, l.slowFactor), m.slowTimer = Math.max(m.slowTimer, 0.7))), (l.kind === "thanh_poison_zone" || l.kind === "nhi_poison_zone") && this.applyEnemyPoison(m, 1.8, 1), l.kind === "fox_king_rain" ? (l.hitCountMap = l.hitCountMap || {}, l.hitCountMap[m.id] = (l.hitCountMap[m.id] || 0) + 1, l.hitCountMap[m.id] <= (l.maxTicksPerTarget || 6) && (this.damageEnemy(m, l.damagePerTick, 0, 0, true), m.hp > 0 && this.applyLongHoiEmberHit(m, 1, this.getEffectiveDamage(), false))) : this.damageEnemy(m, l.damagePerTick, 0, 0, true));
           if (craterHit && l.kind === "khair_ion_crater" && this.currentHero.id === "khair" && this.player.hp > 0) {
             let cHeal = Math.max(1, Math.round(this.player.maxHp * 0.015));
             this.healPlayer(cHeal, "LIFESTEAL_QUIET");
@@ -11921,7 +12229,22 @@ export class GameEngine {
       let l = this.frostBarrages[a];
       l.timer += s, l.tickTimer += s;
       if (!l.visualOnly) {
-        for (let m of [...this.enemies]) m.hp <= 0 || Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (this.isBossImmune(m) ? (m.frostUltExposeTimer = 0, m.frozenTimer = 0, this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M \u0110\xD3NG B\u0102NG")) : (m.slowFactor = Math.max(m.slowFactor, 0.6), m.slowTimer = Math.max(m.slowTimer, 1.8), (!m.frozenTimer || m.frozenTimer <= 0) && (m.frostUltExposeTimer = (m.frostUltExposeTimer || 0) + s, m.frostUltExposeTimer >= 2 && (m.frostUltExposeTimer = 0, m.frozenTimer = 3, this.createFrostExplosion(m.x, m.y, m.kind === "boss" ? m.radius * 1.9 : 65), this.addFloatingText(m.x, m.y - m.radius - 20, "\u2744\uFE0F \u0110\xD3NG B\u0102NG 3s!", "#E0F2FE", m.kind === "boss" ? 18 : 15)))));
+        for (let m of [...this.enemies]) {
+          if (m.hp <= 0 || Math.hypot(m.x - l.x, m.y - l.y) > l.radius + m.radius) continue;
+          if (this.isBossImmune(m)) {
+            m.frostUltExposeTimer = 0, m.frozenTimer = 0, this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M \u0110\xD3NG B\u0102NG");
+          } else {
+            let preChilled = (m.chillTimer || 0) > 0 || (m.slowTimer || 0) > 0;
+            m.slowFactor = Math.max(m.slowFactor, 0.6), m.slowTimer = Math.max(m.slowTimer, 1.8);
+            if (!m.frozenTimer || m.frozenTimer <= 0) {
+              m.frostUltExposeTimer = (m.frostUltExposeTimer || 0) + s;
+              let freezeThreshold = preChilled ? 1.6 : 2.0;
+              if (m.frostUltExposeTimer >= freezeThreshold) {
+                m.frostUltExposeTimer = 0, m.frozenTimer = 3, this.createFrostExplosion(m.x, m.y, m.kind === "boss" ? m.radius * 1.9 : 65), this.addFloatingText(m.x, m.y - m.radius - 20, "\u2744\uFE0F \u0110\xD3NG B\u0102NG 3s!", "#E0F2FE", m.kind === "boss" ? 18 : 15);
+              }
+            }
+          }
+        }
       }
       if (l.tickTimer >= l.interval && l.iciclesFired < l.totalIcicles) {
         l.tickTimer -= l.interval, l.iciclesFired++;
@@ -11937,6 +12260,7 @@ export class GameEngine {
   updateIcePillars(s) {
     for (let a = this.icePillars.length - 1; a >= 0; a--) {
       let l = this.icePillars[a];
+      if ((l.resonanceFlash || 0) > 0) l.resonanceFlash = Math.max(0, l.resonanceFlash - s);
       if (l.visualOnly && l.state === "planted") {
         l.life = (l.life || 0) + s;
         if (l.life >= (l.maxLife || 18)) {
@@ -11999,7 +12323,7 @@ export class GameEngine {
       let l = this.bossBeams[a];
       if (l.triggered) l.fadeTimer -= s, l.fadeTimer <= 0 && this.bossBeams.splice(a, 1);
       else if (l.timer += s, l.timer >= l.duration) {
-        l.triggered = true, R.playLightning(), R.playExplosion(), this.addShake(16, 0.45), this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.13);
+        l.triggered = true, R.playLightning(), R.playExplosion(), this.addShake(10, 0.3);
         let m = l.x2 - l.x1, c = l.y2 - l.y1, g = Math.atan2(c, m);
         for (let T = 0; T < 4; T++) {
           let b = (T + 0.5) / 4, x = l.x1 + m * b, C = l.y1 + c * b;
@@ -12464,8 +12788,8 @@ export class GameEngine {
         }
         if (a.kind === "boss") {
           let v = a.hp / a.maxHp, bw = a.bossWave || 3, bp = a.phase || 1, ccD = getBossStageCcDuration(bw);
-          v <= 0.6 && !a.phase2Triggered && (a.phase2Triggered = true, a.phase = 2, a.damage = Math.round((a.baseDamage || a.damage) * 1.15), a.speed = Math.round((a.baseSpeed || a.speed) * 1.1), R.playThunderStrike(), R.playBossPhase(2), this.addShake(18, 0.6), this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.13), this.addFloatingText(a.x, a.y - 45, "\u26A0\uFE0F TR\xD9M CU\u1ED2NG N\u1ED8 (PHASE 2)!", "#EF4444", 20), this.slashes.push({ x: a.x, y: a.y, angle: 0, radius: 280, spread: Math.PI * 2, color: "#EF4444", life: 0, maxLife: 0.5, kind: "shockwave" }), this.queueVfx("slash", { x: a.x, y: a.y, angle: 0, radius: 280, spread: Math.PI * 2, color: "#EF4444", maxLife: 0.5, kind: "shockwave" }), this.queueVfx("boss_phase", { phase: 2, x: a.x, y: a.y }), this.summonBossShockRing(a.x, a.y, 380, 460, Math.round(a.damage * 0.9), "#EF4444", "#F59E0B", "knockback", 0, 85), this.spawnFlameParticles(a.x, a.y, "red", 24, 60, 200), this.queueVfx("particles", { x: a.x, y: a.y, flame: true, flameColor: "red", count: 24, minSpd: 60, maxSpd: 200 }), this.onStateChange && this.onStateChange());
-          v <= 0.25 && !a.phase3Triggered && (a.phase3Triggered = true, a.phase = 3, a.damage = Math.round((a.baseDamage || a.damage) * 1.3), a.speed = Math.round((a.baseSpeed || a.speed) * 1.18), R.playDragonRoar(), R.playBossPhase(3), this.addShake(22, 0.7), this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.16), this.addFloatingText(a.x, a.y - 50, "\u{1F525} TR\xD9M TUY\u1EC6T V\u1ECCNG (PHASE 3)!", "#F59E0B", 22), this.slashes.push({ x: a.x, y: a.y, angle: 0, radius: 340, spread: Math.PI * 2, color: "#F59E0B", life: 0, maxLife: 0.55, kind: "shockwave" }), this.queueVfx("slash", { x: a.x, y: a.y, angle: 0, radius: 340, spread: Math.PI * 2, color: "#F59E0B", maxLife: 0.55, kind: "shockwave" }), this.queueVfx("boss_phase", { phase: 3, x: a.x, y: a.y }), this.summonBossShockRing(a.x, a.y, 440, 520, Math.round(a.damage * 1), "#F59E0B", "#DC2626", "stun", ccD, 0), this.spawnRedCrystals(a.x, a.y, 20, 80, 260), this.queueVfx("particles", { x: a.x, y: a.y, color: "#F87171", count: 22, minSpd: 80, maxSpd: 250, size: 4.2, maxLife: 0.45 }), this.onStateChange && this.onStateChange());
+          v <= 0.6 && !a.phase2Triggered && (a.phase2Triggered = true, a.phase = 2, a.damage = Math.round((a.baseDamage || a.damage) * 1.15), a.speed = Math.round((a.baseSpeed || a.speed) * 1.1), R.playThunderStrike(), R.playBossPhase(2), this.addShake(10, 0.3), this.addFloatingText(a.x, a.y - 45, "\u26A0\uFE0F TR\xD9M CU\u1ED2NG N\u1ED8 (PHASE 2)!", "#EF4444", 20), this.slashes.push({ x: a.x, y: a.y, angle: 0, radius: 185, spread: Math.PI * 2, color: "#EF4444", life: 0, maxLife: 0.42, kind: "shockwave" }), this.queueVfx("slash", { x: a.x, y: a.y, angle: 0, radius: 185, spread: Math.PI * 2, color: "#EF4444", maxLife: 0.42, kind: "shockwave" }), this.queueVfx("boss_phase", { phase: 2, x: a.x, y: a.y }), this.summonBossShockRing(a.x, a.y, 320, 460, Math.round(a.damage * 0.9), "#EF4444", "#F59E0B", "knockback", 0, 85), this.spawnFlameParticles(a.x, a.y, "red", 12, 60, 180), this.queueVfx("particles", { x: a.x, y: a.y, flame: true, flameColor: "red", count: 12, minSpd: 60, maxSpd: 180 }), this.onStateChange && this.onStateChange());
+          v <= 0.25 && !a.phase3Triggered && (a.phase3Triggered = true, a.phase = 3, a.damage = Math.round((a.baseDamage || a.damage) * 1.3), a.speed = Math.round((a.baseSpeed || a.speed) * 1.18), R.playDragonRoar(), R.playBossPhase(3), this.addShake(10, 0.32), this.addFloatingText(a.x, a.y - 50, "\u{1F525} TR\xD9M TUY\u1EC6T V\u1ECCNG (PHASE 3)!", "#F59E0B", 22), this.slashes.push({ x: a.x, y: a.y, angle: 0, radius: 215, spread: Math.PI * 2, color: "#F59E0B", life: 0, maxLife: 0.45, kind: "shockwave" }), this.queueVfx("slash", { x: a.x, y: a.y, angle: 0, radius: 215, spread: Math.PI * 2, color: "#F59E0B", maxLife: 0.45, kind: "shockwave" }), this.queueVfx("boss_phase", { phase: 3, x: a.x, y: a.y }), this.summonBossShockRing(a.x, a.y, 360, 520, Math.round(a.damage * 1), "#F59E0B", "#DC2626", "stun", ccD, 0), this.spawnRedCrystals(a.x, a.y, 10, 75, 220), this.queueVfx("particles", { x: a.x, y: a.y, color: "#F87171", count: 12, minSpd: 75, maxSpd: 210, size: 3.6, maxLife: 0.4 }), this.onStateChange && this.onStateChange());
 
           // Wave >= 15 uses telegraphed windup anticipation + upgraded skill execution
           let readyToCast = false;
@@ -13083,7 +13407,7 @@ export class GameEngine {
         }
       }
       if (c || l.distanceTraveled >= l.maxDistance) {
-        if (this.createCataclysmicExplosion(l.x, l.y, 90, l.color), l.isFromPlayer && !l.visualOnly) for (let g of [...this.enemies]) Math.hypot(g.x - l.x, g.y - l.y) <= 85 + g.radius && this.damageEnemy(g, l.damage, 0, 0, true);
+        if (this.createCataclysmicExplosion(l.x, l.y, 90, l.color), l.isFromPlayer && !l.visualOnly) for (let g of [...this.enemies]) Math.hypot(g.x - l.x, g.y - l.y) <= 85 + g.radius && (this.damageEnemy(g, l.damage, 0, 0, true, null, { heroId: l.heroId, skillKey: l.skillKey }), (l.applyBurnStacks || 0) > 0 && g.hp > 0 && this.applyLongHoiEmberHit(g, l.applyBurnStacks, this.getEffectiveDamage(), false));
         this.rocketProjectiles.splice(a, 1);
       }
     }
@@ -13153,7 +13477,7 @@ export class GameEngine {
             let g = Math.hypot(c.x - l.x, c.y - l.y);
             if (g <= l.radius + c.radius) {
               let p = l.finalBurstDmg;
-              g <= 65 && (p += 45), this.damageEnemy(c, p, 0, 0, true, l.isGalaxy ? 2 : 1, l);
+              g <= 65 && (p += l.isGalaxy ? 60 : 45), this.damageEnemy(c, p, 0, 0, true, l.isGalaxy ? 2 : 1, l);
             }
           }
           if (this.currentHero.id === "duccong" && (l.skillIdx === 1 || l.skillIdx === 2) && this.player.cooldowns[l.skillIdx] > 0.15 && this.duccong_pads) {
@@ -13595,7 +13919,7 @@ export class GameEngine {
         let x = Math.sin(this.elapsedTime * 8 + h.x * 0.1) * 4;
         v = h.y - h.levitateHeight + x, h.levitateTarget && (b = Math.atan2(h.levitateTarget.y - h.y, h.levitateTarget.x - h.x) + Math.PI / 2);
       } else h.state === "launching" && (b = Math.atan2(h.launchVy || 0, h.launchVx || 1) + Math.PI / 2);
-      a.save(), a.translate(h.x, h.y), a.beginPath(), a.ellipse(0, 3, h.size * 1.25, h.size * 0.48, 0, 0, Math.PI * 2), a.fillStyle = "rgba(0, 0, 0, 0.42)", a.fill(), a.strokeStyle = c ? "rgba(255,255,255,0.55)" : "rgba(56, 189, 248, 0.58)", a.lineWidth = 1.6, a.beginPath(), a.arc(0, 0, h.size * 1.35, 0, Math.PI * 2), a.stroke();
+      a.save(), a.translate(h.x, h.y), a.beginPath(), a.ellipse(0, 3, h.size * 1.25, h.size * 0.48, 0, 0, Math.PI * 2), a.fillStyle = "rgba(0, 0, 0, 0.42)", a.fill(), a.strokeStyle = (h.resonanceFlash || 0) > 0 ? (c ? "#FFFFFF" : "#E0F2FE") : c ? "rgba(255,255,255,0.55)" : "rgba(56, 189, 248, 0.58)", a.lineWidth = (h.resonanceFlash || 0) > 0 ? 2.6 : 1.6, a.beginPath(), a.arc(0, 0, h.size * ((h.resonanceFlash || 0) > 0 ? 1.85 : 1.35), 0, Math.PI * 2), a.stroke();
       for (let x = 0; x < 6; x++) {
         let C = Math.PI / 3 * x;
         a.beginPath(), a.moveTo(0, 0), a.lineTo(Math.cos(C) * h.size * 1.25, Math.sin(C) * h.size * 1.25), a.stroke();
@@ -13683,23 +14007,18 @@ export class GameEngine {
       if (!isCircleInViewBounds(h.x, h.y, h.radius + 20, viewBounds)) continue;
       let alpha = Math.min(1, (h.duration - h.timer) / 0.5), et = this.elapsedTime;
       a.save(), a.globalAlpha = alpha;
-      drawArcaneMagicCircle(a, {
-        x: h.x,
-        y: h.y,
-        radius: h.radius,
-        tiltY: 0.74,
-        rot: et * 2.4,
-        sides: 6,
-        starMode: true,
-        nodeShape: "crystal",
-        primary: "#38BDF8",
-        highlight: "#F0F9FF",
-        darkRim: "#082F49",
-        rim: "#BAE6FD",
-        coreWash: "rgba(224, 242, 254, 0.34)",
-        midWash: "rgba(14, 165, 233, 0.18)",
-        isMono: c,
-      });
+      let fbGrad = a.createRadialGradient(h.x, h.y, Math.max(4, h.radius * 0.12), h.x, h.y, Math.max(12, h.radius));
+      fbGrad.addColorStop(0, c ? "rgba(255,255,255,0.24)" : "rgba(224, 242, 254, 0.28)");
+      fbGrad.addColorStop(0.7, c ? "rgba(148,163,184,0.12)" : "rgba(56, 189, 248, 0.14)");
+      fbGrad.addColorStop(1, "rgba(0,0,0,0)");
+      a.save(), a.translate(h.x, h.y), a.scale(1, 0.74);
+      a.fillStyle = fbGrad, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius), 0, Math.PI * 2), a.fill();
+      a.strokeStyle = c ? "#FFFFFF" : "#7DD3FC", a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius * 0.96), 0, Math.PI * 2), a.stroke();
+      a.restore();
+      for (let wi = 0; wi < 3; wi++) {
+        let wa = et * 3.0 + (Math.PI * 2 * wi) / 3;
+        drawTaperedArc(a, h.x, h.y, Math.max(18, h.radius * 0.82), wa, wa + 1.05, 4.4, "#38BDF8", "#F0F9FF", c);
+      }
       a.translate(h.x, h.y);
       let step = Math.floor(et * 18);
       for (let ii = 0; ii < (prof.effectiveTier === "saver" ? 5 : 10); ii++) {
@@ -13808,23 +14127,16 @@ export class GameEngine {
       let gxPrimary = h.isGalaxy ? "#F472B6" : "#C084FC";
       let gxRim = h.isGalaxy ? "#67E8F9" : "#E9D5FF";
       a.save();
-      drawArcaneMagicCircle(a, {
-        x: h.x,
-        y: h.y,
-        radius: h.radius,
-        tiltY: 0.78,
-        rot: h.rotation,
-        sides: h.isGalaxy ? 6 : 5,
-        starMode: true,
-        nodeShape: "crystal",
-        primary: gxPrimary,
-        highlight: "#FFFFFF",
-        darkRim: "#0F172A",
-        rim: gxRim,
-        coreWash: h.isGalaxy ? "rgba(192, 132, 252, 0.42)" : "rgba(147, 51, 234, 0.36)",
-        midWash: "rgba(15, 23, 42, 0.45)",
-        isMono: c,
-      });
+      let gxGrad = a.createRadialGradient(h.x, h.y, Math.max(6, h.radius * 0.14), h.x, h.y, Math.max(16, h.radius));
+      gxGrad.addColorStop(0, c ? "rgba(15,23,42,0.55)" : h.isGalaxy ? "rgba(88, 28, 135, 0.45)" : "rgba(59, 7, 100, 0.4)");
+      gxGrad.addColorStop(0.68, c ? "rgba(148,163,184,0.16)" : "rgba(192, 132, 252, 0.18)");
+      gxGrad.addColorStop(1, "rgba(0,0,0,0)");
+      a.save(), a.translate(h.x, h.y), a.scale(1, 0.78);
+      a.fillStyle = gxGrad, a.beginPath(), a.arc(0, 0, Math.max(16, h.radius), 0, Math.PI * 2), a.fill();
+      a.strokeStyle = c ? "#FFFFFF" : gxRim, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(14, h.radius * 0.94), 0, Math.PI * 2), a.stroke();
+      a.restore();
+      drawTaperedArc(a, h.x, h.y, Math.max(16, h.radius * 0.82), h.rotation, h.rotation + 1.9, 4.6, gxPrimary, gxRim, c);
+      drawTaperedArc(a, h.x, h.y, Math.max(16, h.radius * 0.82), h.rotation + Math.PI, h.rotation + Math.PI + 1.9, 4.6, gxPrimary, gxRim, c);
       drawEnergyVortexPillar(a, {
         x: h.x,
         y: h.y,
@@ -13856,8 +14168,18 @@ export class GameEngine {
       let zr = h.radius || 140;
       a.save();
       a.globalAlpha = Math.min(1, ((h.duration || 3) - (h.timer || 0)) / 0.45);
+      let drawCleanZonePool = (rimCol, coreWash, midWash) => {
+        a.save(), a.translate(h.x, h.y), a.scale(1, 0.72);
+        let zg = a.createRadialGradient(0, 0, Math.max(4, zr * 0.1), 0, 0, Math.max(12, zr));
+        zg.addColorStop(0, c ? "rgba(255,255,255,0.22)" : coreWash);
+        zg.addColorStop(0.7, c ? "rgba(148,163,184,0.14)" : midWash);
+        zg.addColorStop(1, "rgba(0,0,0,0)");
+        a.fillStyle = zg, a.beginPath(), a.arc(0, 0, Math.max(12, zr), 0, Math.PI * 2), a.fill();
+        a.strokeStyle = c ? "#FFFFFF" : rimCol, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, zr * 0.96), 0, Math.PI * 2), a.stroke();
+        a.restore();
+      };
       if (h.kind === "arrow_rain") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 1.8, primary: "#34D399", secondary: "#FEF08A", darkRim: "#064E3B", coreWash: "rgba(52, 211, 153, 0.32)", midWash: "rgba(16, 185, 129, 0.16)", segments: 4, isMono: c });
+        drawCleanZonePool("#34D399", "rgba(52, 211, 153, 0.28)", "rgba(16, 185, 129, 0.14)");
         for (let H = 0; H < 4; H++) {
           let ang = (Math.PI * 0.5) * H + h.rotation * 1.6;
           drawWindStreamRibbon(a, { x: h.x + Math.cos(ang) * zr * 0.52, y: h.y + Math.sin(ang) * zr * 0.38, angle: ang + Math.PI * 0.5, length: zr * 0.44, width: 4.5, phase: f * 10 + H, color: "#34D399", coreColor: "#ECFDF5", isMono: c });
@@ -13870,7 +14192,7 @@ export class GameEngine {
           drawFacetedShard(a, { x: ax, y: ay, size: 5.2, rot: 0.25, aspect: 1.5, primary: "#10B981", highlight: "#FEF08A", shadow: "#064E3B", rim: "#ECFDF5", isMono: c });
         }
       } else if (h.kind === "fox_king_rain") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 1.6, primary: "#F97316", secondary: "#FEF08A", darkRim: "#431407", coreWash: "rgba(249, 115, 22, 0.34)", midWash: "rgba(194, 65, 12, 0.16)", segments: 4, isMono: c });
+        drawCleanZonePool("#F97316", "rgba(249, 115, 22, 0.3)", "rgba(194, 65, 12, 0.15)");
         for (let T = 0; T < 6; T++) {
           let b = f * 3.2 + (Math.PI * 2 / 6) * T, d = zr * (0.36 + 0.38 * Math.sin(f * 2 + T));
           drawWindStreamRibbon(a, { x: h.x + Math.cos(b) * d, y: h.y + Math.sin(b) * d * 0.72, angle: b + Math.PI * 0.5, length: 34, width: 5.5, phase: f * 12 + T, color: "#F97316", coreColor: "#FEF08A", isMono: c });
@@ -13882,14 +14204,14 @@ export class GameEngine {
           drawFacetedShard(a, { x: bx, y: by, size: 5.5, rot: f * 3 + T, shape: "rock", primary: "#EA580C", highlight: "#FEF08A", shadow: "#431407", rim: "#FB923C", isMono: c });
         }
       } else if (h.kind === "blizzard_vortex") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 2.4, primary: "#38BDF8", secondary: "#E0F2FE", darkRim: "#082F49", coreWash: "rgba(186, 230, 253, 0.34)", midWash: "rgba(14, 165, 233, 0.16)", segments: 5, isMono: c });
+        drawCleanZonePool("#38BDF8", "rgba(186, 230, 253, 0.3)", "rgba(14, 165, 233, 0.15)");
         for (let T = 0; T < 6; T++) {
           let ang = f * 3.6 + (Math.PI / 3) * T;
           drawWindStreamRibbon(a, { x: h.x + Math.cos(ang) * zr * 0.56, y: h.y + Math.sin(ang) * zr * 0.4, angle: ang + Math.PI * 0.45, length: zr * 0.42, width: 4.8, phase: f * 11 + T, color: "#38BDF8", coreColor: "#F0F9FF", isMono: c });
           drawFacetedShard(a, { x: h.x + Math.cos(ang + 0.3) * zr * 0.72, y: h.y + Math.sin(ang + 0.3) * zr * 0.52 - 8, size: 6.2, rot: ang, primary: "#0EA5E9", highlight: "#F0F9FF", shadow: "#082F49", rim: "#BAE6FD", isMono: c });
         }
       } else if (h.kind === "gau_tremor") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: h.x * 0.02, primary: "#F59E0B", secondary: "#FEF08A", darkRim: "#451A03", coreWash: "rgba(245, 158, 11, 0.32)", midWash: "rgba(180, 83, 9, 0.16)", segments: 3, isMono: c });
+        drawCleanZonePool("#F59E0B", "rgba(245, 158, 11, 0.28)", "rgba(180, 83, 9, 0.14)");
         for (let ci = 0; ci < 6; ci++) {
           let ca = (Math.PI / 3) * ci + h.x * 0.02;
           a.strokeStyle = c ? "#E2E8F0" : "rgba(254, 240, 138, 0.78)", a.lineWidth = 2.2;
@@ -13897,7 +14219,7 @@ export class GameEngine {
           drawFacetedShard(a, { x: h.x + Math.cos(ca) * zr * 0.62, y: h.y + Math.sin(ca) * zr * 0.44 - Math.abs(Math.sin(f * 6 + ci)) * 11, size: 7.2, rot: ca + ci, shape: "rock", primary: "#92400E", highlight: "#FEF08A", shadow: "#1C1917", rim: "#F59E0B", isMono: c });
         }
       } else if (h.kind === "danh_dragon_fire") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: -f * 1.4, primary: "#EF4444", secondary: "#FEF08A", darkRim: "#450A0A", coreWash: "rgba(239, 68, 68, 0.38)", midWash: "rgba(153, 27, 27, 0.2)", segments: 4, isMono: c });
+        drawCleanZonePool("#EF4444", "rgba(239, 68, 68, 0.34)", "rgba(153, 27, 27, 0.18)");
         for (let cl = 0; cl < 3; cl++) {
           let ca = -0.35 + cl * 0.35;
           drawTaperedArc(a, h.x, h.y + (cl - 1) * 8, Math.max(12, zr * 0.58), ca - 0.55, ca + 0.55, 5.0, "#F97316", "#FEF08A", c);
@@ -13913,21 +14235,21 @@ export class GameEngine {
         }
       } else if (h.kind === "trung_thunder_zone" || h.kind === "boss_storm_field" || h.kind === "boss_emp_field") {
         let isGold = h.kind === "boss_storm_field", isEmp = h.kind === "boss_emp_field";
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 2.1, primary: isGold ? "#FACC15" : isEmp ? "#38BDF8" : "#818CF8", secondary: "#FEF08A", darkRim: "#1E1B4B", coreWash: isEmp ? "rgba(56, 189, 248, 0.28)" : "rgba(129, 140, 248, 0.28)", midWash: "rgba(30, 27, 75, 0.16)", segments: 4, isMono: c });
+        drawCleanZonePool(isGold ? "#FACC15" : isEmp ? "#38BDF8" : "#818CF8", isEmp ? "rgba(56, 189, 248, 0.25)" : "rgba(129, 140, 248, 0.25)", "rgba(30, 27, 75, 0.14)");
         for (let T = 0; T < 5; T++) {
           let ang = f * 3.4 + (Math.PI * 2 / 5) * T;
           drawBranchingArc(a, { x1: h.x, y1: h.y, x2: h.x + Math.cos(ang) * zr * 0.88, y2: h.y + Math.sin(ang) * zr * 0.64, seed: f * 22 + T, width: 2.2, color: isGold ? "#FDE047" : isEmp ? "#38BDF8" : "#818CF8", coreColor: "#FFFFFF", isMono: c });
         }
       } else if (h.kind === "acid_pool" || h.kind === "thanh_poison_zone" || h.kind === "nhi_poison_zone") {
-        let isNhi = h.kind === "nhi_poison_zone", isThanh = h.kind === "thanh_poison_zone";
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * (isThanh ? 1.4 : -1.2), primary: isNhi ? "#C084FC" : "#4ADE80", secondary: isNhi ? "#4ADE80" : "#BEF264", darkRim: "#052E16", coreWash: isNhi ? "rgba(192, 132, 252, 0.3)" : "rgba(34, 197, 94, 0.32)", midWash: "rgba(20, 83, 45, 0.18)", segments: 4, isMono: c });
+        let isNhi = h.kind === "nhi_poison_zone";
+        drawCleanZonePool(isNhi ? "#C084FC" : "#4ADE80", isNhi ? "rgba(192, 132, 252, 0.26)" : "rgba(34, 197, 94, 0.28)", "rgba(20, 83, 45, 0.16)");
         for (let bi = 0; bi < 7; bi++) {
           let ba = f * 1.2 + (Math.PI * 2 / 7) * bi, phase = (bi * 0.31 + f * 0.5) % 1;
           let bx = h.x + Math.cos(ba) * zr * (0.24 + 0.56 * phase), by = h.y + Math.sin(ba) * zr * 0.72 * (0.24 + 0.56 * phase) - phase * 10;
           drawViscousDroplet(a, { x: bx, y: by, vx: 0, vy: -14, radius: 3.4 + Math.sin(f * 5 + bi) * 1.1, color: isNhi && bi % 2 === 0 ? "#E879F9" : "#4ADE80", rimColor: "#ECFCCB", isMono: c });
         }
       } else if (h.kind === "blood_sanctuary") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: -f * 1.7, primary: "#FB7185", secondary: "#FFE4E6", darkRim: "#4C0519", coreWash: "rgba(225, 29, 72, 0.32)", midWash: "rgba(76, 5, 25, 0.2)", segments: 4, isMono: c });
+        drawCleanZonePool("#FB7185", "rgba(225, 29, 72, 0.28)", "rgba(76, 5, 25, 0.18)");
         for (let ri = 0; ri < 6; ri++) {
           let ra = (Math.PI / 3) * ri - f * 1.4;
           drawViscousDroplet(a, { x: h.x + Math.cos(ra) * zr * 0.82, y: h.y + Math.sin(ra) * zr * 0.58, vx: -Math.sin(ra) * 10, vy: Math.cos(ra) * 10, radius: 4.0, color: "#E11D48", rimColor: "#FFE4E6", isMono: c });
@@ -13939,13 +14261,13 @@ export class GameEngine {
           drawBranchingArc(a, { x1: sx, y1: sy, x2: bossRef.x, y2: bossRef.y, seed: f * 14, width: inZone ? 2.8 : 1.8, color: "#FB7185", coreColor: "#FFE4E6", isMono: c });
         }
       } else if (h.kind === "taidu_plasma_zone") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 1.8, primary: "#38BDF8", secondary: "#F97316", darkRim: "#0C4A6E", coreWash: "rgba(56, 189, 248, 0.28)", midWash: "rgba(249, 115, 22, 0.14)", segments: 6, isMono: c });
+        drawCleanZonePool("#38BDF8", "rgba(56, 189, 248, 0.25)", "rgba(249, 115, 22, 0.12)");
         for (let ai = 0; ai < 4; ai++) {
           let aa = (Math.PI / 2) * ai + f * 1.8;
           drawFacetedShard(a, { x: h.x + Math.cos(aa) * zr * 0.8, y: h.y + Math.sin(aa) * zr * 0.58, size: 5.5, rot: aa, shape: "plate", primary: ai % 2 === 0 ? "#38BDF8" : "#F97316", highlight: "#FEF08A", shadow: "#0F172A", rim: "#BAE6FD", isMono: c });
         }
       } else if (h.kind === "khair_ion_crater") {
-        drawPerspectiveZoneBase(a, { x: h.x, y: h.y, radius: zr, tiltY: 0.72, rot: f * 1.4, primary: "#4ADE80", secondary: "#FACC15", darkRim: "#052E16", coreWash: "rgba(250, 204, 21, 0.26)", midWash: "rgba(74, 222, 128, 0.16)", segments: 4, isMono: c });
+        drawCleanZonePool("#4ADE80", "rgba(250, 204, 21, 0.24)", "rgba(74, 222, 128, 0.14)");
         for (let ci = 0; ci < 4; ci++) {
           let ca = (Math.PI / 2) * ci + f * 1.4;
           drawBranchingArc(a, { x1: h.x + Math.cos(ca) * zr * 0.2, y1: h.y + Math.sin(ca) * zr * 0.14, x2: h.x + Math.cos(ca) * zr * 0.85, y2: h.y + Math.sin(ca) * zr * 0.62, seed: f * 16 + ci, width: 1.8, color: "#4ADE80", coreColor: "#FDE047", isMono: c });
@@ -13977,22 +14299,17 @@ export class GameEngine {
       let pad = this.duccong_pads[m];
       if (!pad) continue;
       let ready = pad.teleportCd <= 0, pulse = 1 + 0.1 * Math.sin(this.elapsedTime * 7), pr = pad.radius * pulse;
+      let padColor = ready ? "#E879F9" : "#94A3B8";
       a.save();
-      drawPerspectiveZoneBase(a, {
-        x: pad.x,
-        y: pad.y,
-        radius: pr,
-        tiltY: 0.78,
-        rot: this.elapsedTime * (ready ? 2.4 : 0.6),
-        primary: ready ? "#E879F9" : "#94A3B8",
-        secondary: ready ? "#38BDF8" : "#CBD5E1",
-        darkRim: "#1E1B4B",
-        coreWash: ready ? "rgba(232, 121, 249, 0.36)" : "rgba(148, 163, 184, 0.18)",
-        midWash: ready ? "rgba(56, 189, 248, 0.16)" : "rgba(71, 85, 105, 0.08)",
-        segments: 4,
-        isMono: c,
-      });
       a.translate(pad.x, pad.y);
+      a.save(), a.scale(1, 0.78);
+      for (let seg = 0; seg < 4; seg++) {
+        let sa = this.elapsedTime * (ready ? 2.4 : 0.6) + (Math.PI * 0.5) * seg;
+        a.beginPath(), a.arc(0, 0, pr, sa + 0.14, sa + 1.24);
+        a.strokeStyle = c ? "#0F172A" : "#1E1B4B", a.lineWidth = 4.2, a.lineCap = "round", a.stroke();
+        a.strokeStyle = c ? "#FFFFFF" : seg % 2 === 0 ? padColor : "#38BDF8", a.lineWidth = 2.0, a.stroke();
+      }
+      a.restore();
       if (ready) {
         a.save(), a.rotate(this.elapsedTime * 2.4);
         a.strokeStyle = c ? "#E2E8F0" : "rgba(56, 189, 248, 0.78)", a.lineWidth = 1.8, a.beginPath();
@@ -14017,24 +14334,10 @@ export class GameEngine {
       let f = Math.min(1, h.timer / Math.max(0.05, h.duration || 1)), v = 0.55 + 0.35 * Math.sin(h.timer * 20), T = h.color || "#EF4444";
       let isIce = h.kind === "ice_prison", isVenom = h.kind === "venom_meteor", isApoc = h.kind === "apocalypse";
       a.save();
-      drawArcaneMagicCircle(a, {
-        x: h.x,
-        y: h.y,
-        radius: h.radius,
-        tiltY: 0.78,
-        rot: h.timer * (isApoc ? 2.5 : 1.4),
-        sides: isApoc ? 6 : 4,
-        starMode: isApoc || isIce || isVenom,
-        nodeShape: isIce ? "crystal" : "rock",
-        primary: T,
-        highlight: "#FEF08A",
-        darkRim: "#090D16",
-        rim: isIce ? "#BAE6FD" : isVenom ? "#86EFAC" : "#FCA5A5",
-        coreWash: isIce ? `rgba(56, 189, 248, ${0.24 * v})` : isVenom ? `rgba(34, 197, 94, ${0.24 * v})` : `rgba(239, 68, 68, ${0.24 * v})`,
-        midWash: "rgba(9, 13, 22, 0.28)",
-        isMono: c,
-      });
-      // Contracting impact countdown ring + inner segmented telegraph brackets (zero setLineDash)
+      // Clean tactical hazard warning perimeter + contracting impact ring (no magic circle)
+      a.beginPath(), a.ellipse(h.x, h.y, Math.max(6, h.radius), Math.max(5, h.radius * 0.78), 0, 0, Math.PI * 2);
+      a.fillStyle = c ? "rgba(255,255,255,0.12)" : isIce ? `rgba(56, 189, 248, ${0.14 * v})` : isVenom ? `rgba(34, 197, 94, ${0.14 * v})` : `rgba(239, 68, 68, ${0.14 * v})`, a.fill();
+      a.strokeStyle = c ? "#FFFFFF" : T, a.globalAlpha = 0.86, a.lineWidth = isApoc ? 3.2 : 2.4, a.stroke();
       a.globalAlpha = 0.95;
       a.beginPath(), a.ellipse(h.x, h.y, Math.max(4, h.radius * (1 - f)), Math.max(3, h.radius * (1 - f) * 0.78), 0, 0, Math.PI * 2), a.strokeStyle = c ? "#FFFFFF" : "#FEF08A", a.lineWidth = 3.2, a.stroke();
       for (let seg = 0; seg < 4; seg++) {
@@ -14138,7 +14441,7 @@ export class GameEngine {
         }
         a.restore();
       }
-      if ((h.longhoiBurnStacks || 0) > 0 || h.tin_hasMark || (h.tin_hits || 0) > 0 || typeof h.hau_vitalAngle === "number" || h.hau_allVitalsOpen || Boolean(h.lam_seal) || (h.uyen_discordTimer || 0) > 0) {
+      if ((h.longhoiBurnStacks || 0) > 0 || h.tin_hasMark || (h.tin_hits || 0) > 0 || typeof h.hau_vitalAngle === "number" || h.hau_allVitalsOpen || Boolean(h.lam_seal) || (h.uyen_discordTimer || 0) > 0 || (h.sany_hypnosisLockTimer || 0) > 0 || (h.sany_hypnotizedTimer || 0) > 0) {
         drawEnemyStatusVfx(a, h, this.elapsedTime, c, enableAdd);
       }
       if (h.taidu_empTimer && h.taidu_empTimer > 0) a.fillStyle = "#38BDF8", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1EMP", h.x, h.y - h.radius - 13);
@@ -14192,20 +14495,9 @@ export class GameEngine {
         a.restore();
       }
       if ((h.rootTimer || 0) > 0) {
-        drawPerspectiveZoneBase(a, {
-          x: h.x,
-          y: h.y + h.radius * 0.45,
-          radius: h.radius * 1.25,
-          tiltY: 0.42,
-          rot: this.elapsedTime * 1.8,
-          primary: "#FACC15",
-          secondary: "#FFFFFF",
-          darkRim: "#422006",
-          coreWash: "rgba(250, 204, 21, 0.14)",
-          midWash: "rgba(0,0,0,0)",
-          segments: 4,
-          isMono: c,
-        });
+        a.save(), a.translate(h.x, h.y + h.radius * 0.45), a.scale(1, 0.48);
+        a.strokeStyle = c ? "#FFFFFF" : "#FACC15", a.lineWidth = 2.6, a.beginPath(), a.arc(0, 0, h.radius * 1.18, 0, Math.PI * 2), a.stroke();
+        a.restore();
       }
       if ((h.sealTimer || 0) > 0) {
         a.save(), a.translate(h.x, h.y);
@@ -14375,23 +14667,14 @@ export class GameEngine {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 90) + 120, viewBounds)) continue;
       let f = Math.min(1, h.timer / Math.max(0.05, h.duration || 1)), v = h.y - Math.pow(1 - f, 1.4) * 420, b = Math.max(0, 1 - Math.max(0, h.timer - h.duration) / 0.45);
       a.save(), a.globalAlpha = b;
-      drawArcaneMagicCircle(a, {
-        x: h.x,
-        y: h.y,
-        radius: h.radius,
-        tiltY: 0.76,
-        rot: this.elapsedTime * 2.2,
-        sides: 6,
-        starMode: true,
-        nodeShape: "crystal",
-        primary: h.empowered ? "#FBBF24" : "#EF4444",
-        highlight: "#FEF08A",
-        darkRim: "#450A0A",
-        rim: h.empowered ? "#FEF08A" : "#FB923C",
-        coreWash: h.empowered ? "rgba(254, 240, 138, 0.34)" : "rgba(239, 68, 68, 0.3)",
-        midWash: "rgba(69, 10, 10, 0.25)",
-        isMono: c,
-      });
+      // Blazing draconic descent target perimeter ring (no magic circle)
+      a.save(), a.translate(h.x, h.y), a.scale(1, 0.76);
+      a.beginPath(), a.arc(0, 0, Math.max(6, h.radius), 0, Math.PI * 2);
+      a.fillStyle = c ? "rgba(255,255,255,0.12)" : h.empowered ? "rgba(254, 240, 138, 0.18)" : "rgba(239, 68, 68, 0.16)", a.fill();
+      a.strokeStyle = c ? "#FFFFFF" : h.empowered ? "#FBBF24" : "#EF4444", a.lineWidth = 3.2, a.stroke();
+      a.beginPath(), a.arc(0, 0, Math.max(4, h.radius * (1 - f * 0.85)), 0, Math.PI * 2);
+      a.strokeStyle = c ? "#CBD5E1" : "#FEF08A", a.lineWidth = 2.4, a.stroke();
+      a.restore();
       if (h.impacted || f > 0.85) {
         let impP = h.impacted ? Math.min(1, (h.timer - h.duration) / 0.45) : (f - 0.85) / 0.15 * 0.2;
         drawImpactCraterDecal(a, {
@@ -14565,7 +14848,6 @@ export class GameEngine {
         }
         a.save();
         a.globalAlpha = alpha;
-        if (enableAdd && h.additive) a.globalCompositeOperation = "lighter";
         if (h.shape === "spark" || h.shape === "streak") {
           let spd = Math.hypot(h.vx || 0, h.vy || 0);
           let nx = spd > 1 ? h.vx / spd : Math.cos(h.angle || 0), ny = spd > 1 ? h.vy / spd : Math.sin(h.angle || 0);
@@ -14646,32 +14928,9 @@ export class GameEngine {
       a.save();
       a.setTransform(1, 0, 0, 1, 0, 0);
       let fw = this.canvas.width, fh = this.canvas.height;
-      let edgeAlpha = Math.min(0.085, this.screenFlashWhite * 0.45);
-      if (prof?.enableRadialGlows) {
-        let rad = Math.max(fw, fh) * 0.72;
-        let fg = a.createRadialGradient(fw * 0.5, fh * 0.5, rad * 0.44, fw * 0.5, fh * 0.5, rad);
-        fg.addColorStop(0, "rgba(226, 232, 240, 0)");
-        fg.addColorStop(0.68, `rgba(226, 232, 240, ${edgeAlpha * 0.35})`);
-        fg.addColorStop(1, `rgba(226, 232, 240, ${edgeAlpha})`);
-        a.fillStyle = fg;
-      } else {
-        a.fillStyle = `rgba(226, 232, 240, ${Math.min(0.04, this.screenFlashWhite * 0.22)})`;
-      }
+      let edgeAlpha = Math.min(0.035, this.screenFlashWhite * 0.22);
+      a.fillStyle = `rgba(226, 232, 240, ${edgeAlpha})`;
       a.fillRect(0, 0, fw, fh);
-      // Perimeter kinetic anime-impact speedlines framing edges without obscuring center combat
-      let cx = fw * 0.5, cy = fh * 0.5, outerR = Math.hypot(cx, cy) * 1.04, innerR = Math.min(fw, fh) * 0.41;
-      a.globalAlpha = Math.min(0.28, this.screenFlashWhite * 0.9);
-      a.fillStyle = "#F8FAFC";
-      for (let li = 0; li < 12; li++) {
-        let la = (Math.PI * 2 / 12) * li + (li % 2) * 0.14;
-        let perp = la + Math.PI * 0.5, tipW = 3.2 + (li % 3) * 1.8;
-        a.beginPath();
-        a.moveTo(cx + Math.cos(la) * innerR, cy + Math.sin(la) * innerR);
-        a.lineTo(cx + Math.cos(la) * outerR + Math.cos(perp) * tipW, cy + Math.sin(la) * outerR + Math.sin(perp) * tipW);
-        a.lineTo(cx + Math.cos(la) * outerR - Math.cos(perp) * tipW, cy + Math.sin(la) * outerR - Math.sin(perp) * tipW);
-        a.closePath();
-        a.fill();
-      }
       a.restore();
     }
     if (this.gameState === "PLAYING") {
@@ -14871,12 +15130,14 @@ export class GameEngine {
       s.restore();
     }
     if (hid === "gau" && this.player.gau_cuongHungTimer > 0) {
-      drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 19 + Math.sin(this.elapsedTime * 10) * 2, tiltY: 0.74, rot: this.elapsedTime * 3.2, primary: "#FB923C", secondary: "#FDE047", darkRim: "#431407", coreWash: "rgba(234, 88, 12, 0.2)", midWash: "rgba(253, 224, 71, 0.08)", segments: 4, isMono: a });
+      for (let gi = 0; gi < 2; gi++) {
+        let ga = this.elapsedTime * 5.2 + gi * Math.PI;
+        drawWindStreamRibbon(s, { x: vx + Math.cos(ga) * (this.player.radius + 15), y: vy + Math.sin(ga) * (this.player.radius + 15) * 0.78, angle: ga + Math.PI * 0.5, length: 22, width: 4.2, phase: this.elapsedTime * 14 + gi, color: "#FB923C", coreColor: "#FEF08A", isMono: a });
+      }
     }
     if (hid === "danh" && this.player.chargeState.active) {
-      let cp = Math.min(1, this.player.chargeState.elapsed / Math.max(0.1, this.player.chargeState.maxDur)), cc = cp >= 1 ? "#FBBF24" : cp >= 0.6 ? "#F97316" : "#EF4444", cr = this.player.radius + 16 + cp * 10;
-      drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: cr, tiltY: 0.76, rot: -this.elapsedTime * (2.5 + cp * 3), primary: cc, secondary: "#FEF08A", darkRim: "#450A0A", coreWash: cp >= 1 ? "rgba(251, 191, 36, 0.18)" : "rgba(239, 68, 68, 0.14)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
-      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : "#FEF08A", s.lineWidth = 3.2, s.beginPath(), s.arc(0, 0, cr - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cp), s.stroke(), s.restore();
+      let cp = Math.min(1, this.player.chargeState.elapsed / Math.max(0.1, this.player.chargeState.maxDur)), cc = cp >= 1 ? "#FBBF24" : cp >= 0.6 ? "#F97316" : "#EF4444", cr = this.player.radius + 14 + cp * 8;
+      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : cc, s.lineWidth = 3.2, s.beginPath(), s.arc(0, 0, cr - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cp), s.stroke(), s.restore();
     }
     if (hid === "dung" && this.player.dung_c3_buff_timer > 0) {
       drawDungCerberusForm(s, vx, vy, this.player.radius, this.player.facing, this.elapsedTime, {
@@ -14890,12 +15151,11 @@ export class GameEngine {
       s.save();
       if (this.getPerformanceProfile().enableRadialGlows) {
         let f = s.createRadialGradient(this.player.x, this.player.y, 40, this.player.x, this.player.y, 260);
-        f.addColorStop(0, "rgba(56, 189, 248, 0.11)"), f.addColorStop(0.65, "rgba(186, 230, 253, 0.06)"), f.addColorStop(1, "rgba(56, 189, 248, 0)"), s.fillStyle = f;
+        f.addColorStop(0, "rgba(56, 189, 248, 0.08)"), f.addColorStop(0.65, "rgba(186, 230, 253, 0.04)"), f.addColorStop(1, "rgba(56, 189, 248, 0)"), s.fillStyle = f;
       } else {
-        s.fillStyle = "rgba(56, 189, 248, 0.065)";
+        s.fillStyle = "rgba(56, 189, 248, 0.05)";
       }
       s.beginPath(), s.arc(this.player.x, this.player.y, 260, 0, Math.PI * 2), s.fill();
-      drawPerspectiveZoneBase(s, { x: this.player.x, y: this.player.y, radius: 56, tiltY: 0.74, rot: this.elapsedTime * 1.1, primary: "#7DD3FC", secondary: "#E0F2FE", darkRim: "#082F49", coreWash: "rgba(56, 189, 248, 0.06)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
       s.restore();
     }
     if (hid === "duy") {
@@ -14904,10 +15164,13 @@ export class GameEngine {
         s.save(), s.translate(vx, vy);
         s.strokeStyle = a ? "#FFFFFF" : ratio >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = ratio >= 1 ? 3.6 : 2.6;
         s.beginPath(), s.arc(0, 0, this.player.radius + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio), s.stroke();
-        s.restore();
         if (quiet) {
-          drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 18 + Math.sin(this.elapsedTime * 6) * 1.8, tiltY: 0.74, rot: this.elapsedTime * 2.2, primary: "#34D399", secondary: "#F43F5E", darkRim: "#064E3B", coreWash: "rgba(52, 211, 153, 0.12)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+          for (let di = 0; di < 2; di++) {
+            let da = this.elapsedTime * 3.2 + di * Math.PI;
+            drawFacetedShard(s, { x: Math.cos(da) * (this.player.radius + 17), y: Math.sin(da) * (this.player.radius + 17), size: 4.5, rot: da, shape: "paper", primary: "#34D399", highlight: "#FEF08A", shadow: "#064E3B", rim: "#F43F5E", isMono: a });
+          }
         }
+        s.restore();
       }
     }
     if (hid === "phong" && ((this.player.phong_dashProtectTimer || 0) > 0 || (this.player.phong_c3_flurryTimer || 0) > 0)) {
@@ -14926,14 +15189,16 @@ export class GameEngine {
         s.restore();
       }
       if (this.player.dang_c2_timer > 0) {
-        drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 20, tiltY: 0.76, rot: this.elapsedTime * 3.2, primary: "#F8FAFC", secondary: "#F59E0B", darkRim: "#18181B", coreWash: "rgba(24, 24, 27, 0.24)", midWash: "rgba(248, 250, 252, 0.08)", segments: 4, isMono: a });
         for (let fi = 0; fi < 4; fi++) {
           let fa = this.elapsedTime * 3.2 + fi * (Math.PI / 2);
           drawFacetedShard(s, { x: vx + Math.cos(fa) * (this.player.radius + 18), y: vy + Math.sin(fa) * (this.player.radius + 18) * 0.76, size: 5.2, rot: fa, shape: "plate", primary: fi % 2 === 0 ? "#F8FAFC" : "#18181B", highlight: "#FDE047", shadow: "#09090B", rim: "#94A3B8", isMono: a });
         }
       }
       if (this.player.dang_rageReady) {
-        drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 15 + Math.sin(this.elapsedTime * 12) * 2, tiltY: 0.76, rot: -this.elapsedTime * 4.2, primary: "#F8FAFC", secondary: "#F59E0B", darkRim: "#18181B", coreWash: "rgba(248, 250, 252, 0.1)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+        for (let ri = 0; ri < 2; ri++) {
+          let ra = -this.elapsedTime * 4.5 + ri * Math.PI;
+          drawWindStreamRibbon(s, { x: vx + Math.cos(ra) * (this.player.radius + 14), y: vy + Math.sin(ra) * (this.player.radius + 14) * 0.78, angle: ra + Math.PI * 0.5, length: 18, width: 3.6, phase: this.elapsedTime * 12 + ri, color: "#F59E0B", coreColor: "#F8FAFC", isMono: a });
+        }
       }
       if ((this.player.dang_c3_asTimer || 0) > 0) {
         s.save(), s.translate(vx, vy), s.rotate(this.elapsedTime * 6.5);
@@ -14951,11 +15216,19 @@ export class GameEngine {
     }
     if (hid === "thai" && (this.player.thai_inArena || (this.player.thai_c2DrTimer || 0) > 0)) {
       let inA = Boolean(this.player.thai_inArena);
-      drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 19, tiltY: 0.74, rot: -this.elapsedTime * 3.0, primary: inA ? "#FDE047" : "#F59E0B", secondary: "#EF4444", darkRim: "#450A0A", coreWash: inA ? "rgba(253, 224, 71, 0.14)" : "rgba(245, 158, 11, 0.1)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
+      for (let ti = 0; ti < 3; ti++) {
+        let ta = -this.elapsedTime * 3.8 + (Math.PI * 2 * ti) / 3;
+        drawWindStreamRibbon(s, { x: vx + Math.cos(ta) * (this.player.radius + 17), y: vy + Math.sin(ta) * (this.player.radius + 17) * 0.78, angle: ta + Math.PI * 0.5, length: inA ? 22 : 16, width: inA ? 4.2 : 3.2, phase: this.elapsedTime * 14 + ti, color: inA ? "#FDE047" : "#F59E0B", coreColor: "#EF4444", isMono: a });
+      }
     }
     if (hid === "khair" && ((this.player.khair_aimZoomBlend || 0) > 0.05 || (this.player.khair_c3ImmuneTimer || 0) > 0 || this.player.khair_inBeacon)) {
       let aim = (this.player.khair_aimZoomBlend || 0) > 0.05;
-      drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + (aim ? 19 : 14), tiltY: 0.76, rot: this.elapsedTime * 2.6, primary: aim ? "#FACC15" : "#4ADE80", secondary: "#FFFFFF", darkRim: "#052E16", coreWash: "rgba(74, 222, 128, 0.1)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+      s.save(), s.translate(vx, vy), s.rotate(this.player.facing);
+      s.strokeStyle = a ? "#FFFFFF" : aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
+      s.beginPath();
+      s.arc(0, 0, this.player.radius + 16, -0.45, 0.45);
+      s.stroke();
+      s.restore();
     }
     if (this.player.shield > 0) {
       if (hid === "nguyen") {
@@ -14971,7 +15244,7 @@ export class GameEngine {
       }
     }
     if (this.isEasterEggInvulnerable()) {
-      drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 20, tiltY: 0.76, rot: this.elapsedTime * 2.4, primary: "#67E8F9", secondary: "#FDE047", darkRim: "#082F49", coreWash: "rgba(34, 211, 238, 0.16)", midWash: "rgba(253, 224, 71, 0.08)", segments: 4, isMono: a });
+      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : "#67E8F9", s.lineWidth = 2.4, s.beginPath(), s.arc(0, 0, this.player.radius + 16, 0, Math.PI * 2), s.stroke(), s.restore();
     }
     if (hid === "nguyen" && this.player.nguyen_satellitesTimer > 0) {
       drawNguyenSatellites(s, vx, vy, this.player.nguyen_satellitesRot || 0, this.elapsedTime, 56, a);
@@ -14991,21 +15264,8 @@ export class GameEngine {
       drawTaiDuDrone(s, drX, drY, this.player.taidu_droneMode || "attack", Number.isFinite(this.player.taidu_droneFacing) ? this.player.taidu_droneFacing : m, this.elapsedTime, (this.player.taidu_droneShieldAccum || 0) / 160, a, { playerX: vx, playerY: vy, targetX: this.player.taidu_droneTargetX, targetY: this.player.taidu_droneTargetY, muzzleTimer: this.player.taidu_droneMuzzleTimer || 0, overdrive: this.player.taidu_droneOverdriveTimer || 0 });
     }
     if (hid === "gau" && this.player.gau_c2_guardTimer > 0) {
-      drawPerspectiveZoneBase(s, {
-        x: vx,
-        y: vy,
-        radius: this.player.radius + 20,
-        tiltY: 0.78,
-        rot: this.elapsedTime * 2.8,
-        primary: "#FBBF24",
-        secondary: "#FEF08A",
-        darkRim: "#451A03",
-        coreWash: "rgba(245, 158, 11, 0.22)",
-        midWash: "rgba(0,0,0,0)",
-        segments: 4,
-        isMono: a,
-      });
       s.save(), s.translate(vx, vy);
+      s.fillStyle = "rgba(245, 158, 11, 0.16)", s.strokeStyle = "#FBBF24", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, this.player.radius + 16, 0, Math.PI * 2), s.fill(), s.stroke();
       let stacks = Math.min(4, this.player.gau_c2_stacks || 0);
       for (let i = 0; i < stacks; i++) {
         let sa = Math.PI * 2 / 4 * i + this.elapsedTime * 2.8;
@@ -15025,7 +15285,12 @@ export class GameEngine {
     if (hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode || (this.player.thien_energy || 0) > 0)) {
       let isDiv = (this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode;
       if (isDiv) {
-        drawPerspectiveZoneBase(s, { x: vx, y: vy, radius: this.player.radius + 20, tiltY: 0.74, rot: this.elapsedTime * 2.2, primary: this.player.thien_godMode ? "#FACC15" : "#38BDF8", secondary: "#FFFFFF", darkRim: "#1E1B4B", coreWash: "rgba(250, 204, 21, 0.14)", midWash: "rgba(56, 189, 248, 0.06)", segments: 4, isMono: a });
+        s.save(), s.translate(vx, vy);
+        for (let si = 0; si < 4; si++) {
+          let sa = this.elapsedTime * 3.0 + (Math.PI * 0.5) * si;
+          drawFacetedShard(s, { x: Math.cos(sa) * (this.player.radius + 19), y: Math.sin(sa) * (this.player.radius + 19), size: 5.2, rot: sa + Math.PI * 0.5, shape: "crystal", primary: this.player.thien_godMode ? "#FACC15" : "#38BDF8", highlight: "#FFFFFF", shadow: "#1E1B4B", rim: "#FDE047", isMono: a });
+        }
+        s.restore();
       }
       if ((this.player.thien_energy || 0) > 0 && !isDiv) {
         let eProg = Math.min(1, (this.player.thien_energy || 0) / THIEN_ENERGY_MAX);
@@ -15082,8 +15347,11 @@ export class GameEngine {
       s.fillStyle = "rgba(15, 23, 42, 0.92)", s.fillRect(v - 1, T - 1, 64, 8), s.fillStyle = isSniper ? (f >= 0.85 ? "#FACC15" : "#4ADE80") : (f >= 1 ? "#FBBF24" : f >= 0.6 ? "#F97316" : "#EF4444"), s.fillRect(v, T, 62 * f, 6);
       s.fillStyle = "rgba(255, 255, 255, 0.45)", s.fillRect(v + 62 * 0.2, T, 1, 6), s.fillRect(v + 62 * 0.6, T, 1, 6);
     }
-    if (this.player.slowTimer > 0 && (drawPerspectiveZoneBase(s, { x: this.player.x, y: this.player.y + this.player.radius * 0.45, radius: this.player.radius * 1.35, tiltY: 0.48, rot: this.elapsedTime * 1.6, primary: "#38BDF8", secondary: "#BAE6FD", darkRim: "#082F49", coreWash: "rgba(56, 189, 248, 0.14)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a })), this.player.rootTimer > 0) {
-      drawPerspectiveZoneBase(s, { x: this.player.x, y: this.player.y, radius: this.player.radius + 12, tiltY: 0.72, rot: this.elapsedTime * 2.5, primary: "#C084FC", secondary: "#F5D0FE", darkRim: "#3B0764", coreWash: "rgba(192, 132, 252, 0.18)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
+    if (this.player.slowTimer > 0) {
+      s.save(), s.translate(this.player.x, this.player.y + this.player.radius * 0.48), s.scale(1, 0.48);
+      s.strokeStyle = a ? "#FFFFFF" : "#38BDF8", s.lineWidth = 2.2, s.beginPath(), s.arc(0, 0, this.player.radius * 1.25, 0, Math.PI * 2), s.stroke(), s.restore();
+    }
+    if (this.player.rootTimer > 0) {
       for (let f = 0; f < 4; f++) {
         let v = this.elapsedTime * 2.5 + (Math.PI / 2) * f;
         drawFacetedShard(s, { x: this.player.x + Math.cos(v) * (this.player.radius + 11), y: this.player.y + Math.sin(v) * (this.player.radius + 11) * 0.72, size: 5.5, rot: v + Math.PI * 0.5, primary: "#9333EA", highlight: "#F5D0FE", shadow: "#3B0764", rim: "#C084FC", isMono: a });
@@ -15160,20 +15428,14 @@ export class GameEngine {
         for (let pad of rp.buffs.duccong_pads) {
           if (!pad) continue;
           let pulse = 1 + 0.08 * Math.sin(this.elapsedTime * 7);
-          drawPerspectiveZoneBase(s, {
-            x: pad.x,
-            y: pad.y,
-            radius: (pad.radius || 46) * pulse,
-            tiltY: 0.78,
-            rot: this.elapsedTime * (pad.ready ? 2.2 : 0.6),
-            primary: pad.ready ? "#E879F9" : "#94A3B8",
-            secondary: pad.ready ? "#38BDF8" : "#CBD5E1",
-            darkRim: "#1E1B4B",
-            coreWash: pad.ready ? "rgba(168, 85, 247, 0.22)" : "rgba(148, 163, 184, 0.12)",
-            midWash: "rgba(0,0,0,0)",
-            segments: 4,
-            isMono: a,
-          });
+          let pr = (pad.radius || 46) * pulse;
+          s.save(), s.translate(pad.x, pad.y), s.scale(1, 0.78);
+          for (let seg = 0; seg < 4; seg++) {
+            let sa = this.elapsedTime * (pad.ready ? 2.2 : 0.6) + (Math.PI * 0.5) * seg;
+            s.beginPath(), s.arc(0, 0, pr, sa + 0.16, sa + 1.2);
+            s.strokeStyle = a ? "#FFFFFF" : pad.ready ? (seg % 2 === 0 ? "#E879F9" : "#38BDF8") : "#94A3B8", s.lineWidth = 2.0, s.stroke();
+          }
+          s.restore();
         }
       }
       s.beginPath(), s.ellipse(vx, vy + radius * 0.72, radius * 1.15, radius * 0.52, 0, 0, Math.PI * 2), s.fillStyle = "rgba(0, 0, 0, 0.48)", s.fill();
@@ -15190,16 +15452,18 @@ export class GameEngine {
         s.save();
         if (activeProf.enableRadialGlows) {
           let fg = s.createRadialGradient(vx, drawY, 40, vx, drawY, 260);
-          fg.addColorStop(0, "rgba(56, 189, 248, 0.1)"), fg.addColorStop(0.65, "rgba(186, 230, 253, 0.05)"), fg.addColorStop(1, "rgba(56, 189, 248, 0)"), s.fillStyle = fg;
+          fg.addColorStop(0, "rgba(56, 189, 248, 0.08)"), fg.addColorStop(0.65, "rgba(186, 230, 253, 0.04)"), fg.addColorStop(1, "rgba(56, 189, 248, 0)"), s.fillStyle = fg;
         } else {
-          s.fillStyle = "rgba(56, 189, 248, 0.06)";
+          s.fillStyle = "rgba(56, 189, 248, 0.05)";
         }
         s.beginPath(), s.arc(vx, drawY, 260, 0, Math.PI * 2), s.fill();
         s.restore();
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: 56, tiltY: 0.74, rot: this.elapsedTime * 1.1, primary: "#7DD3FC", secondary: "#E0F2FE", darkRim: "#082F49", coreWash: "rgba(56, 189, 248, 0.05)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
       }
       if (!downed && rp.buffs?.dung_berserk) {
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 12, tiltY: 0.78, rot: -this.elapsedTime * 4, primary: "#F97316", secondary: "#FEF08A", darkRim: "#431407", coreWash: "rgba(249, 115, 22, 0.12)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
+        for (let bi = 0; bi < 2; bi++) {
+          let ba = -this.elapsedTime * 4.5 + bi * Math.PI;
+          drawWindStreamRibbon(s, { x: vx + Math.cos(ba) * (radius + 14), y: drawY + Math.sin(ba) * (radius + 14) * 0.78, angle: ba + Math.PI * 0.5, length: 18, width: 3.4, phase: this.elapsedTime * 12 + bi, color: "#F97316", coreColor: "#FEF08A", isMono: a });
+        }
       }
       if (!downed && heroObj.id === "dung" && rp.buffs?.dung_c3) {
         drawDungCerberusForm(s, vx, drawY, radius, rp.facing || 0, this.elapsedTime, {
@@ -15228,17 +15492,23 @@ export class GameEngine {
         s.restore();
       }
       if (!downed && heroObj.id === "gau" && rp.buffs?.gau_cuong) {
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 16 + Math.sin(this.elapsedTime * 12) * 2.5, tiltY: 0.76, rot: this.elapsedTime * 3.2, primary: "#FB923C", secondary: "#FDE047", darkRim: "#431407", coreWash: "rgba(234, 88, 12, 0.14)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
+        for (let gi = 0; gi < 2; gi++) {
+          let ga = this.elapsedTime * 5.2 + gi * Math.PI;
+          drawWindStreamRibbon(s, { x: vx + Math.cos(ga) * (radius + 15), y: drawY + Math.sin(ga) * (radius + 15) * 0.78, angle: ga + Math.PI * 0.5, length: 20, width: 3.8, phase: this.elapsedTime * 14 + gi, color: "#FB923C", coreColor: "#FDE047", isMono: a });
+        }
       }
       if (!downed && heroObj.id === "duy" && (rp.buffs?.duy_idleRatio || 0) > 0.03) {
         let dr = Math.min(1, rp.buffs.duy_idleRatio);
         s.save(), s.translate(vx, drawY);
         s.strokeStyle = dr >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = dr >= 1 ? 3.4 : 2.4;
         s.beginPath(), s.arc(0, 0, radius + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * dr), s.stroke();
-        s.restore();
         if (rp.buffs?.duy_quiet) {
-          drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 17 + Math.sin(this.elapsedTime * 6) * 2, tiltY: 0.76, rot: this.elapsedTime * 2.2, primary: "#34D399", secondary: "#F43F5E", darkRim: "#064E3B", coreWash: "rgba(52, 211, 153, 0.1)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+          for (let di = 0; di < 2; di++) {
+            let da = this.elapsedTime * 3.2 + di * Math.PI;
+            drawFacetedShard(s, { x: Math.cos(da) * (radius + 17), y: Math.sin(da) * (radius + 17), size: 4.5, rot: da, shape: "paper", primary: "#34D399", highlight: "#FEF08A", shadow: "#064E3B", rim: "#F43F5E", isMono: a });
+          }
         }
+        s.restore();
       }
       if (!downed && rp.shield > 0) {
         if (heroObj.id === "nguyen") drawNguyenBastionAura(s, vx, drawY, radius, this.elapsedTime, rp.shield / Math.max(1, rp.maxHp || 1500), Boolean(rp.buffs?.nguyen_rescue), a);
@@ -15324,10 +15594,16 @@ export class GameEngine {
           s.save(), s.translate(vx, drawY), s.fillStyle = "rgba(24, 24, 27, 0.22)", s.strokeStyle = "#F8FAFC", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, radius + 16, 0, Math.PI * 2), s.fill(), s.stroke(), s.restore();
         }
         if (heroObj.id === "dang" && rp.buffs?.dang_rageReady) {
-          drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 15, tiltY: 0.76, rot: -this.elapsedTime * 4.2, primary: "#F8FAFC", secondary: "#F59E0B", darkRim: "#18181B", coreWash: "rgba(248, 250, 252, 0.1)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+          for (let ri = 0; ri < 2; ri++) {
+            let ra = -this.elapsedTime * 4.5 + ri * Math.PI;
+            drawWindStreamRibbon(s, { x: vx + Math.cos(ra) * (radius + 14), y: drawY + Math.sin(ra) * (radius + 14) * 0.78, angle: ra + Math.PI * 0.5, length: 18, width: 3.4, phase: this.elapsedTime * 12 + ri, color: "#F59E0B", coreColor: "#F8FAFC", isMono: a });
+          }
         }
         if (heroObj.id === "phong" && rp.buffs?.phong_ult) {
-          drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 16, tiltY: 0.78, rot: this.elapsedTime * 5.2, primary: "#22D3EE", secondary: "#FFFFFF", darkRim: "#082F49", coreWash: "rgba(34, 211, 238, 0.12)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+          for (let wi = 0; wi < 2; wi++) {
+            let wa = this.elapsedTime * 5.4 + wi * Math.PI;
+            drawWindStreamRibbon(s, { x: vx + Math.cos(wa) * (radius + 15), y: drawY + Math.sin(wa) * (radius + 15) * 0.78, angle: wa + Math.PI * 0.5, length: 20, width: 3.8, phase: this.elapsedTime * 14 + wi, color: "#22D3EE", coreColor: "#FFFFFF", isMono: a });
+          }
         }
       }
       if (!downed && heroObj.id === "thanh") {
@@ -15343,13 +15619,23 @@ export class GameEngine {
         }
       }
       if (!downed && heroObj.id === "bach" && (rp.buffs?.bach_dash || rp.buffs?.bach_c3)) {
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 16, tiltY: 0.78, rot: this.elapsedTime * 5.2, primary: rp.buffs?.bach_c3 ? "#E879F9" : "#22D3EE", secondary: "#FFFFFF", darkRim: "#082F49", coreWash: "rgba(34, 211, 238, 0.12)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+        let isUlt = Boolean(rp.buffs?.bach_c3);
+        for (let bi = 0; bi < (isUlt ? 3 : 2); bi++) {
+          let ba = this.elapsedTime * (isUlt ? 7.2 : 4.8) + (Math.PI * 2 * bi) / (isUlt ? 3 : 2);
+          drawWindStreamRibbon(s, { x: vx + Math.cos(ba) * (radius + 16), y: drawY + Math.sin(ba) * (radius + 16) * 0.78, angle: ba + Math.PI * 0.5, length: isUlt ? 24 : 18, width: isUlt ? 4.4 : 3.4, phase: this.elapsedTime * 15 + bi, color: isUlt ? "#E879F9" : "#22D3EE", coreColor: "#FFFFFF", isMono: a });
+        }
       }
       if (!downed && heroObj.id === "thai" && rp.buffs?.thai_arena) {
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 17, tiltY: 0.74, rot: -this.elapsedTime * 3.0, primary: "#FDE047", secondary: "#EF4444", darkRim: "#450A0A", coreWash: "rgba(253, 224, 71, 0.14)", midWash: "rgba(0,0,0,0)", segments: 4, isMono: a });
+        for (let ti = 0; ti < 3; ti++) {
+          let ta = -this.elapsedTime * 3.8 + (Math.PI * 2 * ti) / 3;
+          drawWindStreamRibbon(s, { x: vx + Math.cos(ta) * (radius + 17), y: drawY + Math.sin(ta) * (radius + 17) * 0.78, angle: ta + Math.PI * 0.5, length: 22, width: 4.0, phase: this.elapsedTime * 14 + ti, color: "#FDE047", coreColor: "#EF4444", isMono: a });
+        }
       }
       if (!downed && heroObj.id === "khair" && (rp.buffs?.khair_aim || rp.buffs?.khair_c3)) {
-        drawPerspectiveZoneBase(s, { x: vx, y: drawY, radius: radius + 17, tiltY: 0.76, rot: this.elapsedTime * 2.6, primary: rp.buffs?.khair_aim ? "#FACC15" : "#4ADE80", secondary: "#FFFFFF", darkRim: "#052E16", coreWash: "rgba(74, 222, 128, 0.1)", midWash: "rgba(0,0,0,0)", segments: 3, isMono: a });
+        s.save(), s.translate(vx, drawY), s.rotate(rp.facing || 0);
+        s.strokeStyle = a ? "#FFFFFF" : rp.buffs?.khair_aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
+        s.beginPath(), s.arc(0, 0, radius + 16, -0.45, 0.45), s.stroke();
+        s.restore();
       }
       if (isRemoteDanhDragon) {
         let rAtkProg = (rp.attackAnimTimer || 0) > 0 ? Math.max(0, Math.min(1, 1 - (rp.attackAnimTimer || 0) / 0.22)) : 0;
@@ -16280,7 +16566,7 @@ export class GameEngine {
         this.addShake(16, 0.45), this.createCataclysmicExplosion(ev.x, ev.y, 110, "#10B981");
         Math.hypot(this.player.x - ev.x, this.player.y - ev.y) <= (ev.radius || 45) + this.player.radius + 35 && (this.damagePlayer(ev.dmg), this.applyPlayerCC("knockback", 0, 75, ev.x, ev.y));
       } else if (ev.type === "boss_phase") {
-        R.playDragonRoar(), this.addShake(18, 0.6), this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.14);
+        R.playDragonRoar(), this.addShake(10, 0.3);
         this.addFloatingText(ev.x, ev.y - 48, ev.phase === 3 ? "\u{1F525} TR\xD9M TUY\u1EC6T V\u1ECCNG (PHASE 3)!" : "\u26A0\uFE0F TR\xD9M CU\u1ED2NG N\u1ED8 (PHASE 2)!", ev.phase === 3 ? "#F59E0B" : "#EF4444", 20);
       } else if (ev.type === "boss_callout") {
         this.addFloatingText(ev.x, ev.y, ev.text || "", ev.color || "#EF4444", ev.size || 16);

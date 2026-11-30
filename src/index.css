@@ -1280,30 +1280,26 @@ body:-webkit-full-screen {
 .df-shop-backdrop {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(28, 12, 22, 0.86) 0%, rgba(4, 3, 7, 0.94) 75%);
-  backdrop-filter: blur(4px);
+  background: radial-gradient(circle at 50% 30%, rgba(28, 12, 22, 0.92) 0%, rgba(4, 3, 7, 0.97) 75%);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .df-shop-shell {
   background:
-    radial-gradient(ellipse at 50% -12%, rgba(185, 42, 54, 0.18) 0%, rgba(18, 13, 26, 0.98) 42%, #07050b 100%),
-    repeating-linear-gradient(135deg, rgba(196, 154, 72, 0.018) 0px, rgba(196, 154, 72, 0.018) 1px, transparent 1px, transparent 12px);
+    radial-gradient(ellipse at 50% -12%, rgba(185, 42, 54, 0.16) 0%, rgba(15, 11, 22, 0.99) 42%, #07050b 100%);
   border: 1.5px solid rgba(208, 165, 82, 0.72);
-  box-shadow:
-    inset 0 0 0 1px rgba(246, 219, 156, 0.14),
-    inset 0 22px 48px rgba(138, 28, 42, 0.14),
-    inset 0 -24px 48px rgba(0, 0, 0, 0.68),
-    0 28px 80px rgba(0, 0, 0, 0.96),
-    0 0 46px rgba(196, 154, 72, 0.15);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.92), 0 0 28px rgba(196, 154, 72, 0.12);
 }
 .df-shop-header {
   background:
     radial-gradient(circle at 12% 50%, rgba(196, 154, 72, 0.12) 0%, transparent 45%),
     linear-gradient(180deg, #1a1224 0%, #0d0a13 100%);
   border-bottom: 1px solid rgba(196, 154, 72, 0.52);
-  box-shadow: inset 0 -1px 0 rgba(246, 219, 156, 0.1), 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.df-shop-wave-banner {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(217, 119, 6, 0.16) 52%, rgba(245, 158, 11, 0.12) 100%);
+  border-bottom: 1px solid rgba(243, 205, 116, 0.35);
 }
 .df-hero-statbar {
   background: linear-gradient(90deg, rgba(196, 154, 72, 0.08) 0%, rgba(13, 10, 19, 0.96) 28%, rgba(13, 10, 19, 0.96) 72%, rgba(138, 28, 42, 0.1) 100%);
@@ -1311,66 +1307,62 @@ body:-webkit-full-screen {
 }
 .df-shop-sidebar {
   background: linear-gradient(180deg, #0e0a15 0%, #07050a 100%);
-  border-right: 1px solid rgba(196, 154, 72, 0.34);
+  border-color: rgba(196, 154, 72, 0.34);
+}
+.df-shop-hscroll {
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.df-shop-hscroll::-webkit-scrollbar {
+  display: none;
 }
 .df-shop-toolbar {
   background: linear-gradient(180deg, #120d1b 0%, #0b0810 100%);
   border-bottom: 1px solid rgba(196, 154, 72, 0.28);
 }
 .df-shop-grid-pane {
-  background:
-    radial-gradient(circle at 50% 18%, rgba(196, 154, 72, 0.05) 0%, transparent 58%),
-    radial-gradient(circle at 80% 85%, rgba(138, 28, 42, 0.06) 0%, transparent 50%),
-    #07050a;
+  background: #07050a;
 }
 .df-shop-detail-pane {
   background: linear-gradient(180deg, #0f0b17 0%, #07050a 100%);
 }
 .df-shop-detail-head {
   background:
-    radial-gradient(circle at 20% 35%, rgba(208, 165, 82, 0.16) 0%, transparent 66%),
+    radial-gradient(circle at 20% 35%, rgba(208, 165, 82, 0.14) 0%, transparent 66%),
     linear-gradient(180deg, #191224 0%, #0d0a13 100%);
   border-bottom: 1px solid rgba(196, 154, 72, 0.38);
 }
 .df-swap-panel {
-  background:
-    radial-gradient(circle at 10% 15%, rgba(217, 119, 6, 0.14) 0%, transparent 55%),
-    linear-gradient(180deg, #191119 0%, #100b13 100%);
+  background: linear-gradient(180deg, #191119 0%, #100b13 100%);
   border: 1px solid rgba(212, 155, 56, 0.55);
-  box-shadow: inset 0 1px 0 rgba(254, 240, 166, 0.1), 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 .df-shop-footer {
   background: linear-gradient(180deg, #150f1e 0%, #08060c 100%);
   border-top: 1.5px solid rgba(208, 165, 82, 0.58);
-  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.14), 0 -10px 28px rgba(0, 0, 0, 0.65);
 }
 .df-shop-card {
   position: relative;
-  background: linear-gradient(180deg, #151020 0%, #0b0811 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.5);
+  contain: layout style paint;
+  background: #110d1a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
 }
 .df-shop-card:hover {
-  background: linear-gradient(180deg, #1e172c 0%, #100c17 100%);
-  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.2), 0 8px 22px rgba(0, 0, 0, 0.72);
+  background: #1a1426;
+  transform: translateY(-1px);
 }
 .df-shop-card.is-selected {
-  background:
-    radial-gradient(circle at 50% 25%, rgba(245, 191, 78, 0.16) 0%, transparent 70%),
-    linear-gradient(180deg, #271c31 0%, #120d19 100%);
-  box-shadow:
-    inset 0 0 18px rgba(245, 191, 78, 0.16),
-    0 0 0 1.5px #f5bf4e,
-    0 0 24px rgba(245, 191, 78, 0.3);
+  background: linear-gradient(180deg, #271c31 0%, #120d19 100%);
+  box-shadow: 0 0 0 1.5px #f5bf4e, 0 0 14px rgba(245, 191, 78, 0.24);
 }
 .df-slot-forge-btn {
   position: relative;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 .df-build-modal {
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(168, 38, 46, 0.16) 0%, rgba(18, 13, 26, 0.98) 45%, #08060c 100%);
+  background: radial-gradient(ellipse at 50% -10%, rgba(168, 38, 46, 0.16) 0%, rgba(18, 13, 26, 0.99) 45%, #08060c 100%);
   border: 1.5px solid rgba(208, 165, 82, 0.7);
-  box-shadow: inset 0 0 0 1px rgba(246, 219, 156, 0.12), 0 24px 68px rgba(0, 0, 0, 0.92);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.9);
 }
 .df-forged-btn {
   background: linear-gradient(180deg, #f3cd74 0%, #c89132 54%, #8d5f15 100%);
@@ -1578,26 +1570,22 @@ body.ios-focus-mode {
   flex: 1 1 0%;
   min-width: 0;
   max-width: 47vw;
-  background: rgba(7, 11, 20, 0.72);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(51, 65, 85, 0.7);
+  background: rgba(7, 11, 20, 0.86);
+  border: 1px solid rgba(51, 65, 85, 0.75);
   border-radius: 12px;
   padding: 5px 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
 #hudLayer.hud-portrait .hud-portrait-wave {
   pointer-events: none;
   flex-shrink: 0;
-  background: rgba(7, 11, 20, 0.72);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(245, 158, 11, 0.48);
+  background: rgba(7, 11, 20, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.5);
   border-radius: 11px;
   padding: 4px 8px;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
 #hudLayer.hud-portrait .hud-portrait-actions {
@@ -1613,10 +1601,8 @@ body.ios-focus-mode {
   min-width: 38px;
   padding: 0 8px;
   border-radius: 11px;
-  background: rgba(15, 23, 42, 0.78);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(71, 85, 105, 0.72);
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.75);
   color: #f1f5f9;
   font-family: var(--font-display);
   font-weight: 800;
@@ -1625,7 +1611,7 @@ body.ios-focus-mode {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42);
 }
 
 #hudLayer.hud-portrait .hud-portrait-btn:active {
@@ -1635,13 +1621,11 @@ body.ios-focus-mode {
 #hudLayer.hud-portrait .hud-portrait-boss {
   width: min(320px, 88vw);
   margin: 0 auto;
-  background: rgba(15, 23, 42, 0.76);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(239, 68, 68, 0.65);
   border-radius: 10px;
   padding: 4px 9px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
 }
 
 #hudLayer.hud-portrait .hud-portrait-subrow {

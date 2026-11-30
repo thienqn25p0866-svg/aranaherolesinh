@@ -265,6 +265,26 @@ import {
   computeNhatC1SplitAngles,
   computeNhatC3BonusMaxHpRatio,
   computeNhatC3TargetBonusDamage,
+  HERO_GLOBAL_ATTACK_PACE_MULT,
+  computeEffectiveHeroAttackInterval,
+  computeNhatJavelinHitHeal,
+  computeNhatC2ActivateHeal,
+  computeNhatC3ActivateHeal,
+  computeNhatC3TickHeal,
+  computeNhatKillHeal,
+  LONGHOI_FOXFIRE_MAX_PER_CAST,
+  computeLongHoiFoxfireDamage,
+  computeLongHoiC2BlastDamage,
+  DUCCONG_WARP_ARRIVAL_RADIUS,
+  DUCCONG_WARP_SHIELD_RATIO,
+  DUCCONG_WARP_CD_REFUND_SEC,
+  computeDucCongOrbResonance,
+  computeDucCongWarpArrival,
+  EOHYEN_PILLAR_RESONANCE_RANGE,
+  EOHYEN_PILLAR_RESONANCE_MAX,
+  EOHYEN_PILLAR_SHARD_RANGE,
+  computeEohyenPillarResonance,
+  computeEohyenC3DurationAndIcicles,
 } from './combatLogic.ts';
 import {
   DAILY_CHECKIN_REWARD,
@@ -11823,9 +11843,9 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
       heroId: 'nhat', elapsedTime: 2.5, radius: 18, facing: 0.4, color: '#F59E0B', accentColor: '#FDE047',
       nhatActive: true, isUlt: true, isMono, walkCyclePhase: 1.2, moveSpeedFactor: 1,
     });
-    wr.drawHeroWeapon(strictCtx, 'nhat', 2.5, { radius: 18, weaponAttackDuration: 0.22, attackAnimTimer: 0.1 }, isMono);
-    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_javelin', x: 200, y: 200, angle: 0.3, radius: 11, color: '#EF4444', nhatUltActive: true, distanceTraveled: 120, maxDistance: 460 }, isMono, 2.5);
-    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_c1_javelin', x: 240, y: 220, angle: 0.8, radius: 13, color: '#FDE047', distanceTraveled: 90, maxDistance: 460 }, isMono, 2.5);
+    wr.drawHeroWeapon(strictCtx, 'nhat', { radius: 18, weaponAttackDuration: 0.22, attackAnimTimer: 0.1 }, 2.5, isMono);
+    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_javelin', x: 200, y: 200, angle: 0.3, radius: 11, color: '#EF4444', nhatUltActive: true, distanceTraveled: 120, maxDistance: 460 }, 2.5, isMono);
+    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_c1_javelin', x: 240, y: 220, angle: 0.8, radius: 13, color: '#FDE047', distanceTraveled: 90, maxDistance: 460 }, 2.5, isMono);
   }
   assert.deepEqual(violations, []);
   assert.ok(drawOps > 80, `Expected rich Nhật canvas draw ops, got ${drawOps}`);
@@ -11986,5 +12006,614 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
   }
 });
 
+test('computeEffectiveHeroAttackInterval keeps 1.0x global pace baseline, optional paceMult, and 0.048s floor', () => {
+  assert.equal(HERO_GLOBAL_ATTACK_PACE_MULT, 1);
+  const normal = computeEffectiveHeroAttackInterval({
+    baseInterval: 0.50,
+    attackSpeedMultiplier: 1.0,
+  });
+  assert.ok(Math.abs(normal - 0.50) < 1e-6, `Expected 0.50s baseline interval, got ${normal}`);
 
+  const faster = computeEffectiveHeroAttackInterval({
+    baseInterval: 0.50,
+    attackSpeedMultiplier: 2.0,
+  });
+  assert.ok(Math.abs(faster - 0.25) < 1e-6, `Expected 0.25s interval at 2.0x AS, got ${faster}`);
 
+  const customPace = computeEffectiveHeroAttackInterval({
+    baseInterval: 0.50,
+    attackSpeedMultiplier: 1.0,
+    paceMult: 0.76,
+  });
+  assert.ok(Math.abs(customPace - 0.38) < 1e-6, `Expected 0.38s with explicit paceMult, got ${customPace}`);
+
+  const floored = computeEffectiveHeroAttackInterval({
+    baseInterval: 0.25,
+    attackSpeedMultiplier: 10.0,
+  });
+  assert.equal(floored, 0.048);
+});
+
+test('Nhat upgraded healing helpers scale with missing HP, distance, skill state, and boss kills', () => {
+  const closeHitHeal = computeNhatJavelinHitHeal({
+    playerHp: 900,
+    playerMaxHp: 1000,
+    dmgDealt: 180,
+    atk: 80,
+    distance: 40,
+  });
+  const farLowHpHitHeal = computeNhatJavelinHitHeal({
+    playerHp: 250,
+    playerMaxHp: 1000,
+    dmgDealt: 240,
+    atk: 80,
+    distance: 460,
+  });
+  assert.ok(farLowHpHitHeal > closeHitHeal * 1.6, `Expected far + low HP heal (${farLowHpHitHeal}) to far exceed close healthy hit (${closeHitHeal})`);
+
+  const c1SplitHeal = computeNhatJavelinHitHeal({
+    playerHp: 500,
+    playerMaxHp: 1000,
+    dmgDealt: 180,
+    atk: 80,
+    distance: 300,
+    isC1Split: true,
+  });
+  const c2c3Heal = computeNhatJavelinHitHeal({
+    playerHp: 500,
+    playerMaxHp: 1000,
+    dmgDealt: 180,
+    atk: 80,
+    distance: 300,
+    isC2Empowered: true,
+    isC3Active: true,
+  });
+  assert.ok(c1SplitHeal >= 12 && c2c3Heal > c1SplitHeal * 2.5);
+
+  const c2CastHeal = computeNhatC2ActivateHeal({ playerHp: 400, playerMaxHp: 1000, atk: 100 });
+  const c3CastHeal = computeNhatC3ActivateHeal({ playerHp: 400, playerMaxHp: 1000, atk: 100 });
+  const c3Tick = computeNhatC3TickHeal({ playerMaxHp: 1000, atk: 100, dtSec: 0.5 });
+  assert.ok(c2CastHeal >= 300, `C2 instant heal should be substantial, got ${c2CastHeal}`);
+  assert.ok(c3CastHeal > c2CastHeal, `C3 instant heal (${c3CastHeal}) should exceed C2 (${c2CastHeal})`);
+  assert.ok(c3Tick >= 50, `C3 0.5s tick heal should be strong, got ${c3Tick}`);
+
+  const mobKillHeal = computeNhatKillHeal({ playerMaxHp: 1000, isBoss: false });
+  const bossKillHeal = computeNhatKillHeal({ playerMaxHp: 1000, isBoss: true });
+  assert.equal(mobKillHeal, 60);
+  assert.equal(bossKillHeal, 240);
+});
+
+test('resolvePerformanceProfile enforces tighter VFX budgets across tiers', () => {
+  const saver = resolvePerformanceProfile({ qualityMode: 'saver' });
+  const balanced = resolvePerformanceProfile({ qualityMode: 'balanced' });
+  const high = resolvePerformanceProfile({ qualityMode: 'high' });
+
+  assert.ok(saver.maxParticles <= 60 && saver.maxExplosions <= 10);
+  assert.ok(balanced.maxParticles <= 110 && balanced.maxExplosions <= 14);
+  assert.ok(high.maxParticles <= 160 && high.maxExplosions <= 18);
+});
+
+test('GameEngine handleWaveCompleted clears transient VFX and Nhat skills heal in live combat', async () => {
+  const { Mi } = await import('./gameData.js');
+  const { GameEngine } = await import('./GameEngine.js');
+  const nhatHero = Mi.find((h: any) => h.id === 'nhat');
+  assert.ok(nhatHero);
+
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  const store = new Map<string, string>();
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, String(v)),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).window = {
+    localStorage: (globalThis as any).localStorage,
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000', search: '' },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  const noop = () => {};
+  const grad = { addColorStop: noop };
+  const dummyCtx: any = {
+    save: noop, restore: noop, translate: noop, rotate: noop, scale: noop,
+    beginPath: noop, closePath: noop, arc: noop, ellipse: noop, rect: noop,
+    moveTo: noop, lineTo: noop, quadraticCurveTo: noop, bezierCurveTo: noop,
+    fill: noop, stroke: noop, fillRect: noop, strokeRect: noop, fillText: noop,
+    strokeText: noop, clip: noop, roundRect: noop, setTransform: noop, clearRect: noop,
+    setLineDash: noop, measureText: () => ({ width: 20 }),
+    createLinearGradient: () => grad, createRadialGradient: () => grad,
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1,
+  };
+
+  try {
+    const engine: any = new GameEngine({
+      width: 1280,
+      height: 720,
+      parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) },
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => dummyCtx,
+    });
+    engine.callbacks = {
+      onHudUpdate: noop,
+      onWaveReward: noop,
+      onWaveBanner: noop,
+      onGameOver: noop,
+      onVictory: noop,
+      onError: noop,
+    };
+    engine.startNewGame(nhatHero, 'classic', { resetCoins: true });
+    engine.phase = 'playing';
+
+    // Nhat C2 + C3 activation heals & C3 HoT tick
+    engine.player.hp = Math.round(engine.player.maxHp * 0.35);
+    const hpBeforeC2 = engine.player.hp;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(1, 0, engine.player.x + 200, engine.player.y);
+    assert.ok(engine.player.hp > hpBeforeC2, 'Nhat C2 must immediately heal player');
+
+    const hpBeforeC3 = engine.player.hp;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(2, 0, engine.player.x, engine.player.y);
+    assert.ok(engine.player.hp > hpBeforeC3, 'Nhat C3 must immediately heal player');
+
+    engine.player.hp = Math.round(engine.player.maxHp * 0.5);
+    const hpBeforeHot = engine.player.hp;
+    for (let i = 0; i < 16; i++) engine.update(0.05); // 0.8s triggers 0.5s C3 regen tick
+    assert.ok(engine.player.hp > hpBeforeHot, 'Nhat C3 must passively regenerate HP over time');
+
+    // Wave completion clears heavy VFX arrays & flashes cleanly
+    engine.particles.push({ x: 0, y: 0, vx: 0, vy: 0, life: 1, maxLife: 1, color: '#fff', size: 4 });
+    engine.cataclysmicExplosions.push({ x: 0, y: 0, radius: 10, maxRadius: 80, life: 0.4, maxLife: 0.4, color: '#fff' });
+    engine.slashes.push({ x: 0, y: 0, angle: 0, radius: 90, life: 0.2, maxLife: 0.2, color: '#fff' });
+    engine.screenFlashWhite = 0.5;
+    engine.shakeTimer = 0.4;
+    engine.handleWaveCompleted();
+
+    assert.equal(engine.particles.length, 0, 'particles must clear on wave completion');
+    assert.equal(engine.cataclysmicExplosions.length, 0, 'cataclysmicExplosions must clear on wave completion');
+    assert.equal(engine.slashes.length, 0, 'slashes must clear on wave completion');
+    assert.equal(engine.screenFlashWhite, 0, 'screenFlashWhite must reset on wave completion');
+    assert.equal(engine.shakeTimer, 0, 'shakeTimer must reset on wave completion');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('Nhat has exclusive attack speed boost while Long Hoi, Duc Cong, Eo Hyen & others keep baseline pace', async () => {
+  const { Mi } = await import('./gameData.js');
+  const nhatHero = Mi.find((h: any) => h.id === 'nhat');
+  const dungHero = Mi.find((h: any) => h.id === 'dung');
+  const longHero = Mi.find((h: any) => h.id === 'longhoi');
+  const eohyenHero = Mi.find((h: any) => h.id === 'eohyen');
+  const duccongHero = Mi.find((h: any) => h.id === 'duccong');
+
+  assert.ok(nhatHero && dungHero && longHero && eohyenHero && duccongHero);
+  assert.equal(nhatHero.stats.attackInterval, 0.36);
+  assert.ok(dungHero.stats.attackInterval >= 0.50, `Dung attackInterval should stay baseline, got ${dungHero.stats.attackInterval}`);
+  assert.ok(longHero.stats.attackInterval >= 0.39, `Long Hoi attackInterval should stay baseline, got ${longHero.stats.attackInterval}`);
+  assert.ok(eohyenHero.stats.attackInterval >= 0.48, `Eo Hyen attackInterval should stay baseline, got ${eohyenHero.stats.attackInterval}`);
+  assert.ok(duccongHero.stats.attackInterval >= 0.48, `Duc Cong attackInterval should stay baseline, got ${duccongHero.stats.attackInterval}`);
+  assert.equal(
+    computeEffectiveHeroAttackInterval({ baseInterval: dungHero.stats.attackInterval, attackSpeedMultiplier: 1.0 }),
+    dungHero.stats.attackInterval,
+    'Non-Nhat heroes must use 1.0x baseline attack pace'
+  );
+});
+
+test('Pure helpers compute Long Hoi, Duc Cong, and Eo Hyen upgraded mechanics accurately', () => {
+  // Long Hoi helpers
+  assert.equal(LONGHOI_FOXFIRE_MAX_PER_CAST, 2);
+  const foxDmg = computeLongHoiFoxfireDamage({ effectiveDamage: 80, stacks: 5 });
+  assert.ok(foxDmg > 40 && foxDmg < 100, `Expected moderate Foxfire damage, got ${foxDmg}`);
+  const c2Blast = computeLongHoiC2BlastDamage({ effectiveDamage: 80 });
+  assert.ok(c2Blast >= 110, `Expected Long Hoi C2 blast damage >= 110, got ${c2Blast}`);
+
+  // Duc Cong helpers
+  const noRes = computeDucCongOrbResonance({ baseExplodeDmg: 200, baseRadius: 145, resonanceTriggered: false });
+  assert.equal(noRes.damage, 200);
+  assert.equal(noRes.vortexExtendSec, 0);
+  const withRes = computeDucCongOrbResonance({ baseExplodeDmg: 200, baseRadius: 145, resonanceTriggered: true });
+  assert.equal(withRes.damage, Math.round(200 * 1.32));
+  assert.equal(withRes.radius, Math.min(175, Math.round(145 * 1.14)));
+  assert.equal(withRes.vortexExtendSec, 0.6);
+
+  const warp = computeDucCongWarpArrival({ skillIdx: 1, effectiveDamage: 80, maxHp: 1200 });
+  assert.equal(warp.radius, DUCCONG_WARP_ARRIVAL_RADIUS);
+  assert.equal(warp.shield, Math.round(1200 * DUCCONG_WARP_SHIELD_RATIO));
+  assert.equal(warp.otherCdRefundSec, DUCCONG_WARP_CD_REFUND_SEC);
+  assert.ok(warp.damage >= 150);
+
+  // Eo Hyen helpers
+  assert.equal(EOHYEN_PILLAR_RESONANCE_RANGE, 260);
+  assert.equal(EOHYEN_PILLAR_RESONANCE_MAX, 4);
+  assert.equal(EOHYEN_PILLAR_SHARD_RANGE, 290);
+  const resPillars = computeEohyenPillarResonance({ effectiveDamage: 80, pillarCount: 7 });
+  assert.equal(resPillars.activePillars, 4);
+  assert.ok(resPillars.shardDamage >= 50 && resPillars.pulseDamage >= 50);
+  const c3Zero = computeEohyenC3DurationAndIcicles(0);
+  const c3Many = computeEohyenC3DurationAndIcicles(6);
+  assert.equal(c3Zero.duration, 4.5);
+  assert.equal(c3Zero.totalIcicles, 36);
+  assert.ok(c3Many.duration > c3Zero.duration && c3Many.totalIcicles > c3Zero.totalIcicles);
+});
+
+test('GameEngine executes Long Hoi, Duc Cong, and Eo Hyen mechanic upgrades cleanly', async () => {
+  const { Mi } = await import('./gameData.js');
+  const { GameEngine } = await import('./GameEngine.js');
+
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  const store = new Map<string, string>();
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, String(v)),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).window = {
+    localStorage: (globalThis as any).localStorage,
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000', search: '' },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  const noop = () => {};
+  const grad = { addColorStop: noop };
+  const dummyCtx: any = {
+    save: noop, restore: noop, translate: noop, rotate: noop, scale: noop,
+    beginPath: noop, closePath: noop, arc: noop, ellipse: noop, rect: noop,
+    moveTo: noop, lineTo: noop, quadraticCurveTo: noop, bezierCurveTo: noop,
+    fill: noop, stroke: noop, fillRect: noop, strokeRect: noop, fillText: noop,
+    strokeText: noop, clip: noop, roundRect: noop, setTransform: noop, clearRect: noop,
+    setLineDash: noop, measureText: () => ({ width: 20 }),
+    createLinearGradient: () => grad, createRadialGradient: () => grad,
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1,
+  };
+
+  const makeEngine = (heroId: string) => {
+    const hero = Mi.find((h: any) => h.id === heroId);
+    assert.ok(hero, `Hero ${heroId} must exist`);
+    const engine: any = new GameEngine({
+      width: 1280,
+      height: 720,
+      parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) },
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => dummyCtx,
+    });
+    engine.callbacks = { onHudUpdate: noop, onWaveReward: noop, onWaveBanner: noop, onGameOver: noop, onVictory: noop, onError: noop };
+    engine.startNewGame(hero, 'classic', { resetCoins: true });
+    engine.phase = 'playing';
+    return engine;
+  };
+
+  try {
+    // 1) Long Hoi: C2 grants 2 empowered shots + spawns 9-tails flame blast, Foxfire batch caps at 2 per cast
+    const longEng = makeEngine('longhoi');
+    const dummyEnemy = {
+      id: 9001, kind: 'melee', x: longEng.player.x + 60, y: longEng.player.y,
+      hp: 2000, maxHp: 2000, radius: 22, speed: 60, damage: 10, color: '#f00',
+      stunTimer: 0, rootTimer: 0, slowFactor: 0, slowTimer: 0, chillTimer: 0,
+      longhoiBurnStacks: 4, longhoiBurnTimer: 4, longhoiBurnAmpTimer: 0, armorBreakTimer: 0, armorBreakMult: 1,
+    };
+    longEng.enemies.push(dummyEnemy);
+    longEng.player.cooldowns = [0, 0, 0];
+    longEng.castSkill(1, 0, longEng.player.x + 220, longEng.player.y);
+    assert.equal(longEng.player.longhoi_empoweredShots, 2, 'Long Hoi C2 must grant 2 empowered shots');
+    assert.ok(dummyEnemy.hp < 2000, 'Long Hoi C2 9-tails blast must damage nearby enemies');
+    assert.ok(longEng.slashes.some((s: any) => s.kind === 'longhoi_nine_tails_clone'), 'Long Hoi C2 must spawn 9-tails afterimage VFX');
+
+    const foxfireBatch = { spawned: 0 };
+    longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
+    longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
+    longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
+    assert.equal(foxfireBatch.spawned, LONGHOI_FOXFIRE_MAX_PER_CAST, 'Foxfire spawns per cast must cap at LONGHOI_FOXFIRE_MAX_PER_CAST');
+    assert.ok(longEng.projectiles.some((p: any) => p.kind === 'longhoi_foxfire'), 'Ember detonation must spawn homing longhoi_foxfire');
+
+    // 2) Duc Cong: 3rd basic Twin Void, C1 Orb + C2 Black Hole Singularity Resonance, Pad Warp shield/refund/shockwave
+    const ducEng = makeEngine('duccong');
+    ducEng.player.attackTimer = 0; ducEng.triggerBasicAttack(0);
+    ducEng.player.attackTimer = 0; ducEng.triggerBasicAttack(0);
+    ducEng.player.attackTimer = 0; ducEng.triggerBasicAttack(0);
+    const twinProj = ducEng.projectiles.find((p: any) => p.kind === 'duccong_orb' && p.isTwinVoid);
+    assert.ok(twinProj, 'Every 3rd Duc Cong basic must fire Twin Void Star');
+
+    ducEng.player.cooldowns = [0, 0, 0];
+    ducEng.castSkill(1, 0, ducEng.player.x + 150, ducEng.player.y); // Black hole at x+150
+    const vortex = ducEng.galaxyVortices[0];
+    assert.ok(vortex, 'Duc Cong C2 must create galaxy vortex');
+    const origDur = vortex.duration;
+    ducEng.castSkill(0, 0, ducEng.player.x + 150, ducEng.player.y); // Push orb toward vortex
+    for (let i = 0; i < 25; i++) ducEng.updateProjectiles(0.05);
+    assert.ok(vortex.duration > origDur - 0.1, 'Push orb colliding with Black Hole must trigger Singularity Resonance & extend duration');
+    assert.ok(ducEng.slashes.some((s: any) => s.kind === 'duccong_resonance_nova'), 'Singularity Resonance must emit nova VFX');
+
+    // Pad Warp arrival grants shield + refunds other CDs + primes Twin Void + emits warp shockwave
+    ducEng.duccong_pads[1] = { x: ducEng.player.x - 160, y: ducEng.player.y, radius: 36, skillIdx: 1, teleportCd: 0 };
+    ducEng.player.cooldowns = [4.0, 5.0, 10.0];
+    ducEng.player.shield = 0;
+    ducEng.castSkill(1, 0, ducEng.player.x - 160, ducEng.player.y); // Warp to Pad 1
+    assert.ok(ducEng.player.shield > 0, 'Duc Cong Pad Warp must grant Void Shield');
+    assert.ok(ducEng.player.cooldowns[0] < 4.0 && ducEng.player.cooldowns[2] < 10.0, 'Pad Warp must refund other skill CDs');
+    assert.equal(ducEng.player.duccong_basicCount, 2, 'Pad Warp must prime next basic as Twin Void Star');
+    assert.ok(ducEng.slashes.some((s: any) => s.kind === 'duccong_warp_shockwave'), 'Pad Warp must emit arrival shockwave');
+
+    // 3) Eo Hyen: Planted Ice Pillars stay planted on resonance & launch homing shards; C2 fires 6 lances; C3 min 4.5s / 36 icicles
+    const eoEng = makeEngine('eohyen');
+    const targetMob = {
+      id: 9002, kind: 'melee', x: eoEng.player.x + 140, y: eoEng.player.y,
+      hp: 1500, maxHp: 1500, radius: 22, speed: 60, damage: 10, color: '#0ff',
+      stunTimer: 0, rootTimer: 0, slowFactor: 0, slowTimer: 0, chillTimer: 0,
+      freezeTimer: 0, armorBreakTimer: 0, armorBreakMult: 1,
+    };
+    eoEng.enemies.push(targetMob);
+    eoEng.icePillars.push({
+      id: 8001, x: eoEng.player.x + 80, y: eoEng.player.y, radius: 18,
+      state: 'planted', timer: 0, maxPlantTime: 10, dmg: 50,
+    });
+    const resTriggered = eoEng.triggerEohyenPillarResonance(eoEng.player.x + 20, eoEng.player.y, 80);
+    assert.equal(resTriggered, 1, 'Must resonate 1 planted Ice Pillar');
+    assert.equal(eoEng.icePillars[0].state, 'planted', 'Ice Pillar must stay planted after resonance');
+    assert.ok(eoEng.icePillars[0].resonanceFlash > 0, 'Ice Pillar must gain cyan resonance flash');
+    assert.ok(eoEng.projectiles.some((p: any) => p.kind === 'eohyen_ice_shard'), 'Resonance must fire homing eohyen_ice_shard');
+
+    eoEng.projectiles = [];
+    eoEng.player.cooldowns = [0, 0, 0];
+    eoEng.castSkill(1, 0, eoEng.player.x, eoEng.player.y);
+    assert.equal(eoEng.projectiles.filter((p: any) => p.kind === 'eohyen_ice_shard').length, 6, 'Eo Hyen C2 must launch 6 outward Cryo Counter-Lances');
+
+    eoEng.icePillars = [];
+    eoEng.player.cooldowns = [0, 0, 0];
+    eoEng.castSkill(2, 0, eoEng.player.x + 100, eoEng.player.y);
+    assert.ok(eoEng.frostBarrages.length > 0);
+    assert.ok(eoEng.frostBarrages[0].duration >= 4.5, 'Eo Hyen C3 must guarantee >= 4.5s duration even with 0 pillars');
+    assert.ok(eoEng.frostBarrages[0].totalIcicles >= 36, 'Eo Hyen C3 must guarantee >= 36 icicles even with 0 pillars');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('HEROES 21-28 VISUAL OVERHAUL & NO-UNDERFOOT-CIRCLE POLICY: distinct silhouettes, animated weapons, floating directional auras, ultimates, skills & status VFX pass cleanly with zero shadowBlur, zero setLineDash, zero lighter, finite geometry, and zero drawArcaneMagicCircle', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const wr = await import('./weaponRenderer.js');
+  const hsv = await import('./heroSkillVfx.js');
+  const { Mi } = await import('./gameData.js');
+
+  const heroes21to28 = ['bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat'];
+  for (const id of heroes21to28) {
+    assert.ok(Mi.some((h: any) => h.id === id), `Hero ${id} must exist in gameData`);
+  }
+
+  // Verify zero active drawArcaneMagicCircle calls in hero/engine renderers
+  const rendererFiles = ['weaponRenderer.js', 'heroSkillVfx.js', 'HeroPreviewCanvas.jsx', 'GameEngine.js'];
+  for (const file of rendererFiles) {
+    const src = fs.readFileSync(path.join(process.cwd(), 'src/arena', file), 'utf8');
+    assert.equal(
+      src.includes('drawArcaneMagicCircle('),
+      false,
+      `${file} must contain zero drawArcaneMagicCircle() calls`
+    );
+  }
+
+  let opCount = 0;
+  const violations: string[] = [];
+  let _shadowBlur = 0;
+  let _comp = 'source-over';
+  const checkFinite = (tag: string, vals: number[]) => {
+    for (const v of vals) {
+      if (!Number.isFinite(v)) violations.push(`${tag} non-finite value: ${v}`);
+    }
+  };
+  const checkRad = (tag: string, r: number) => {
+    if (!Number.isFinite(r) || r <= 0) violations.push(`${tag} invalid radius <= 0: ${r}`);
+  };
+  const gradStub = { addColorStop() {} };
+  const makeCtx = (tag: string): any => ({
+    save() { opCount++; },
+    restore() { opCount++; },
+    translate(x: number, y: number) { checkFinite(`${tag}.translate`, [x, y]); opCount++; },
+    rotate(a: number) { checkFinite(`${tag}.rotate`, [a]); opCount++; },
+    scale(x: number, y: number) { checkFinite(`${tag}.scale`, [x, y]); opCount++; },
+    beginPath() { opCount++; },
+    closePath() { opCount++; },
+    moveTo(x: number, y: number) { checkFinite(`${tag}.moveTo`, [x, y]); opCount++; },
+    lineTo(x: number, y: number) { checkFinite(`${tag}.lineTo`, [x, y]); opCount++; },
+    quadraticCurveTo(cpx: number, cpy: number, x: number, y: number) { checkFinite(`${tag}.quad`, [cpx, cpy, x, y]); opCount++; },
+    bezierCurveTo(a: number, b: number, c: number, d: number, e: number, f: number) { checkFinite(`${tag}.bezier`, [a, b, c, d, e, f]); opCount++; },
+    arc(x: number, y: number, r: number, s: number, e: number) { checkFinite(`${tag}.arc`, [x, y, s, e]); checkRad(`${tag}.arc`, r); opCount++; },
+    ellipse(x: number, y: number, rx: number, ry: number, rot: number, s: number, e: number) {
+      checkFinite(`${tag}.ellipse`, [x, y, rot, s, e]);
+      checkRad(`${tag}.ellipse.rx`, rx);
+      checkRad(`${tag}.ellipse.ry`, ry);
+      opCount++;
+    },
+    rect(x: number, y: number, w: number, h: number) { checkFinite(`${tag}.rect`, [x, y, w, h]); opCount++; },
+    fillRect(x: number, y: number, w: number, h: number) { checkFinite(`${tag}.fillRect`, [x, y, w, h]); opCount++; },
+    strokeRect(x: number, y: number, w: number, h: number) { checkFinite(`${tag}.strokeRect`, [x, y, w, h]); opCount++; },
+    roundRect(x: number, y: number, w: number, h: number) { checkFinite(`${tag}.roundRect`, [x, y, w, h]); opCount++; },
+    fill() { opCount++; },
+    stroke() { opCount++; },
+    clip() {},
+    setTransform() {},
+    clearRect() {},
+    fillText() { opCount++; },
+    strokeText() { opCount++; },
+    measureText() { return { width: 18 }; },
+    setLineDash(arr: number[]) {
+      if (Array.isArray(arr) && arr.length > 0) violations.push(`${tag} forbidden setLineDash(${JSON.stringify(arr)})`);
+    },
+    createLinearGradient(x0: number, y0: number, x1: number, y1: number) { checkFinite(`${tag}.linGrad`, [x0, y0, x1, y1]); return gradStub; },
+    createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number) {
+      checkFinite(`${tag}.radGrad`, [x0, y0, r0, x1, y1, r1]);
+      if (r1 <= 0 || r0 < 0) violations.push(`${tag} invalid radial gradient radii r0=${r0}, r1=${r1}`);
+      return gradStub;
+    },
+    get shadowBlur() { return _shadowBlur; },
+    set shadowBlur(v: number) { _shadowBlur = v; if (v !== 0) violations.push(`${tag} shadowBlur=${v}`); },
+    get globalCompositeOperation() { return _comp; },
+    set globalCompositeOperation(v: string) { _comp = v; if (v === 'lighter') violations.push(`${tag} globalCompositeOperation=lighter`); },
+    fillStyle: '#fff',
+    strokeStyle: '#fff',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    globalAlpha: 1,
+    font: '12px sans-serif',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+  });
+
+  for (const isMono of [false, true]) {
+    for (const heroId of heroes21to28) {
+      const heroObj = Mi.find((h: any) => h.id === heroId)!;
+      assert.ok(heroObj, `Hero ${heroId} must exist`);
+      const ctx = makeCtx(`${heroId}(mono=${isMono})`);
+
+      const beforeUltAndAura = opCount;
+      // 1. Body (idle + active ult/buff forms)
+      wr.drawHeroBody(ctx, {
+        heroId, radius: 22, facing: 0.4, color: heroObj.color, isMono, elapsedTime: 2.3,
+        isMoving: true, movePhase: 1.4,
+        attackAnimTimer: 0.16, weaponAttackDuration: 0.3,
+        weaponSkillTimer: 0.25, weaponSkillDur: 0.45, weaponSkillIdx: 2,
+        isThaiGladiator: heroId === 'thai', isKhairZoom: heroId === 'khair',
+        isUyenC3: heroId === 'uyen', isHauParrying: heroId === 'hau',
+        lamSeal: heroId === 'lam' ? 'loi' : undefined,
+        isSanyShield: heroId === 'sany',
+        isNhatC2: heroId === 'nhat', isNhatC3: heroId === 'nhat',
+      });
+
+      // 2. Weapon (idle, attack swing, skill cast)
+      wr.drawHeroWeapon(ctx, heroId, {
+        radius: 22, facing: 0.4,
+        attackAnimTimer: 0.18, weaponAttackDuration: 0.3,
+        weaponSkillTimer: 0.22, weaponSkillDur: 0.45, weaponSkillIdx: 1,
+        moveSpeedFactor: 0.8, walkCyclePhase: 1.4,
+        bach_empoweredBasic: true, bach_passiveStacks: 3,
+        thai_fervorStacks: 5, thai_arenaTimer: 2.0,
+        khair_aimZoomBlend: 1, khair_shotCount: 2,
+        uyen_noteStep: 2, uyen_c3Timer: 2.0,
+        hau_parryTimer: 0.5, hau_bloodSeals: 3,
+        lam_queuedSeal: 'huyen',
+        sany_immuneTimer: 1.5,
+        nhat_c2BuffTimer: 2.0, nhat_c3Timer: 3.0,
+      }, 2.3, isMono);
+
+      // 3. Passive Aura
+      wr.drawHeroPassiveAura(ctx, {
+        heroId, x: 300, y: 300, radius: 22, facing: 0.4, elapsedTime: 2.3, isMono, enableAdditive: false,
+        player: {
+          bach_passiveStacks: 3, bach_empoweredBasic: true,
+          thai_fervorStacks: 5,
+          khair_aimZoomBlend: 1, khair_shotCount: 2,
+          uyen_c3Timer: 3, uyen_noteStep: 2,
+          hau_parryTimer: 1, hau_bloodSeals: 3,
+          lam_queuedSeal: 'hoa',
+          sany_immuneTimer: 2, sany_passiveCd: 0,
+          nhat_c2BuffTimer: 3, nhat_c3Timer: 4,
+        },
+      });
+
+      // 4. Ultimate Sequence (must be rich custom VFX > 60 ops without magic circle)
+      wr.drawUltimateSequence(ctx, {
+        heroId, x: 320, y: 320, radius: 190, angle: 0.5, progress: 0.45, elapsedTime: 2.3,
+      }, 2.3, isMono, false);
+
+      const heroOps = opCount - beforeUltAndAura;
+      assert.ok(heroOps > 60, `Expected rich bespoke geometry (>60 draw ops) for ${heroId}, got ${heroOps}`);
+
+      // 5. Skill Windup & Slashes
+      hsv.drawHeroSkillWindup(ctx, {
+        heroId, x: 300, y: 300, angle: 0.4, radius: 22, progress: 0.6, skillIdx: 2, elapsedTime: 2.3, isMono,
+      });
+      const slashKindsByHero: Record<string, string[]> = {
+        bach: ['bach_wind_dagger', 'bach_gale_dash', 'bach_tempest_ult'],
+        thai: ['thai_spear_sweep', 'thai_charge_bash', 'thai_c3_colosseum_brand'],
+        khair: ['khair_c1_beacon_deploy', 'khair_rail_beam', 'khair_orbital_barrage'],
+        uyen: ['uyen_sonic_wave', 'uyen_c2_aegis_wave', 'uyen_c3_symphony_burst'],
+        hau: ['hau_vital_lunge', 'hau_parry_counter', 'hau_c3_grand_challenge'],
+        lam: ['lam_c1_brush_sweep', 'lam_c2_seal_domain', 'lam_c3_supreme_stroke'],
+        sany: ['sany_dream_ripple', 'sany_c2_mesmer_lotus', 'sany_c3_dreamscape_burst'],
+        nhat: ['nhat_solar_thrust', 'nhat_c2_sunburst_leap', 'nhat_c3_awaken'],
+      };
+      for (const kind of slashKindsByHero[heroId]) {
+        wr.drawUpgradedSlash(ctx, {
+          x: 340, y: 300, angle: 0.4, radius: 140, range: 170, progress: 0.5, kind, elapsedTime: 2.3, color: heroObj.color,
+        }, 1.0, isMono, false, 2.3);
+      }
+    }
+
+    // 6. World Effects & Projectiles for 21-28
+    const wCtx = makeCtx(`world21to28(mono=${isMono})`);
+    wr.drawBachClones(wCtx, [{ x: 200, y: 200, facing: 0.2, radius: 22, timer: 1.5, duration: 3 }], 2.3, isMono);
+    wr.drawBachDashRifts(wCtx, [{ sx: 100, sy: 100, tx: 260, ty: 160, timer: 0.2, duration: 0.6 }], 2.3, isMono);
+    wr.drawBachWindSeals(wCtx, [{ x: 220, y: 240, radius: 95, timer: 0.8, duration: 2.5 }], 2.3, isMono);
+    wr.drawThaiArenaDomains(wCtx, [{ x: 300, y: 300, radius: 185, timer: 1.0, duration: 5.0 }], 2.3, isMono);
+    wr.drawKhairMedBeacons(wCtx, [{ x: 250, y: 250, radius: 110, timer: 1.2, duration: 6.0 }], 2.3, isMono, { x: 260, y: 255 } as any);
+    wr.drawKhairRailBeams(wCtx, [{ sx: 120, sy: 120, ex: 460, ey: 200, life: 0.2, maxLife: 0.5, chargeRatio: 1.0 }], 2.3, isMono);
+    wr.drawKhairOrbitalStrikes(wCtx, [{ x: 320, y: 320, radius: 150, timer: 0.8, duration: 2.4 }], [], 2.3, isMono);
+    wr.drawUyenWorldEffects(wCtx, {
+      player: { heroId: 'uyen', x: 300, y: 300, uyen_c3Timer: 2.5, uyen_c3Radius: 180, uyen_domeTimer: 1.5, uyen_domeRadius: 140, uyen_domeCharge: 2 },
+      uyenSoulLinks: [{ enemyId: 1, life: 0.6 }, { enemyId: 2, life: 0.6 }],
+      enemies: [{ id: 1, x: 360, y: 310, hp: 500, radius: 20, uyen_discordTimer: 1.5 }, { id: 2, x: 420, y: 260, hp: 500, radius: 20 }],
+    }, 2.3, isMono);
+    wr.drawHauWorldEffects(wCtx, {
+      hau_execZones: [{ x: 350, y: 300, radius: 170, life: 3.0, maxLife: 6.0, shatterCount: 2 }],
+    }, 2.3, isMono);
+    wr.drawLamWorldEffects(wCtx, {
+      lam_anchors: [{ x: 240, y: 240, seal: 'hoa' }, { x: 380, y: 280, seal: 'loi' }],
+      lam_baguaRings: [{ x: 310, y: 290, radius: 150, seal: 'huyen', life: 2.0, maxLife: 5.0 }],
+      lam_scrollDomains: [{ x: 320, y: 320, radius: 210, life: 2.5, maxLife: 5.0 }],
+    }, 2.3, isMono);
+    wr.drawSanyWorldEffects(wCtx, {
+      player: { x: 300, y: 300, sany_immuneTimer: 1.5 },
+      sanyHypnosisZones: [{ x: 310, y: 300, radius: 180, life: 3.0, maxLife: 6.75 }],
+      sanyForceFields: [{ x: 330, y: 310, radius: 180, life: 2.5, maxLife: 5.0, followPlayer: true }],
+      sanyDungSummons: [{ x: 360, y: 330, radius: 24, life: 5.0, maxLife: 10.5, shieldMode: true }],
+      enemies: [{ x: 340, y: 315, hp: 400, radius: 18 }],
+    }, 2.3, isMono);
+
+    // 7. Key Projectiles & Enemy Status VFX (including Sa Ny hypnosis)
+    for (const kind of [
+      'bach_feather', 'khair_sniper_bolt', 'khair_overcharge_bolt', 'uyen_note',
+      'hau_lunge_dart', 'lam_ink_bolt', 'sany_dream_orb', 'nhat_javelin',
+      'nhat_empowered_javelin', 'nhat_c2_javelin',
+    ]) {
+      wr.drawUpgradedProjectile(wCtx, {
+        x: 300, y: 260, vx: 220, vy: 40, angle: 0.18, radius: 10, kind, color: '#FACC15',
+      }, 2.3, isMono);
+    }
+    wr.drawEnemyStatusVfx(wCtx, {
+      x: 360, y: 320, radius: 24,
+      hau_allVitalsOpen: true,
+      lam_seal: 'huyen',
+      uyen_discordTimer: 1.5,
+      sany_hypnosisLockTimer: 2.0,
+    }, 2.3, isMono, false);
+  }
+
+  assert.deepEqual(violations, [], `Hero 21-28 VFX violations found: ${violations.join('; ')}`);
+});
