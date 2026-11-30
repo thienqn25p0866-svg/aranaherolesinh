@@ -1031,6 +1031,10 @@ class SoundEngine {
         this.playSanyHypnosis();
         this.playChord([493.88, 622.25, 739.99, 987.77], 0.3, { type: "sine", vol: 0.085, stagger: 0.035, sendAmbiance: true });
         break;
+      case "nhat":
+        this.playNhatJavelinThrow();
+        this.playChord([392.0, 493.88, 587.33, 783.99], 0.28, { type: "triangle", vol: 0.085, stagger: 0.03, sendAmbiance: true });
+        break;
       default:
         this.playChord([440, 659.25], 0.18, { type: "triangle", vol: 0.1, sendAmbiance: true });
     }
@@ -1064,6 +1068,7 @@ class SoundEngine {
       else if (heroId === "hau") this.playHauSickle(true);
       else if (heroId === "lam") this.playLamInkBolt();
       else if (heroId === "sany") this.playSanyCharmBolt();
+      else if (heroId === "nhat") this.playNhatJavelinThrow();
       else this.playIceSlash();
       return;
     }
@@ -1116,6 +1121,10 @@ class SoundEngine {
         this.playSanyHypnosis();
         return;
       }
+      if (heroId === "nhat") {
+        this.playNhatSplitJavelin();
+        return;
+      }
     }
     if (skillKey === "c2") {
       if (heroId === "thien") {
@@ -1166,6 +1175,10 @@ class SoundEngine {
         this.playSanyForceField();
         return;
       }
+      if (heroId === "nhat") {
+        this.playNhatDashBuff();
+        return;
+      }
     }
     if (skillKey === "c3") {
       if (heroId === "dung") this.playThunderStrike();
@@ -1193,6 +1206,7 @@ class SoundEngine {
       else if (heroId === "hau") this.playHauExec(false);
       else if (heroId === "lam") this.playLamPentagram();
       else if (heroId === "sany") this.playSanySummonDung();
+      else if (heroId === "nhat") this.playNhatUltAwaken();
       else this.playShurikenThrow();
       return;
     }
@@ -2690,6 +2704,33 @@ class SoundEngine {
     this.playSubPunch(74, 28, 0.38, 0.34);
     this.playMetallicClang(1180, 0.28, 0.16);
     this.playChord([440, 554.37, 659.25, 880, 1108.73], 0.52, { type: "sine", vol: 0.12, stagger: 0.035, sendAmbiance: true });
+  }
+
+  playNhatJavelinThrow() {
+    if (this.canThrottle("nhatAtk", 70)) return;
+    this.playFilteredNoise({ duration: 0.11, filterType: "bandpass", freqStart: 1900, freqEnd: 4200, q: 1.9, gainPeak: 0.14, sendAmbiance: true });
+    this.playLayerTone({ startFreq: 680, endFreq: 1420, duration: 0.1, type: "triangle", vol: 0.12, sendAmbiance: true });
+  }
+
+  playNhatSplitJavelin() {
+    if (this.canThrottle("nhatC1", 95)) return;
+    this.playMetallicClang(1480, 0.18, 0.14);
+    this.playLayerTone({ startFreq: 960, endFreq: 1860, duration: 0.16, type: "sawtooth", vol: 0.09, sendAmbiance: true });
+    this.playChord([587.33, 880, 1174.66], 0.2, { type: "triangle", vol: 0.09, stagger: 0.025, sendAmbiance: true });
+  }
+
+  playNhatDashBuff() {
+    if (this.canThrottle("nhatC2", 140)) return;
+    this.playDash();
+    this.playWind(0.22, 0.2);
+    this.playChord([523.25, 659.25, 783.99], 0.24, { type: "triangle", vol: 0.1, stagger: 0.03, sendAmbiance: true });
+  }
+
+  playNhatUltAwaken() {
+    if (this.canThrottle("nhatC3", 220)) return;
+    this.playSubPunch(82, 28, 0.34, 0.28);
+    this.playMetallicClang(1320, 0.28, 0.18);
+    this.playChord([392.0, 587.33, 783.99, 1174.66], 0.44, { type: "triangle", vol: 0.11, stagger: 0.035, sendAmbiance: true });
   }
 }
 

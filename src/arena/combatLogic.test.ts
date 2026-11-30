@@ -247,6 +247,24 @@ import {
   STARTING_MATCH_COINS,
   computeItemSellValue,
   evaluateShopAutoSellPurchase,
+  NHAT_PASSIVE_MAX_BONUS,
+  NHAT_PASSIVE_MIN_DIST,
+  NHAT_PASSIVE_MAX_DIST,
+  NHAT_C1_SPLIT_ANGLE_RAD,
+  NHAT_C1_STUN_SEC,
+  NHAT_C1_MAX_SPLIT_DEPTH,
+  NHAT_C1_MAX_CAST_SPAWNS,
+  NHAT_C2_AS_BONUS,
+  NHAT_C2_DURATION,
+  NHAT_C2_PIERCE_TARGETS,
+  NHAT_C2_DASH_DIST,
+  NHAT_C3_DURATION,
+  NHAT_C3_BASE_MAXHP_PCT,
+  NHAT_C3_ATK_PER_PCT,
+  computeNhatDistanceDamageMult,
+  computeNhatC1SplitAngles,
+  computeNhatC3BonusMaxHpRatio,
+  computeNhatC3TargetBonusDamage,
 } from './combatLogic.ts';
 import {
   DAILY_CHECKIN_REWARD,
@@ -919,15 +937,15 @@ test('Tai Du drone cycling, Luan portal boost, item parry/reflect, and Danh Drag
   assert.equal(dragonOn.transformsC1C2ToFireBreath, true);
 });
 
-test('Upgraded Arena Hero roster (27 standard + 1 secret Founder = 28 heroes) and 320-item catalog satisfy exact design specs', async () => {
+test('Upgraded Arena Hero roster (28 standard + 1 secret Founder = 29 heroes) and 320-item catalog satisfy exact design specs', async () => {
   const { Mi, zr, Ff } = await import('./gameData.js');
   const { HERO_SKILL_ICONS } = await import('./skillIcons.js');
 
-  assert.equal(Mi.length, 28, 'Must preserve all 27 standard heroes + secret Founder hero Thien');
-  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 27, 'Standard unlocked roster must be 27 heroes');
+  assert.equal(Mi.length, 29, 'Must preserve all 28 standard heroes + secret Founder hero Thien');
+  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 28, 'Standard unlocked roster must be 28 heroes');
   const heroIds = new Set(Mi.map((h: any) => h.id));
-  assert.equal(heroIds.size, 28);
-  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'thien']) {
+  assert.equal(heroIds.size, 29);
+  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'thien']) {
     assert.ok(heroIds.has(id), `Missing hero ${id}`);
   }
 
@@ -1803,9 +1821,9 @@ test('Waves 15-27 upgraded bosses render bodies/weapons safely across phases/ani
   }
 });
 
-test('MOBA hero role classification & filtering covers all 28 champions accurately', async () => {
+test('MOBA hero role classification & filtering covers all 29 champions accurately', async () => {
   const { Mi } = await import('./gameData.js');
-  assert.equal(Mi.length, 28);
+  assert.equal(Mi.length, 29);
   assert.deepEqual(HERO_ROLE_ORDER, ['all', 'fighter', 'assassin', 'marksman', 'mage', 'tank']);
 
   const allFiltered = filterHeroesByRole(Mi, 'all');
@@ -1830,7 +1848,7 @@ test('SoundEngine lobby, UI, combat SFX & music modes execute cleanly with and w
   const prevWindow = (globalThis as any).window;
 
   const invokeAllSounds = () => {
-    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'thien'];
+    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'thien'];
     for (const id of heroIds) {
       R.lastCooldowns.clear();
       R.playHeroSelect(id);
@@ -4595,7 +4613,7 @@ test('Cổ Thành Huyết Táng interactive Easter eggs (Tin, Bảo, and Combine
   assert.equal(doneTarget, null);
 });
 
-test('Dark Fantasy lore covers all 28 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
+test('Dark Fantasy lore covers all 29 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
   const { Mi, hm } = await import('./gameData.js');
 
   assert.ok(CHRONICLE_CHAPTERS.length >= 3);
@@ -4604,7 +4622,7 @@ test('Dark Fantasy lore covers all 28 heroes, all 9 bosses, and Citadel dossier 
     assert.ok(ch.paragraphs.vi.length >= 2 && ch.paragraphs.en.length >= 2);
   }
 
-  assert.equal(Mi.length, 28);
+  assert.equal(Mi.length, 29);
   for (const hero of Mi) {
     const entry = HERO_CHRONICLES[hero.id];
     assert.ok(entry, `Missing HERO_CHRONICLES entry for ${hero.id}`);
@@ -8518,7 +8536,7 @@ test('Full visual upgrade smoke test: all 28 circular heroes, 14 monster kinds, 
     createLinearGradient: () => ({ addColorStop() {} }),
   };
 
-  assert.equal(Mi.length, 28, 'Expected 28 heroes');
+  assert.equal(Mi.length, 29, 'Expected 29 heroes');
   for (const hero of Mi) {
     for (const isUlt of [false, true]) {
       for (const isMono of [false, true]) {
@@ -9330,8 +9348,8 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
     assert.equal(engine.ultimateSequences.length, 1, 'applyRemoteVfx should handle ult_seq');
     assert.ok(engine.impactBursts.some((b: any) => b.tier === 'finisher'), 'applyRemoteVfx should handle impact_tier');
 
-    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 28 heroes and render in color + monochrome
-    assert.equal(Mi.length, 28, 'Expected 28 heroes in roster');
+    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 29 heroes and render in color + monochrome
+    assert.equal(Mi.length, 29, 'Expected 29 heroes in roster');
     for (const hero of Mi) {
       const heroEngine: any = new GameEngine({
         width: 1280,
@@ -9382,11 +9400,11 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
   assert.equal(shadowBlurWrites, 0, 'GameEngine VFX overhaul must have zero shadowBlur writes across all 28 heroes');
 });
 
-test('PROJECT VFX REBIRTH: All 28 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
+test('PROJECT VFX REBIRTH: All 29 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
   const { Mi } = await import('./gameData.js');
   const wr: any = await import('./weaponRenderer.js');
 
-  assert.equal(Mi.length, 28);
+  assert.equal(Mi.length, 29);
   let shadowBlurWrites = 0;
   let drawCountsByHero: Record<string, number> = {};
   let activeOps = 0;
@@ -11600,4 +11618,373 @@ test('evaluateShopAutoSellPurchase implements Liên Quân slot auto-sell with 60
   assert.equal(equippedGuard.ok, false);
   assert.equal(equippedGuard.reason, 'already_equipped');
 });
+
+test('GameEngine resets match coins & gear cleanly across matches and blocks stale hydration carryover', async () => {
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  try {
+    const store = new Map<string, string>();
+    (globalThis as any).localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, String(v)); },
+      removeItem: (k: string) => { store.delete(k); },
+    };
+    (globalThis as any).window = {
+      innerWidth: 1280,
+      innerHeight: 720,
+      devicePixelRatio: 1,
+      location: { search: '' },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    (globalThis as any).requestAnimationFrame = () => 1;
+    (globalThis as any).cancelAnimationFrame = () => {};
+
+    const fakeCtx = new Proxy({}, {
+      get: (_t, prop) => {
+        if (prop === 'createLinearGradient' || prop === 'createRadialGradient') {
+          return () => ({ addColorStop() {} });
+        }
+        if (prop === 'measureText') return () => ({ width: 20 });
+        return () => {};
+      },
+    });
+    const fakeCanvas: any = {
+      width: 1280,
+      height: 720,
+      parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) },
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => fakeCtx,
+    };
+
+    const { GameEngine } = await import('./GameEngine.js');
+    const { Mi, zr } = await import('./gameData.js');
+    const hero: any = Mi[0];
+    const weapons = (zr as any[]).filter((it: any) => it.slot === 'weapon' && it.cost > 0);
+    assert.ok(weapons.length >= 2, 'Catalog must contain at least 2 weapon items');
+    const starterWeapon = weapons[0];
+    const upgradedWeapon = weapons[1];
+
+    // 1. Fresh match always starts with STARTING_MATCH_COINS and empty gear/bag
+    const engine: any = new GameEngine(fakeCanvas);
+    engine.startNewGame(hero, 'classic', { resetCoins: true });
+    assert.equal(engine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(engine.heroGear[hero.id].weapon, null);
+    assert.equal(engine.inventory.length, 0);
+
+    // 2. Simulate earning gold + equipping gear in Wave 1, then ensure stale async hydration does NOT overwrite live match state
+    engine.playerCoins = 420;
+    engine.heroGear[hero.id].weapon = { uid: 77, itemId: starterWeapon.id };
+    const staleOldSaveJson = JSON.stringify({
+      coins: 99999,
+      highestWaveCleared: 12,
+      heroGear: {
+        [hero.id]: { weapon: { uid: 12, itemId: upgradedWeapon.id }, armor: null, gloves: null, boots: null, necklace: null, relic: null },
+      },
+      inventory: [{ uid: 13, itemId: upgradedWeapon.id }],
+      savedRun: { heroId: hero.id, wave: 8, coins: 99999 },
+    });
+    engine.applyHydratedSaveData(staleOldSaveJson);
+    assert.equal(engine.playerCoins, 420, 'Live match coins must not be overwritten by async hydrated save');
+    assert.equal(engine.heroGear[hero.id].weapon?.itemId, starterWeapon.id, 'Live match gear must not be overwritten');
+    assert.equal(engine.inventory.length, 0, 'Live match inventory must stay clean');
+
+    // 3. Post-defeat / post-victory saveGame() must scrub match coins/gear/run so next session starts clean
+    engine._matchEndedPendingReset = true;
+    engine.gameState = 'GAME_OVER';
+    engine.clearSavedRun(false);
+    engine.saveGame();
+
+    const nextSessionEngine: any = new GameEngine(fakeCanvas);
+    assert.equal(nextSessionEngine.playerCoins, STARTING_MATCH_COINS, 'New session after GAME_OVER must not inherit old coins');
+    assert.equal(nextSessionEngine.heroGear[hero.id].weapon, null, 'New session after GAME_OVER must not inherit old gear');
+    assert.equal(nextSessionEngine.inventory.length, 0, 'New session after GAME_OVER must have empty bag');
+    assert.equal(nextSessionEngine.savedRun, null, 'New session after GAME_OVER must not have stale savedRun');
+
+    // 4. Co-op exit with resetEconomy scrubs coins/gear cleanly
+    nextSessionEngine.playerCoins = 8888;
+    nextSessionEngine.heroGear[hero.id].weapon = { uid: 501, itemId: upgradedWeapon.id };
+    nextSessionEngine.inventory = [{ uid: 502, itemId: starterWeapon.id }];
+    nextSessionEngine.stopCoopMode({ resetEconomy: true, saveNow: true });
+    assert.equal(nextSessionEngine.playerCoins, STARTING_MATCH_COINS);
+    assert.equal(nextSessionEngine.heroGear[hero.id].weapon, null);
+    assert.equal(nextSessionEngine.inventory.length, 0);
+
+    // 5. Sequential auto-sell purchase across real catalog weapons preserves exact net coin math
+    const step1 = evaluateShopAutoSellPurchase({
+      playerCoins: 5000,
+      newItem: starterWeapon,
+      currentSlotItem: null,
+    });
+    assert.equal(step1.ok, true);
+    const step2 = evaluateShopAutoSellPurchase({
+      playerCoins: step1.nextCoins,
+      newItem: upgradedWeapon,
+      currentSlotItem: starterWeapon,
+    });
+    assert.equal(step2.ok, true);
+    const expectedRefund = computeItemSellValue(starterWeapon.cost);
+    assert.equal(step2.sellRefund, expectedRefund);
+    assert.equal(step2.nextCoins, 5000 - starterWeapon.cost + expectedRefund - upgradedWeapon.cost);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive C1 splits, C2 +60% AS & 5-pierce dash, C3 per-target MaxHP bonus, and Canvas VFX safety', async () => {
+  // 1. Pure formula verification
+  assert.equal(NHAT_PASSIVE_MAX_BONUS, 0.4);
+  assert.equal(NHAT_C1_STUN_SEC, 0.8);
+  assert.equal(NHAT_C2_AS_BONUS, 0.6);
+  assert.equal(NHAT_C2_DURATION, 5.5);
+  assert.equal(NHAT_C2_PIERCE_TARGETS, 5);
+  assert.equal(NHAT_C3_DURATION, 12.0);
+  assert.equal(NHAT_C3_BASE_MAXHP_PCT, 0.04);
+  assert.equal(NHAT_C3_ATK_PER_PCT, 20);
+
+  // Passive distance scaling: 1.0x <=60px -> monotonic -> 1.4x >=460px
+  assert.equal(computeNhatDistanceDamageMult(0), 1);
+  assert.equal(computeNhatDistanceDamageMult(NHAT_PASSIVE_MIN_DIST), 1);
+  const midMult = computeNhatDistanceDamageMult((NHAT_PASSIVE_MIN_DIST + NHAT_PASSIVE_MAX_DIST) / 2);
+  assert.ok(Math.abs(midMult - 1.2) < 1e-6, `Expected 1.2x at midpoint, got ${midMult}`);
+  assert.equal(computeNhatDistanceDamageMult(NHAT_PASSIVE_MAX_DIST), 1.4);
+  assert.equal(computeNhatDistanceDamageMult(900), 1.4);
+
+  // C1 split angles form a 60° (PI/3) separation
+  const [angA, angB] = computeNhatC1SplitAngles(0.5);
+  assert.ok(Math.abs(Math.abs(angB - angA) - Math.PI / 3) < 1e-6, 'Split angles must differ by exactly 60° (PI/3)');
+  assert.ok(Math.abs((angA + angB) / 2 - 0.5) < 1e-6, 'Split angles must be symmetric around base angle');
+
+  // C3 MaxHP bonus: 4% base + 1% per 20 ATK
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(0) - 0.04) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(19) - 0.04) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(20) - 0.05) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(60) - 0.07) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(100) - 0.09) < 1e-9);
+
+  // Different monster maxHp yields distinct per-target C3 bonus damage
+  const lowHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 500 }); // 7% of 500 = 35
+  const highHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 2000 }); // 7% of 2000 = 140
+  assert.equal(lowHpBonus, 35);
+  assert.equal(highHpBonus, 140);
+  assert.ok(highHpBonus > lowHpBonus);
+
+  // 2. Roster, Icons, Builds & Canvas strict draw check
+  const { Mi, Ff, Pf } = await import('./gameData.js');
+  const { HERO_SKILL_ICONS } = await import('./skillIcons.js');
+  const { GameEngine } = await import('./GameEngine.js');
+  const wr = await import('./weaponRenderer.js');
+
+  const nhatHero = Mi.find((h: any) => h.id === 'nhat');
+  assert.ok(nhatHero, 'Nhật must exist in hero roster Mi');
+  assert.equal(HERO_ROLE_CATALOG.nhat, 'marksman');
+  assert.ok(HERO_SKILL_ICONS.nhat?.atk && HERO_SKILL_ICONS.nhat?.passive && HERO_SKILL_ICONS.nhat?.c1 && HERO_SKILL_ICONS.nhat?.c2 && HERO_SKILL_ICONS.nhat?.c3);
+  assert.ok(Ff.nhat && Ff.nhat.length >= 2);
+  const nhatCombo = new Pf();
+  nhatCombo.history = ['c1', 'c2'];
+  assert.equal(nhatCombo.detectComboName('nhat', false, false), 'Lướt Xuyên Lao!');
+
+  const violations: string[] = [];
+  let drawOps = 0;
+  const grad = { addColorStop() {} };
+  const strictCtx: any = {
+    set shadowBlur(v: number) { if (v > 0) violations.push(`shadowBlur=${v}`); },
+    get shadowBlur() { return 0; },
+    set globalCompositeOperation(v: string) { if (v === 'lighter') violations.push('lighter GCO'); },
+    get globalCompositeOperation() { return 'source-over'; },
+    setLineDash() { violations.push('setLineDash called'); },
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {}, beginPath() {}, closePath() {},
+    arc(x: number, y: number, r: number) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(r) || r < 0.25) violations.push(`bad arc r=${r}`);
+      drawOps++;
+    },
+    ellipse(x: number, y: number, rx: number, ry: number) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(rx) || !Number.isFinite(ry) || rx < 0.25 || ry < 0.25) violations.push('bad ellipse');
+      drawOps++;
+    },
+    rect() { drawOps++; }, moveTo() { drawOps++; }, lineTo() { drawOps++; },
+    quadraticCurveTo() { drawOps++; }, bezierCurveTo() { drawOps++; },
+    fill() { drawOps++; }, stroke() { drawOps++; }, fillRect() { drawOps++; }, strokeRect() { drawOps++; },
+    fillText() {}, strokeText() {}, clip() {}, roundRect() {}, setTransform() {}, clearRect() {},
+    measureText: () => ({ width: 20 }),
+    createLinearGradient: () => grad, createRadialGradient: () => grad,
+    fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, globalAlpha: 1, font: '12px sans-serif',
+    textAlign: 'center', textBaseline: 'middle', lineCap: 'round', lineJoin: 'round',
+  };
+
+  for (const isMono of [false, true]) {
+    wr.drawHeroBody(strictCtx, {
+      heroId: 'nhat', elapsedTime: 2.5, radius: 18, facing: 0.4, color: '#F59E0B', accentColor: '#FDE047',
+      nhatActive: true, isUlt: true, isMono, walkCyclePhase: 1.2, moveSpeedFactor: 1,
+    });
+    wr.drawHeroWeapon(strictCtx, 'nhat', 2.5, { radius: 18, weaponAttackDuration: 0.22, attackAnimTimer: 0.1 }, isMono);
+    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_javelin', x: 200, y: 200, angle: 0.3, radius: 11, color: '#EF4444', nhatUltActive: true, distanceTraveled: 120, maxDistance: 460 }, isMono, 2.5);
+    wr.drawUpgradedProjectile(strictCtx, { kind: 'nhat_c1_javelin', x: 240, y: 220, angle: 0.8, radius: 13, color: '#FDE047', distanceTraveled: 90, maxDistance: 460 }, isMono, 2.5);
+  }
+  assert.deepEqual(violations, []);
+  assert.ok(drawOps > 80, `Expected rich Nhật canvas draw ops, got ${drawOps}`);
+
+  // 3. GameEngine end-to-end verification
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCaf = (globalThis as any).cancelAnimationFrame;
+
+  (globalThis as any).window = {
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000', search: '' },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+  (globalThis as any).localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const engine: any = new GameEngine({
+      width: 1280, height: 720,
+      parentElement: { getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }) },
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => strictCtx,
+    });
+    const deterministicHero = { ...nhatHero, stats: { ...nhatHero.stats, critChance: 0 } };
+    engine.startNewGame(deterministicHero, 'classic', { resetCoins: true });
+    engine.player.critChance = 0;
+
+    // 3A. Passive: damage scales with distance up to +40%
+    const px = engine.player.x;
+    const py = engine.player.y;
+    const closeEnemy: any = {
+      id: 801, kind: 'grunt', name: 'CloseMob', radius: 18,
+      x: px + 40, y: py, vx: 0, vy: 0, hp: 5000, maxHp: 5000, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    const farEnemy: any = {
+      id: 802, kind: 'grunt', name: 'FarMob', radius: 18,
+      x: px + 460, y: py, vx: 0, vy: 0, hp: 5000, maxHp: 5000, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    engine.enemies = [closeEnemy, farEnemy];
+    engine.damageEnemy(closeEnemy, 100, 0, 0, true, null, { heroId: 'nhat', skillKey: 'atk', fromItemPassive: false });
+    engine.damageEnemy(farEnemy, 100, 0, 0, true, null, { heroId: 'nhat', skillKey: 'atk', fromItemPassive: false });
+    const closeTaken = 5000 - closeEnemy.hp;
+    const farTaken = 5000 - farEnemy.hp;
+    assert.equal(closeTaken, 100, 'At <=60px distance bonus should be 0%');
+    assert.equal(farTaken, 140, 'At >=460px distance bonus must be +40%');
+
+    // 3B. C1 recursive 60-degree split + stun + termination when children hit nothing
+    const firstMob: any = {
+      id: 810, kind: 'grunt', name: 'FirstMob', radius: 20,
+      x: px + 140, y: py, vx: 0, vy: 0, hp: 5000, maxHp: 5000, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    // Place secondMob along +30 deg (+PI/6) branch ~120px beyond firstMob
+    const branchAngle = NHAT_C1_SPLIT_ANGLE_RAD;
+    const secondMob: any = {
+      id: 811, kind: 'grunt', name: 'SecondMob', radius: 20,
+      x: firstMob.x + Math.cos(branchAngle) * 120,
+      y: firstMob.y + Math.sin(branchAngle) * 120,
+      vx: 0, vy: 0, hp: 5000, maxHp: 5000, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    engine.enemies = [firstMob, secondMob];
+    engine.projectiles = [];
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(0, 0, firstMob.x, firstMob.y);
+    assert.equal(engine.projectiles.filter((p: any) => p.kind === 'nhat_c1_javelin').length, 1, 'C1 launches 1 initial javelin');
+
+    // Step until first javelin hits firstMob and splits (stop right on hit before child hits secondMob)
+    for (let i = 0; i < 40 && firstMob.hp === 5000; i++) engine.update(0.01);
+    assert.ok(firstMob.hp < 5000, 'C1 initial javelin must damage firstMob');
+    assert.ok(firstMob.stunTimer > 0, 'C1 initial javelin must stun firstMob');
+    const depth1Children = engine.projectiles.filter((p: any) => p.kind === 'nhat_c1_javelin' && p.splitDepth === 1);
+    assert.equal(depth1Children.length, 2, 'Hitting firstMob must split into 2 javelins at 60 degrees');
+    const c1Sep = Math.abs(depth1Children[1].angle - depth1Children[0].angle);
+    assert.ok(Math.abs(c1Sep - Math.PI / 3) < 1e-4, 'Split child javelins must form a 60 degree angle');
+
+    // Step until upper branch hits secondMob and splits again into depth 2
+    for (let i = 0; i < 40 && secondMob.hp === 5000; i++) engine.update(0.01);
+    assert.ok(secondMob.hp < 5000, 'Split javelin hitting secondMob must deal damage');
+    assert.ok(secondMob.stunTimer > 0, 'Split javelin hitting secondMob must stun it');
+    const depth2Children = engine.projectiles.filter((p: any) => p.kind === 'nhat_c1_javelin' && p.splitDepth === 2);
+    assert.equal(depth2Children.length, 2, 'Second hit must split again into 2 javelins');
+
+    // Fast forward until all unhit child javelins finish their maxDistance without spawning further splits
+    for (let i = 0; i < 60; i++) engine.update(0.04);
+    assert.equal(engine.projectiles.filter((p: any) => p.kind === 'nhat_c1_javelin').length, 0, 'Javelins hitting no further enemies must expire cleanly');
+
+    // 3C. C2 dash blocked when rooted; when not rooted dashes, grants +60% AS for 5.5s, and empowers basic javelins with 5-target pierce
+    const baseInterval = engine.getEffectiveAttackInterval();
+    engine.player.rootTimer = 1.0;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(1, 0, px + 200, py);
+    assert.equal(engine.player.nhat_c2BuffTimer, 0, 'Rooted C2 dash must not fire');
+    engine.player.rootTimer = 0;
+
+    const preDashX = engine.player.x;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(1, 0, preDashX + 200, engine.player.y);
+    assert.equal(engine.player.nhat_c2BuffTimer, 5.5, 'C2 must grant 5.5s buff timer');
+    assert.ok(engine.player.dashActive || engine.player.x > preDashX, 'C2 must trigger dash in aimed direction');
+    const buffedInterval = engine.getEffectiveAttackInterval();
+    assert.ok(buffedInterval < baseInterval, 'C2 +60% attack speed must reduce attack interval');
+    assert.ok(Math.abs((baseInterval / buffedInterval) - 1.6) < 0.05, 'Attack speed multiplier should rise by +60%');
+
+    // 3D. C3 lasts 12s and deals distinct per-target MaxHP bonus damage even while C2 pierces multiple enemies
+    engine.player.dashActive = false;
+    engine.player.dashTimer = 0;
+    engine.player.cooldowns = [0, 0, 0];
+    engine.castSkill(2, 0, engine.player.x, engine.player.y);
+    assert.equal(engine.player.nhat_c3Timer, 12.0, 'C3 must last 12 seconds');
+
+    const atkNow = engine.getEffectiveDamage();
+    const expectedRatio = computeNhatC3BonusMaxHpRatio(atkNow);
+    const curX = engine.player.x;
+    const curY = engine.player.y;
+    const mobLowMax: any = {
+      id: 820, kind: 'grunt', name: 'LowMaxMob', radius: 18,
+      x: curX + 120, y: curY, vx: 0, vy: 0, hp: 500, maxHp: 500, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    const mobHighMax: any = {
+      id: 821, kind: 'brute', name: 'HighMaxMob', radius: 22,
+      x: curX + 180, y: curY, vx: 0, vy: 0, hp: 4000, maxHp: 4000, speed: 0, damage: 0,
+      facing: Math.PI, stunTimer: 0, slowFactor: 0, slowTimer: 0, hitFlash: 0, attackCooldown: 99,
+    };
+    engine.enemies = [mobLowMax, mobHighMax];
+    engine.projectiles = [];
+    engine.triggerBasicAttack(0);
+    const javelins = engine.projectiles.filter((p: any) => p.kind === 'nhat_javelin');
+    assert.equal(javelins.length, 1);
+    assert.equal(javelins[0].pierceLeft, 5, 'C2 buff must give basic javelin 5-target pierce');
+    assert.equal(javelins[0].nhatUltActive, true, 'C3 active flag must be attached to basic javelin');
+
+    // Step until the single javelin pierces through both mobLowMax and mobHighMax
+    for (let i = 0; i < 20; i++) engine.update(0.02);
+    const dmgLow = 500 - mobLowMax.hp;
+    const dmgHigh = 4000 - mobHighMax.hp;
+    assert.ok(dmgLow > 0 && dmgHigh > 0, 'Single C2-empowered javelin must pierce and hit both monsters');
+    assert.ok(dmgHigh > dmgLow + 100, `Higher MaxHP monster must take noticeably more C3 %MaxHP damage (low=${dmgLow}, high=${dmgHigh}, ratio=${expectedRatio})`);
+
+    // Fast-forward past 5.5s (C2 expires while C3 still active) then past 12s (C3 expires)
+    for (let i = 0; i < 120; i++) engine.update(0.05); // +6s -> C2 off, C3 ~6s left
+    assert.equal(engine.player.nhat_c2BuffTimer, 0, 'C2 buff must expire after 5.5s');
+    assert.ok(engine.player.nhat_c3Timer > 4.5, 'C3 12s buff must still be active after 6s');
+    for (let i = 0; i < 140; i++) engine.update(0.05); // +7s -> C3 expires
+    assert.equal(engine.player.nhat_c3Timer, 0, 'C3 buff must expire after 12s');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+
 

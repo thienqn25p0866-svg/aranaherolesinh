@@ -898,7 +898,7 @@ export function MobaLobbyMenu({
       </main>
 
       <footer className="relative z-10 text-center text-[11px] text-slate-500 pt-1.5">
-        {heroes.length} Tướng · 220 Trang Bị · 27 Màn · 9 Đại Trùm
+        {heroes.length} Tướng · 320 Trang Bị · 27 Màn · 9 Đại Trùm
       </footer>
     </div>
   );

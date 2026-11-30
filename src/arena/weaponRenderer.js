@@ -1107,6 +1107,14 @@ export function drawUltimateSequence(ctx, seq, elapsedTime, isMono, enableAdditi
       drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: r * 0.36, height: r * 1.38, progress: f, phase: elapsedTime * 8, primary: "#EC4899", highlight: "#FDE047", shadow: "#4A044E", rim: "#F472B6", isMono });
       break;
     }
+
+    case "nhat": {
+      // Lao Hỏa Nhật Thực — Solar Eclipse Crest + Sunfire Lance Awakening Pillar
+      drawImpactCraterDecal(ctx, { x: 0, y: 0, radius: r * 0.95, alpha: domainAlpha * 0.88, primary: "#F59E0B", highlight: "#FEF08A", shadow: "#451A03", debrisShape: "spark", isMono });
+      drawArcaneMagicCircle(ctx, { x: 0, y: 0, radius: r * 0.92, tiltY: 0.72, rot: elapsedTime * 1.1, sides: 8, starMode: true, primary: "#F59E0B", highlight: "#FEF9C3", darkRim: "#451A03", rim: "#EF4444", coreWash: "rgba(245, 158, 11, 0.22)", isMono });
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: r * 0.34, height: r * 1.36, progress: f, phase: elapsedTime * 8.5, primary: "#F59E0B", highlight: "#FEF08A", shadow: "#451A03", rim: "#EF4444", isMono });
+      break;
+    }
   }
 
   // Stage 1 awakening ring & Stage 5 dissipating faceted soul shards
@@ -3807,6 +3815,67 @@ function drawSanyMesmerOrb(ctx, p, elapsedTime, state, isMono) {
   ctx.restore();
 }
 
+function drawNhatJavelin(ctx, p, elapsedTime, state, isMono) {
+  let gold = isMono ? "#E2E8F0" : "#FDE047";
+  let amber = isMono ? "#94A3B8" : "#F59E0B";
+  let crimson = isMono ? "#FFFFFF" : "#EF4444";
+  let dark = "#451A03";
+  let ultOn = (p.nhat_c3Timer || 0) > 0;
+  let buffOn = (p.nhat_c2BuffTimer || 0) > 0;
+  let thrust = state.hasAtk ? Math.sin(Math.max(0, state.atkProg) * Math.PI) * 9.5 : 0;
+  let bob = Math.sin(elapsedTime * 5.2) * 1.1;
+
+  ctx.save();
+  ctx.translate(10 + thrust, 7 + bob);
+  ctx.rotate(state.hasAtk ? -0.06 : 0.08);
+
+  // Javelin shaft
+  ctx.strokeStyle = "#090D16";
+  ctx.lineWidth = 5.4;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-18, 0);
+  ctx.lineTo(16, 0);
+  ctx.stroke();
+
+  ctx.strokeStyle = amber;
+  ctx.lineWidth = 2.8;
+  ctx.stroke();
+
+  // Crimson grip & tail vane
+  ctx.strokeStyle = ultOn ? crimson : gold;
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  ctx.moveTo(-15, -3.4);
+  ctx.lineTo(-10, 0);
+  ctx.lineTo(-15, 3.4);
+  ctx.stroke();
+
+  // Sunburst blade tip
+  ctx.fillStyle = ultOn ? "#FEF9C3" : gold;
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(13, -4.4);
+  ctx.lineTo(27, 0);
+  ctx.lineTo(13, 4.4);
+  ctx.lineTo(16, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Sun-crystal core at spear collar
+  ctx.fillStyle = ultOn || buffOn ? crimson : gold;
+  ctx.beginPath();
+  ctx.arc(11, 0, ultOn ? 3.2 : 2.3, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (ultOn || (state.hasAtk && state.atkProg < 0.65)) {
+    drawFourPointStar(ctx, 25, 0, ultOn ? 7.2 : 5.8, 2.0, "#FFFFFF", ultOn ? crimson : amber);
+  }
+  ctx.restore();
+}
+
 export function drawHeroWeapon(ctx, heroId, p, elapsedTime, isMono) {
   let atkDur = Math.max(0.06, p.weaponAttackDuration || 0.22);
   let hasAtk = p.attackAnimTimer > 0;
@@ -3856,7 +3925,8 @@ export function drawHeroWeapon(ctx, heroId, p, elapsedTime, isMono) {
     uyen: 1.48,
     hau: 1.54,
     lam: 1.50,
-    sany: 1.52
+    sany: 1.52,
+    nhat: 1.54
   };
   let sc = scaleMap[heroId] || 1.48;
   ctx.save();
@@ -3948,6 +4018,9 @@ export function drawHeroWeapon(ctx, heroId, p, elapsedTime, isMono) {
       break;
     case "sany":
       drawSanyMesmerOrb(ctx, p, elapsedTime, state, isMono);
+      break;
+    case "nhat":
+      drawNhatJavelin(ctx, p, elapsedTime, state, isMono);
       break;
     default:
       break;
@@ -6330,6 +6403,67 @@ export function drawUpgradedProjectile(ctx, h, elapsedTime, isMono) {
     return;
   }
 
+  if (h.kind === "nhat_javelin" || h.kind === "nhat_c1_javelin") {
+    let isC1 = h.kind === "nhat_c1_javelin";
+    let isUlt = Boolean(h.nhatUltActive);
+    let shaftCol = isMono ? "#CBD5E1" : isC1 ? "#FDE047" : "#F59E0B";
+    let tipCol = isMono ? "#FFFFFF" : isUlt ? "#FEF9C3" : "#FEF08A";
+    let rimCol = isMono ? "#94A3B8" : isC1 || isUlt ? "#EF4444" : "#FDE047";
+    let len = isC1 ? 22 : 20;
+
+    // Tapered kinetic wake
+    let wakeG = ctx.createLinearGradient(-len * 1.4, 0, len * 0.5, 0);
+    wakeG.addColorStop(0, "rgba(0,0,0,0)");
+    wakeG.addColorStop(1, isMono ? "rgba(255,255,255,0.75)" : rimCol);
+    ctx.strokeStyle = wakeG;
+    ctx.lineWidth = isC1 ? 4.4 : 3.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-len * 1.35, 0);
+    ctx.lineTo(4, 0);
+    ctx.stroke();
+
+    // Javelin body
+    ctx.strokeStyle = "#090D16";
+    ctx.lineWidth = 5.2;
+    ctx.beginPath();
+    ctx.moveTo(-len * 0.8, 0);
+    ctx.lineTo(len * 0.65, 0);
+    ctx.stroke();
+    ctx.strokeStyle = shaftCol;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Prism fins for splitting / piercing state
+    if (isC1 || (h.pierceLeft || 1) > 1) {
+      ctx.strokeStyle = rimCol;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.65, -4.5);
+      ctx.lineTo(-len * 0.35, 0);
+      ctx.lineTo(-len * 0.65, 4.5);
+      ctx.stroke();
+    }
+
+    // Razor lance head
+    ctx.fillStyle = tipCol;
+    ctx.strokeStyle = "#451A03";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(len * 0.35, -4.4);
+    ctx.lineTo(len * 1.15, 0);
+    ctx.lineTo(len * 0.35, 4.4);
+    ctx.lineTo(len * 0.52, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (isUlt || isC1) {
+      drawFourPointStar(ctx, len * 0.85, 0, isUlt ? 6.8 : 5.4, 1.8, "#FFFFFF", rimCol);
+    }
+    return;
+  }
+
   let pr = Math.max(4, h.radius || 7);
   let glow = ctx.createRadialGradient(0, 0, 1, 0, 0, pr * 2.1);
   glow.addColorStop(0, isMono ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.65)");
@@ -8669,6 +8803,7 @@ export function drawHeroBody(ctx, opts) {
     hauParrying = false,
     lamSeal = "hoa",
     sanyActive = false,
+    nhatActive = false,
     attackAnimTimer = 0,
     weaponAttackDuration = 0.22,
     weaponSkillTimer = 0,
@@ -9940,6 +10075,27 @@ export function drawHeroBody(ctx, opts) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (heroId === "nhat") {
+    // Nhật — Solar Lancer Shoulder Sash & Javelin Quiver Mantle
+    ctx.fillStyle = isMono ? "#1E293B" : "#78350F";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : nhatActive ? "#FEF08A" : "#F59E0B";
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-radius * 0.3, -radius * 0.72);
+    ctx.quadraticCurveTo(-radius * 1.45, -radius * 0.42 + sway * 2.1, -radius * 1.56, sway * 1.8);
+    ctx.quadraticCurveTo(-radius * 1.38, radius * 0.55, -radius * 0.3, radius * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Back quiver with two spare sun javelin tips peeking out
+    for (let s of [-1, 1]) {
+      ctx.strokeStyle = isMono ? "#FFFFFF" : nhatActive ? "#EF4444" : "#FDE047";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.45, s * radius * 0.25);
+      ctx.lineTo(-radius * 1.15, s * radius * 0.62);
+      ctx.stroke();
+    }
   }
 
   // 1. Clean circular hero body with multi-stop 3D sphere shading & specular rim
@@ -10681,6 +10837,18 @@ export function drawHeroBody(ctx, opts) {
       ctx.restore();
     }
     drawFourPointStar(ctx, 0, 0, radius * 0.32, radius * 0.11, "#FFF1F2", isMono ? "#FFFFFF" : "#EC4899");
+  } else if (heroId === "nhat") {
+    // Nhật — 8-Ray Sunburst Compass Emblem
+    ctx.strokeStyle = isMono ? "#FFFFFF" : nhatActive ? "#EF4444" : "#FEF08A";
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 4; i++) {
+      let a = (Math.PI / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * -radius * 0.36, Math.sin(a) * -radius * 0.36);
+      ctx.lineTo(Math.cos(a) * radius * 0.36, Math.sin(a) * radius * 0.36);
+      ctx.stroke();
+    }
+    drawFourPointStar(ctx, 0, 0, radius * 0.34, radius * 0.12, "#FEF9C3", isMono ? "#FFFFFF" : "#F59E0B");
   } else {
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.38, 0, Math.PI * 2);
@@ -10870,6 +11038,29 @@ export function drawHeroBody(ctx, opts) {
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
       ctx.arc(radius * 0.61, s * radius * 0.22 - 0.3, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (heroId === "nhat") {
+    // Sharp Solar Lancer Visor & Sunburst Brow Crest
+    ctx.strokeStyle = isMono ? "#FFFFFF" : nhatActive ? "#EF4444" : "#FDE047";
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(radius * 0.56, -radius * 0.25);
+    ctx.lineTo(radius * 0.78, 0);
+    ctx.lineTo(radius * 0.56, radius * 0.25);
+    ctx.stroke();
+    for (let s of [-1, 1]) {
+      ctx.fillStyle = darkInk;
+      ctx.beginPath();
+      ctx.ellipse(radius * 0.57, s * radius * 0.21, 3.8, 2.2, s * -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = isMono ? "#FFFFFF" : nhatActive ? "#EF4444" : "#FDE047";
+      ctx.beginPath();
+      ctx.ellipse(radius * 0.59, s * radius * 0.21, 2.5, 1.35, s * -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(radius * 0.62, s * radius * 0.21 - 0.3, 0.85, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (heroId === "taidu") {
@@ -18867,6 +19058,30 @@ export function drawHeroPassiveAura(ctx, opts = {}) {
           let a = elapsedTime * 1.9 + (Math.PI * 2 * i) / 3;
           drawFourPointStar(ctx, Math.cos(a) * (radius + 16), Math.sin(a) * (radius + 16) * 0.78, 5.4, 1.8, "#FFF1F2", isMono ? "#000000" : "#FDE047");
         }
+      }
+      break;
+    }
+
+    case "nhat": {
+      const c2On = (p.nhat_c2BuffTimer || 0) > 0 || Boolean(b.nhat_c2);
+      const c3On = (p.nhat_c3Timer || 0) > 0 || Boolean(b.nhat_c3);
+      const active = c2On || c3On;
+      drawPerspectiveZoneBase(ctx, {
+        x: 0,
+        y: 0,
+        radius: radius + (active ? 22 : 14),
+        tiltY: 0.78,
+        rot: elapsedTime * (c3On ? 3.2 : c2On ? 2.4 : 1.1),
+        primary: c3On ? "#EF4444" : "#F59E0B",
+        secondary: "#FDE047",
+        darkRim: "#451A03",
+        coreWash: active ? "rgba(245, 158, 11, 0.16)" : "rgba(253, 224, 71, 0.08)",
+        midWash: "rgba(239, 68, 68, 0.05)",
+        segments: c3On ? 8 : 4,
+        isMono,
+      });
+      if (active) {
+        drawSegmentedArcs(ctx, 0, 0, radius + 24, c3On ? 6 : 4, 0.4, -elapsedTime * 3.0, isMono ? "#FFFFFF" : c3On ? "#EF4444" : "#FDE047", 2.8, 0.82);
       }
       break;
     }

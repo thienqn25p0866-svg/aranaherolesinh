@@ -450,6 +450,17 @@ export const HERO_SKILL_VFX_PROFILES = {
     motif: "hypnotic_lotus_oath",
     deathStyle: "petal_entrancement",
   },
+  nhat: {
+    element: "solar_javelin",
+    primary: "#F59E0B",
+    secondary: "#FDE047",
+    highlight: "#FEF9C3",
+    shadow: "#451A03",
+    rim: "#EF4444",
+    debrisShape: "spark",
+    motif: "sunburst_lance",
+    deathStyle: "lance_impale",
+  },
 };
 
 export function resolveHeroDamageElement(heroId, opts = {}) {
@@ -760,6 +771,20 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       }
       break;
     }
+    case "nhat": {
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.92, 4, 0.42, t * 3.2, pal.primary, 2.3 * scale, 0.85);
+      for (let s of [-1, 1]) {
+        const a = s * (Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * reach * 1.1, Math.sin(a) * reach * 1.1);
+        ctx.strokeStyle = s > 0 ? sec : pal.highlight;
+        ctx.lineWidth = 2.0 * scale;
+        ctx.stroke();
+      }
+      drawStarFlare(ctx, reach * 0.72, 0, 8.5 * scale, 2.4 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.2);
+      break;
+    }
     default: {
       drawSegmentedArcs(ctx, 0, 0, reach, 4, 0.4, t * 4, pal.primary, 2.2);
       break;
@@ -879,7 +904,8 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
     case "dragon_fire":
     case "molten_anvil":
     case "iron_quake":
-    case "gladiator_gold": {
+    case "gladiator_gold":
+    case "solar_javelin": {
       drawSculptedBladeSlash(ctx, {
         x: 0,
         y: 0,
@@ -2205,6 +2231,70 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       ctx.restore();
       return true;
     }
+    case "nhat_javelin_throw": {
+      const curR = safeR(maxR * (0.4 + 0.6 * easeOut), 18);
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-curR * 0.35, 0);
+      ctx.lineTo(curR * 0.95, 0);
+      ctx.strokeStyle = pal.shadow;
+      ctx.lineWidth = 6.2 * (1 - f * 0.45) + 1.2;
+      ctx.stroke();
+      ctx.strokeStyle = sec;
+      ctx.lineWidth = 2.8 * (1 - f * 0.45) + 0.8;
+      ctx.stroke();
+      ctx.restore();
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.72, startAngle: ang - 0.55, endAngle: ang + 0.55, thickness: 5.5 * (1 - f * 0.45) + 1.0, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.82, Math.sin(ang) * curR * 0.82, 9.5 * (1 - f * 0.35), 2.5, 4, ang, pal.highlight, pal.rim, 1.25);
+      ctx.restore();
+      return true;
+    }
+    case "nhat_c1_split": {
+      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 22);
+      for (const s of [-1, 1]) {
+        const ba = ang + s * (Math.PI / 6);
+        ctx.save();
+        ctx.rotate(ba);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(curR * 0.95, 0);
+        ctx.strokeStyle = pal.shadow;
+        ctx.lineWidth = 6.6 * (1 - f * 0.45) + 1.2;
+        ctx.stroke();
+        ctx.strokeStyle = s > 0 ? sec : pal.primary;
+        ctx.lineWidth = 3.0 * (1 - f * 0.45) + 0.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.45 * (1 - f * 0.3), 3.6, 4, ang + f * 1.5, pal.highlight, pal.rim, 1.35);
+      ctx.restore();
+      return true;
+    }
+    case "nhat_c2_dash": {
+      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 24);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.82, 3, 0.55, ang + f * 1.6, pal.primary, 2.8, 0.76);
+      for (let i = -1; i <= 1; i++) {
+        const ox = Math.cos(ang + Math.PI / 2) * i * 14;
+        const oy = Math.sin(ang + Math.PI / 2) * i * 14;
+        ctx.beginPath();
+        ctx.moveTo(ox - Math.cos(ang) * curR * 0.55, oy - Math.sin(ang) * curR * 0.55);
+        ctx.lineTo(ox + Math.cos(ang) * curR * 0.85, oy + Math.sin(ang) * curR * 0.85);
+        ctx.strokeStyle = i === 0 ? pal.highlight : sec;
+        ctx.lineWidth = 2.6 * (1 - f * 0.4) + 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+      return true;
+    }
+    case "nhat_c3_awaken": {
+      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 28);
+      drawArcaneMagicCircle(ctx, { x: 0, y: 0, radius: curR * 0.88, rot: t * 2.4, sides: 8, starMode: true, primary: pal.primary, highlight: pal.highlight, darkRim: pal.shadow, rim: pal.rim, nodeShape: "spark", isMono });
+      drawSegmentedArcs(ctx, 0, 0, curR * 1.02, 6, 0.34, -t * 2.8, sec, 2.6, 0.85);
+      drawStarFlare(ctx, 0, 0, curR * 0.48 * (1 - f * 0.25), 4.5, 4, ang + t * 2.5, pal.highlight, pal.rim, 1.45);
+      ctx.restore();
+      return true;
+    }
 
     // -----------------------------------------------------------------------
     // SHARED SYSTEM UTILITIES
@@ -2446,6 +2536,19 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       drawStarFlare(ctx, 0, 0, curR * 0.52 * scale, 2.8, 4, -ang, sec, pal.highlight, 1.3);
       break;
     }
+    case "nhat": {
+      for (const s of [-1, 1]) {
+        const sa = ang + s * (Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sa) * curR * 0.96 * scale, Math.sin(sa) * curR * 0.96 * scale);
+        ctx.strokeStyle = s > 0 ? sec : pal.primary;
+        ctx.lineWidth = 2.4 * fade + 0.8;
+        ctx.stroke();
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.76 * scale, 3.0, 4, ang + f * 2, pal.highlight, pal.rim, 1.35);
+      break;
+    }
     default: {
       drawStarFlare(ctx, 0, 0, curR * 0.85 * scale, curR * 0.2 * scale, 4, ang + f, pal.highlight, pal.primary, 1.5);
       break;
@@ -2525,6 +2628,18 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
     case "mesmer_lotus":
       drawSegmentedArcs(ctx, 0, 0, rad * (0.92 + f * 0.34), 6, 0.35, ang + f * 2.4, pal.primary, 2.2, 0.84);
       drawStarFlare(ctx, 0, 0, rad * 0.62 * fade, 2.6, 4, ang, sec, pal.highlight, 1.2);
+      break;
+    case "solar_javelin":
+      for (const s of [-1, 1]) {
+        const sa = ang + s * (Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(-Math.cos(sa) * rad * 0.5, -Math.sin(sa) * rad * 0.5);
+        ctx.lineTo(Math.cos(sa) * rad * 0.95, Math.sin(sa) * rad * 0.95);
+        ctx.strokeStyle = s > 0 ? sec : pal.primary;
+        ctx.lineWidth = 2.4 * fade + 0.6;
+        ctx.stroke();
+      }
+      drawStarFlare(ctx, 0, 0, rad * 0.58 * fade, 2.4, 4, ang, pal.highlight, pal.rim, 1.25);
       break;
     default:
       ctx.save();
@@ -2778,6 +2893,25 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.86, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spore", isMono });
       break;
     }
+    case "sunburst_lance":
+    case "solar_javelin": {
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.scale(1, 0.72);
+      for (const s of [-1, 1]) {
+        const a = s * (Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(-rad * 0.45, 0);
+        ctx.lineTo(Math.cos(a) * rad * 0.9, Math.sin(a) * rad * 0.9);
+        ctx.strokeStyle = colorWithAlpha(s > 0 ? sec : pal.primary, 0.76);
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      }
+      drawPolygonRing(ctx, 0, 0, rad * 0.65, 8, 0, colorWithAlpha(pal.rim, 0.48), 1.8);
+      ctx.restore();
+      drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spark", isMono });
+      break;
+    }
     default: {
       // cosmos, chrono_sword, celestial_chain, shinobi_decoy
       ctx.save();
@@ -2948,6 +3082,26 @@ export function renderElementalCorpseOverlay(ctx, corpse, isMono = false) {
         const pa = (Math.PI * 0.5) * i + f * 2.2;
         drawViscousDroplet(ctx, { x: Math.cos(pa) * rad * 0.56, y: Math.sin(pa) * rad * 0.4 - f * 12, rot: pa, length: 8.5 * fade, width: 3.6, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
       }
+      break;
+    }
+    case "lance_impale": {
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(-rad * 0.9, 0);
+      ctx.lineTo(rad * 1.05, 0);
+      ctx.strokeStyle = colorWithAlpha(pal.primary, 0.85);
+      ctx.lineWidth = 3.0 * fade + 0.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rad * 0.65, -4 * fade);
+      ctx.lineTo(rad * 1.15, 0);
+      ctx.lineTo(rad * 0.65, 4 * fade);
+      ctx.closePath();
+      ctx.fillStyle = pal.highlight;
+      ctx.fill();
+      ctx.restore();
+      drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: corpse.seed || 7, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }
     default: {

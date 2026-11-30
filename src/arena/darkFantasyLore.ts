@@ -699,6 +699,26 @@ export const HERO_CHRONICLES: Record<string, HeroChronicleEntry> = {
       en: "Surrounded inside the Blood Citadel, she entranced an entire demonic vanguard into tearing down their own warlord.",
     },
   },
+  nhat: {
+    heroId: "nhat",
+    faction: { vi: "Kỵ Binh Thái Dương · Đỉnh Thánh Quang", en: "Solar Lancers · Sunburst Spire" },
+    originTitle: {
+      vi: "Xạ Thủ Phi Lao · Nhật Quang Phân Kính",
+      en: "Solar Javelin · Refractive Lance",
+    },
+    epitaph: {
+      vi: "“Khoảng cách càng xa, mũi lao càng bén — chỉ cần chạm vào một tên, ánh nắng sẽ tự tách đôi để xuyên thủng cả đội hình phía sau.”",
+      en: "“The farther you run, the harder my javelin strikes — touch one foe, and the sun splits the shaft to pierce everyone behind.”",
+    },
+    story: {
+      vi: "Nhật là xạ thủ bậc thầy của Thái Dương Quân, mang theo bó chiến lao đúc từ tinh thể nhật thực. Mũi lao của chàng càng bay xa càng tích tụ động năng tàn khốc (+40% sát thương ở tầm tối đa). Khi tung Chiêu 1, cây lao phân tách thành hai nhánh 60° liên hoàn qua từng mục tiêu trúng đòn; Chiêu 2 giúp chàng lướt nhanh, tăng 60% tốc đánh và phóng lao xuyên thấu tối đa 5 mục tiêu; còn Chiêu cuối Lao Hỏa Nhật Thực khiến mọi đòn đánh thường khắc thêm sát thương theo % máu tối đa riêng của từng quái vật suốt 12 giây.",
+      en: "Nhật is a master javelin marksman of the Sunburst Legion, wielding lances forged from solar-eclipse crystal. His passive amplifies damage up to +40% with distance. Skill 1 hurls a lance that stuns and splits into two 60° lances on hit recursively until none strike a foe; Skill 2 dashes forward to grant +60% attack speed and 5-target piercing javelins for 5.5s; and his Ultimate empowers basic throws for 12s to deal bonus % target Max HP damage scaling with Attack.",
+    },
+    citadelBond: {
+      vi: "Từ trên pháo đài Cổ Thành, một ngọn lao nhật quang của Nhật đã phân tách bảy tầng xuyên gục cả hàng kỵ binh hắc ám.",
+      en: "From the Citadel ramparts, a single solar javelin thrown by Nhật split across seven ranks to impale an entire dark cavalry column.",
+    },
+  },
 };
 
 export const BOSS_CHRONICLES: BossChronicleEntry[] = [

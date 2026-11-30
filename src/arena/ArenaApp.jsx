@@ -289,9 +289,113 @@ function ShopItemIcon({ item: s, sizeClass: a = "w-14 h-14", showActiveMark: mAc
     </div>
   );
 }
-var pl = ShopItemIcon;
+var MemoShopItemIcon = (0, ie.memo)(ShopItemIcon);
 var SHOP_SLOT_SHORT = { weapon: "V.Khí", armor: "Giáp", boots: "Giày", gloves: "Găng", necklace: "T.Sức", relic: "T.Vật" };
-var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward = null, onNextWave = null, onClose: g, onOpenBuilds: p, onCoinsChange: h, onShowToast: f }) => {
+var ITEM_META_CACHE = new Map();
+function getItemMeta(item) {
+  if (!item) return null;
+  let cached = ITEM_META_CACHE.get(item.id);
+  if (cached) return cached;
+  let categories = fm(item);
+  let statsList = ym(item);
+  let passives = getItemPassives(item);
+  let activeSkill = getItemActiveSkill(item);
+  let searchText = [
+    item.name,
+    item.desc,
+    Gn[item.slot] || "",
+    Wn[item.tier]?.label || "",
+    statsList.map((st) => `${st.label} ${st.value}`).join(" "),
+    passives.map((ps) => `${ps.name} ${ps.trigger} ${ps.effect}`).join(" "),
+    activeSkill ? `${activeSkill.label} ${activeSkill.effect}` : "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  cached = { categories, statsList, passives, activeSkill, searchText };
+  ITEM_META_CACHE.set(item.id, cached);
+  return cached;
+}
+for (let _zrItem of zr) getItemMeta(_zrItem);
+
+var DELTA_STAT_DEFS = [
+  { key: "atk", label: "Công", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d)}` },
+  { key: "matk", label: "Phép", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d)}` },
+  { key: "hp", label: "Máu", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d)}` },
+  { key: "as", label: "Tốc Đánh", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+  { key: "crit", label: "Chí Mạng", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+  { key: "cdr", label: "Giảm Hồi", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+  { key: "ms", label: "Tốc Chạy", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+  { key: "lifesteal", label: "Hút Máu", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+  { key: "dmgRed", label: "Miễn Thương", fmt: (d) => `${d > 0 ? "+" : ""}${Math.round(d * 100)}%` },
+];
+function computeItemStatDeltas(newItem, oldItem) {
+  if (!newItem || !oldItem) return [];
+  let ns = newItem.stats || {},
+    os = oldItem.stats || {},
+    out = [];
+  for (let def of DELTA_STAT_DEFS) {
+    let diff = (ns[def.key] || 0) - (os[def.key] || 0);
+    if (Math.abs(diff) > 1e-4) {
+      out.push({ key: def.key, label: def.label, text: def.fmt(diff), positive: diff > 0 });
+    }
+  }
+  return out.slice(0, 6);
+}
+
+var ShopItemCard = (0, ie.memo)(({ item: A, isEquipped: ge, isOwned: K, canAfford: ut, isSelected: pt, onSelect }) => {
+  let O = Wn[A.tier];
+  return (
+    <button
+      type="button"
+      title={A.name}
+      onClick={() => onSelect(A)}
+      className={`df-shop-card group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg transition-transform duration-150 border focus-visible:outline-2 focus-visible:outline-amber-400 ${
+        pt ? "is-selected -translate-y-0.5" : "hover:-translate-y-0.5"
+      }`}
+      style={{
+        borderColor: pt ? "#F3CD74" : O.border,
+        backgroundImage: A.tier === "mythic" ? O.bgTint : undefined,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-3 right-3 h-[2px] opacity-80"
+        style={{ backgroundColor: O.color }}
+      />
+      <div className="w-full flex items-center justify-between text-[10px] font-bold mb-1 px-0.5 gap-1">
+        <span className="truncate" style={{ color: O.color }}>
+          {O.shortLabel}
+        </span>
+        {ge ? (
+          <span className="text-emerald-400 shrink-0">Đang mặc</span>
+        ) : K ? (
+          <span className="text-sky-300 shrink-0">Chiến lợi phẩm</span>
+        ) : (
+          <span className="text-[#9E9282] shrink-0">{Gn[A.slot]}</span>
+        )}
+      </div>
+
+      <div className="my-0.5 transition-transform duration-150 group-hover:scale-105">
+        <MemoShopItemIcon item={A} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark />
+      </div>
+
+      <div className="text-[11px] sm:text-xs font-moba font-bold text-[#FBF6EA] leading-tight mt-1.5 line-clamp-2 min-h-[2rem] flex items-center justify-center">
+        {A.name}
+      </div>
+
+      <div
+        className={`mt-1.5 pt-1 w-full border-t border-[#C49A48]/22 flex items-center justify-center gap-1 font-mono-numbers text-xs font-extrabold tabular-nums ${
+          K ? "text-emerald-400" : ut ? "text-[#F3CD74]" : "text-rose-400"
+        }`}
+      >
+        <IconCoins className="w-3.5 h-3.5 shrink-0" />
+        <span>{A.cost.toLocaleString()}</span>
+      </div>
+    </button>
+  );
+});
+
+var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward = null, onNextWave = null, onClose: g, onOpenBuilds: p, onCoinsChange: h, onShowToast: f, SkillIcon: HeroCrestIcon = null }) => {
   let [v, T] = (0, ie.useState)("all"),
     [b, x] = (0, ie.useState)("all"),
     [C, H] = (0, ie.useState)(""),
@@ -316,10 +420,13 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
   }, [V, bagOpen, g]);
 
   let ht = (0, ie.useMemo)(() => Mi.find((A) => A.id === l) || Mi[0], [l]),
+    isLobbyPreview = Boolean(
+      !s || (!s.multiplayer?.active && s.gameState !== "PLAYING" && s.gameState !== "PAUSED" && !s.hasResumableRun?.())
+    ),
     je = (0, ie.useMemo)(() => {
       let A = new Set();
       if (!s) return A;
-      let O = s.heroGear[l];
+      let O = s.heroGear?.[l];
       if (O) {
         Object.values(O).forEach((K) => {
           if (K?.itemId) A.add(K.itemId);
@@ -329,7 +436,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
     }, [s, l, a, N, m]),
     qe = (0, ie.useMemo)(() => {
       let A = new Set();
-      if (s) {
+      if (s?.inventory) {
         s.inventory.forEach((O) => {
           if (O?.itemId) A.add(O.itemId);
         });
@@ -340,51 +447,54 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
     Ft = (0, ie.useMemo)(() => {
       let A = { all: zr.length, attack: 0, defense: 0, magic: 0, speed: 0, recovery: 0, utility: 0, owned: 0 };
       for (let O of zr) {
-        let K = fm(O);
-        for (let ge of K) A[ge]++;
+        let meta = getItemMeta(O);
+        for (let ge of meta.categories) A[ge]++;
         if (je.has(O.id) || qe.has(O.id)) A.owned++;
       }
       return A;
     }, [je, qe]),
     Nt = (0, ie.useMemo)(() => {
       let A = C.trim().toLowerCase(),
-        O = [
-          ...zr.filter((K) => {
-            if (v === "owned") {
-              if (!je.has(K.id) && !qe.has(K.id)) return false;
-            } else if (v !== "all" && !fm(K).includes(v)) {
-              return false;
-            }
-            if (b !== "all" && K.slot !== b) return false;
-            if (A) {
-              let ge = getItemPassives(K).map((ps) => `${ps.name} ${ps.trigger} ${ps.effect}`).join(" ").toLowerCase(),
-                ut = ym(K).map((Be) => `${Be.label} ${Be.value}`).join(" ").toLowerCase(),
-                pt = Gn[K.slot].toLowerCase(),
-                Ye = Wn[K.tier].label.toLowerCase(),
-                ak = getItemActiveSkill(K),
-                akText = ak ? `${ak.label} ${ak.effect}`.toLowerCase() : "";
-              if (!(K.name.toLowerCase().includes(A) || K.desc.toLowerCase().includes(A) || pt.includes(A) || Ye.includes(A) || ut.includes(A) || ge.includes(A) || akText.includes(A))) {
-                return false;
-              }
-            }
-            return true;
-          })
-        ];
+        O = zr.filter((K) => {
+          if (v === "owned") {
+            if (!je.has(K.id) && !qe.has(K.id)) return false;
+          } else {
+            let meta = getItemMeta(K);
+            if (v !== "all" && !meta.categories.includes(v)) return false;
+          }
+          if (b !== "all" && K.slot !== b) return false;
+          if (A) {
+            let meta = getItemMeta(K);
+            if (!meta.searchText.includes(A)) return false;
+          }
+          return true;
+        });
       if (D === "price_asc") O.sort((K, ge) => K.cost - ge.cost);
       else if (D === "price_desc") O.sort((K, ge) => ge.cost - K.cost);
       else if (D === "rarity_desc") O = sortItemsByRarityDesc(O);
       else if (D === "newest") {
         O.sort((K, ge) => (parseInt(ge.id.replace("item_", ""), 10) || 0) - (parseInt(K.id.replace("item_", ""), 10) || 0));
       } else if (D === "owned_first") {
-        O.sort((K, ge) => +!!bt(ge.id) - +!!bt(K.id) || K.cost - ge.cost);
+        O.sort((K, ge) => +!!(je.has(ge.id) || qe.has(ge.id)) - +!!(je.has(K.id) || qe.has(K.id)) || K.cost - ge.cost);
       } else {
         O = sortItemsByRarityAsc(O);
       }
       return O;
     }, [v, b, C, D, je, qe]);
 
+  let handleSelectShopItem = (0, ie.useCallback)((A) => {
+    R.playClick();
+    W({ item: A, source: "shop" });
+    if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
+  }, []);
+
   let U = (A) => {
       if (!s || ce.current) return;
+      if (isLobbyPreview) {
+        R.playError();
+        f("Vào trận đấu để rèn mua trang bị cho tướng!");
+        return;
+      }
       ce.current = true;
       setTimeout(() => {
         ce.current = false;
@@ -399,7 +509,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
         isInInventory: qe.has(A.id),
       });
       if (!res.ok) {
-        if (res.reason === "already_owned") {
+        if (res.reason === "already_owned" || res.reason === "already_equipped" || res.reason === "already_in_inventory") {
           R.playClick();
           f(`Bạn đã sở hữu ${A.name}!`);
         } else {
@@ -426,33 +536,35 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
     },
     pe = (A, O) => {
       if (!s) return;
-      let K = s.heroGear[l][A.slot];
-      if (K) s.inventory.push(K);
+      if (isLobbyPreview) {
+        R.playError();
+        f("Vào trận đấu để trang bị chiến lợi phẩm!");
+        return;
+      }
+      let existingEntry = s.heroGear?.[l]?.[A.slot];
+      let oldItem = existingEntry?.itemId ? Si[existingEntry.itemId] || null : null;
+      let sellRefund = oldItem && oldItem.id !== A.id ? computeItemSellValue(oldItem.cost) : 0;
       s.inventory = s.inventory.filter((ge) => ge.uid !== O);
+      if (!s.heroGear[l]) s.heroGear[l] = {};
       s.heroGear[l][A.slot] = { uid: s.nextUid++, itemId: A.id };
+      if (sellRefund > 0) {
+        s.playerCoins += sellRefund;
+        h(s.playerCoins);
+      }
       s.saveGame();
       s.computeHeroStats();
       s.onStateChange?.();
       R.playEquip();
-      f(`Đã trang bị ${A.name}!`);
+      f(
+        sellRefund > 0 && oldItem
+          ? `Đã trang bị ${A.name} & tự bán ${oldItem.name} (+${sellRefund.toLocaleString()} Xu)!`
+          : `Đã trang bị ${A.name}!`
+      );
       W({ item: A, source: "gear", slotKey: A.slot });
       Me();
     },
-    ne = (A, O) => {
-      if (!s) return;
-      let K = s.heroGear[l][O];
-      if (K) s.inventory.push(K);
-      s.heroGear[l][O] = null;
-      s.saveGame();
-      s.computeHeroStats();
-      s.onStateChange?.();
-      R.playUnequip();
-      f(`Đã tháo ${A.name} vào túi đồ!`);
-      W(K ? { item: A, source: "inventory", invUid: K.uid } : { item: A, source: "shop" });
-      Me();
-    },
     _e = (A, O, K, ge) => {
-      if (!s) return;
+      if (!s || isLobbyPreview) return;
       let ut = computeItemSellValue(A.cost);
       if (O === "inventory" && ge) s.inventory = s.inventory.filter((pt) => pt.uid !== ge);
       else if (O === "gear" && K) {
@@ -471,35 +583,45 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
 
   let Z = N.item,
     tt = Wn[Z.tier],
-    re = ym(Z),
-    passivesList = getItemPassives(Z),
-    activeSkillInfo = getItemActiveSkill(Z),
+    zMeta = getItemMeta(Z),
+    re = zMeta.statsList,
+    passivesList = zMeta.passives,
+    activeSkillInfo = zMeta.activeSkill,
     mt = bt(Z.id),
     S = je.has(Z.id),
-    G = s?.heroGear[l]?.[Z.slot] ? Si[s.heroGear[l][Z.slot].itemId] : null,
+    G = s?.heroGear?.[l]?.[Z.slot] ? Si[s.heroGear[l][Z.slot].itemId] : null,
     J = computeItemSellValue(Z.cost),
     replaceRefund = N.source === "shop" && !mt && G ? computeItemSellValue(G.cost) : 0,
     netBuyCost = Math.max(0, Z.cost - replaceRefund),
-    canAffordSelected = a + replaceRefund >= Z.cost,
-    ae = s ? Object.values(s.heroGear[l] || {}).filter(Boolean).length : 0,
+    canAffordSelected = !isLobbyPreview && a + replaceRefund >= Z.cost,
+    slotDeltas = N.source === "shop" && !mt && G && G.id !== Z.id ? computeItemStatDeltas(Z, G) : [],
+    ae = s ? Object.values(s.heroGear?.[l] || {}).filter(Boolean).length : 0,
     invCount = s?.inventory?.length || 0,
     ke = (0, ie.useMemo)(() => {
       if (!s) return;
-      let A = s.heroGear[l];
+      let A = s.heroGear?.[l];
       if (A) return Object.keys(A).find((O) => A[O]?.itemId === Z.id);
     }, [s, l, Z.id, je]),
     ve = (0, ie.useMemo)(() => {
-      if (s) return s.inventory.find((A) => A.itemId === Z.id);
+      if (s?.inventory) return s.inventory.find((A) => A.itemId === Z.id);
     }, [s, Z.id, qe]);
 
   let heroShortName = ht.name.split("(")[0].trim();
+  let heroGearStats = s?.getHeroGearStats ? s.getHeroGearStats(l) : { hp: 0, atk: 0, matk: 0, as: 0, crit: 0, cdr: 0, ms: 0 };
+  let isLiveActiveMatch = Boolean(s && (s.gameState === "PLAYING" || s.gameState === "PAUSED") && s.currentHero?.id === l);
+  let liveHeroHp = Math.round(isLiveActiveMatch && s.player ? s.player.maxHp : ht.stats.hp + (heroGearStats.hp || 0));
+  let liveHeroAtk = Math.round(ht.stats.damage + (isLiveActiveMatch && s.player ? s.player.bonusLevelAtk || 0 : 0) + (heroGearStats.atk || 0));
+  let liveHeroAp = Math.round((ht.stats.ap || 0) + (heroGearStats.matk || 0));
+  let liveHeroAsPct = Math.round((heroGearStats.as || 0) * 100);
+  let liveHeroCritPct = Math.round(Math.min(ht.maxCrit || 1, (ht.baseCrit || 0) + (heroGearStats.crit || 0)) * 100);
+  let liveHeroCdrPct = Math.round(Math.min(0.45, heroGearStats.cdr || 0) * 100);
 
   let renderDetailPanel = (isMobileOverlay = false) => (
     <div className="flex flex-col h-full min-h-0 df-shop-detail-pane">
       {/* Detail Top Header */}
       <div className="p-2.5 sm:p-3.5 df-shop-detail-head shrink-0">
         <div className="flex items-start gap-2.5 sm:gap-3">
-          <ShopItemIcon item={Z} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark key={Z.id} />
+          <MemoShopItemIcon item={Z} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark key={Z.id} />
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold truncate">
@@ -529,7 +651,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
               {S ? (
                 <span className="text-[10px] font-bold text-emerald-400">· Đang trang bị</span>
               ) : mt ? (
-                <span className="text-[10px] font-bold text-sky-300">· Có trong túi</span>
+                <span className="text-[10px] font-bold text-sky-300">· Chiến lợi phẩm</span>
               ) : null}
             </div>
           </div>
@@ -618,6 +740,52 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
           </div>
         )}
 
+        {/* So sánh & Tự bán đồ cũ cùng vị trí (Chuẩn Liên Quân) */}
+        {N.source === "shop" && !mt && G && (
+          <div className="df-swap-panel rounded-lg p-2.5 space-y-2">
+            <div className="flex items-center justify-between text-[10.5px] font-title font-bold uppercase tracking-[0.1em] text-[#F6DB9C]">
+              <span>Thay Thế Ô {Gn[Z.slot]}</span>
+              <span className="font-mono-numbers text-emerald-300 tabular-nums">
+                Tự bán +{replaceRefund.toLocaleString()} Xu
+              </span>
+            </div>
+            <div className="flex items-center gap-2 bg-[#0A0710]/85 border border-[#C49A48]/28 rounded-md p-2">
+              <MemoShopItemIcon item={G} sizeClass="w-9 h-9" />
+              <div className="flex-1 min-w-0">
+                <div className="text-[11px] font-moba font-bold text-[#E5DDD0] truncate">{G.name}</div>
+                <div className="text-[10px] text-[#9E9282] font-mono-numbers tabular-nums">
+                  Đang mặc · Thu hồi 60%: +{replaceRefund.toLocaleString()} Xu
+                </div>
+              </div>
+            </div>
+            {slotDeltas.length > 0 && (
+              <div className="grid grid-cols-2 gap-1">
+                {slotDeltas.map((dtItem) => (
+                  <div
+                    key={dtItem.key}
+                    className="flex items-center justify-between text-[11px] px-2 py-1 rounded bg-[#0D0A14] border border-[#2C2338]"
+                  >
+                    <span className="text-[#C9BDA8] truncate">{dtItem.label}</span>
+                    <span
+                      className={`font-mono-numbers font-extrabold tabular-nums ${
+                        dtItem.positive ? "text-emerald-400" : "text-rose-400"
+                      }`}
+                    >
+                      {dtItem.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#C49A48]/22">
+              <span className="text-[#D6C7B2]">Thực chi sau tự bán:</span>
+              <span className="font-mono-numbers font-black text-[#F3CD74] tabular-nums">
+                {netBuyCost.toLocaleString()} Xu
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Mô tả tổng quan */}
         <div>
           <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#9C9080] mb-1">
@@ -627,23 +795,9 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
             {Yf(Z)}
           </p>
         </div>
-
-        {/* Ghi chú thay thế & tự bán đồ cũ (chuẩn Liên Quân) */}
-        {N.source === "shop" && !mt && G && (
-          <div className="text-[11px] text-[#E6DAC5] bg-gradient-to-br from-[#9F4226]/20 via-[#18111C] to-[#110D16] border border-[#D49B38]/45 rounded-lg px-2.5 py-2 leading-relaxed">
-            Ô <span className="text-white font-semibold">{Gn[Z.slot]}</span> đang mang{" "}
-            <span className="text-[#F9E4A8] font-semibold">{G.name}</span> — khi mua sẽ{" "}
-            <span className="text-emerald-300 font-bold">tự động bán đồ cũ (+{replaceRefund.toLocaleString()} Xu)</span>
-            , thực chi{" "}
-            <span className="font-mono-numbers font-extrabold text-[#F3CD74] tabular-nums">
-              {netBuyCost.toLocaleString()} Xu
-            </span>
-            .
-          </div>
-        )}
       </div>
 
-      {/* Sticky Footer Action Buttons */}
+      {/* Sticky Footer Action Buttons (Liên Quân Auto-Sell, No Unequip) */}
       <div className="p-2.5 sm:p-3 border-t border-[#C49A48]/38 bg-[#0A080F] shrink-0 space-y-2">
         {N.source === "shop" && (
           <>
@@ -651,26 +805,17 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
               <div className="space-y-1.5">
                 <div className="w-full py-2 px-3 rounded-lg bg-emerald-950/55 text-emerald-300 border border-emerald-500/45 font-moba text-[11px] font-extrabold flex items-center justify-center gap-1.5">
                   <IconCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>{S ? "ĐANG TRANG BỊ TRÊN TƯỚNG" : "ĐÃ SỞ HỮU TRONG TÚI ĐỒ"}</span>
+                  <span>{S ? "ĐANG TRANG BỊ TRÊN TƯỚNG" : "CHIẾN LỢI PHẨM TRONG KHO"}</span>
                 </div>
                 {ke ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => ne(Z, ke)}
-                      className="min-h-[42px] rounded-lg df-iron-btn font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
-                    >
-                      <IconUndo className="w-3.5 h-3.5 shrink-0" />
-                      <span>Tháo Ra Túi</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => _e(Z, "gear", ke)}
-                      className="min-h-[42px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
-                    >
-                      <span>Bán (+{J.toLocaleString()} Xu)</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => _e(Z, "gear", ke)}
+                    className="w-full min-h-[42px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-3 flex items-center justify-center gap-1.5"
+                  >
+                    <IconCoins className="w-3.5 h-3.5 shrink-0" />
+                    <span>Bán Trang Bị (+{J.toLocaleString()} Xu)</span>
+                  </button>
                 ) : ve ? (
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -689,6 +834,20 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                     </button>
                   </div>
                 ) : null}
+              </div>
+            ) : isLobbyPreview ? (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => U(Z)}
+                  className="w-full min-h-[44px] px-3 rounded-lg df-iron-btn font-moba text-xs font-bold flex items-center justify-center gap-1.5 opacity-90"
+                >
+                  <IconBag className="w-4 h-4 text-[#F3CD74] shrink-0" />
+                  <span className="tabular-nums">VÀO TRẬN ĐỂ MUA · {Z.cost.toLocaleString()} Xu</span>
+                </button>
+                <div className="text-[10px] text-center text-[#A89B89] leading-snug">
+                  Mỗi trận đấu mới khởi đầu với {STARTING_MATCH_COINS} Xu & 0/6 ô trang bị.
+                </div>
               </div>
             ) : (
               <button
@@ -710,10 +869,10 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                   <>
                     <span className="flex items-center gap-1.5 tabular-nums leading-tight">
                       <IconBag className="w-4 h-4 shrink-0" />
-                      <span>MUA & THAY THẾ · Trả {netBuyCost.toLocaleString()} Xu</span>
+                      <span>MUA & TỰ BÁN ĐỒ CŨ · {netBuyCost.toLocaleString()} Xu</span>
                     </span>
                     <span className="text-[10px] font-bold opacity-80 tabular-nums leading-tight">
-                      Giá {Z.cost.toLocaleString()} · Tự bán đồ cũ (+{replaceRefund.toLocaleString()} Xu)
+                      Giá {Z.cost.toLocaleString()} · Hoàn {G.name} (+{replaceRefund.toLocaleString()} Xu)
                     </span>
                   </>
                 ) : (
@@ -728,23 +887,14 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
         )}
 
         {N.source === "gear" && N.slotKey && (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => ne(Z, N.slotKey)}
-              className="min-h-[44px] rounded-lg df-iron-btn font-moba font-bold text-xs flex items-center justify-center gap-1.5 px-2"
-            >
-              <IconUndo className="w-3.5 h-3.5 shrink-0" />
-              <span>Tháo Ra Túi</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => _e(Z, "gear", N.slotKey)}
-              className="min-h-[44px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-2"
-            >
-              <span>Bán (+{J.toLocaleString()} Xu)</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => _e(Z, "gear", N.slotKey)}
+            className="w-full min-h-[44px] df-crimson-btn rounded-lg text-xs font-extrabold tabular-nums px-3 flex items-center justify-center gap-1.5"
+          >
+            <IconCoins className="w-3.5 h-3.5 shrink-0" />
+            <span>Bán Trang Bị (+{J.toLocaleString()} Xu)</span>
+          </button>
         )}
 
         {N.source === "inventory" && N.invUid && (
@@ -775,7 +925,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
       style={{ zIndex: 10010 }}
       role="dialog"
       aria-modal="true"
-      aria-label="Kho Rèn Trang Bị Arena Hero"
+      aria-label="Lò Rèn Hắc Ám Arena Hero"
     >
       <div className="relative w-full h-full sm:h-[95dvh] max-w-[1440px] df-shop-shell sm:rounded-xl flex flex-col overflow-hidden">
         {/* TOP BAR: Dark Fantasy Forge Header + Active Hero Crest (No Hero Switcher) */}
@@ -786,19 +936,26 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
             </div>
             <div className="min-w-0 flex items-center gap-2 sm:gap-3">
               <h2 className="font-title text-xs sm:text-base font-black tracking-[0.08em] text-[#F6DB9C] whitespace-nowrap drop-shadow">
-                <span className="sm:hidden">KHO RÈN</span>
+                <span className="sm:hidden">LÒ RÈN</span>
                 <span className="hidden sm:inline">LÒ RÈN HẮC ÁM</span>
               </h2>
               <div
-                className="flex items-center gap-1.5 bg-[#0A0810] border border-[#C49A48]/38 rounded-md px-2 py-1 min-w-0"
-                title={`Trang bị cho tướng đang chọn: ${heroShortName}`}
+                className="flex items-center gap-2 bg-[#0A0810] border border-[#C49A48]/42 rounded-md px-2 py-1 min-w-0"
+                title={`Trang bị trực tiếp cho tướng hiện tại: ${heroShortName}`}
               >
-                <span
-                  className="w-2.5 h-2.5 rotate-45 shrink-0 border border-white/40"
-                  style={{ backgroundColor: ht.color }}
-                />
-                <span className="text-[11px] sm:text-xs font-moba font-bold text-[#F7F1E3] truncate max-w-[120px] sm:max-w-[200px]">
+                {HeroCrestIcon ? (
+                  <HeroCrestIcon heroId={ht.id} skillId={ht.skills?.length >= 4 ? "c4" : "c3"} size={20} roundedClass="rounded" />
+                ) : (
+                  <span
+                    className="w-2.5 h-2.5 rotate-45 shrink-0 border border-white/40"
+                    style={{ backgroundColor: ht.color }}
+                  />
+                )}
+                <span className="text-[11px] sm:text-xs font-moba font-bold text-[#F7F1E3] truncate max-w-[110px] sm:max-w-[180px]">
                   {heroShortName}
+                </span>
+                <span className="hidden md:inline text-[10px] text-[#C49A48] font-mono-numbers tabular-nums shrink-0">
+                  · {ae}/6
                 </span>
               </div>
             </div>
@@ -828,6 +985,38 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
             </button>
           </div>
         </header>
+
+        {/* ACTIVE HERO LIVE STAT STRIP (No Hero Switcher) */}
+        <div className="df-hero-statbar px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 overflow-x-auto shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4 text-[10.5px] sm:text-[11px] font-mono-numbers tabular-nums whitespace-nowrap">
+            <span className="text-[#D8B467] font-title font-bold uppercase tracking-wider hidden sm:inline">
+              {isLobbyPreview ? "Xem Trước Chỉ Số" : "Chỉ Số Trận"}
+            </span>
+            <span className="text-[#C9BDA8]">
+              HP <b className="text-emerald-400">{liveHeroHp.toLocaleString()}</b>
+            </span>
+            <span className="text-[#C9BDA8]">
+              Công <b className="text-rose-400">{liveHeroAtk.toLocaleString()}</b>
+            </span>
+            {liveHeroAp > 0 && (
+              <span className="text-[#C9BDA8]">
+                Phép <b className="text-violet-300">{liveHeroAp.toLocaleString()}</b>
+              </span>
+            )}
+            <span className="text-[#C9BDA8]">
+              Tốc Đánh <b className="text-amber-300">+{liveHeroAsPct}%</b>
+            </span>
+            <span className="text-[#C9BDA8]">
+              Chí Mạng <b className="text-orange-400">{liveHeroCritPct}%</b>
+            </span>
+            <span className="text-[#C9BDA8]">
+              Giảm Hồi <b className="text-sky-300">{liveHeroCdrPct}%</b>
+            </span>
+          </div>
+          <span className="text-[10px] font-moba font-semibold text-[#D8B467]/90 whitespace-nowrap shrink-0 hidden lg:inline">
+            Mua đồ trùng ô tự động bán món cũ (+60% Xu)
+          </span>
+        </div>
 
         {/* 3-COLUMN DARK FANTASY WORKSPACE */}
         <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
@@ -949,61 +1138,22 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 pb-2">
                   {Nt.map((A) => {
-                    let O = Wn[A.tier],
-                      K = bt(A.id),
+                    let K = je.has(A.id) || qe.has(A.id),
                       ge = je.has(A.id),
-                      slotEq = s?.heroGear[l]?.[A.slot] ? Si[s.heroGear[l][A.slot].itemId] : null,
+                      slotEq = s?.heroGear?.[l]?.[A.slot] ? Si[s.heroGear[l][A.slot].itemId] : null,
                       slotRefund = !K && slotEq ? computeItemSellValue(slotEq.cost) : 0,
                       ut = a + slotRefund >= A.cost,
                       pt = N.source === "shop" && N.item.id === A.id;
                     return (
-                      <button
+                      <ShopItemCard
                         key={A.id}
-                        type="button"
-                        title={A.name}
-                        onClick={() => {
-                          R.playClick();
-                          W({ item: A, source: "shop" });
-                          if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
-                        }}
-                        className={`df-shop-card group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg transition-transform duration-150 border focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                          pt ? "is-selected -translate-y-0.5" : "hover:-translate-y-0.5"
-                        }`}
-                        style={{
-                          borderColor: pt ? "#F3CD74" : O.border,
-                          backgroundImage: A.tier === "mythic" ? O.bgTint : undefined
-                        }}
-                      >
-                        <div className="w-full flex items-center justify-between text-[10px] font-bold mb-1 px-0.5 gap-1">
-                          <span className="truncate" style={{ color: O.color }}>
-                            {O.shortLabel}
-                          </span>
-                          {ge ? (
-                            <span className="text-emerald-400 shrink-0">Đang mặc</span>
-                          ) : K ? (
-                            <span className="text-sky-300 shrink-0">Trong túi</span>
-                          ) : (
-                            <span className="text-[#9E9282] shrink-0">{Gn[A.slot]}</span>
-                          )}
-                        </div>
-
-                        <div className="my-0.5 transition-transform duration-150 group-hover:scale-105">
-                          <ShopItemIcon item={A} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark />
-                        </div>
-
-                        <div className="text-[11px] sm:text-xs font-moba font-bold text-[#FBF6EA] leading-tight mt-1.5 line-clamp-2 min-h-[2rem] flex items-center justify-center">
-                          {A.name}
-                        </div>
-
-                        <div
-                          className={`mt-1.5 pt-1 w-full border-t border-[#C49A48]/22 flex items-center justify-center gap-1 font-mono-numbers text-xs font-extrabold tabular-nums ${
-                            K ? "text-emerald-400" : ut ? "text-[#F3CD74]" : "text-rose-400"
-                          }`}
-                        >
-                          <IconCoins className="w-3.5 h-3.5 shrink-0" />
-                          <span>{A.cost.toLocaleString()}</span>
-                        </div>
-                      </button>
+                        item={A}
+                        isEquipped={ge}
+                        isOwned={K}
+                        canAfford={ut}
+                        isSelected={pt}
+                        onSelect={handleSelectShopItem}
+                      />
                     );
                   })}
                 </div>
@@ -1034,17 +1184,17 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
             </div>
           )}
 
-          {/* BAG POPOVER DRAWER */}
-          {bagOpen && (
+          {/* BOSS / CHEST DROPPED LOOT DRAWER (only when invCount > 0) */}
+          {bagOpen && invCount > 0 && (
             <div className="absolute inset-x-0 bottom-0 z-[70] bg-[#0B0810]/98 border-t-2 border-[#C49A48]/70 shadow-[0_-18px_44px_rgba(0,0,0,0.9)] max-h-[58%] flex flex-col">
               <div className="px-3 sm:px-4 py-2 border-b border-[#C49A48]/30 flex items-center justify-between gap-2 bg-[#140F1D] shrink-0">
                 <div className="flex items-center gap-2">
                   <Rf className="w-4 h-4 text-[#F3CD74]" />
                   <span className="font-title text-xs sm:text-sm font-bold text-[#F6DB9C] tracking-wide">
-                    TÚI ĐỒ SỞ HỮU ({invCount})
+                    CHIẾN LỢI PHẨM ({invCount})
                   </span>
                   <span className="text-[11px] text-[#A89B89] hidden sm:inline">
-                    · Chạm trang bị để xem chi tiết, trang bị ngay hoặc bán
+                    · Trang bị đè lên ô cũ sẽ tự động bán món cũ (+60% Xu)
                   </span>
                 </div>
                 <button
@@ -1053,66 +1203,60 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                   className="min-h-[34px] px-3 rounded-lg df-iron-btn text-xs font-moba font-bold flex items-center gap-1"
                 >
                   <Gc className="w-3.5 h-3.5" />
-                  <span>Đóng Túi</span>
+                  <span>Đóng</span>
                 </button>
               </div>
               <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 df-shop-scroll">
-                {s?.inventory && s.inventory.length > 0 ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-                    {s.inventory.map((A) => {
-                      let O = Si[A.itemId];
-                      if (!O) return null;
-                      let sel = N.source === "inventory" && N.invUid === A.uid;
-                      return (
-                        <button
-                          key={A.uid}
-                          type="button"
-                          onClick={() => {
-                            R.playClick();
-                            W({ item: O, source: "inventory", invUid: A.uid });
-                            setBagOpen(false);
-                            if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
-                          }}
-                          className={`flex flex-col items-center p-2 rounded-lg border text-center transition-colors ${
-                            sel
-                              ? "bg-[#22192B] border-[#F3CD74]"
-                              : "bg-[#120E19] border-[#C49A48]/28 hover:border-[#F3CD74]"
-                          }`}
-                        >
-                          <ShopItemIcon item={O} sizeClass="w-11 h-11" showActiveMark />
-                          <span className="text-[11px] font-moba font-bold text-[#FBF6EA] mt-1 line-clamp-1 w-full">
-                            {O.name}
-                          </span>
-                          <span className="text-[10px] text-[#D8B467]">{Gn[O.slot]}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-xs text-[#A89B89] text-center py-4">
-                    Túi đồ đang trống. Trang bị tháo từ tướng hoặc nhặt được sẽ hiển thị tại đây.
-                  </div>
-                )}
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                  {s.inventory.map((A) => {
+                    let O = Si[A.itemId];
+                    if (!O) return null;
+                    let sel = N.source === "inventory" && N.invUid === A.uid;
+                    return (
+                      <button
+                        key={A.uid}
+                        type="button"
+                        onClick={() => {
+                          R.playClick();
+                          W({ item: O, source: "inventory", invUid: A.uid });
+                          setBagOpen(false);
+                          if (typeof window !== "undefined" && window.innerWidth < 560) oe(true);
+                        }}
+                        className={`flex flex-col items-center p-2 rounded-lg border text-center transition-colors ${
+                          sel
+                            ? "bg-[#22192B] border-[#F3CD74]"
+                            : "bg-[#120E19] border-[#C49A48]/28 hover:border-[#F3CD74]"
+                        }`}
+                      >
+                        <MemoShopItemIcon item={O} sizeClass="w-11 h-11" showActiveMark />
+                        <span className="text-[11px] font-moba font-bold text-[#FBF6EA] mt-1 line-clamp-1 w-full">
+                          {O.name}
+                        </span>
+                        <span className="text-[10px] text-[#D8B467]">{Gn[O.slot]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* BOTTOM BAR: 6 Equipped Gear Slots, Bag Toggle, Gold Vault & Close */}
+        {/* BOTTOM BAR: 6 Equipped Gear Forge Slots, Optional Boss Loot, Gold Vault & Close */}
         <footer className="df-shop-footer px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto py-0.5">
             <div className="hidden md:flex flex-col pr-2 border-r border-[#C49A48]/28 shrink-0">
               <span className="text-[10px] font-title font-bold uppercase tracking-wider text-[#D8B467]">
-                Đang Trang Bị
+                Trang Bị Tướng
               </span>
               <span className="text-[11px] font-mono-numbers font-bold text-[#FBF6EA] tabular-nums">
-                {ae}/6 Ô · {invCount} Túi
+                {ae}/6 Ô
               </span>
             </div>
 
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {SHOP_SLOT_ORDER.map((slotKey) => {
-                let eq = s?.heroGear[l]?.[slotKey];
+                let eq = s?.heroGear?.[l]?.[slotKey];
                 let eqItem = eq ? Si[eq.itemId] : null;
                 let isSelected = N.source === "gear" && N.slotKey === slotKey;
                 let tierStyle = eqItem ? Wn[eqItem.tier] : null;
@@ -1120,7 +1264,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                   <button
                     key={slotKey}
                     type="button"
-                    title={eqItem ? `${Gn[slotKey]}: ${eqItem.name}` : `Ô ${Gn[slotKey]} (Trống)`}
+                    title={eqItem ? `${Gn[slotKey]}: ${eqItem.name}` : `Lọc ô ${Gn[slotKey]}`}
                     onClick={() => {
                       if (eqItem) {
                         R.playClick();
@@ -1132,7 +1276,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                         x(slotKey);
                       }
                     }}
-                    className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
+                    className={`df-slot-forge-btn w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
                       eqItem
                         ? isSelected
                           ? "bg-[#251B2E] ring-2 ring-[#F3CD74] scale-105"
@@ -1143,7 +1287,7 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
                       eqItem && tierStyle
                         ? {
                             border: `1.5px solid ${isSelected ? "#F3CD74" : tierStyle.border}`,
-                            boxShadow: `0 0 10px ${tierStyle.glow}`
+                            boxShadow: `0 0 10px ${tierStyle.glow}`,
                           }
                         : undefined
                     }
@@ -1165,21 +1309,21 @@ var Jf = ({ engine: s, coins: a, shopHeroId: l, buildRevision: m = 0, waveReward
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                R.playClick();
-                setBagOpen((prev) => !prev);
-              }}
-              className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-lg font-moba text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                bagOpen
-                  ? "df-forged-btn"
-                  : "df-iron-btn"
-              }`}
-            >
-              <Rf className="w-3.5 h-3.5 shrink-0" />
-              <span className="tabular-nums">Túi ({invCount})</span>
-            </button>
+            {invCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  R.playClick();
+                  setBagOpen((prev) => !prev);
+                }}
+                className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-lg font-moba text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                  bagOpen ? "df-forged-btn" : "df-iron-btn"
+                }`}
+              >
+                <Rf className="w-3.5 h-3.5 shrink-0" />
+                <span className="tabular-nums">Chiến Lợi Phẩm ({invCount})</span>
+              </button>
+            )}
           </div>
 
           {/* Gold Vault + Close + Next Wave */}
@@ -1743,17 +1887,26 @@ function ny() {
       setPlayerProfile(saved);
       const signedUser = googleUserRef.current;
       if (signedUser?.uid) {
+        const hasActiveMatchEconomy =
+          !isMatchEnd &&
+          !w._matchEndedPendingReset &&
+          !w.multiplayer?.active &&
+          Boolean(w.hasResumableRun?.());
         const snapshot = {
-          coins: Math.max(0, Math.floor(Number(w.playerCoins) || 0)),
-          currentWave: Math.max(1, Math.min(27, Math.floor(Number(w.currentWaveNumber || w.wave) || 1))),
+          coins: hasActiveMatchEconomy ? Math.max(0, Math.floor(Number(w.playerCoins) || 0)) : STARTING_MATCH_COINS,
+          currentWave: hasActiveMatchEconomy
+            ? Math.max(1, Math.min(27, Math.floor(Number(w.currentWaveNumber || w.wave) || 1)))
+            : 1,
           highestWave: nextHighestWave,
           selectedHeroId:
             w.selectedHeroId === "thien" && !founderUnlockedRef.current ? "eohyen" : w.selectedHeroId || "eohyen",
-          inventoryItemIds: (w.inventory || [])
-            .map((it) => it?.itemId)
-            .filter((id) => typeof id === "string" && Boolean(Si[id]))
-            .slice(0, 250),
-          heroGearEntries: serializeHeroGearEntries(w.heroGear),
+          inventoryItemIds: hasActiveMatchEconomy
+            ? (w.inventory || [])
+                .map((it) => it?.itemId)
+                .filter((id) => typeof id === "string" && Boolean(Si[id]))
+                .slice(0, 250)
+            : [],
+          heroGearEntries: hasActiveMatchEconomy ? serializeHeroGearEntries(w.heroGear) : [],
           lifetimeKills: saved.lifetimeKills,
           matchesPlayed: saved.matchesPlayed,
           victories: saved.victories,
@@ -1870,6 +2023,7 @@ function ny() {
       if (res.recoveredKeys.includes(GAME_SAVE_STORAGE_KEY)) {
         const recoveredRaw = readDeviceKey(GAME_SAVE_STORAGE_KEY);
         if (recoveredRaw && w.applyHydratedSaveData?.(recoveredRaw)) {
+          lastCoinsRef.current = w.playerCoins;
           v(w.playerCoins);
           setSelectedMapId(w.selectedMapId || "classic");
           setUnlockedMaps([...(w.unlockedMaps || ["classic"])]);
@@ -1981,6 +2135,8 @@ function ny() {
         ) {
           setMpLobbyOpen(false);
           setMpMenuOpen(false);
+          N(false);
+          V(false);
           nt(false);
           setMpMatchResult(null);
           let myMem = msg.room?.members?.find((mem) => mem.id === mpClient.playerId);
@@ -1989,6 +2145,7 @@ function ny() {
           h(chosen);
           a.current.startCoopMatch(chosen, msg.room, msg.spawns || {});
           a.current.multiplayer.matchNonce = msg.matchNonce || null;
+          lastCoinsRef.current = a.current.playerCoins;
           v(a.current.playerCoins);
           m("PLAYING");
           return;
@@ -2020,6 +2177,8 @@ function ny() {
         ) {
           setMpLobbyOpen(false);
           setMpMenuOpen(false);
+          N(false);
+          V(false);
           setMpBusy(false);
           setP2pBusy(false);
           setP2pAnswerCode("");
@@ -2030,6 +2189,7 @@ function ny() {
           let chosen = (myMem && Mi.find((hr) => hr.id === myMem.heroId)) || selectedHeroRef.current || Mi[4];
           h(chosen);
           a.current.startCoopMatch(chosen, msg.room, msg.spawns || {});
+          lastCoinsRef.current = a.current.playerCoins;
           v(a.current.playerCoins);
           m("PLAYING");
         }
@@ -2066,6 +2226,7 @@ function ny() {
         setP2pIncomingOffer("");
         nt(false);
         N(false);
+        V(false);
         setMpMatchResult(null);
         if (
           msg.matchNonce &&
@@ -2085,6 +2246,7 @@ function ny() {
         if (a.current) {
           a.current.startCoopMatch(chosen, msg.room, msg.spawns || {});
           a.current.multiplayer.matchNonce = msg.matchNonce || null;
+          lastCoinsRef.current = a.current.playerCoins;
           v(a.current.playerCoins);
         }
         m("PLAYING");
@@ -2534,16 +2696,25 @@ function ny() {
     );
     const rawHeroId = w?.selectedHeroId || selectedHeroRef.current?.id || "eohyen";
     const selectedHeroId = rawHeroId === "thien" && !founderUnlockedRef.current ? "eohyen" : rawHeroId;
+    const hasActiveSoloRun = Boolean(
+      w && !w.multiplayer?.active && !w._matchEndedPendingReset && w.hasResumableRun?.()
+    );
     return {
-      coins: Math.max(0, Math.floor(Number(w?.playerCoins ?? 100) || 0)),
-      currentWave: Math.max(1, Math.min(27, Math.floor(Number(w?.currentWaveNumber || w?.wave) || 1))),
+      coins: hasActiveSoloRun
+        ? Math.max(0, Math.floor(Number(w?.playerCoins ?? STARTING_MATCH_COINS) || 0))
+        : STARTING_MATCH_COINS,
+      currentWave: hasActiveSoloRun
+        ? Math.max(1, Math.min(27, Math.floor(Number(w?.currentWaveNumber || w?.wave) || 1)))
+        : 1,
       highestWave,
       selectedHeroId,
-      inventoryItemIds: (w?.inventory || [])
-        .map((it) => it?.itemId)
-        .filter((id) => typeof id === "string" && Boolean(Si[id]))
-        .slice(0, 250),
-      heroGearEntries: serializeHeroGearEntries(w?.heroGear),
+      inventoryItemIds: hasActiveSoloRun
+        ? (w?.inventory || [])
+            .map((it) => it?.itemId)
+            .filter((id) => typeof id === "string" && Boolean(Si[id]))
+            .slice(0, 250)
+        : [],
+      heroGearEntries: hasActiveSoloRun ? serializeHeroGearEntries(w?.heroGear) : [],
       lifetimeKills: Math.max(0, Math.floor(Number(prof.lifetimeKills) || 0)),
       matchesPlayed: Math.max(0, Math.floor(Number(prof.matchesPlayed) || 0)),
       victories: Math.max(0, Math.floor(Number(prof.victories) || 0)),
@@ -2575,29 +2746,34 @@ function ny() {
       voidCityProgress: normalizeVoidCityProgress(w?.voidCityProgress),
     };
   }, []);
-  let applyProgressSnapshotToEngine = (0, ie.useCallback)((snapshot) => {
+  let applyProgressSnapshotToEngine = (0, ie.useCallback)((snapshot, opts = {}) => {
     const w = a.current;
     if (!w || !snapshot) return;
     const validIds = new Set(Object.keys(Si));
     let nextUid = Math.max(w.nextUid || 1, 1);
-    if (w.hasResumableRun?.()) {
-      const restoredInv = [];
-      for (const itemId of snapshot.inventoryItemIds || []) {
-        if (validIds.has(itemId)) {
-          restoredInv.push({ uid: nextUid++, itemId });
+    const inLiveMatch =
+      w.gameState === "PLAYING" || w.gameState === "PAUSED" || Boolean(w.multiplayer?.active);
+    if (!inLiveMatch) {
+      if (Boolean(opts?.allowRunRestore) && w.hasResumableRun?.()) {
+        const restoredInv = [];
+        for (const itemId of snapshot.inventoryItemIds || []) {
+          if (validIds.has(itemId)) {
+            restoredInv.push({ uid: nextUid++, itemId });
+          }
         }
+        const gearRes = deserializeHeroGearEntries(snapshot.heroGearEntries || [], um, nextUid, validIds);
+        w.nextUid = gearRes.nextUid;
+        w.heroGear = gearRes.heroGear;
+        w.inventory = restoredInv;
+        w.playerCoins = Math.max(0, Math.floor(Number(snapshot.coins) || 0));
+        w.currentWaveNumber = Math.max(1, Math.min(27, Math.floor(Number(snapshot.currentWave) || 1)));
+      } else {
+        w.heroGear = um();
+        w.inventory = [];
+        w.playerCoins = STARTING_MATCH_COINS + Math.max(0, Math.floor(Number(w.pendingDailyBonusCoins) || 0));
+        w.currentWaveNumber = 1;
       }
-      const gearRes = deserializeHeroGearEntries(snapshot.heroGearEntries || [], um, nextUid, validIds);
-      w.nextUid = gearRes.nextUid;
-      w.heroGear = gearRes.heroGear;
-      w.inventory = restoredInv;
-      w.playerCoins = Math.max(0, Math.floor(Number(snapshot.coins) || 0));
-    } else if (w.gameState !== "PLAYING" && w.gameState !== "PAUSED") {
-      w.heroGear = um();
-      w.inventory = [];
-      w.playerCoins = STARTING_MATCH_COINS + Math.max(0, Math.floor(Number(w.pendingDailyBonusCoins) || 0));
     }
-    w.currentWaveNumber = Math.max(1, Math.min(27, Math.floor(Number(snapshot.currentWave) || 1)));
     w.highestWaveCleared = Math.max(w.highestWaveCleared || 0, Number(snapshot.highestWave) || 0);
     w.classicCleared = Boolean(w.classicCleared || snapshot.classicCleared);
     w.bloodCitadelCleared = Boolean(w.bloodCitadelCleared || snapshot.bloodCitadelCleared);
@@ -2624,24 +2800,27 @@ function ny() {
     w.frozenTombProgress = mergeFrozenTombProgress(w.frozenTombProgress, snapshot.frozenTombProgress);
     w.grudgeForestProgress = mergeGrudgeForestProgress(w.grudgeForestProgress, snapshot.grudgeForestProgress);
     w.voidCityProgress = mergeVoidCityProgress(w.voidCityProgress, snapshot.voidCityProgress);
-    const reqMap = normalizeArenaMapId(snapshot.selectedMapId || w.selectedMapId);
-    w.selectedMapId = isMapUnlocked(reqMap, w.unlockedMaps, founderUnlockedRef.current) ? reqMap : "classic";
-    let candidate = Mi.find((hr) => hr.id === snapshot.selectedHeroId) || Mi[4];
-    if (candidate?.isSecretFounder && !founderUnlockedRef.current) {
-      candidate = Mi[4];
+    if (!inLiveMatch) {
+      const reqMap = normalizeArenaMapId(snapshot.selectedMapId || w.selectedMapId);
+      w.selectedMapId = isMapUnlocked(reqMap, w.unlockedMaps, founderUnlockedRef.current) ? reqMap : "classic";
+      let candidate = Mi.find((hr) => hr.id === snapshot.selectedHeroId) || Mi[4];
+      if (candidate?.isSecretFounder && !founderUnlockedRef.current) {
+        candidate = Mi[4];
+      }
+      w.currentHero = candidate;
+      w.selectedHeroId = candidate.id;
+      h(candidate);
+      setSelectedMapId(w.selectedMapId);
     }
-    w.currentHero = candidate;
-    w.selectedHeroId = candidate.id;
-    h(candidate);
     w.saveGame();
     w.computeHeroStats();
-    setSelectedMapId(w.selectedMapId);
     setUnlockedMaps([...w.unlockedMaps]);
     setCitadelSecrets(normalizeCitadelSecrets(w.citadelSecrets));
     setInfernoProgress(normalizeInfernoProgress(w.infernoProgress));
     setFrozenTombProgress(normalizeFrozenTombProgress(w.frozenTombProgress));
     setGrudgeForestProgress(normalizeGrudgeForestProgress(w.grudgeForestProgress));
     setVoidCityProgress(normalizeVoidCityProgress(w.voidCityProgress));
+    lastCoinsRef.current = w.playerCoins;
     v(w.playerCoins);
     bt((n) => n + 1);
   }, []);
@@ -3048,10 +3227,14 @@ function ny() {
       parsed.progress,
       founderUnlockedRef.current
     );
-    applyProgressSnapshotToEngine(mergedProgress);
-    if (parsed.savedRun && a.current) {
-      a.current.savedRun = parsed.savedRun;
+    if (a.current && a.current.gameState !== "PLAYING" && a.current.gameState !== "PAUSED") {
+      a.current.savedRun = parsed.savedRun || null;
+    }
+    applyProgressSnapshotToEngine(mergedProgress, { allowRunRestore: Boolean(parsed.savedRun) });
+    if (a.current) {
       a.current.saveGame();
+      lastCoinsRef.current = a.current.playerCoins;
+      v(a.current.playerCoins);
       setResumableRun(a.current.getSavedRunSnapshot?.() || null);
     }
     if (parsed.settings) {
@@ -3330,7 +3513,11 @@ function ny() {
     mpClient.selectHero(hero.id);
   }, handleLeaveRoom = () => {
     mpClient.leaveRoom();
-    a.current?.stopCoopMode();
+    a.current?.stopCoopMode({ resetEconomy: true, saveNow: true });
+    if (a.current) {
+      lastCoinsRef.current = a.current.playerCoins;
+      v(a.current.playerCoins);
+    }
     setMpRoom(null);
     setMpMatchResult(null);
     setMpMenuOpen(false);
@@ -3935,9 +4122,13 @@ function ny() {
   })(), (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3 my-3 grid grid-cols-2 gap-2 text-left text-xs font-mono-numbers", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("span", { className: "text-slate-400 text-[10px]", children: "M\xE0n ch\u01A1i:" }), (0, u.jsxs)("div", { className: "text-amber-400 font-bold text-sm", children: [a.current?.wave || 1, " / 27"] })] }), (0, u.jsxs)("div", { children: [(0, u.jsx)("span", { className: "text-slate-400 text-[10px]", children: "Ti\xEAu di\u1EC7t:" }), (0, u.jsx)("div", { className: "text-white font-bold text-sm", children: a.current?.totalKilled || 0 })] }), (0, u.jsxs)("div", { children: [(0, u.jsx)("span", { className: "text-slate-400 text-[10px]", children: "C\u1EA5p \u0111\u1ED9:" }), (0, u.jsx)("div", { className: "text-emerald-400 font-bold text-sm", children: ["Lv.", a.current?.player?.level || 1] })] }), (0, u.jsxs)("div", { children: [(0, u.jsx)("span", { className: "text-slate-400 text-[10px]", children: "T\u1ED5ng s\xE1t th\u01B0\u01A1ng:" }), (0, u.jsx)("div", { className: "text-rose-400 font-bold text-sm", children: (a.current?.player?.totalDamage || 0).toLocaleString() })] })] }), (a.current?.multiplayer?.active || mpMatchResult) && (mpMatchResult?.room?.members || mpRoom?.members) && (0, u.jsxs)("div", { className: "bg-slate-900/90 border border-cyan-500/35 rounded-xl p-2.5 mb-3 text-left text-xs", children: [(0, u.jsx)("div", { className: "text-[10px] font-moba font-bold text-cyan-300 uppercase tracking-wider mb-1.5", children: "B\u1EA3ng S\xE1t Th\u01B0\u01A1ng \u0110\u1ED3ng \u0110\u1ED9i" }), (0, u.jsx)("div", { className: "space-y-1", children: (mpMatchResult?.room?.members || mpRoom?.members || []).map((mem) => (0, u.jsxs)("div", { className: "flex items-center justify-between font-mono-numbers text-[11px]", children: [(0, u.jsxs)("span", { className: "text-slate-200 truncate", children: [mem.isHost ? "\u{1F451} " : "", mem.name] }), (0, u.jsx)("span", { className: "text-rose-400 font-bold", children: [(mem.totalDamage || 0).toLocaleString(), " DMG"] })] }, mem.id)) })] }), (0, u.jsxs)("div", { className: "flex flex-col gap-2", children: [a.current?.multiplayer?.active || mpMatchResult ? (0, u.jsxs)(u.Fragment, { children: [(mpMatchResult?.room?.hostId || mpRoom?.hostId) === mpClient.playerId && (0, u.jsx)("button", { className: "btn-primary py-2.5 text-xs font-bold", onClick: () => {
     R.playClick();
     mpClient.restartMatch();
-  }, children: "\u{1F501} Ch\u01A1i L\u1EA1i (C\xF9ng Ph\xF2ng)" }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs border-cyan-500/50 text-cyan-200", onClick: () => {
+  }, children: "\u{1F501} Ch\u01A1i L\u1EA1i (C\xF9ng Ph\xF2ng)"  }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs border-cyan-500/50 text-cyan-200", onClick: () => {
     R.playClick();
-    a.current?.stopCoopMode();
+    a.current?.stopCoopMode({ resetEconomy: true, saveNow: true });
+    if (a.current) {
+      lastCoinsRef.current = a.current.playerCoins;
+      v(a.current.playerCoins);
+    }
     setMpMatchResult(null);
     m("MENU");
     setMpLobbyOpen(true);
@@ -3964,49 +4155,109 @@ function ny() {
       v(a.current.playerCoins);
     }
     m("MENU");
-  }, children: ze.mainMenu })] })] })] })  }), P && (0, u.jsx)(Jf, { engine: a.current, coins: f, shopHeroId: p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id, buildRevision: qe, waveReward: De && ce ? ce : null, onNextWave: De && ce && !(a.current?.multiplayer?.active && mpRoom && mpRoom.hostId !== mpClient.playerId) ? () => {
-    N(false);
-    if (a.current?.multiplayer?.active && mpRoom) {
-      R.playClick();
-      mpClient.nextWave();
-      return;
-    }
-    nt(false);
-    let w = a.current;
-    w && (w.waitingReward = false, w.waveCleared = false, w.wave >= 27 ? (w._matchEndedPendingReset = true, w.gameState = "VICTORY", w.clearSavedRun?.(false), w.unlockCitadelIfEligible?.(), w.saveGame(), w.onGameOver?.(true), m("VICTORY")) : w.startWave(w.wave + 1));
-  } : null, onClose: () => {
-    R.playModalClose(), N(false);
-    if (googleUserRef.current?.uid) {
-      void syncCloudProgress(googleUserRef.current, playerProfileRef.current, null, false);
-    }
-  }, onOpenBuilds: () => {
-    R.playModalOpen(), V(true);
-  }, onCoinsChange: (w) => {
-    lastCoinsRef.current = w;
-    v(w);
-  }, onShowToast: G }), W && (() => {
-    const activeBuildHeroId = p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id;
-    return (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 10020 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[760px] max-h-[85vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-2.5", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: "G\u1EE3i \xDD L\u1ED1i L\xEAn \u0110\u1ED3" }), (0, u.jsx)("p", { className: "text-[11px] text-slate-400", children: "Trang b\u1ECB nhanh c\xE1c m\xF3n \u0111\u1ED3 b\u1EA1n \u0110\xC3 C\xD3 trong kho \u0111\u1ED3 m\xE0 kh\xF4ng t\u1EF1 \u0111\u1ED9ng mua m\xF3n ch\u01B0a s\u1EDF h\u1EEFu." })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
+  }, children: ze.mainMenu })] })] })] })  }), P && (() => {
+    const activeShopHeroId = (l === "PLAYING" || l === "PAUSED") && a.current?.currentHero?.id ? a.current.currentHero.id : p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id;
+    return (0, u.jsx)(Jf, { engine: a.current, coins: f, shopHeroId: activeShopHeroId, buildRevision: qe, waveReward: De && ce ? ce : null, onNextWave: De && ce && !(a.current?.multiplayer?.active && mpRoom && mpRoom.hostId !== mpClient.playerId) ? () => {
+      N(false);
+      if (a.current?.multiplayer?.active && mpRoom) {
+        R.playClick();
+        mpClient.nextWave();
+        return;
+      }
+      nt(false);
+      let w = a.current;
+      w && (w.waitingReward = false, w.waveCleared = false, w.wave >= 27 ? (w._matchEndedPendingReset = true, w.gameState = "VICTORY", w.clearSavedRun?.(false), w.unlockCitadelIfEligible?.(), w.saveGame(), w.onGameOver?.(true), m("VICTORY")) : w.startWave(w.wave + 1));
+    } : null, onClose: () => {
+      R.playModalClose(), N(false);
+      if (googleUserRef.current?.uid) {
+        void syncCloudProgress(googleUserRef.current, playerProfileRef.current, null, false);
+      }
+    }, onOpenBuilds: () => {
+      R.playModalOpen(), V(true);
+    }, onCoinsChange: (w) => {
+      lastCoinsRef.current = w;
+      v(w);
+    }, onShowToast: G, SkillIcon: Wt });
+  })(), W && (() => {
+    const activeBuildHeroId = (l === "PLAYING" || l === "PAUSED") && a.current?.currentHero?.id ? a.current.currentHero.id : p.isSecretFounder && !founderUnlocked ? Mi[4].id : p.id;
+    const isLobbyBuildPreview = Boolean(!a.current || (!a.current.multiplayer?.active && a.current.gameState !== "PLAYING" && a.current.gameState !== "PAUSED" && !a.current.hasResumableRun?.()));
+    const activeBuildHeroObj = Mi.find((hr) => hr.id === activeBuildHeroId) || p;
+    return (0, u.jsx)("div", { className: "df-shop-backdrop p-2 sm:p-4", style: { zIndex: 10020 }, children: (0, u.jsxs)("div", { className: "df-build-modal w-full max-w-[780px] max-h-[88dvh] rounded-xl flex flex-col overflow-hidden", children: [(0, u.jsxs)("div", { className: "df-shop-header px-4 py-3 flex justify-between items-center gap-2 shrink-0", children: [(0, u.jsxs)("div", { className: "min-w-0", children: [(0, u.jsxs)("h3", { className: "font-title text-base sm:text-lg font-black text-[#F6DB9C] tracking-wide truncate", children: ["BỘ TRANG BỊ KHUYẾN NGHỊ · ", activeBuildHeroObj.name.split("(")[0].trim()] }), (0, u.jsx)("p", { className: "text-[11px] text-[#BEB29E]", children: isLobbyBuildPreview ? "Xem trước giáo án lên đồ. Vào trận để mua & tự động thay thế đồ cũ (+60% Xu)." : "Mua nhanh các món còn thiếu bằng vàng hiện có — ô trùng tự động bán món cũ (+60% Xu)." })] }), (0, u.jsx)("button", { type: "button", className: "min-h-[36px] px-3 rounded-lg df-iron-btn text-xs font-moba font-bold shrink-0", onClick: () => {
       R.playModalClose(), V(false);
-    }, children: "\u2715" })] }), (0, u.jsx)("div", { className: "flex-1 overflow-y-auto mt-3 flex flex-col gap-3", children: (Ff[activeBuildHeroId] || []).map((w) => (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center mb-2", children: [(0, u.jsxs)("div", { children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-bold text-amber-400", children: w.name }), (0, u.jsx)("p", { className: "text-[10px] text-slate-400", children: w.desc })] }), (0, u.jsx)("button", { className: "btn-primary text-xs px-3 py-1.5", onClick: () => {
-      let j = a.current;
-      if (!j) return;
-      let ee = 0;
-      w.items.forEach((he) => {
-        let le = Si[he];
-        if (!le) return;
-        let X = j.inventory.findIndex((we) => we.itemId === he);
-        if (X !== -1) {
-          let we = le.slot, rt = j.heroGear[activeBuildHeroId][we];
-          rt && j.inventory.push(rt), j.inventory.splice(X, 1), j.heroGear[activeBuildHeroId][we] = { uid: j.nextUid++, itemId: le.id }, ee++;
+    }, children: "✕ Đóng" })] }), (0, u.jsx)("div", { className: "flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 flex flex-col gap-3 df-shop-scroll", children: (Ff[activeBuildHeroId] || []).map((w) => {
+      const invMatchCount = (w.items || []).filter((itemId) => a.current?.inventory?.some((it) => it.itemId === itemId)).length;
+      return (0, u.jsxs)("div", { className: "bg-[#110C18] border border-[#C49A48]/38 rounded-xl p-3 space-y-2.5", children: [(0, u.jsxs)("div", { className: "flex flex-wrap justify-between items-center gap-2", children: [(0, u.jsxs)("div", { className: "min-w-0", children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-extrabold text-[#F3CD74]", children: w.name }), (0, u.jsx)("p", { className: "text-[11px] text-[#BEB29E]", children: w.desc })] }), (0, u.jsxs)("div", { className: "flex items-center gap-1.5 shrink-0", children: [invMatchCount > 0 && !isLobbyBuildPreview && (0, u.jsx)("button", { type: "button", className: "min-h-[34px] px-2.5 rounded-lg df-iron-btn text-[11px] font-moba font-bold", onClick: () => {
+        let j = a.current;
+        if (!j) return;
+        let ee = 0, totalRefund = 0;
+        w.items.forEach((he) => {
+          let le = Si[he];
+          if (!le) return;
+          let X = j.inventory.findIndex((we) => we.itemId === he);
+          if (X !== -1) {
+            let we = le.slot, rt = j.heroGear?.[activeBuildHeroId]?.[we];
+            let oldItem = rt?.itemId ? Si[rt.itemId] : null;
+            if (oldItem && oldItem.id !== le.id) totalRefund += computeItemSellValue(oldItem.cost);
+            j.inventory.splice(X, 1);
+            if (!j.heroGear[activeBuildHeroId]) j.heroGear[activeBuildHeroId] = {};
+            j.heroGear[activeBuildHeroId][we] = { uid: j.nextUid++, itemId: le.id };
+            ee++;
+          }
+        });
+        if (totalRefund > 0) {
+          j.playerCoins += totalRefund;
+          lastCoinsRef.current = j.playerCoins;
+          v(j.playerCoins);
         }
-      }), j.saveGame(), j.computeHeroStats(), j.onStateChange?.(), bt((he) => he + 1), ee > 0 ? (R.playEquip(), G(`\u0110\xE3 trang b\u1ECB ${ee} m\xF3n \u0111\u1ED3 c\xF3 s\u1EB5n!`)) : (R.playError(), G("Kh\xF4ng c\xF3 m\xF3n \u0111\u1ED3 n\xE0o c\u1EE7a b\u1ED9 n\xE0y trong t\xFAi."));
-    }, children: "Trang B\u1ECB \u0110\u1ED3 \u0110\xE3 C\xF3" })] }), (0, u.jsx)("div", { className: "grid grid-cols-3 sm:grid-cols-6 gap-2", children: w.items.map((j) => {
-      let ee = Si[j];
-      if (!ee) return null;
-      let he = a.current?.inventory?.some((X) => X.itemId === j), le = a.current?.heroGear[activeBuildHeroId] && Object.values(a.current.heroGear[activeBuildHeroId]).some((X) => X && X.itemId === j);
-      return (0, u.jsxs)("div", { className: "bg-slate-950 p-2 rounded-lg text-center border border-slate-800 flex flex-col items-center gap-1", children: [(0, u.jsx)("img", { src: ee.icon, alt: ee.name, referrerPolicy: "no-referrer", className: "w-9 h-9 rounded-md object-contain bg-[#090D16] border border-slate-700" }), (0, u.jsx)("div", { className: "text-[10px] font-bold text-white truncate w-full", children: ee.name }), (0, u.jsx)("div", { className: "text-[9px]", children: le ? (0, u.jsx)("span", { className: "text-emerald-400", children: "\u0110ang m\u1EB7c" }) : he ? (0, u.jsx)("span", { className: "text-amber-400", children: "C\xF3 trong t\xFAi" }) : (0, u.jsx)("span", { className: "text-slate-500", children: "Ch\u01B0a c\xF3" }) })] }, j);
-    }) })] }, w.id)) })] }) });
+        j.saveGame(), j.computeHeroStats(), j.onStateChange?.(), bt((he) => he + 1);
+        ee > 0 ? (R.playEquip(), G(totalRefund > 0 ? `Đã trang bị ${ee} chiến lợi phẩm (+${totalRefund.toLocaleString()} Xu từ đồ cũ)!` : `Đã trang bị ${ee} chiến lợi phẩm!`)) : (R.playError(), G("Không có món đồ nào của bộ này."));
+      }, children: `Trang Bị Có Sẵn (${invMatchCount})` }), (0, u.jsx)("button", { type: "button", className: `min-h-[34px] px-3 rounded-lg text-xs font-moba font-black ${isLobbyBuildPreview ? "df-iron-btn opacity-80" : "df-forged-btn"}`, onClick: () => {
+        let j = a.current;
+        if (!j || isLobbyBuildPreview) {
+          R.playError();
+          G("Vào trận đấu để mua nhanh bộ trang bị!");
+          return;
+        }
+        let boughtCount = 0, soldRefundTotal = 0;
+        if (!j.heroGear[activeBuildHeroId]) j.heroGear[activeBuildHeroId] = {};
+        w.items.forEach((he) => {
+          let le = Si[he];
+          if (!le) return;
+          let alreadyEq = Object.values(j.heroGear[activeBuildHeroId] || {}).some((entry) => entry?.itemId === le.id);
+          if (alreadyEq) return;
+          let existingEntry = j.heroGear[activeBuildHeroId]?.[le.slot];
+          let currentSlotItem = existingEntry?.itemId ? Si[existingEntry.itemId] || null : null;
+          let res = evaluateShopAutoSellPurchase({
+            playerCoins: j.playerCoins,
+            newItem: le,
+            currentSlotItem,
+            isAlreadyEquipped: false,
+            isInInventory: false,
+          });
+          if (res.ok) {
+            j.playerCoins = res.nextCoins;
+            soldRefundTotal += res.sellRefund;
+            j.heroGear[activeBuildHeroId][le.slot] = { uid: j.nextUid++, itemId: le.id };
+            boughtCount++;
+          }
+        });
+        lastCoinsRef.current = j.playerCoins;
+        v(j.playerCoins);
+        j.saveGame(), j.computeHeroStats(), j.onStateChange?.(), bt((he) => he + 1);
+        if (boughtCount > 0) {
+          R.playBuy();
+          G(soldRefundTotal > 0 ? `Đã mua ${boughtCount} món & tự bán đồ cũ (+${soldRefundTotal.toLocaleString()} Xu)!` : `Đã mua & trang bị nhanh ${boughtCount} món!`);
+        } else {
+          R.playError();
+          G("Bạn đã sở hữu đủ món khả dụng hoặc chưa đủ vàng!");
+        }
+      }, children: isLobbyBuildPreview ? "Vào Trận Để Mua" : "Mua Nhanh Bộ Đồ" })] })] }), (0, u.jsx)("div", { className: "grid grid-cols-3 sm:grid-cols-6 gap-2", children: w.items.map((j) => {
+        let ee = Si[j];
+        if (!ee) return null;
+        let he = a.current?.inventory?.some((X) => X.itemId === j), le = a.current?.heroGear?.[activeBuildHeroId] && Object.values(a.current.heroGear[activeBuildHeroId]).some((X) => X && X.itemId === j), tierCfg = Wn[ee.tier];
+        return (0, u.jsxs)("div", { className: "bg-[#09070D] p-2 rounded-lg text-center border flex flex-col items-center gap-1", style: { borderColor: le ? "#34D399" : tierCfg?.border || "#2C2338" }, children: [(0, u.jsx)("img", { src: ee.icon, alt: ee.name, referrerPolicy: "no-referrer", className: "w-9 h-9 rounded-md object-contain bg-[#07050A] border border-[#C49A48]/35" }), (0, u.jsx)("div", { className: "text-[10px] font-bold text-[#FBF6EA] truncate w-full", children: ee.name }), (0, u.jsx)("div", { className: "text-[9px] font-mono-numbers tabular-nums", children: le ? (0, u.jsx)("span", { className: "text-emerald-400 font-bold", children: "Đang mặc" }) : he ? (0, u.jsx)("span", { className: "text-sky-300 font-bold", children: "Chiến lợi phẩm" }) : (0, u.jsxs)("span", { className: "text-[#D8B467]", children: [ee.cost.toLocaleString(), " Xu"] }) })] }, j);
+      }) })] }, w.id);
+    }) })] }) });
   })(), oe && (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 1e4 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[780px] max-h-[88vh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 gap-2", children: [(0, u.jsxs)("div", { className: "flex items-center gap-3", children: [(0, u.jsx)(Wt, { heroId: p.id, skillId: p.skills.length >= 4 ? "c4" : "c3", size: 44, roundedClass: "rounded-xl" }), (0, u.jsxs)("div", { children: [(0, u.jsxs)("h3", { className: "font-moba text-lg font-black text-white", children: ["B\u1EA3ng K\u1EF9 N\u0103ng & N\xE2ng C\u1EA5p \xB7 ", p.name.split("(")[0].trim()] }), (0, u.jsxs)("div", { className: "text-xs text-amber-400 font-semibold", children: [p.title[c], " \xB7 C\u1EA5p ", a.current?.player?.level || 1] })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-3 py-1.5 text-sm", onClick: () => {
     R.playModalClose(), ye(false);
   }, children: "\u2715" })] }), a.current && (() => {

@@ -14,7 +14,7 @@ import { renderFrozenTombFloor as drawFrozenTombFloorScene, renderFrozenTombStru
 import { renderGrudgeForestFloor as drawGrudgeForestFloorScene, renderGrudgeForestStructures as drawGrudgeForestStructuresScene, renderGrudgeForestPlayerEffects as drawGrudgeForestPlayerEffectsScene, renderGrudgeForestBossEntity as drawGrudgeForestBossEntityScene, renderGrudgeForestAtmosphere as drawGrudgeForestAtmosphereScene, getGrudgeForestZoneLabel } from "./grudgeForestRenderer";
 import { drawVoidCityFloorScene, drawVoidCityStructuresScene, drawVoidCityHeroAura, drawVoidCityBossEntityScene, renderVoidCityAtmosphere, getVoidCityZoneLabel } from "./voidCityRenderer";
 import { drawClassicArenaFloor, drawClassicArenaAtmosphereScene } from "./classicArenaRenderer";
-import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS } from "./combatLogic";
+import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage } from "./combatLogic";
 import { mpClient } from "./multiplayerClient";
 import { readDeviceKey, writeDeviceKey, recordDeviceSave, normalizeSavedRun } from "./deviceStorage";
 
@@ -47,11 +47,16 @@ const HERO_VFX_PALETTES = {
   hau: ["#E11D48", "#CBD5E1"],
   lam: ["#2563EB", "#FBBF24"],
   sany: ["#EC4899", "#FDE047"],
+  nhat: ["#F59E0B", "#FDE047"],
 };
 
 export class GameEngine {
   constructor(s) {
-    this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1, this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 }, this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.lastTime = performance.now(), this.loop = (a) => {
+    this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1, this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 }, this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this.lastTime = performance.now(), this.loop = (a) => {
+      if (this.uiModalCovering && !this.multiplayer.active && (this.gameState !== "PLAYING" || this.waitingReward || this.waveCleared)) {
+        if (this.animFrameId !== null) this.animFrameId = requestAnimationFrame(this.loop);
+        return;
+      }
       let hidden = typeof document !== "undefined" ? Boolean(document.hidden) : false;
       let profile = this.getPerformanceProfile(false, hidden);
       let rawMs = a - this.lastTime;
@@ -63,7 +68,8 @@ export class GameEngine {
       this.lastTime = a;
       let workStart = performance.now();
       try {
-        this.update(m), this.render();
+        this.update(m);
+        if (!this.uiModalCovering) this.render();
       } catch (err) {
         console.error("GameEngine loop error:", err);
       }
@@ -163,6 +169,19 @@ export class GameEngine {
     }
     this.isReadingEasterEgg = next;
   }
+  setUiModalCovering(active) {
+    const next = Boolean(active);
+    if (this.uiModalCovering === next) return;
+    this.uiModalCovering = next;
+    this.lastTime = performance.now();
+    if (!next && this.canvas && this.ctx) {
+      try {
+        this.render();
+      } catch (err) {
+        console.error("GameEngine modal close render error:", err);
+      }
+    }
+  }
   isEasterEggInvulnerable() {
     return Boolean(this.isReadingEasterEgg || (this.easterEggInvulnGrace || 0) > 0);
   }
@@ -242,63 +261,54 @@ export class GameEngine {
   }
   applyParsedSaveObject(a, { overwriteHigherOnly = true } = {}) {
     if (!a || typeof a !== "object") return false;
+    const lockLiveEconomy = Boolean(
+      overwriteHigherOnly &&
+      (this.gameState === "PLAYING" || this.gameState === "PAUSED" || this.multiplayer?.active || this._matchEndedPendingReset)
+    );
     let incomingRun = normalizeSavedRun(a.savedRun, MAX_WAVES);
     if (typeof a.saveRevision === "number") {
       this.saveRevision = Math.max(this.saveRevision || 0, Math.floor(a.saveRevision));
     }
-    if (typeof a.pendingDailyBonusCoins === "number") {
+    if (!lockLiveEconomy && typeof a.pendingDailyBonusCoins === "number") {
       this.pendingDailyBonusCoins = overwriteHigherOnly
         ? Math.max(this.pendingDailyBonusCoins || 0, Math.max(0, Math.floor(a.pendingDailyBonusCoins)))
         : Math.max(0, Math.floor(a.pendingDailyBonusCoins));
     }
-    const hasResumableMatchState = Boolean(incomingRun || (overwriteHigherOnly && this.savedRun));
-    if (hasResumableMatchState) {
+    const canRestoreIncomingRun = !lockLiveEconomy && Boolean(incomingRun) && (!overwriteHigherOnly || !this.savedRun);
+    if (canRestoreIncomingRun) {
       if (typeof a.coins === "number") {
-        this.playerCoins = overwriteHigherOnly
-          ? Math.max(this.playerCoins || 0, Math.max(0, a.coins))
-          : Math.max(0, a.coins);
+        this.playerCoins = Math.max(0, Math.floor(a.coins));
       }
     } else if (!overwriteHigherOnly) {
       this.playerCoins = STARTING_MATCH_COINS + Math.max(0, Math.floor(Number(this.pendingDailyBonusCoins) || 0));
     }
-    if (typeof a.currentWave === "number") {
+    if (!lockLiveEconomy && typeof a.currentWave === "number") {
       let wv = Math.max(1, Math.min(MAX_WAVES, a.currentWave));
       this.currentWaveNumber = overwriteHigherOnly ? Math.max(this.currentWaveNumber || 1, wv) : wv;
     }
     if (typeof a.highestWave === "number") {
       this.highestWaveCleared = Math.max(overwriteHigherOnly ? (this.highestWaveCleared || 0) : 0, Math.max(0, a.highestWave));
     }
-    if (typeof a.selectedHeroId === "string") {
+    if (!lockLiveEconomy && typeof a.selectedHeroId === "string") {
       let l = Mi.find((m) => m.id === a.selectedHeroId);
       l && !(l.isSecretFounder && !mpClient.isFounderUnlocked()) && (this.selectedHeroId = l.id, this.currentHero = l);
     }
-    if (hasResumableMatchState) {
+    if (canRestoreIncomingRun) {
       if (a.heroGear && typeof a.heroGear === "object") {
         for (let l of Mi.map((m) => m.id)) {
           if (a.heroGear[l]) {
-            if (overwriteHigherOnly) {
-              let curCount = Object.values(this.heroGear[l] || {}).filter(Boolean).length;
-              let nextCount = Object.values(a.heroGear[l] || {}).filter(Boolean).length;
-              if (nextCount > curCount) {
-                this.heroGear[l] = Object.assign(xa(), a.heroGear[l]);
-              }
-            } else {
-              this.heroGear[l] = Object.assign(xa(), a.heroGear[l]);
-            }
+            this.heroGear[l] = Object.assign(xa(), a.heroGear[l]);
           }
         }
       }
       if (Array.isArray(a.inventory)) {
-        let parsedInv = a.inventory.filter((l) => !!(l && typeof l === "object" && "itemId" in l && typeof l.itemId === "string"));
-        if (!overwriteHigherOnly || parsedInv.length > this.inventory.length) {
-          this.inventory = parsedInv;
-        }
+        this.inventory = a.inventory.filter((l) => !!(l && typeof l === "object" && "itemId" in l && typeof l.itemId === "string"));
       }
     } else if (!overwriteHigherOnly) {
       this.heroGear = um();
       this.inventory = [];
     }
-    if (typeof a.nextUid === "number") {
+    if (!lockLiveEconomy && typeof a.nextUid === "number") {
       this.nextUid = Math.max(this.nextUid, a.nextUid);
     }
     this.classicCleared = Boolean(this.classicCleared && overwriteHigherOnly) || Boolean(a.classicCleared) || this.highestWaveCleared >= CITADEL_UNLOCK_WAVE;
@@ -348,15 +358,19 @@ export class GameEngine {
     this.grudgeForestProgress = overwriteHigherOnly
       ? mergeGrudgeForestProgress(this.grudgeForestProgress, incomingGrudge)
       : incomingGrudge;
-    if (!overwriteHigherOnly) {
-      this.savedRun = incomingRun;
-    } else if (incomingRun && !this.savedRun) {
-      this.savedRun = incomingRun;
+    if (!lockLiveEconomy) {
+      if (!overwriteHigherOnly) {
+        this.savedRun = incomingRun;
+      } else if (incomingRun && !this.savedRun) {
+        this.savedRun = incomingRun;
+      }
     }
     let requestedMap = normalizeArenaMapId(a.selectedMapId || this.selectedMapId);
-    this.selectedMapId = isMapUnlocked(requestedMap, this.unlockedMaps, this.founderUnlocked) ? requestedMap : "classic";
-    if (this.gameState === "MENU" || this.gameState === "HERO_SELECT") {
-      this.applyMapLayout(this.selectedMapId, true);
+    if (!lockLiveEconomy) {
+      this.selectedMapId = isMapUnlocked(requestedMap, this.unlockedMaps, this.founderUnlocked) ? requestedMap : "classic";
+      if (this.gameState === "MENU" || this.gameState === "HERO_SELECT") {
+        this.applyMapLayout(this.selectedMapId, true);
+      }
     }
     return true;
   }
@@ -442,18 +456,20 @@ export class GameEngine {
       this.saveRevision = Math.max(0, Math.floor(Number(this.saveRevision) || 0)) + 1;
       let devRec = recordDeviceSave(this.saveRevision);
       this.saveRevision = devRec.saveRevision;
+      let pendingBonus = Math.max(0, Math.floor(Number(this.pendingDailyBonusCoins) || 0));
+      let hasActiveMatchEconomy = !this.multiplayer?.active && !this._matchEndedPendingReset && Boolean(this.savedRun);
       let s = {
         deviceId: devRec.deviceId,
         saveRevision: this.saveRevision,
         savedAt: new Date().toISOString(),
-        coins: this.playerCoins,
-        pendingDailyBonusCoins: Math.max(0, Math.floor(Number(this.pendingDailyBonusCoins) || 0)),
-        currentWave: this.currentWaveNumber,
+        coins: hasActiveMatchEconomy ? Math.max(0, Math.floor(Number(this.playerCoins) || 0)) : STARTING_MATCH_COINS + pendingBonus,
+        pendingDailyBonusCoins: pendingBonus,
+        currentWave: hasActiveMatchEconomy ? this.currentWaveNumber : 1,
         highestWave: this.highestWaveCleared,
         selectedHeroId: this.selectedHeroId,
-        heroGear: this.heroGear,
-        inventory: this.inventory,
-        nextUid: this.nextUid,
+        heroGear: hasActiveMatchEconomy ? this.heroGear : um(),
+        inventory: hasActiveMatchEconomy ? this.inventory : [],
+        nextUid: hasActiveMatchEconomy ? this.nextUid : 1,
         selectedMapId: this.selectedMapId,
         classicCleared: this.classicCleared,
         bloodCitadelCleared: this.bloodCitadelCleared,
@@ -467,7 +483,7 @@ export class GameEngine {
         frozenTombProgress: this.frozenTombProgress,
         grudgeForestProgress: this.grudgeForestProgress,
         voidCityProgress: normalizeVoidCityProgress(this.voidCityProgress),
-        savedRun: this.savedRun || null,
+        savedRun: hasActiveMatchEconomy ? (this.savedRun || null) : null,
       };
       writeDeviceKey(cm, JSON.stringify(s));
       this.onSaveUpdated && this.onSaveUpdated();
@@ -2544,25 +2560,25 @@ export class GameEngine {
     if (s === this.currentHero?.id && this.player?.itemPassiveState) {
       let ips = this.player.itemPassiveState;
       if ((ips.attackRampTimer || 0) > 0 && (ips.attackRamp || 0) > 0 && l.attackRampAs > 0) {
-        l.as += Math.min(0.6, ips.attackRamp * l.attackRampAs);
+        l.as += Math.min(0.95, ips.attackRamp * l.attackRampAs);
       }
       if ((ips.skillMsTimer || 0) > 0 && (ips.skillMsBonus || 0) > 0) {
         l.ms += ips.skillMsBonus;
       }
-      if (l.lowHpLifesteal > 0 && (this.player.hp || 0) > 0 && this.player.hp <= (this.player.maxHp || 1) * 0.4) {
+      if (l.lowHpLifesteal > 0 && (this.player.hp || 0) > 0 && this.player.hp <= (this.player.maxHp || 1) * 0.55) {
         l.lifesteal += l.lowHpLifesteal;
       }
     }
     let hasActiveBuff = Boolean(ab && (ab.asBonus > 0 || ab.msBonus > 0 || ab.critBonus > 0 || ab.lifestealBonus > 0 || ab.drBonus > 0 || ab.allStatsMult > 1));
     l.cdr = Math.min(0.45, l.cdr);
     l.ms = Math.min(hasActiveBuff ? 0.85 : 0.55, l.ms);
-    l.lifesteal = Math.min(hasActiveBuff ? 0.45 : 0.28, l.lifesteal);
+    l.lifesteal = Math.min(hasActiveBuff ? 0.80 : 0.55, l.lifesteal);
     l.dmgRed = Math.min(hasActiveBuff ? 0.65 : 0.35, l.dmgRed);
     l.ccReduce = Math.min(0.6, l.ccReduce);
     l.parryChance = Math.min(0.35, l.parryChance);
     l.bossShredPct = Math.min(0.1, l.bossShredPct);
-    let asCapBonus = hasActiveBuff ? 0.55 : 0;
-    s === "dung" ? (l.as = Math.min(0.7 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(0.85 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(0.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.55, l.crit + 0.08)) : s === "taidu" ? (l.as = Math.min(0.6 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(0.55 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(0.55 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(0.65 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(0.78 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.72, l.crit + 0.22)) : s === "thai" ? (l.as = Math.min(0.70 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.58, l.crit + 0.16)) : s === "khair" ? (l.as = Math.min(0.55 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : (l.as = Math.min(0.6 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
+    let asCapBonus = hasActiveBuff ? 0.85 : 0;
+    s === "dung" ? (l.as = Math.min(1.15 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(0.85 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.55, l.crit + 0.08)) : s === "taidu" ? (l.as = Math.min(1.0 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.05 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.72, l.crit + 0.22)) : s === "thai" ? (l.as = Math.min(1.1 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.58, l.crit + 0.16)) : s === "khair" ? (l.as = Math.min(0.95 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : (l.as = Math.min(1.0 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
     return l;
   }
   getDungEffectiveCrit() {
@@ -2581,7 +2597,7 @@ export class GameEngine {
     this.killStreakCount = 0;
     this.killStreakTimer = 0;
     this._lastComboRank = "D";
-    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
+    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
     this.resolveEntityObstacles(this.player, 14);
   }
   computeHeroStats() {
@@ -2603,10 +2619,10 @@ export class GameEngine {
     return Math.round(((this.currentHero.stats.ap || 0) + (this.player.bonusLevelAp || 0) + (s.matk || 0)) * this.player.damageMultiplier * thienMult * (ab.damageMult || 1));
   }
   getEffectiveAttackInterval() {
-    let s = this.getHeroGearStats(this.currentHero.id), a = 1 + this.player.attackSpeedBonus + s.as;
-    this.player.berserkTimer > 0 && (a += 0.25), this.player.dung_c3_buff_timer > 0 && (a += 0.55), this.player.kin_asBuffTimer > 0 && (a += 0.35), this.player.dashBuffAsTimer > 0 && (a += 0.2), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (a += 0.18), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (a += 0.15), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (a += computeDanhDragonFormModifiers(true).attackSpeedMult - 1), this.currentHero.id === "dang" && this.player.dang_c3_asTimer > 0 && (a += DANG_C3_AS_BONUS), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 && (a += 0.35), this.player.thien_godMode && (a += 0.65)), this.currentHero.id === "thai" && (this.player.thai_inArena && (a += THAI_ARENA_AS_BONUS), (this.player.thai_fervorStacks || 0) > 0 && (a += this.player.thai_fervorStacks * THAI_FERVOR_AS_PER_STACK)), this.currentHero.id === "khair" && this.player.khair_inBeacon && (a += KHAIR_C1_AS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (a += 0.25);
+    let s = this.getHeroGearStats(this.currentHero.id), a = 1.18 + this.player.attackSpeedBonus + s.as * 1.18;
+    this.player.berserkTimer > 0 && (a += 0.25), this.player.dung_c3_buff_timer > 0 && (a += 0.55), this.player.kin_asBuffTimer > 0 && (a += 0.35), this.player.dashBuffAsTimer > 0 && (a += 0.2), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (a += 0.18), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (a += 0.15), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (a += computeDanhDragonFormModifiers(true).attackSpeedMult - 1), this.currentHero.id === "dang" && this.player.dang_c3_asTimer > 0 && (a += DANG_C3_AS_BONUS), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 && (a += 0.35), this.player.thien_godMode && (a += 0.65)), this.currentHero.id === "thai" && (this.player.thai_inArena && (a += THAI_ARENA_AS_BONUS), (this.player.thai_fervorStacks || 0) > 0 && (a += this.player.thai_fervorStacks * THAI_FERVOR_AS_PER_STACK)), this.currentHero.id === "khair" && this.player.khair_inBeacon && (a += KHAIR_C1_AS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (a += 0.25), this.currentHero.id === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 && (a += NHAT_C2_AS_BONUS);
     let l = this.currentHero.stats.attackInterval || 0.55;
-    let minInt = this.currentHero.id === "khair" ? 1 / (this.currentHero.maxAtkRate || 2.4) : 0.09;
+    let minInt = this.currentHero.id === "khair" ? 1 / (this.currentHero.maxAtkRate || 2.4) : 0.065;
     return Math.max(minInt, l / a);
   }
   getEffectiveMoveSpeed() {
@@ -3121,6 +3137,10 @@ export class GameEngine {
       if (diff < 0.95) f = Math.max(1, Math.round(f * 0.7));
     }
     let killerId = p?.heroId || this.currentHero?.id || "dung";
+    if ((this.currentHero.id === "nhat" || killerId === "nhat") && !p?.fromItemPassive) {
+      let nhatDist = Math.hypot(s.x - this.player.x, s.y - this.player.y);
+      f = Math.max(1, Math.round(f * computeNhatDistanceDamageMult(nhatDist)));
+    }
     let damageElemRaw = resolveHeroDamageElement(killerId, p || {});
     let damageElem = typeof damageElemRaw === "string" ? damageElemRaw : (damageElemRaw?.element || "lightning");
     let skillKeyMap = { atk: 0, c1: 1, c2: 2, c3: 3, c4: 4 };
@@ -3150,6 +3170,10 @@ export class GameEngine {
         let dungSkillSteal = DUNG_BASE_LIFESTEAL * (this.player.dung_c3_buff_timer > 0 ? 1.5 : 1);
         let dHeal = Math.round(Math.min(s.hp, f) * dungSkillSteal);
         dHeal > 0 && this.healPlayer(dHeal, "LIFESTEAL");
+      }
+      if (!p?.fromItemPassive && h.lifesteal > 0 && this.player.hp > 0) {
+        let skHeal = Math.round(Math.min(s.hp, f) * h.lifesteal * 0.75);
+        skHeal > 0 && this.healPlayer(skHeal, "LIFESTEAL_QUIET");
       }
       if (this.currentHero.id === "duccong" && p && !p.hasHealedPlayer) {
         p.hasHealedPlayer = true;
@@ -3584,7 +3608,7 @@ export class GameEngine {
         return;
       }
     }
-    this.player.gau_noDmgTimer = 0, this.player.hp = Math.max(0, this.player.hp - g), this.player.hitFlash = 0.14, R.playPlayerHurt(), this.addShake(4, 0.12), this.addFloatingText(this.player.x, this.player.y - 24, `-${g}`, "#EF4444", 15), l.autoShield20 > 0 && this.player.autoShield20Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.2 && (this.player.autoShield20Timer = l.autoShield20Cd || 45, this.addPlayerShield(l.autoShield20, 6), this.addFloatingText(this.player.x, this.player.y - 32, "B\xD9A H\u1ED8 M\u1EC6NH K\xCDCH HO\u1EA0T!", "#FCD34D", 15)), l.autoShield30 > 0 && this.player.autoShield30Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.3 && (this.player.autoShield30Timer = l.autoShield30Cd || 50, this.addPlayerShield(l.autoShield30, 6), this.addFloatingText(this.player.x, this.player.y - 32, "KHI\xCAN B\u1EA4T DI\u1EC6T K\xCDCH HO\u1EA0T!", "#F59E0B", 15)), l.autoShield25 > 0 && this.player.itemPassiveState && (this.player.itemPassiveState.autoShield25Timer || 0) <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.25 && (this.player.itemPassiveState.autoShield25Timer = l.autoShield25Cd || 45, this.addPlayerShield(l.autoShield25, l.autoShield25Dur || 5), this.addFloatingText(this.player.x, this.player.y - 34, "KHIÊN KHẨN CẤP KÍCH HOẠT!", "#38BDF8", 15)), l.autoHeal20 > 0 && this.player.autoHeal20Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.2 && (this.player.autoHeal20Timer = l.autoHeal20Cd || 60, this.healPlayer(l.autoHeal20, "HEAL", `+${l.autoHeal20} HP (\u00C1O CHO\xC0NG B\u1EA4T DI\u1EC6T)`));
+    this.player.gau_noDmgTimer = 0, this.player.hp = Math.max(0, this.player.hp - g), this.player.hitFlash = 0.14, R.playPlayerHurt(), this.addShake(4, 0.12), this.addFloatingText(this.player.x, this.player.y - 24, `-${g}`, "#EF4444", 15), l.autoShield20 > 0 && this.player.autoShield20Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.2 && (this.player.autoShield20Timer = l.autoShield20Cd || 45, this.addPlayerShield(l.autoShield20, 6), this.addFloatingText(this.player.x, this.player.y - 32, "B\xD9A H\u1ED8 M\u1EC6NH K\xCDCH HO\u1EA0T!", "#FCD34D", 15)), l.autoShield30 > 0 && this.player.autoShield30Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.3 && (this.player.autoShield30Timer = l.autoShield30Cd || 50, this.addPlayerShield(l.autoShield30, 6), this.addFloatingText(this.player.x, this.player.y - 32, "KHI\xCAN B\u1EA4T DI\u1EC6T K\xCDCH HO\u1EA0T!", "#F59E0B", 15)), l.autoShield25 > 0 && this.player.itemPassiveState && (this.player.itemPassiveState.autoShield25Timer || 0) <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.25 && (this.player.itemPassiveState.autoShield25Timer = l.autoShield25Cd || 45, this.addPlayerShield(l.autoShield25, l.autoShield25Dur || 5), this.addFloatingText(this.player.x, this.player.y - 34, "KHIÊN KHẨN CẤP KÍCH HOẠT!", "#38BDF8", 15)), l.autoHeal20 > 0 && this.player.autoHeal20Timer <= 0 && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.3 && (() => { let ahAmt = Math.max(l.autoHeal20, Math.round(l.autoHeal20 * 1.35 + this.player.maxHp * 0.14)); this.player.autoHeal20Timer = Math.max(18, Math.round((l.autoHeal20Cd || 60) * 0.5)); this.healPlayer(ahAmt, "HEAL", `+${ahAmt} HP (\u00C1O CHO\xC0NG B\u1EA4T DI\u1EC6T)`); })();
     if (this.currentHero.id === "nguyen" && this.player.hp > 0 && this.player.hp <= this.player.maxHp * 0.28 && (this.player.nguyen_rescueCd || 0) <= 0) {
       this.player.nguyen_rescueCd = 45, this.player.nguyen_rescueFlashTimer = 0.9;
       let rescShield = Math.round(this.player.maxHp * 0.22), cap = Math.round(this.player.maxHp * 0.65);
@@ -3867,10 +3891,10 @@ export class GameEngine {
       pushBuff({ duration: dur, stormTick: 0.1, stormDmg: Math.max(55, Math.round(power * 0.72)), msBonus: 0.12 });
       R.playThunderStrike();
     } else if (kind === "soul_surge") {
-      let healAmt = Math.max(80, Math.round(maxHp * (ask.healPct || 0.15)));
+      let healAmt = Math.max(160, Math.round(maxHp * (ask.healPct || 0.24) + (ask.heal || 180)));
       this.healPlayer(healAmt, "HEAL", `💚 +${healAmt} HP (BÙNG NỔ LINH HỒN)`);
       this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0;
-      pushBuff({ duration: dur, msBonus: ask.msBonus || 0.3 });
+      pushBuff({ duration: dur, msBonus: ask.msBonus || 0.3, healAmpBonus: ask.healAmpBonus || 0.4, regenPerSec: Math.round((ask.regenPerSec || 45) + maxHp * 0.02) });
       this.slashes.push({ x: px, y: py, angle: 0, radius: 115, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.34, kind: "shockwave" });
       R.playHolyLight();
     } else if (kind === "emperor_ascension") {
@@ -3882,7 +3906,8 @@ export class GameEngine {
     } else if (kind === "chrono_rewind") {
       let ref = ask.cdrRefund || 3.5;
       for (let i = 0; i < this.player.cooldowns.length; i++) this.player.cooldowns[i] = Math.max(0, (this.player.cooldowns[i] || 0) - ref);
-      this.healPlayer(Math.round(maxHp * 0.14), "HEAL", `⏳ TUA THỜI GIAN -${ref}s CD`);
+      let cHeal = Math.max(180, Math.round(maxHp * 0.24 + (ask.heal || 220)));
+      this.healPlayer(cHeal, "HEAL", `⏳ TUA THỜI GIAN +${cHeal} HP`);
       this.slashes.push({ x: px, y: py, angle: 0, radius: 110, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.35, kind: "shockwave" });
       R.playCosmic();
     } else if (kind === "crimson_phase") {
@@ -3893,8 +3918,8 @@ export class GameEngine {
       doBlink(ask.range || 280, Math.round(power * 1.45), 1.0, false);
       aoeHit(px, py, 115, Math.round(power * 0.9), { pullIn: 45 });
     } else if (kind === "sanctuary_pulse") {
-      let hAmt = Math.max(90, Math.round(maxHp * (ask.healPct || 0.18)));
-      let sAmt = Math.max(90, Math.round(maxHp * (ask.shieldPct || 0.14)));
+      let hAmt = Math.max(180, Math.round(maxHp * (ask.healPct || 0.26) + (ask.heal || 240)));
+      let sAmt = Math.max(180, Math.round(maxHp * (ask.shieldPct || 0.22) + (ask.shield || 220)));
       this.healPlayer(hAmt, "HEAL", `✨ THÁNH VỰC +${hAmt} HP`);
       this.grantBoundedPlayerShield(sAmt, dur, HERO_SHIELD_CAP_RATIO, null, col);
       this.emitAllySupport({ x: px, y: py, radius: 320, heal: hAmt, shield: sAmt, label: "✨ THÁNH VỰC HỒI PHỤC!", color: col });
@@ -3913,7 +3938,7 @@ export class GameEngine {
       R.playExplosion();
     } else if (kind === "phoenix_flame") {
       aoeHit(px, py, 210, Math.round(power * 1.7), { burnDps: Math.round(power * 0.45), burnDur: 4.5, knockOut: 40 });
-      this.healPlayer(Math.round(maxHp * 0.14), "HEAL", "🔥 PHƯỢNG HOÀNG TÁI SINH!");
+      this.healPlayer(Math.round(maxHp * 0.26), "HEAL", "🔥 PHƯỢNG HOÀNG TÁI SINH!");
       pushBuff({ duration: dur, damageMult: 1.18, msBonus: 0.22 });
       this.slashes.push({ x: px, y: py, angle: 0, radius: 210, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.36, kind: "shockwave" });
       this.spawnFlameParticles(px, py, "red", 20, 55, 195);
@@ -3925,10 +3950,53 @@ export class GameEngine {
       this.slashes.push({ x: gx, y: gy, angle: 0, radius: 225, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.35, kind: "shockwave" });
       R.playCosmic();
     } else if (kind === "immortal_dome") {
-      this.grantBoundedPlayerShield(Math.round(maxHp * 0.32), dur, HERO_SHIELD_CAP_RATIO, "🛡️ VÒM BẤT DIỆT!", col);
-      pushBuff({ duration: dur, drBonus: 0.45, ccImmune: true, regenPctPerSec: 0.04 });
+      let dShield = Math.max(350, Math.round(maxHp * 0.35 + (ask.shield || 320)));
+      let dHeal = Math.max(220, Math.round(maxHp * 0.22 + (ask.heal || 260)));
+      this.grantBoundedPlayerShield(dShield, dur, HERO_SHIELD_CAP_RATIO, "🛡️ VÒM BẤT DIỆT!", col);
+      this.healPlayer(dHeal, "HEAL", `✨ BẤT TỬ +${dHeal} HP!`);
+      pushBuff({ duration: dur, invuln: Boolean(ask.invuln), drBonus: 0.45, ccImmune: true, regenPctPerSec: 0.07 });
       this.slashes.push({ x: px, y: py, angle: 0, radius: 135, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.4, kind: "shockwave" });
       R.playShieldBlock();
+    } else if (kind === "titan_shield") {
+      let sh = Math.max(300, Math.round(maxHp * 0.28 + (ask.shield || 620)));
+      this.grantBoundedPlayerShield(sh, dur, HERO_SHIELD_CAP_RATIO, `🛡️ GIÁP VÀNG +${sh}`, col);
+      pushBuff({ duration: dur, drBonus: ask.dr || 0.25, ccImmune: true });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 130, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.35, kind: "shockwave" });
+      R.playShieldBlock();
+    } else if (kind === "vital_bloom") {
+      let vHeal = Math.max(200, Math.round(maxHp * 0.2 + (ask.heal || 420)));
+      this.healPlayer(vHeal, "HEAL", `🌿 +${vHeal} HP (SINH MỆNH)`);
+      pushBuff({ duration: dur, regenPerSec: Math.round((ask.regenPerSec || 65) + maxHp * 0.03), healAmpBonus: 0.25 });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 145, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.36, kind: "shockwave" });
+      R.playHolyLight();
+    } else if (kind === "overdrive_surge") {
+      pushBuff({ duration: dur, asBonus: ask.asBonus || 0.65, critBonus: ask.critBonus || 0.22, msBonus: 0.2 });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 110, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.3, kind: "shockwave" });
+      R.playElectricZap();
+    } else if (kind === "unstoppable_sprint") {
+      this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0;
+      let sSh = Math.max(220, Math.round(maxHp * 0.16 + (ask.shield || 280)));
+      this.grantBoundedPlayerShield(sSh, dur, HERO_SHIELD_CAP_RATIO, null, col);
+      pushBuff({ duration: dur, msBonus: ask.msBonus || 0.45, ccImmune: true, asBonus: 0.2 });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 115, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.3, kind: "shockwave" });
+      R.playDash();
+    } else if (kind === "life_anchor") {
+      let laHeal = Math.max(280, Math.round(maxHp * 0.24 + (ask.heal || 460)));
+      let laShield = Math.max(260, Math.round(maxHp * 0.22 + (ask.shield || 350)));
+      this.healPlayer(laHeal, "HEAL", `⚓ +${laHeal} HP (NEO SINH MỆNH)`);
+      this.grantBoundedPlayerShield(laShield, dur, HERO_SHIELD_CAP_RATIO, null, col);
+      pushBuff({ duration: dur, regenPerSec: Math.round((ask.regenPerSec || 80) + maxHp * 0.04), healAmpBonus: 0.28 });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 160, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.38, kind: "shockwave" });
+      R.playHolyLight();
+    } else if (kind === "miracle_aegis") {
+      this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0; this.player.burnTimer = 0; this.player.poisonTimer = 0;
+      let mHeal = Math.max(300, Math.round(maxHp * 0.26 + (ask.heal || 500)));
+      let mShield = Math.max(300, Math.round(maxHp * 0.24 + (ask.shield || 480)));
+      this.healPlayer(mHeal, "HEAL", `✨ +${mHeal} HP (CỨU RỖI)`);
+      this.grantBoundedPlayerShield(mShield, dur, HERO_SHIELD_CAP_RATIO, null, col);
+      pushBuff({ duration: dur, ccImmune: true, healAmpBonus: 0.3, drBonus: 0.2 });
+      this.slashes.push({ x: px, y: py, angle: 0, radius: 175, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.38, kind: "shockwave" });
+      R.playSanctuaryWave();
     } else if (kind === "dragon_scales") {
       this.grantBoundedPlayerShield(Math.round(maxHp * 0.22), dur, HERO_SHIELD_CAP_RATIO, "🐉 VẢY RỒNG BẢO HỘ!", col);
       pushBuff({ duration: dur, reflectBonus: 0.55, drBonus: 0.25, atkBonus: Math.round(atk * 0.2) });
@@ -3990,7 +4058,7 @@ export class GameEngine {
         }
       }
       this.slashes.push({ x: px, y: py, angle: aimAng, radius: 215, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.34, kind: "shockwave" });
-      if (hitCount > 0) this.healPlayer(Math.round(maxHp * Math.min(0.32, hitCount * 0.05)), "LIFESTEAL", "💀 THU HOẠCH LINH HỒN!");
+      if (hitCount > 0) this.healPlayer(Math.round(maxHp * Math.min(0.45, hitCount * 0.07) + hitCount * (ask.healPerHit || 45)), "LIFESTEAL", "💀 THU HOẠCH LINH HỒN!");
       R.playDeathSeal();
     } else if (kind === "jade_blade_storm") {
       pushBuff({ duration: dur, jadeStormTick: 0.15, jadeDmg: Math.max(48, Math.round(power * 0.65)), msBonus: 0.22 });
@@ -4048,7 +4116,12 @@ export class GameEngine {
       pushBuff({ duration: dur, drBonus: 0.42, ccImmune: true, reflectBonus: 0.4 });
       R.playShieldBlock();
     } else if (kind === "celestial_sanctuary") {
-      this.itemActiveZones.push({ id: this.nextEntityId++, itemId: item.id, kind: "healing_rain_totem", x: px, y: py, radius: 225, life: 0, duration: dur, tick: 0, interval: 0.6, dmg: Math.max(40, Math.round(power * 0.55)), healAmt: Math.max(45, Math.round(maxHp * 0.05)), color: col });
+      let csHeal = Math.max(260, Math.round(maxHp * 0.24 + (ask.heal || 380)));
+      let csShield = Math.max(280, Math.round(maxHp * 0.24 + (ask.shield || 380)));
+      this.healPlayer(csHeal, "HEAL", `✨ THÁNH ĐỊA +${csHeal} HP`);
+      this.grantBoundedPlayerShield(csShield, dur, HERO_SHIELD_CAP_RATIO, null, col);
+      this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0;
+      this.itemActiveZones.push({ id: this.nextEntityId++, itemId: item.id, kind: "healing_rain_totem", x: px, y: py, radius: 245, life: 0, duration: dur, tick: 0, interval: 0.5, dmg: Math.max(45, Math.round(power * 0.6)), healAmt: Math.max(70, Math.round(maxHp * 0.075)), color: col });
       R.playSanctuaryWave();
     } else if (kind === "divine_retribution") {
       let shAmt = Math.round(maxHp * 0.24);
@@ -4088,6 +4161,8 @@ export class GameEngine {
           this.damageEnemy(en, Math.round(power * 2.45), 0, 0, true, null, { fromItemActive: true, fromItemPassive: true, forceCrit: true });
         }
       }
+      if (ask.heal) this.healPlayer(Math.round(ask.heal + maxHp * 0.14), "HEAL", "☀️ QUANG MINH HỒI PHỤC!");
+      if (ask.cleanse) { this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0; }
       this.addShake(10, 0.25);
       R.playThunderStrike();
     } else if (kind === "mirror_clone_army") {
@@ -4097,14 +4172,15 @@ export class GameEngine {
       }
       R.playCosmic();
     } else if (kind === "phoenix_rebirth_flame") {
-      let healP = Math.round(maxHp * 0.25);
+      let healP = Math.max(300, Math.round(maxHp * 0.34 + (ask.heal || 320)));
       this.healPlayer(healP, "HEAL", `🔥 TÁI SINH +${healP} HP!`);
+      if (ask.invuln) pushBuff({ duration: Math.min(2.2, dur), invuln: true, ccImmune: true });
       aoeHit(px, py, 240, Math.round(power * 1.9), { burnDps: Math.round(power * 0.55), burnDur: 5 });
       this.slashes.push({ x: px, y: py, angle: 0, radius: 240, spread: Math.PI * 2, color: col, life: 0, maxLife: 0.42, kind: "shockwave" });
       this.spawnFlameParticles(px, py, "red", 24, 60, 210);
       R.playDragonBreath();
     } else if (kind === "healing_rain_totem") {
-      this.itemActiveZones.push({ id: this.nextEntityId++, itemId: item.id, kind: "healing_rain_totem", x: px, y: py, radius: 230, life: 0, duration: dur, tick: 0, interval: 0.65, dmg: Math.max(32, Math.round(power * 0.45)), healAmt: Math.max(55, Math.round(maxHp * 0.055)), color: col });
+      this.itemActiveZones.push({ id: this.nextEntityId++, itemId: item.id, kind: "healing_rain_totem", x: px, y: py, radius: 245, life: 0, duration: dur, tick: 0, interval: 0.5, dmg: Math.max(38, Math.round(power * 0.5)), healAmt: Math.max(85, Math.round(maxHp * 0.08 + (ask.regenPerSec || 95) * 0.55)), color: col });
       R.playSanctuaryWave();
     } else if (kind === "void_singularity_pull") {
       let vx = nearest ? nearest.x : px + Math.cos(aimAng) * 180;
@@ -4143,11 +4219,12 @@ export class GameEngine {
     for (let i = buffs.length - 1; i >= 0; i--) {
       let b = buffs[i];
       b.timer -= dt;
-      if (b.regenPctPerSec && this.player.hp < this.player.maxHp) {
+      if ((b.regenPctPerSec || b.regenPerSec) && this.player.hp < this.player.maxHp) {
         b._regenAcc = (b._regenAcc || 0) + dt;
         if (b._regenAcc >= 0.5) {
           b._regenAcc -= 0.5;
-          this.healPlayer(Math.max(5, Math.round(this.player.maxHp * b.regenPctPerSec * 0.5)), "REGEN_QUIET");
+          let rHeal = Math.max(6, Math.round((this.player.maxHp * (b.regenPctPerSec || 0) + (b.regenPerSec || 0)) * 0.5));
+          this.healPlayer(rHeal, "REGEN_QUIET");
         }
       }
       if (b.stormDmg) {
@@ -4522,7 +4599,9 @@ export class GameEngine {
     }
     if (isLocalKill) {
       let a = this.getHeroGearStats(this.currentHero.id);
-      a.killHeal > 0 && this.healPlayer(a.killHeal);
+      if (a.killHeal > 0) {
+        this.healPlayer(Math.round(a.killHeal * 1.45 + this.player.maxHp * 0.012));
+      }
       if (a.killCdrRefund > 0) {
         for (let ci = 0; ci < this.player.cooldowns.length; ci++) {
           if (this.player.cooldowns[ci] > 0) this.player.cooldowns[ci] = Math.max(0, this.player.cooldowns[ci] - a.killCdrRefund);
@@ -6585,6 +6664,8 @@ export class GameEngine {
       if (sc.life <= 0) this.lam_scrollDomains.splice(i, 1);
     }
     this.updateSanySystems(a);
+    if ((this.player.nhat_c2BuffTimer || 0) > 0) this.player.nhat_c2BuffTimer = Math.max(0, this.player.nhat_c2BuffTimer - a);
+    if ((this.player.nhat_c3Timer || 0) > 0) this.player.nhat_c3Timer = Math.max(0, this.player.nhat_c3Timer - a);
   }
   updateSanySystems(a) {
     if ((this.player.sany_passiveCd || 0) > 0) this.player.sany_passiveCd = Math.max(0, this.player.sany_passiveCd - a);
@@ -7437,6 +7518,18 @@ export class GameEngine {
       this.slashes.push({ x: sx, y: sy, angle: l, radius: 52, spread: 1.25, color: "#EC4899", accentColor: "#FDE047", life: 0, maxLife: 0.2, kind: "sany_charm_cast", heroId: "sany" });
       this.queueVfx("slash", { x: sx, y: sy, angle: l, radius: 52, spread: 1.25, color: "#EC4899", accentColor: "#FDE047", maxLife: 0.2, kind: "sany_charm_cast", heroId: "sany" });
       this.comboManager.record({ heroId: "sany", action: "basic", hitCount: 1, damageDealt: dmg });
+    } else if (this.currentHero.id === "nhat") {
+      R.playNhatJavelinThrow();
+      let c2On = (this.player.nhat_c2BuffTimer || 0) > 0;
+      let c3On = (this.player.nhat_c3Timer || 0) > 0;
+      let pierce = c2On ? NHAT_C2_PIERCE_TARGETS : 1;
+      let sx = this.player.x + Math.cos(l) * 24, sy = this.player.y + Math.sin(l) * 24;
+      let dmg = Math.round(m * 1.05);
+      this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "nhat_javelin", x: sx, y: sy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 11, damage: dmg, color: c3On ? "#EF4444" : "#F59E0B", angle: l, distanceTraveled: 0, maxDistance: s + 130, pierceLeft: pierce, nhatUltActive: c3On, nhatAtkSnap: m, hitIds: /* @__PURE__ */ new Set() });
+      this.queueVfx("proj_vis", { kind: "nhat_javelin", x: sx, y: sy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 11, color: c3On ? "#EF4444" : "#F59E0B", angle: l, maxDistance: s + 130, pierceLeft: pierce, nhatUltActive: c3On });
+      this.slashes.push({ x: sx, y: sy, angle: l, radius: 48, spread: 1.1, color: c3On ? "#EF4444" : "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.18, kind: "nhat_javelin_throw", heroId: "nhat" });
+      this.queueVfx("slash", { x: sx, y: sy, angle: l, radius: 48, spread: 1.1, color: c3On ? "#EF4444" : "#F59E0B", accentColor: "#FDE047", maxLife: 0.18, kind: "nhat_javelin_throw", heroId: "nhat" });
+      this.comboManager.record({ heroId: "nhat", action: "basic", hitCount: 1, damageDealt: dmg });
     }
     if (this.projectiles.length > prevProjLen && (basicGear.pierceBonus > 0 || basicGear.projSpeedBonus > 0 || basicGear.ricochetCount > 0 || basicGear.splitCount > 0)) {
       let spdMult = 1 + Math.min(0.8, basicGear.projSpeedBonus || 0);
@@ -7537,7 +7630,7 @@ export class GameEngine {
       this.addFloatingText(this.player.x, this.player.y - 24, "\u{1F4AB} \u0110ANG B\u1ECA CHO\xC1NG!", "#FACC15", 13);
       return;
     }
-    let c = this.currentHero.id === "dung" && s === 0 || this.currentHero.id === "tin" && (s === 0 || s === 2) || this.currentHero.id === "kin" && s === 1 || this.currentHero.id === "longhoi" && s === 1 || this.currentHero.id === "gau" && s === 2 || this.currentHero.id === "bao" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "phong" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "thien" && s === 2 || this.currentHero.id === "bach" && (s === 0 || s === 1);
+    let c = this.currentHero.id === "dung" && s === 0 || this.currentHero.id === "tin" && (s === 0 || s === 2) || this.currentHero.id === "kin" && s === 1 || this.currentHero.id === "longhoi" && s === 1 || this.currentHero.id === "gau" && s === 2 || this.currentHero.id === "bao" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "phong" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "thien" && s === 2 || this.currentHero.id === "bach" && (s === 0 || s === 1) || this.currentHero.id === "nhat" && s === 1;
     if (this.player.rootTimer > 0 && c) {
       this.addFloatingText(this.player.x, this.player.y - 24, "\u26D3\uFE0F \u0110ANG B\u1ECA TR\xD3I CH\xC2N!", "#C084FC", 13);
       return;
@@ -9176,6 +9269,48 @@ export class GameEngine {
         this.addFloatingText(tx, ty - 42, `⚡ TRIỆU HỒI: DŨNG YÊU SA NY (${SANY_C3_DURATION}s)!`, "#FDE047", 18);
         this.comboManager.record({ heroId: "sany", action: "c3", hitCount: 1, empowered: true });
       }
+    } else if (this.currentHero.id === "nhat") {
+      let atk = this.getEffectiveDamage();
+      if (s === 0) {
+        R.playNhatSplitJavelin();
+        let sx = this.player.x + Math.cos(a) * 24, sy = this.player.y + Math.sin(a) * 24;
+        let dmg = Math.round((85 + atk * 1.15) * v);
+        let maxDist = Math.max(460, (g.range || 460) + 60);
+        let castState = { spawnedCount: 0 };
+        this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "nhat_c1_javelin", x: sx, y: sy, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, radius: 13, damage: dmg, color: "#FDE047", angle: a, distanceTraveled: 0, maxDistance: maxDist, pierceLeft: 1, splitDepth: 0, castState, hitIds: /* @__PURE__ */ new Set() });
+        this.queueVfx("proj_vis", { kind: "nhat_c1_javelin", x: sx, y: sy, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, radius: 13, color: "#FDE047", angle: a, maxDistance: maxDist, pierceLeft: 1 });
+        this.slashes.push({ x: sx, y: sy, angle: a, radius: 64, spread: 1.2, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.24, kind: "nhat_javelin_throw", heroId: "nhat" });
+        this.queueVfx("slash", { x: sx, y: sy, angle: a, radius: 64, spread: 1.2, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.24, kind: "nhat_javelin_throw", heroId: "nhat" });
+        this.comboManager.record({ heroId: "nhat", action: "c1", hitCount: 1, damageDealt: dmg });
+      } else if (s === 1) {
+        R.playNhatDashBuff();
+        let dashDur = 0.16;
+        let dashSpd = NHAT_C2_DASH_DIST / dashDur;
+        this.player.dashActive = true;
+        this.player.dashKind = "nhat_c2";
+        this.player.dashTimer = dashDur;
+        this.player.dashVx = Math.cos(a) * dashSpd;
+        this.player.dashVy = Math.sin(a) * dashSpd;
+        this.player.nhat_c2BuffTimer = NHAT_C2_DURATION;
+        this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#F59E0B", alpha: 0.85, life: 0, maxLife: 0.3, radius: this.player.radius });
+        this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * NHAT_C2_DASH_DIST, this.player.y + Math.sin(a) * NHAT_C2_DASH_DIST, "#F59E0B", "#FEF08A", 9, 0.3, 1);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 92, spread: 1.5, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.28, kind: "nhat_c2_dash", heroId: "nhat" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 92, spread: 1.5, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.28, kind: "nhat_c2_dash", heroId: "nhat" });
+        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 10, 45, 165, 2.8, 0.28, "spark");
+        this.addFloatingText(this.player.x, this.player.y - 34, "⚡ +60% TỐC ĐÁNH & XUYÊN 5 MỤC TIÊU (5,5s)!", "#FDE047", 15);
+        this.comboManager.record({ heroId: "nhat", action: "c2", hitCount: 1, empowered: true });
+      } else if (s === 2) {
+        R.playNhatUltAwaken();
+        this.player.nhat_c3Timer = NHAT_C3_DURATION;
+        let pctText = Math.round(computeNhatC3BonusMaxHpRatio(atk) * 100);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 140, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", life: 0, maxLife: 0.42, kind: "nhat_c3_awaken", heroId: "nhat" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 140, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", maxLife: 0.42, kind: "nhat_c3_awaken", heroId: "nhat" });
+        this.spawnUltimateSequence("nhat", this.player.x, this.player.y, a, 175);
+        this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 95, angle: a, heroId: "nhat", maxLife: 3.4, sync: true });
+        this.spawnParticles(this.player.x, this.player.y, "#FDE047", 14, 55, 195, 3.2, 0.36, "spark");
+        this.addFloatingText(this.player.x, this.player.y - 40, `☀️ LAO HỎA NHẬT THỰC (+${pctText}% MAX HP · 12s)!`, "#EF4444", 17);
+        this.comboManager.record({ heroId: "nhat", action: "c3", hitCount: 1, empowered: true });
+      }
     }
   }
   applyBachWindMark(enemy, addStacks = 1) {
@@ -9899,7 +10034,7 @@ export class GameEngine {
     this.onStateChange && this.onStateChange();
     return true;
   }
-  stopCoopMode() {
+  stopCoopMode(opts = {}) {
     this.multiplayer.active = false;
     this.multiplayer.isHost = false;
     this.multiplayer.roomId = null;
@@ -9911,6 +10046,10 @@ export class GameEngine {
     this.multiplayer.burnSyncMap.clear();
     this.multiplayer.seenBossHazardIds = /* @__PURE__ */ new Set();
     this.multiplayer.knownEnemyMetaIds = /* @__PURE__ */ new Set();
+    if (opts?.resetEconomy) {
+      this._matchEndedPendingReset = false;
+      this.resetMatchEconomy({ includePendingBonus: true, saveNow: Boolean(opts?.saveNow) });
+    }
   }
   startWave(s) {
     this.wave = s, this.currentWaveNumber = s, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.waveCleared = false, this.waitingReward = false, this.spawnTimer = 0.4;
@@ -9925,6 +10064,17 @@ export class GameEngine {
       this.addFloatingText(this.player.x, this.player.y - 34, "✨ HỒI SINH SANG MÀN MỚI!", "#34D399", 16);
     } else if (this.multiplayer.active && this.player.hp > 0) {
       this.player.hp = this.player.maxHp;
+    } else if (!this.multiplayer.active && s > 1 && this.player.hp > 0) {
+      this.player.stunTimer = 0;
+      this.player.rootTimer = 0;
+      this.player.slowTimer = 0;
+      this.player.slowFactor = 0;
+      this.player.burnTimer = 0;
+      this.player.poisonTimer = 0;
+      let waveHeal = Math.round(this.player.maxHp * 0.55);
+      if (this.player.hp < this.player.maxHp) {
+        this.healPlayer(waveHeal, "HEAL", `💚 NGHỈ GIỮA MÀN +${Math.min(waveHeal, this.player.maxHp - this.player.hp)} HP`);
+      }
     }
     let a = this.getHeroGearStats(this.currentHero.id);
     a.waveStartShield > 0 && (this.addPlayerShield(a.waveStartShield, 999), this.addFloatingText(this.player.x, this.player.y - 20, `KHIÊN THẦN VỰC +${a.waveStartShield}`, "#38BDF8", 15));
@@ -10180,10 +10330,13 @@ export class GameEngine {
       let pad = this.duccong_pads[m];
       pad && (this.player.cooldowns[m] <= 0 ? this.duccong_pads[m] = null : pad.teleportCd > 0 && (pad.teleportCd = Math.max(0, pad.teleportCd - a)));
     }
-    if (this.player.autoHeal20Timer > 0 && (this.player.autoHeal20Timer = Math.max(0, this.player.autoHeal20Timer - a)), this.player.hpRegenTick = (this.player.hpRegenTick || 0) + a, this.player.hpRegenTick >= 1) {
-      this.player.hpRegenTick -= 1;
+    if (this.player.autoHeal20Timer > 0 && (this.player.autoHeal20Timer = Math.max(0, this.player.autoHeal20Timer - a)), this.player.hpRegenTick = (this.player.hpRegenTick || 0) + a, this.player.hpRegenTick >= 0.5) {
+      this.player.hpRegenTick -= 0.5;
       let gRegen = this.getHeroGearStats(this.currentHero.id);
-      gRegen.hpRegen > 0 && this.player.hp > 0 && this.player.hp < this.player.maxHp && this.healPlayer(Math.max(1, Math.round(this.player.maxHp * (gRegen.hpRegen / 500))), "REGEN_QUIET");
+      if (gRegen.hpRegen > 0 && this.player.hp > 0 && this.player.hp < this.player.maxHp) {
+        let regenStep = Math.max(2, Math.round((this.player.maxHp * (gRegen.hpRegen / 140) + gRegen.hpRegen * 2.4) * 0.5));
+        this.healPlayer(regenStep, "REGEN_QUIET");
+      }
     }
     if (this.player.weaponSkillTimer > 0 && (this.player.weaponSkillTimer = Math.max(0, this.player.weaponSkillTimer - a)), this.player.weaponCritTimer > 0 && (this.player.weaponCritTimer = Math.max(0, this.player.weaponCritTimer - a)), this.player.bowRecoilTimer > 0 && (this.player.bowRecoilTimer = Math.max(0, this.player.bowRecoilTimer - a)), this.player.attackTimer > 0 && (this.player.attackTimer = Math.max(0, this.player.attackTimer - a)), this.player.attackAnimTimer > 0 && (this.player.attackAnimTimer = Math.max(0, this.player.attackAnimTimer - a)), this.player.hitFlash > 0 && (this.player.hitFlash = Math.max(0, this.player.hitFlash - a)), this.shakeTimer > 0 && (this.shakeTimer = Math.max(0, this.shakeTimer - a), this.shakeTimer === 0 && (this.shakeMagnitude = 0)), this.screenFlashWhite > 0 && (this.screenFlashWhite = Math.max(0, this.screenFlashWhite - a * 2.8)), this.player.berserkTimer > 0 && (this.player.berserkTimer = Math.max(0, this.player.berserkTimer - a), this.player.berserkTimer === 0 && this.currentHero.id === "dung")) {
       let dungBurstDmg = Math.round(75 * (this.getEffectiveDamage() / Math.max(1, this.currentHero.stats.damage)));
@@ -11484,6 +11637,54 @@ export class GameEngine {
                   }
                 }
                 this.spawnParticles(p.x, p.y, "#60A5FA", 6, 35, 125, 2.6, 0.24);
+              } else if (l.kind === "nhat_javelin") {
+                let c3Active = Boolean(l.nhatUltActive) || (this.player.nhat_c3Timer || 0) > 0;
+                let curAtk = Math.max(l.nhatAtkSnap || 0, this.getEffectiveDamage());
+                let maxHpBonus = c3Active ? computeNhatC3TargetBonusDamage({ atk: curAtk, targetMaxHp: p.maxHp || 1 }) : 0;
+                let hitDmg = h + maxHpBonus;
+                this.damageEnemy(p, hitDmg, Math.cos(l.angle) * 5, Math.sin(l.angle) * 5, false, null, { ...l, heroId: "nhat", skillKey: "atk" });
+                if (c3Active && maxHpBonus > 0) {
+                  this.addFloatingText(p.x, p.y - 26, `☀️ +${maxHpBonus}`, "#EF4444", 13);
+                }
+                this.spawnParticles(p.x, p.y, c3Active ? "#EF4444" : "#FDE047", 6, 40, 140, 2.6, 0.24, "spark");
+              } else if (l.kind === "nhat_c1_javelin") {
+                l.pierceLeft = 1;
+                this.damageEnemy(p, h, Math.cos(l.angle) * 8, Math.sin(l.angle) * 8, true, null, { ...l, heroId: "nhat", skillKey: "c1" });
+                if (p.hp > 0) this.applyEnemyHardCC(p, "stun", NHAT_C1_STUN_SEC);
+                this.slashes.push({ x: p.x, y: p.y, angle: l.angle, radius: 74, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.24, kind: "nhat_c1_split", heroId: "nhat" });
+                this.queueVfx("slash", { x: p.x, y: p.y, angle: l.angle, radius: 74, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.24, kind: "nhat_c1_split", heroId: "nhat" });
+                this.spawnParticles(p.x, p.y, "#FDE047", 8, 45, 165, 2.8, 0.26, "spark");
+                let nextDepth = (l.splitDepth || 0) + 1;
+                let castState = l.castState || { spawnedCount: 0 };
+                if (nextDepth <= NHAT_C1_MAX_SPLIT_DEPTH && castState.spawnedCount + 2 <= NHAT_C1_MAX_CAST_SPAWNS) {
+                  castState.spawnedCount += 2;
+                  let splitAngles = computeNhatC1SplitAngles(l.angle);
+                  let spd = Math.hypot(l.vx, l.vy) || 860;
+                  for (let sa of splitAngles) {
+                    let childHits = new Set(l.hitIds);
+                    childHits.add(p.id);
+                    this.projectiles.push({
+                      id: this.nextEntityId++,
+                      fromPlayer: true,
+                      kind: "nhat_c1_javelin",
+                      x: p.x + Math.cos(sa) * 8,
+                      y: p.y + Math.sin(sa) * 8,
+                      vx: Math.cos(sa) * spd,
+                      vy: Math.sin(sa) * spd,
+                      radius: l.radius || 13,
+                      damage: h,
+                      color: "#FDE047",
+                      angle: sa,
+                      distanceTraveled: 0,
+                      maxDistance: l.maxDistance || 460,
+                      pierceLeft: 1,
+                      splitDepth: nextDepth,
+                      castState,
+                      hitIds: childHits
+                    });
+                    this.queueVfx("proj_vis", { kind: "nhat_c1_javelin", x: p.x + Math.cos(sa) * 8, y: p.y + Math.sin(sa) * 8, vx: Math.cos(sa) * spd, vy: Math.sin(sa) * spd, radius: l.radius || 13, color: "#FDE047", angle: sa, maxDistance: l.maxDistance || 460, pierceLeft: 1 });
+                  }
+                }
               } else l.kind === "danh_kiem_khi" ? (this.damageEnemy(p, h, Math.cos(l.angle) * 14, Math.sin(l.angle) * 14, true), this.spawnFlameParticles(p.x, p.y, "red", 4, 30, 80)) : l.kind === "cosmic_pursuit" && this.currentHero.id === "duccong" ? (l.ccBonusDmg && (p.slowFactor > 0 || p.stunTimer > 0) && (h += l.ccBonusDmg), this.damageEnemy(p, h, 0, 0, true, 0, l)) : this.damageEnemy(p, h, 0, 0, l.kind !== "kin_arrow" && l.kind !== "longhoi_arrow" && l.kind !== "trung_orb" && l.kind !== "taidu_bolt" && l.kind !== "nguyen_bolt", 0, l);
             if ((l.itemSplitCount || 0) > 0 && !l.isItemSplitChild) {
               let spCnt = Math.min(3, l.itemSplitCount);
@@ -14853,7 +15054,7 @@ export class GameEngine {
       });
       s.restore();
     } else {
-      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, thaiInArena: isThaiArena, khairAiming: isKhairAim, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#333333" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
+      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, thaiInArena: isThaiArena, khairAiming: isKhairAim, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), nhatActive: hid === "nhat" && ((this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0), isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : hid === "nhat" ? (this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#333333" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0 ? "#EF4444" : hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 ? "#FDE047" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
     }
     if (hid === "danh") {
       let stances = [
@@ -15164,7 +15365,7 @@ export class GameEngine {
         });
         s.restore();
       } else {
-        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : "#38BDF8" }), s.restore();
+        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), nhatActive: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2 || rp.buffs?.nhat_c3), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield || rp.buffs?.nhat_c3 || rp.buffs?.nhat_c2), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : rp.buffs?.nhat_c3 ? "#EF4444" : rp.buffs?.nhat_c2 ? "#FDE047" : "#38BDF8" }), s.restore();
       }
       if (!downed && heroObj.id === "danh") {
         let stances = [
@@ -15350,6 +15551,8 @@ export class GameEngine {
           hau_parrying: (this.player.hau_parryTimer || 0) > 0,
           lam_seal: this.player.lam_queuedSeal || "hoa",
           sany_shield: (this.player.sany_immuneTimer || 0) > 0,
+          nhat_c2: (this.player.nhat_c2BuffTimer || 0) > 0,
+          nhat_c3: (this.player.nhat_c3Timer || 0) > 0,
           cc_stun: (this.player.stunTimer || 0) > 0,
           cc_root: (this.player.rootTimer || 0) > 0
         }
@@ -16351,6 +16554,18 @@ export class GameEngine {
       c3Sum && parts.push(`⚡ DŨNG YÊU SA NY (${(c3Sum.life || 0).toFixed(1)}s)`);
       if ((s.sany_immuneTimer || 0) > 0 || Boolean(c3Sum)) {
         for (let i = 0; i < 3; i++) a[i] === "ready" && (a[i] = "empowered");
+      }
+      l = parts.join(" · ");
+    } else if (this.currentHero.id === "nhat") {
+      let parts = ["🎯 VIỄN KÍCH +40% ST"];
+      if ((s.nhat_c2BuffTimer || 0) > 0) {
+        parts.push(`⚡ +60% TỐC ĐÁNH & XUYÊN 5 (${s.nhat_c2BuffTimer.toFixed(1)}s)`);
+        a[1] === "ready" && (a[1] = "empowered");
+      }
+      if ((s.nhat_c3Timer || 0) > 0) {
+        let pct = Math.round(computeNhatC3BonusMaxHpRatio(this.getEffectiveDamage()) * 100);
+        parts.push(`☀️ +${pct}% MAX HP (${s.nhat_c3Timer.toFixed(1)}s)`);
+        a[2] === "ready" && (a[2] = "empowered");
       }
       l = parts.join(" · ");
     }

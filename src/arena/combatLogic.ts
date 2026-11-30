@@ -970,6 +970,7 @@ export const HERO_ROLE_CATALOG: Record<string, HeroClassRole> = {
   hau: 'assassin',
   lam: 'mage',
   sany: 'mage',
+  nhat: 'marksman',
 };
 
 export const HERO_ROLE_ORDER: HeroRoleFilter[] = [
@@ -3776,6 +3777,55 @@ export function evaluateShopAutoSellPurchase<T extends ShopPurchaseItemLike>({
     replacedItem,
   };
 }
+
+export const NHAT_PASSIVE_MAX_BONUS = 0.4;
+export const NHAT_PASSIVE_MIN_DIST = 60;
+export const NHAT_PASSIVE_MAX_DIST = 460;
+
+export const NHAT_C1_SPLIT_ANGLE_RAD = Math.PI / 6; // ±30 deg -> 60 deg separation between split javelins
+export const NHAT_C1_STUN_SEC = 0.8;
+export const NHAT_C1_MAX_SPLIT_DEPTH = 5;
+export const NHAT_C1_MAX_CAST_SPAWNS = 62;
+
+export const NHAT_C2_AS_BONUS = 0.6;
+export const NHAT_C2_DURATION = 5.5;
+export const NHAT_C2_PIERCE_TARGETS = 5;
+export const NHAT_C2_DASH_DIST = 230;
+
+export const NHAT_C3_DURATION = 12.0;
+export const NHAT_C3_BASE_MAXHP_PCT = 0.04;
+export const NHAT_C3_ATK_PER_PCT = 20;
+
+export function computeNhatDistanceDamageMult(distance: number): number {
+  const safeDist = Number.isFinite(distance) ? Math.max(0, distance) : 0;
+  const span = Math.max(1, NHAT_PASSIVE_MAX_DIST - NHAT_PASSIVE_MIN_DIST);
+  const t = Math.max(0, Math.min(1, (safeDist - NHAT_PASSIVE_MIN_DIST) / span));
+  return 1 + NHAT_PASSIVE_MAX_BONUS * t;
+}
+
+export function computeNhatC1SplitAngles(baseAngle: number): [number, number] {
+  const safeAngle = Number.isFinite(baseAngle) ? baseAngle : 0;
+  return [safeAngle - NHAT_C1_SPLIT_ANGLE_RAD, safeAngle + NHAT_C1_SPLIT_ANGLE_RAD];
+}
+
+export function computeNhatC3BonusMaxHpRatio(atk: number): number {
+  const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
+  const extraSteps = Math.floor(safeAtk / NHAT_C3_ATK_PER_PCT);
+  return NHAT_C3_BASE_MAXHP_PCT + extraSteps * 0.01;
+}
+
+export function computeNhatC3TargetBonusDamage({
+  atk,
+  targetMaxHp,
+}: {
+  atk: number;
+  targetMaxHp: number;
+}): number {
+  const safeMaxHp = Number.isFinite(targetMaxHp) ? Math.max(1, targetMaxHp) : 1;
+  const ratio = computeNhatC3BonusMaxHpRatio(atk);
+  return Math.max(1, Math.round(safeMaxHp * ratio));
+}
+
 
 
 

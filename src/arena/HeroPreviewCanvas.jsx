@@ -698,6 +698,31 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       ctx.restore();
     }
     ctx.restore();
+  } else if (heroId === "nhat") {
+    // Nhật — Sunburst Lance Halo & Twin 60° Refractive Javelin Guides
+    ctx.save();
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.48)";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, auraR * 1.05, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = t * 1.8 + (Math.PI * i) / 3;
+      const sx = Math.cos(a) * auraR * 1.1;
+      const sy = Math.sin(a) * auraR * 1.1;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a);
+      ctx.fillStyle = i % 2 === 0 ? "#FDE047" : "#EF4444";
+      ctx.beginPath();
+      ctx.moveTo(-4, -2);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(-4, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }
 
@@ -990,6 +1015,8 @@ export default function HeroPreviewCanvas({
         hau_bloodSeals: hero.id === "hau" ? 2 : 0,
         lam_queuedSeal: hero.id === "lam" ? ["hoa", "loi", "huyen"][Math.floor(t / 1.4) % 3] : "hoa",
         sany_immuneTimer: hero.id === "sany" && st.skillTimer > 0 ? 1.5 : 0,
+        nhat_c2BuffTimer: hero.id === "nhat" && st.skillTimer > 0 ? 1.5 : 0,
+        nhat_c3Timer: hero.id === "nhat" && st.skillTimer > 0 ? 1.5 : 0,
       };
 
       if (st.atkTimer > 0) {
@@ -1013,6 +1040,7 @@ export default function HeroPreviewCanvas({
           hau: "hau_sickle_sweep",
           lam: "lam_ink_cast",
           sany: "sany_charm_cast",
+          nhat: "nhat_javelin_throw",
         };
         const slashKind = previewSlashMap[hero.id] || "cast_muzzle";
         const isMuzzleKind = slashKind === "cast_muzzle" || slashKind === "khair_sniper_muzzle";
@@ -1101,6 +1129,7 @@ export default function HeroPreviewCanvas({
             hauParrying: hero.id === "hau" && st.skillTimer > 0,
             lamSeal: fakePlayer.lam_queuedSeal,
             sanyActive: hero.id === "sany" && st.skillTimer > 0,
+            nhatActive: hero.id === "nhat" && st.skillTimer > 0,
             isMono: false,
             hitFlash: false,
             isUlt: hero.id === "thien" || st.skillTimer > 0,

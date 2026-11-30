@@ -1280,67 +1280,97 @@ body:-webkit-full-screen {
 .df-shop-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 3, 7, 0.9);
+  background: radial-gradient(circle at 50% 30%, rgba(28, 12, 22, 0.86) 0%, rgba(4, 3, 7, 0.94) 75%);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .df-shop-shell {
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(168, 38, 46, 0.16) 0%, rgba(20, 15, 28, 0.98) 40%, #09070d 100%);
-  border: 1.5px solid rgba(196, 154, 72, 0.62);
+    radial-gradient(ellipse at 50% -12%, rgba(185, 42, 54, 0.18) 0%, rgba(18, 13, 26, 0.98) 42%, #07050b 100%),
+    repeating-linear-gradient(135deg, rgba(196, 154, 72, 0.018) 0px, rgba(196, 154, 72, 0.018) 1px, transparent 1px, transparent 12px);
+  border: 1.5px solid rgba(208, 165, 82, 0.72);
   box-shadow:
-    inset 0 0 0 1px rgba(246, 219, 156, 0.12),
-    inset 0 18px 42px rgba(138, 32, 42, 0.12),
-    0 28px 72px rgba(0, 0, 0, 0.94),
-    0 0 42px rgba(196, 154, 72, 0.12);
+    inset 0 0 0 1px rgba(246, 219, 156, 0.14),
+    inset 0 22px 48px rgba(138, 28, 42, 0.14),
+    inset 0 -24px 48px rgba(0, 0, 0, 0.68),
+    0 28px 80px rgba(0, 0, 0, 0.96),
+    0 0 46px rgba(196, 154, 72, 0.15);
 }
 .df-shop-header {
-  background: linear-gradient(180deg, #171120 0%, #0e0b14 100%);
-  border-bottom: 1px solid rgba(196, 154, 72, 0.44);
-  box-shadow: inset 0 -1px 0 rgba(246, 219, 156, 0.08), 0 4px 16px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 12% 50%, rgba(196, 154, 72, 0.12) 0%, transparent 45%),
+    linear-gradient(180deg, #1a1224 0%, #0d0a13 100%);
+  border-bottom: 1px solid rgba(196, 154, 72, 0.52);
+  box-shadow: inset 0 -1px 0 rgba(246, 219, 156, 0.1), 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.df-hero-statbar {
+  background: linear-gradient(90deg, rgba(196, 154, 72, 0.08) 0%, rgba(13, 10, 19, 0.96) 28%, rgba(13, 10, 19, 0.96) 72%, rgba(138, 28, 42, 0.1) 100%);
+  border-bottom: 1px solid rgba(196, 154, 72, 0.28);
 }
 .df-shop-sidebar {
-  background: linear-gradient(180deg, #0d0a13 0%, #08060c 100%);
-  border-right: 1px solid rgba(196, 154, 72, 0.3);
+  background: linear-gradient(180deg, #0e0a15 0%, #07050a 100%);
+  border-right: 1px solid rgba(196, 154, 72, 0.34);
 }
 .df-shop-toolbar {
-  background: linear-gradient(180deg, #110d18 0%, #0c0911 100%);
-  border-bottom: 1px solid rgba(196, 154, 72, 0.24);
+  background: linear-gradient(180deg, #120d1b 0%, #0b0810 100%);
+  border-bottom: 1px solid rgba(196, 154, 72, 0.28);
 }
 .df-shop-grid-pane {
   background:
-    radial-gradient(circle at 50% 25%, rgba(196, 154, 72, 0.04) 0%, transparent 60%),
-    #08060c;
+    radial-gradient(circle at 50% 18%, rgba(196, 154, 72, 0.05) 0%, transparent 58%),
+    radial-gradient(circle at 80% 85%, rgba(138, 28, 42, 0.06) 0%, transparent 50%),
+    #07050a;
 }
 .df-shop-detail-pane {
-  background: linear-gradient(180deg, #0e0b15 0%, #08060b 100%);
+  background: linear-gradient(180deg, #0f0b17 0%, #07050a 100%);
 }
 .df-shop-detail-head {
   background:
-    radial-gradient(circle at 18% 35%, rgba(196, 154, 72, 0.14) 0%, transparent 65%),
-    linear-gradient(180deg, #171221 0%, #0e0b14 100%);
-  border-bottom: 1px solid rgba(196, 154, 72, 0.34);
+    radial-gradient(circle at 20% 35%, rgba(208, 165, 82, 0.16) 0%, transparent 66%),
+    linear-gradient(180deg, #191224 0%, #0d0a13 100%);
+  border-bottom: 1px solid rgba(196, 154, 72, 0.38);
+}
+.df-swap-panel {
+  background:
+    radial-gradient(circle at 10% 15%, rgba(217, 119, 6, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, #191119 0%, #100b13 100%);
+  border: 1px solid rgba(212, 155, 56, 0.55);
+  box-shadow: inset 0 1px 0 rgba(254, 240, 166, 0.1), 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 .df-shop-footer {
-  background: linear-gradient(180deg, #130e1b 0%, #09070d 100%);
-  border-top: 1.5px solid rgba(196, 154, 72, 0.5);
-  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.12), 0 -8px 24px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, #150f1e 0%, #08060c 100%);
+  border-top: 1.5px solid rgba(208, 165, 82, 0.58);
+  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.14), 0 -10px 28px rgba(0, 0, 0, 0.65);
 }
 .df-shop-card {
-  background: linear-gradient(180deg, #14101c 0%, #0c0911 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.06), 0 4px 12px rgba(0, 0, 0, 0.45);
+  position: relative;
+  background: linear-gradient(180deg, #151020 0%, #0b0811 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .df-shop-card:hover {
-  background: linear-gradient(180deg, #1b1526 0%, #110d18 100%);
-  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.16), 0 8px 20px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(180deg, #1e172c 0%, #100c17 100%);
+  box-shadow: inset 0 1px 0 rgba(246, 219, 156, 0.2), 0 8px 22px rgba(0, 0, 0, 0.72);
 }
 .df-shop-card.is-selected {
-  background: linear-gradient(180deg, #241b2c 0%, #130e19 100%);
+  background:
+    radial-gradient(circle at 50% 25%, rgba(245, 191, 78, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #271c31 0%, #120d19 100%);
   box-shadow:
-    inset 0 0 18px rgba(245, 191, 78, 0.14),
+    inset 0 0 18px rgba(245, 191, 78, 0.16),
     0 0 0 1.5px #f5bf4e,
-    0 0 22px rgba(245, 191, 78, 0.28);
+    0 0 24px rgba(245, 191, 78, 0.3);
+}
+.df-slot-forge-btn {
+  position: relative;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.df-build-modal {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(168, 38, 46, 0.16) 0%, rgba(18, 13, 26, 0.98) 45%, #08060c 100%);
+  border: 1.5px solid rgba(208, 165, 82, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(246, 219, 156, 0.12), 0 24px 68px rgba(0, 0, 0, 0.92);
 }
 .df-forged-btn {
   background: linear-gradient(180deg, #f3cd74 0%, #c89132 54%, #8d5f15 100%);

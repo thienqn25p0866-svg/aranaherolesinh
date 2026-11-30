@@ -15,7 +15,7 @@ import {
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import { drawUpgradedSlash } from "./weaponRenderer";
 
-const ALL_28_HEROES = [
+const ALL_29_HEROES = [
   "dung",
   "tin",
   "kin",
@@ -44,6 +44,7 @@ const ALL_28_HEROES = [
   "hau",
   "lam",
   "sany",
+  "nhat",
 ] as const;
 
 const HERO_SLASH_KINDS: Record<string, string[]> = {
@@ -84,6 +85,7 @@ const HERO_SLASH_KINDS: Record<string, string[]> = {
   hau: ["hau_sickle_sweep", "hau_chain_cast", "hau_parry_stance", "hau_parry_riposte", "hau_exec_finisher"],
   lam: ["lam_ink_cast", "lam_pincer_cast", "lam_bagua_cast", "lam_pentagram_pulse", "lam_seal_reaction"],
   sany: ["sany_charm_cast", "sany_hypnosis_wave", "sany_force_field", "sany_dung_summon", "sany_oath_barrier"],
+  nhat: ["nhat_javelin_throw", "nhat_c1_split", "nhat_c2_dash", "nhat_c3_awaken"],
 };
 
 function createStrictCanvasCtx(label: string) {
@@ -228,13 +230,13 @@ function createStrictCanvasCtx(label: string) {
   return ctx;
 }
 
-test("all 28 heroes have complete, distinct VFX profiles", () => {
-  assert.equal(Object.keys(HERO_SKILL_VFX_PROFILES).length, 28);
+test("all 29 heroes have complete, distinct VFX profiles", () => {
+  assert.equal(Object.keys(HERO_SKILL_VFX_PROFILES).length, 29);
   const motifs = new Set<string>();
   const elements = new Set<string>();
   const deathStyles = new Set<string>();
 
-  for (const heroId of ALL_28_HEROES) {
+  for (const heroId of ALL_29_HEROES) {
     const prof = HERO_SKILL_VFX_PROFILES[heroId];
     assert.ok(prof, `Missing VFX profile for ${heroId}`);
     assert.ok(prof.element, `Missing element for ${heroId}`);
@@ -250,14 +252,14 @@ test("all 28 heroes have complete, distinct VFX profiles", () => {
     assert.equal(resolved.deathStyle, prof.deathStyle);
   }
 
-  assert.equal(motifs.size, 28, "All 28 heroes must have unique decals/motifs");
-  assert.equal(elements.size, 28, "All 28 heroes must have distinct elemental tags");
-  assert.equal(deathStyles.size, 28, "All 28 heroes must have unique death dissolve styles");
+  assert.equal(motifs.size, 29, "All 29 heroes must have unique decals/motifs");
+  assert.equal(elements.size, 29, "All 29 heroes must have distinct elemental tags");
+  assert.equal(deathStyles.size, 29, "All 29 heroes must have unique death dissolve styles");
 });
 
-test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 28 heroes (color & monochrome)", () => {
+test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 29 heroes (color & monochrome)", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_28_HEROES) {
+    for (const heroId of ALL_29_HEROES) {
       for (const skillIdx of [1, 2, 3, 4]) {
         const ctx = createStrictCanvasCtx(`aura:${heroId}:c${skillIdx}:mono=${isMono}`);
         const drawn = drawHeroWeaponSkillAura(
@@ -288,7 +290,7 @@ test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 28 h
 
 test("Stage 2 bespoke C1/C2/C3 slash kinds render safely via drawHeroSkillSlash & drawUpgradedSlash", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_28_HEROES) {
+    for (const heroId of ALL_29_HEROES) {
       const kinds = HERO_SLASH_KINDS[heroId];
       assert.ok(kinds && kinds.length >= 3, `Expected >= 3 bespoke slash kinds for ${heroId}`);
       for (const kind of kinds) {
@@ -328,9 +330,9 @@ test("Stage 2 bespoke C1/C2/C3 slash kinds render safely via drawHeroSkillSlash 
   }
 });
 
-test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely for all 28 heroes", () => {
+test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely for all 29 heroes", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_28_HEROES) {
+    for (const heroId of ALL_29_HEROES) {
       const prof = HERO_SKILL_VFX_PROFILES[heroId];
 
       for (const tier of ["light", "heavy", "finisher"]) {
@@ -369,7 +371,7 @@ test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely fo
   }
 });
 
-test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly across all 28 heroes", () => {
+test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly across all 29 heroes", () => {
   const archetypes = [
     { kind: "minion", radius: 18 },
     { kind: "venom_spider", radius: 20 },
@@ -378,7 +380,7 @@ test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly
     { kind: "boss", bossWave: 9, radius: 46 },
   ];
 
-  for (const heroId of ALL_28_HEROES) {
+  for (const heroId of ALL_29_HEROES) {
     for (const enemyTemplate of archetypes) {
       const decals: any[] = [];
       const engineStub: any = {
