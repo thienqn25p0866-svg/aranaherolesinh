@@ -637,8 +637,7 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       break;
     }
     case "bao":
-    case "phong":
-    case "bach": {
+    case "phong": {
       if (isC1) {
         drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: reach * 0.95, startAngle: aimAng - 0.75, endAngle: aimAng + 0.75, thickness: 8.5, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: 0.35, isMono });
       } else {
@@ -648,10 +647,35 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       }
       break;
     }
-    case "danh":
-    case "thai": {
+    case "bach": {
+      // Twin-gale X shuriken slipstream & toxic cyan-magenta cross arcs
+      if (isC1) {
+        for (let i = -1; i <= 1; i += 2) {
+          drawWindStreamRibbon(ctx, { x1: -Math.cos(aimAng) * radius * 0.35, y1: -Math.sin(aimAng) * radius * 0.35, x2: Math.cos(aimAng + i * 0.36) * reach * 1.06, y2: Math.sin(aimAng + i * 0.36) * reach * 1.06, color: i < 0 ? pal.primary : sec, coreColor: pal.highlight, width: 4.5, phase: t * 18 + i, isMono });
+        }
+        drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.85, Math.sin(aimAng) * reach * 0.85, 11, 2.8, 4, aimAng + t * 7, pal.highlight, sec, 1.3);
+      } else {
+        drawSegmentedArcs(ctx, 0, 0, reach * 0.95, 4, 0.42, t * 5.2 + aimAng, pal.primary, 2.5 * scale, 0.85);
+        for (let i = 0; i < (isC2 ? 3 : 4); i++) {
+          const a = aimAng + (Math.PI * 2 * i) / (isC2 ? 3 : 4) + t * 4.5;
+          drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.92, y: Math.sin(a) * reach * 0.92, size: 7.5 * scale, rot: a + Math.PI * 0.35, shape: "shard", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+        }
+      }
+      break;
+    }
+    case "danh": {
       drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: reach * (isC1 ? 1.0 : 1.12), startAngle: aimAng - (isC1 ? 0.9 : 1.35), endAngle: aimAng + (isC1 ? 0.9 : 1.35), thickness: (isC1 ? 8 : 11) * scale, primary: isC2 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: 0.42, isMono });
       if (isC2) drawSegmentedArcs(ctx, 0, 0, reach * 0.84, 4, 0.35, t * 4.5, pal.primary, 2.6, 0.72);
+      break;
+    }
+    case "thai": {
+      // Colosseum battlement shock arcs + orbiting crimson-gold arena shields
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: reach * (isC1 ? 1.02 : 1.15), startAngle: aimAng - (isC1 ? 1.0 : 1.45), endAngle: aimAng + (isC1 ? 1.0 : 1.45), thickness: (isC1 ? 8.5 : 11.5) * scale, primary: isC2 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: 0.45, isMono });
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.94, isC1 ? 4 : 6, 0.3, -t * 3.8, sec, 2.4 * scale, 0.8);
+      for (let i = 0; i < (isC1 ? 2 : 4); i++) {
+        const a = aimAng + (Math.PI * 2 * i) / (isC1 ? 2 : 4) + t * 3.2;
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.88, y: Math.sin(a) * reach * 0.88, size: 7.2 * scale, rot: a, shape: "plate", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+      }
       break;
     }
     case "luan": {
@@ -662,8 +686,7 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       }
       break;
     }
-    case "taidu":
-    case "khair": {
+    case "taidu": {
       if (isC1) {
         drawPolygonRing(ctx, Math.cos(aimAng) * radius * 0.95, Math.sin(aimAng) * radius * 0.95, 13, 6, t * 4.5, pal.primary, 2.0);
         drawSegmentedArcs(ctx, 0, 0, reach * 0.9, 2, 0.75, aimAng - 0.5, sec, 2.2);
@@ -671,6 +694,25 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
         drawPolygonRing(ctx, 0, 0, reach * 0.96, 6, -t * 3, sec, 2.2);
         drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.95, Math.sin(aimAng) * reach * 0.95, 12 * scale, 3, 4, aimAng, pal.highlight, pal.primary, 1.4);
       }
+      break;
+    }
+    case "khair": {
+      // Holographic emerald-gold railgun reticle & forward barrel lock
+      const reticleX = isC1 ? Math.cos(aimAng) * reach * 0.92 : 0;
+      const reticleY = isC1 ? Math.sin(aimAng) * reach * 0.92 : 0;
+      drawPolygonRing(ctx, reticleX, reticleY, isC1 ? 12 : reach * 0.95, 6, t * 3.5, pal.primary, 2.1);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.88, isC1 ? 2 : 4, 0.48, aimAng - 0.4, sec, 2.1, 0.85);
+      ctx.save();
+      ctx.rotate(aimAng);
+      ctx.strokeStyle = pal.highlight;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(reach * 0.35, -7 * scale);
+      ctx.lineTo(reach * 1.12, 0);
+      ctx.lineTo(reach * 0.35, 7 * scale);
+      ctx.stroke();
+      ctx.restore();
+      drawStarFlare(ctx, Math.cos(aimAng) * reach * 1.05, Math.sin(aimAng) * reach * 1.05, 11 * scale, 2.8, 4, aimAng, pal.highlight, sec, 1.35);
       break;
     }
     case "nguyen": {
@@ -741,51 +783,61 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
     }
     case "uyen": {
       const chords = isC1 ? 3 : isC2 ? 5 : 7;
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.92, chords, 0.36, t * 2.4, pal.primary, 2.1, 0.85);
-      for (let i = 0; i < 3; i++) {
-        const a = t * 3.1 + (Math.PI * 2 * i) / 3;
-        drawStarFlare(ctx, Math.cos(a) * reach * 0.85, Math.sin(a) * reach * 0.85, 7.5 * scale, 2.4, 4, a, sec, pal.highlight, 1.2);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, chords, 0.36, t * 2.6, pal.primary, 2.2 * scale, 0.88);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.72, 3, 0.52, -t * 3.1, sec, 1.8 * scale, 0.82);
+      const starCount = isC1 ? 3 : isC2 ? 4 : 5;
+      for (let i = 0; i < starCount; i++) {
+        const a = t * 3.1 + (Math.PI * 2 * i) / starCount;
+        drawStarFlare(ctx, Math.cos(a) * reach * 0.88, Math.sin(a) * reach * 0.88, 8.2 * scale, 2.4, 4, a + t * 2, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
       }
       break;
     }
     case "hau": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, 2, 0.72, aimAng - 0.5 + t * 5, pal.primary, 2.8 * scale, 0.88);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, isC2 ? 4 : 2, 0.62, aimAng - 0.5 + t * 4.5, pal.primary, 2.8 * scale, 0.88);
+      drawPolygonRing(ctx, 0, 0, reach * 0.72, 4, aimAng, pal.shadow, 2.2);
       for (let i = 0; i < 4; i++) {
-        const a = t * 4.5 + (Math.PI * 0.5) * i;
-        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.9, y: Math.sin(a) * reach * 0.9, size: 6.5 * scale, rot: a, shape: "shard", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+        const a = (isC2 ? aimAng : t * 4.2) + (Math.PI * 0.5) * i;
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.92, y: Math.sin(a) * reach * 0.92, size: (i === 0 ? 8.2 : 6.5) * scale, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
       }
       break;
     }
     case "lam": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.96, 5, 0.34, t * 2.2, pal.primary, 2.2 * scale, 0.92);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.98, 8, 0.24, t * 2.2, pal.primary, 2.2 * scale, 0.92);
       const elemCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
-      for (let i = 0; i < 5; i++) {
-        const a = t * 2.4 + (Math.PI * 2 * i) / 5;
-        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.9, y: Math.sin(a) * reach * 0.9, size: 5.8 * scale, rot: a + Math.PI * 0.25, shape: "paper", primary: elemCols[i], highlight: elemCols[i], shadow: pal.shadow, rim: sec, isMono });
+      const talismanCount = isC1 ? 3 : 5;
+      for (let i = 0; i < talismanCount; i++) {
+        const a = t * 2.5 + (Math.PI * 2 * i) / talismanCount;
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.9, y: Math.sin(a) * reach * 0.9, size: 6.4 * scale, rot: a + Math.PI * 0.25, shape: "paper", primary: elemCols[i % 5], highlight: elemCols[i % 5], shadow: pal.shadow, rim: sec, isMono });
       }
+      drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.78, Math.sin(aimAng) * reach * 0.78, 8.8 * scale, 2.5, 4, aimAng, sec, pal.highlight, 1.2);
       break;
     }
     case "sany": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.96, 5, 0.36, t * 2.8, pal.primary, 2.2 * scale, 0.88);
-      drawPolygonRing(ctx, 0, 0, reach * 0.68, 6, -t * 1.9, sec, 1.8 * scale);
-      for (let i = 0; i < 4; i++) {
-        const a = t * 3.0 + (Math.PI * 0.5) * i;
-        drawViscousDroplet(ctx, { x: Math.cos(a) * reach * 0.82, y: Math.sin(a) * reach * 0.82, rot: a, length: 7.5 * scale, width: 3.4 * scale, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.98, isC1 ? 4 : 6, 0.36, t * 2.8, pal.primary, 2.3 * scale, 0.88);
+      drawPolygonRing(ctx, 0, 0, reach * 0.68, 6, -t * 2.1, sec, 1.8 * scale);
+      const wingCount = isC1 ? 4 : 6;
+      for (let i = 0; i < wingCount; i++) {
+        const a = t * 3.0 + (Math.PI * 2 * i) / wingCount;
+        drawViscousDroplet(ctx, { x: Math.cos(a) * reach * 0.84, y: Math.sin(a) * reach * 0.84, rot: a, length: 8.5 * scale, width: 3.8 * scale, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
       }
       break;
     }
     case "nhat": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.92, 4, 0.42, t * 3.2, pal.primary, 2.3 * scale, 0.85);
-      for (let s of [-1, 1]) {
-        const a = s * (Math.PI / 6);
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, isC1 ? 3 : 6, 0.38, t * 3.2, pal.primary, 2.4 * scale, 0.88);
+      for (const s of [-1, 1]) {
+        const a = aimAng + s * (Math.PI / 6);
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * reach * 1.1, Math.sin(a) * reach * 1.1);
+        ctx.lineTo(Math.cos(a) * reach * 1.12, Math.sin(a) * reach * 1.12);
         ctx.strokeStyle = s > 0 ? sec : pal.highlight;
-        ctx.lineWidth = 2.0 * scale;
+        ctx.lineWidth = 2.1 * scale;
         ctx.stroke();
       }
-      drawStarFlare(ctx, reach * 0.72, 0, 8.5 * scale, 2.4 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.2);
+      for (let i = 0; i < (isC2 ? 4 : 2); i++) {
+        const a = aimAng + (Math.PI * 2 * i) / (isC2 ? 4 : 2) + t * 2.8;
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.86, y: Math.sin(a) * reach * 0.86, size: 7.0 * scale, rot: a, shape: "shard", primary: pal.highlight, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+      }
+      drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.76, Math.sin(aimAng) * reach * 0.76, 9.2 * scale, 2.5 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.25);
       break;
     }
     default: {
@@ -895,9 +947,7 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
     case "fox_fire":
     case "dragon_fire":
     case "molten_anvil":
-    case "iron_quake":
-    case "gladiator_gold":
-    case "solar_javelin": {
+    case "iron_quake": {
       drawSculptedBladeSlash(ctx, {
         x: 0,
         y: 0,
@@ -930,8 +980,32 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       }
       break;
     }
+    case "gladiator_gold": {
+      // Thái: Colosseum shield-plate convergence + crimson-gold war cleave anticipation
+      drawSegmentedArcs(ctx, 0, 0, rad * converge, isC1 ? 4 : 6, 0.32, ang + f * 1.8, pal.primary, 2.8, 0.68);
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: rad * converge * 0.92, startAngle: ang - 1.1, endAngle: ang + 1.1, thickness: 11 * (1 - f * 0.35), primary: isC2 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f * 0.68, isMono });
+      for (let i = 0; i < 4; i++) {
+        const a = ang + (Math.PI * 0.5) * i + f * 1.1;
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.96, y: Math.sin(a) * rad * converge * 0.66, size: 7.2 * (1 - f * 0.25), rot: a, shape: "plate", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
+      break;
+    }
+    case "solar_javelin": {
+      // Nhật: Converging 30-degree solar twin-lance vector lock + sunburst corona
+      drawSegmentedArcs(ctx, 0, 0, rad * converge, 6, 0.3, -t * 3 + f * 1.6, pal.primary, 2.4, 0.68);
+      for (const s of [-1, 1]) {
+        const sa = ang + s * (Math.PI / 6);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(sa) * rad * 0.2, Math.sin(sa) * rad * 0.14);
+        ctx.lineTo(Math.cos(sa) * rad * (1.14 * converge), Math.sin(sa) * rad * (0.78 * converge));
+        ctx.strokeStyle = s > 0 ? sec : pal.highlight;
+        ctx.lineWidth = 2.6 * (1 - f * 0.3);
+        ctx.stroke();
+      }
+      drawStarFlare(ctx, Math.cos(ang) * rad * 0.65 * converge, Math.sin(ang) * rad * 0.45 * converge, 11 * (1 - f * 0.25), 2.8, 4, ang + f * 2, pal.highlight, sec, 1.3);
+      break;
+    }
     case "gale":
-    case "wind_phantom":
     case "reaper_dual":
     case "shadow_blade":
     case "shinobi_decoy": {
@@ -951,10 +1025,18 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       }
       break;
     }
+    case "wind_phantom": {
+      // Bách: Dual cyan-magenta X wind ribbons + spinning shuriken slipstream
+      for (let i = -1; i <= 1; i += 2) {
+        const a = ang + i * 0.52;
+        drawWindStreamRibbon(ctx, { x1: -Math.cos(a) * rad * 0.72 * converge, y1: -Math.sin(a) * rad * 0.5 * converge, x2: Math.cos(a) * rad * 0.88 * converge, y2: Math.sin(a) * rad * 0.6 * converge, color: i < 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.2, phase: t * 18 + i, isMono });
+      }
+      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.85, 4, 0.4, t * 5 + f * 2, pal.primary, 2.3, 0.68);
+      break;
+    }
     case "cosmos":
     case "arcane_meteor":
-    case "mecha_emp":
-    case "emerald_rail": {
+    case "mecha_emp": {
       const sides = prof.element === "mecha_emp" ? 6 : isC1 ? 4 : 5;
       drawSegmentedArcs(ctx, 0, 0, rad * converge, sides, 0.34, t * 3 + f * 2, pal.primary, 2.4, 0.72);
       drawPolygonRing(ctx, 0, 0, rad * converge * 0.68, sides, -t * 2.2, sec, 1.8);
@@ -964,28 +1046,58 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       }
       break;
     }
+    case "emerald_rail": {
+      // Khair: Emerald-gold sniper hex lock + laser converging barrel ticks
+      drawPolygonRing(ctx, 0, 0, rad * converge * 0.92, 6, ang + f * 1.4, pal.primary, 2.3);
+      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.64, 2, 0.62, ang - 0.5, sec, 2.2, 0.72);
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.strokeStyle = pal.highlight;
+      ctx.lineWidth = 2.0;
+      for (let s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.25, s * rad * 0.36 * converge);
+        ctx.lineTo(rad * 1.08, s * 3.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      break;
+    }
     case "astral_harmony": {
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, 4, 0.48, t * 2.8, pal.primary, 2.6, 0.85);
-      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.72, 3, 0.55, -t * 3.4, sec, 2.0, 0.8);
+      drawSegmentedArcs(ctx, 0, 0, rad * converge, isC1 ? 3 : 5, 0.44, t * 2.8, pal.primary, 2.6, 0.78);
+      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.72, 3, 0.55, -t * 3.4, sec, 2.0, 0.74);
+      for (let i = 0; i < 3; i++) {
+        const a = ang + (Math.PI * 2 * i) / 3 + f * 1.8;
+        drawStarFlare(ctx, Math.cos(a) * rad * converge * 0.85, Math.sin(a) * rad * converge * 0.58, 7.5, 2.2, 4, a, sec, pal.highlight, 1.2);
+      }
       break;
     }
     case "chain_vital": {
       drawPolygonRing(ctx, 0, 0, rad * converge, 4, ang + f * 1.5, pal.primary, 2.6);
-      drawWindStreamRibbon(ctx, { x1: -rad * 0.55, y1: 0, x2: Math.cos(ang) * rad * 0.92, y2: Math.sin(ang) * rad * 0.92, color: sec, coreColor: pal.highlight, width: 4.5, phase: t * 14, isMono });
+      drawWindStreamRibbon(ctx, { x1: -rad * 0.55, y1: 0, x2: Math.cos(ang) * rad * 0.92, y2: Math.sin(ang) * rad * 0.64, color: sec, coreColor: pal.highlight, width: 4.5, phase: t * 14, isMono });
+      for (let i = 0; i < 4; i++) {
+        const a = ang + (Math.PI * 0.5) * i;
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.88, y: Math.sin(a) * rad * converge * 0.62, size: 6.2, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
       break;
     }
     case "calligraphy_seal": {
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, 8, 0.28, t * 2.4, pal.primary, 2.5, 0.76);
-      const slipCols = ["#F97316", "#38BDF8", "#A855F7"];
-      for (let i = 0; i < 3; i++) {
-        const a = t * 2.8 + (Math.PI * 2 * i) / 3;
-        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.82, y: Math.sin(a) * rad * converge * 0.62, size: 6.2, rot: a + Math.PI * 0.25, shape: "paper", primary: slipCols[i], highlight: slipCols[i], shadow: pal.shadow, rim: sec, isMono });
+      drawSegmentedArcs(ctx, 0, 0, rad * converge, 8, 0.28, t * 2.4, pal.primary, 2.5, 0.74);
+      const slipCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
+      const slips = isC1 ? 3 : 5;
+      for (let i = 0; i < slips; i++) {
+        const a = t * 2.8 + (Math.PI * 2 * i) / slips;
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.82, y: Math.sin(a) * rad * converge * 0.6, size: 6.5, rot: a + Math.PI * 0.25, shape: "paper", primary: slipCols[i % 5], highlight: slipCols[i % 5], shadow: pal.shadow, rim: sec, isMono });
       }
       break;
     }
     case "mesmer_lotus": {
       drawSegmentedArcs(ctx, 0, 0, rad * converge, 6, 0.38, t * 2.6, pal.primary, 2.6, 0.72);
       drawPolygonRing(ctx, 0, 0, rad * converge * 0.66, 5, -t * 3.1, sec, 2.0);
+      for (let i = 0; i < 4; i++) {
+        const a = t * 2.4 + (Math.PI * 0.5) * i;
+        drawViscousDroplet(ctx, { x: Math.cos(a) * rad * converge * 0.8, y: Math.sin(a) * rad * converge * 0.58, rot: a, length: 9, width: 4.0, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+      }
       break;
     }
     default: {
@@ -2097,20 +2209,21 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 22);
       for (let i = 0; i < 2; i++) {
         const a = ang + (i === 0 ? -0.58 : 0.58);
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: a - 0.85, endAngle: a + 0.85, thickness: 13 * (1 - f * 0.35), primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: a - 0.85, endAngle: a + 0.85, thickness: 14 * (1 - f * 0.32), primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
       }
-      drawWindStreamRibbon(ctx, { x1: Math.cos(ang + Math.PI) * curR * 0.45, y1: Math.sin(ang + Math.PI) * curR * 0.45, x2: Math.cos(ang) * curR, y2: Math.sin(ang) * curR, color: sec, coreColor: pal.highlight, width: 6, phase: t * 18, isMono });
+      drawWindStreamRibbon(ctx, { x1: Math.cos(ang + Math.PI) * curR * 0.45, y1: Math.sin(ang + Math.PI) * curR * 0.45, x2: Math.cos(ang) * curR * 1.12, y2: Math.sin(ang) * curR * 1.12, color: sec, coreColor: pal.highlight, width: 6.5 * (1 - f * 0.35), phase: t * 20, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.72, Math.sin(ang) * curR * 0.72, 12 * (1 - f * 0.3), 3.0, 4, ang + f * 3, pal.highlight, sec, 1.3);
       ctx.restore();
       return true;
     }
     case "bach_c2_fan_recoil": {
-      // C2: Backdash razor-fan spread ribbons
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 22);
       for (let i = -2; i <= 2; i++) {
         const a = ang + i * 0.22;
-        drawWindStreamRibbon(ctx, { x1: 0, y1: 0, x2: Math.cos(a) * curR, y2: Math.sin(a) * curR, color: i % 2 === 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.5 * (1 - f * 0.35), phase: t * 20 + i, isMono });
+        drawWindStreamRibbon(ctx, { x1: 0, y1: 0, x2: Math.cos(a) * curR, y2: Math.sin(a) * curR, color: i % 2 === 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.8 * (1 - f * 0.32), phase: t * 22 + i, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85, y: Math.sin(a) * curR * 0.85, size: 7.2 * (1 - f * 0.35), rot: a, shape: "shard", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
       }
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.55, 2, 0.5, ang + Math.PI, sec, 2.8, 0.72);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.58, 2, 0.54, ang + Math.PI, sec, 2.8, 0.72);
       ctx.restore();
       return true;
     }
@@ -2118,8 +2231,9 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 24);
       for (let i = 0; i < 4; i++) {
         const a = ang + (Math.PI * 0.25 * i) + 0.52;
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: a - 0.85, endAngle: a + 0.85, thickness: 12 * (1 - f * 0.35), primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: a - 0.88, endAngle: a + 0.88, thickness: 13 * (1 - f * 0.32), primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
       }
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.84, 4, 0.44, t * 7, pal.highlight, 2.6, 0.72);
       ctx.restore();
       return true;
     }
@@ -2129,14 +2243,22 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // -----------------------------------------------------------------------
     case "thai_arena_cleave": {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 24);
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: ang - 1.35, endAngle: ang + 1.35, thickness: 20 * (1 - f * 0.35), primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR, startAngle: ang - 1.38, endAngle: ang + 1.38, thickness: 21 * (1 - f * 0.34), primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      for (let i = -1; i <= 1; i++) {
+        const a = ang + i * 0.45;
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.9, y: Math.sin(a) * curR * 0.68, size: 8.5 * (1 - f * 0.35), rot: a, shape: "plate", primary: i === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
       ctx.restore();
       return true;
     }
     case "thai_cyclone_ring": {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 24);
-      drawSegmentedArcs(ctx, 0, 0, curR, 6, 0.25, t * 8, pal.primary, 4.2, 0.72);
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.68, 3, 0.38, -t * 6, sec, 3.0, 0.72);
+      drawSegmentedArcs(ctx, 0, 0, curR, 6, 0.25, t * 8.5, pal.primary, 4.4, 0.72);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.68, 3, 0.38, -t * 6.5, sec, 3.2, 0.72);
+      for (let i = 0; i < 4; i++) {
+        const a = t * 7 + (Math.PI * 0.5) * i;
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.88, y: Math.sin(a) * curR * 0.64, size: 7.5 * (1 - f * 0.35), rot: a, shape: "plate", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
       ctx.restore();
       return true;
     }
@@ -2157,8 +2279,9 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // -----------------------------------------------------------------------
     case "khair_c1_beacon_deploy": {
       const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 18);
-      drawSegmentedArcs(ctx, 0, 0, curR, 3, 0.5, t * 2.5, pal.primary, 3.0, 0.72);
-      ctx.strokeStyle = sec;
+      drawPolygonRing(ctx, 0, 0, curR * 0.86, 6, t * 2.4, pal.primary, 2.4);
+      drawSegmentedArcs(ctx, 0, 0, curR, 3, 0.5, -t * 2.8, sec, 2.8, 0.72);
+      ctx.strokeStyle = pal.highlight;
       ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.moveTo(-curR * 0.85, 0); ctx.lineTo(-curR * 0.35, 0);
@@ -2166,7 +2289,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       ctx.moveTo(0, -curR * 0.62); ctx.lineTo(0, -curR * 0.25);
       ctx.moveTo(0, curR * 0.25); ctx.lineTo(0, curR * 0.62);
       ctx.stroke();
-      drawStarFlare(ctx, 0, 0, curR * 0.3, 3.2, 4, t * 2, pal.highlight, sec, 1.3);
+      drawStarFlare(ctx, 0, 0, curR * 0.32, 3.2, 4, t * 2, pal.highlight, sec, 1.3);
       ctx.restore();
       return true;
     }
@@ -2185,7 +2308,8 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
         ctx.lineWidth = 2.6 - r * 0.5;
         ctx.stroke();
       }
-      drawWindStreamRibbon(ctx, { x1: -12, y1: 0, x2: curR * 1.25, y2: 0, color: sec, coreColor: pal.highlight, width: 7 * (1 - f * 0.35), phase: t * 22, isMono });
+      drawWindStreamRibbon(ctx, { x1: -12, y1: 0, x2: curR * 1.28, y2: 0, color: sec, coreColor: pal.highlight, width: 7.4 * (1 - f * 0.35), phase: t * 24, isMono });
+      drawStarFlare(ctx, curR * 0.42, 0, 11 * (1 - f * 0.3), 2.8, 4, 0, pal.highlight, sec, 1.35);
       ctx.restore();
       ctx.restore();
       return true;
@@ -2197,10 +2321,10 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     case "uyen_note_cast":
     case "uyen_boomerang_cast": {
       const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 18);
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang - 0.85, endAngle: ang + 0.85, thickness: 6.5 * (1 - f * 0.45), primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang - 0.85, endAngle: ang + 0.85, thickness: 6.8 * (1 - f * 0.45), primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
       drawSegmentedArcs(ctx, 0, 0, curR, 3, 0.54, ang - 0.75 + f * 2.1, pal.primary, 2.6 * (1 - f * 0.4), 0.9);
       drawWindStreamRibbon(ctx, { x1: -10, y1: 0, x2: Math.cos(ang) * curR * 1.05, y2: Math.sin(ang) * curR * 1.05, color: sec, coreColor: pal.highlight, width: 4.8 * (1 - f * 0.45), phase: t * 14, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.72, Math.sin(ang) * curR * 0.72, 10.5 * (1 - f * 0.35), 3.0, 4, t * 4, sec, pal.highlight, 1.25);
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.74, Math.sin(ang) * curR * 0.74, 11 * (1 - f * 0.35), 3.0, 4, t * 4, sec, pal.highlight, 1.25);
       ctx.restore();
       return true;
     }
@@ -2210,24 +2334,38 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 22);
       drawSegmentedArcs(ctx, 0, 0, curR * 0.84, 3, 0.55, t * 2.2, pal.primary, 3.2 * (1 - f * 0.45) + 0.9, 0.74);
       drawSegmentedArcs(ctx, 0, 0, curR, 4, 0.5, -t * 3, sec, 3.0 * (1 - f * 0.5) + 0.8, 0.74);
-      for (let i = 0; i < (kind === "uyen_death_save" ? 6 : 4); i++) {
-        const na = t * 2.4 + (Math.PI * 2 * i) / (kind === "uyen_death_save" ? 6 : 4);
-        drawStarFlare(ctx, Math.cos(na) * curR * 0.88, Math.sin(na) * curR * 0.66, 8.5 * (1 - f * 0.35), 2.5, 4, na + t * 3, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.2);
+      const count = kind === "uyen_death_save" ? 6 : 4;
+      for (let i = 0; i < count; i++) {
+        const na = t * 2.4 + (Math.PI * 2 * i) / count;
+        drawStarFlare(ctx, Math.cos(na) * curR * 0.88, Math.sin(na) * curR * 0.66, 9 * (1 - f * 0.35), 2.5, 4, na + t * 3, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.34 * (1 - f * 0.35), 4.2, 4, t * 3, pal.highlight, sec, 1.4);
+      drawStarFlare(ctx, 0, 0, curR * 0.36 * (1 - f * 0.35), 4.2, 4, t * 3, pal.highlight, sec, 1.4);
       ctx.restore();
       return true;
     }
 
     // -----------------------------------------------------------------------
-    // 26. HẬU (SÁT THỦ PHÁ HUYỆT) — Sickle Sweep, Chain Cast, Parry & 4-Star Sever
+    // 26. HẬU (SÁT THỦ PHÁ HUYỆT) — Sickle Sweep, Chain Cast, Parry, Vital Shatter & 4-Star Sever
     // -----------------------------------------------------------------------
     case "hau_sickle_sweep":
     case "hau_chain_cast": {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 22);
       const sp = safeNum(h.spread, 1.5);
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.9, startAngle: ang - sp * 0.65, endAngle: ang + sp * 0.65, thickness: 9.5 * (1 - f * 0.45) + 1.5, primary: pal.primary, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
-      drawTaperedArc(ctx, 0, 0, curR * 0.7, ang - sp * 0.5, ang + sp * 0.5, 4.2 * (1 - f * 0.4) + 1.2, sec, pal.highlight, isMono);
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang - sp * 0.65, endAngle: ang + sp * 0.65, thickness: 10 * (1 - f * 0.45) + 1.5, primary: pal.primary, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
+      drawTaperedArc(ctx, 0, 0, curR * 0.72, ang - sp * 0.5, ang + sp * 0.5, 4.4 * (1 - f * 0.4) + 1.2, sec, pal.highlight, isMono);
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.86, y: Math.sin(ang) * curR * 0.86, size: 8 * (1 - f * 0.35), rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      ctx.restore();
+      return true;
+    }
+    case "hau_vital_shatter": {
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 22);
+      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f * 1.4, "#0F172A", 4.2);
+      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f * 1.4, pal.primary, 2.4);
+      for (let vi = 0; vi < 4; vi++) {
+        const va = ang + (Math.PI * 0.5 * vi) + f * 0.7;
+        drawFacetedShard(ctx, { x: Math.cos(va) * curR * 0.92, y: Math.sin(va) * curR * 0.72, size: 9 * (1 - f * 0.3), rot: va + Math.PI * 0.5, shape: "shard", primary: vi === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.42 * (1 - f * 0.3), 3.4, 4, ang + Math.PI * 0.25, pal.highlight, pal.primary, 1.35);
       ctx.restore();
       return true;
     }
@@ -2256,10 +2394,11 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     case "lam_ink_cast":
     case "lam_pincer_cast": {
       const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 20);
-      for (let s of [-1, 1]) {
+      for (const s of [-1, 1]) {
         drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.86, startAngle: ang + s * 0.15 - 0.58, endAngle: ang + s * 0.15 + 0.58, thickness: 6.4 * (1 - f * 0.4) + 1.0, primary: s > 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
       }
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.78, Math.sin(ang) * curR * 0.78, 9.5 * (1 - f * 0.35), 2.8, 4, ang, pal.highlight, sec, 1.2);
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.65, y: Math.sin(ang) * curR * 0.65, size: 6.8 * (1 - f * 0.35), rot: ang + Math.PI * 0.25, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.8, Math.sin(ang) * curR * 0.8, 9.5 * (1 - f * 0.35), 2.8, 4, ang, pal.highlight, sec, 1.2);
       ctx.restore();
       return true;
     }
@@ -2285,10 +2424,11 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // -----------------------------------------------------------------------
     case "sany_charm_cast": {
       const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 18);
-      for (let s of [-1, 1]) {
+      for (const s of [-1, 1]) {
         drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.82, startAngle: ang + s * 0.16 - 0.55, endAngle: ang + s * 0.16 + 0.55, thickness: 6.2 * (1 - f * 0.4) + 1.0, primary: s > 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
       }
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.72, Math.sin(ang) * curR * 0.72, 10 * (1 - f * 0.35), 2.8, 4, ang + f * 2, pal.highlight, sec, 1.25);
+      drawViscousDroplet(ctx, { x: Math.cos(ang) * curR * 0.62, y: Math.sin(ang) * curR * 0.62, rot: ang, length: 10 * (1 - f * 0.35), width: 4.5, primary: sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.74, Math.sin(ang) * curR * 0.74, 10 * (1 - f * 0.35), 2.8, 4, ang + f * 2, pal.highlight, sec, 1.25);
       ctx.restore();
       return true;
     }
@@ -2325,7 +2465,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       ctx.rotate(ang);
       ctx.beginPath();
       ctx.moveTo(-curR * 0.35, 0);
-      ctx.lineTo(curR * 0.95, 0);
+      ctx.lineTo(curR * 0.98, 0);
       ctx.strokeStyle = pal.shadow;
       ctx.lineWidth = 6.2 * (1 - f * 0.45) + 1.2;
       ctx.stroke();
@@ -2333,8 +2473,8 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       ctx.lineWidth = 2.8 * (1 - f * 0.45) + 0.8;
       ctx.stroke();
       ctx.restore();
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.72, startAngle: ang - 0.55, endAngle: ang + 0.55, thickness: 5.5 * (1 - f * 0.45) + 1.0, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.82, Math.sin(ang) * curR * 0.82, 9.5 * (1 - f * 0.35), 2.5, 4, ang, pal.highlight, pal.rim, 1.25);
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.74, startAngle: ang - 0.55, endAngle: ang + 0.55, thickness: 5.5 * (1 - f * 0.45) + 1.0, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.84, Math.sin(ang) * curR * 0.84, 9.5 * (1 - f * 0.35), 2.5, 4, ang, pal.highlight, pal.rim, 1.25);
       ctx.restore();
       return true;
     }
@@ -2523,8 +2663,7 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       break;
     }
     case "bao":
-    case "phong":
-    case "bach": {
+    case "phong": {
       const cuts = isC2 ? 3 : 2;
       for (let i = 0; i < cuts; i++) {
         const a = ang + (i - (cuts - 1) * 0.5) * 0.72;
@@ -2548,12 +2687,43 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       }
       break;
     }
-    case "danh":
-    case "thai": {
+    case "bach": {
+      // Twin-gale X shuriken fracture impact + cyan-magenta razor petals
+      const cuts = isUlt ? 4 : 2;
+      for (let i = 0; i < cuts; i++) {
+        const a = ang + 0.52 + (Math.PI * i) / cuts;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(-curR * 0.96 * scale, 0);
+        ctx.lineTo(0, -4.6 * fade);
+        ctx.lineTo(curR * 0.96 * scale, 0);
+        ctx.lineTo(0, 4.6 * fade);
+        ctx.closePath();
+        ctx.fillStyle = pal.highlight;
+        ctx.fill();
+        ctx.strokeStyle = i % 2 === 0 ? pal.primary : sec;
+        ctx.lineWidth = 1.9;
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.8 * scale, 4, 0.36, ang + f * 3.5, sec, 2.2, 0.74);
+      break;
+    }
+    case "danh": {
       drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.88 * scale, startAngle: ang - 1.05, endAngle: ang + 1.05, thickness: 11 * scale * fade, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
       for (let i = -1; i <= 1; i++) {
         const a = ang + i * 0.5;
-        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85 * scale, y: Math.sin(a) * curR * 0.85 * scale, size: 7.5 * fade, rot: a, shape: b.heroId === "thai" ? "plate" : "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85 * scale, y: Math.sin(a) * curR * 0.85 * scale, size: 7.5 * fade, rot: a, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
+      break;
+    }
+    case "thai": {
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.9 * scale, startAngle: ang - 1.2, endAngle: ang + 1.2, thickness: 12 * scale * fade, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.96 * scale, 6, 0.24, ang + f * 2.2, sec, 2.6, 0.72);
+      for (let i = 0; i < 4; i++) {
+        const a = ang + (Math.PI * 0.5) * i + f;
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.88 * scale, y: Math.sin(a) * curR * 0.88 * scale, size: 8 * fade, rot: a, shape: "plate", primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
       break;
     }
@@ -2562,12 +2732,21 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       drawPolygonRing(ctx, 0, 0, curR * 0.62 * scale, 3, -ang - f * 2 + Math.PI, sec, 1.8);
       break;
     }
-    case "taidu":
-    case "khair": {
+    case "taidu": {
       drawPolygonRing(ctx, 0, 0, curR * 0.72 * scale, 6, ang, pal.primary, 2.2);
       for (let i = -1; i <= 1; i += 2) {
         drawBranchingArc(ctx, { x1: 0, y1: 0, x2: Math.cos(ang + i * 0.5) * curR * scale, y2: Math.sin(ang + i * 0.5) * curR * scale, color: sec, coreColor: pal.highlight, width: 2.2, seed: (b.x || 1) + i * 9, isMono });
       }
+      break;
+    }
+    case "khair": {
+      // Precision emerald-gold sniper reticle lock + double rail shockwave
+      drawPolygonRing(ctx, 0, 0, curR * 0.78 * scale, 6, ang + f * 0.8, pal.primary, 2.3);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.96 * scale, 2, 0.56, ang - 0.5, sec, 2.2, 0.82);
+      for (let i = -1; i <= 1; i += 2) {
+        drawBranchingArc(ctx, { x1: 0, y1: 0, x2: Math.cos(ang + i * 0.38) * curR * 1.05 * scale, y2: Math.sin(ang + i * 0.38) * curR * 1.05 * scale, color: sec, coreColor: pal.highlight, width: 2.2, seed: (b.x || 1) + i * 11, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.56 * scale, 2.6, 4, ang, pal.highlight, sec, 1.3);
       break;
     }
     case "nguyen": {
@@ -2608,19 +2787,23 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       break;
     }
     case "uyen": {
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.84 * scale, 3, 0.55, ang + f * 2, pal.primary, 2.2, 0.85);
-      drawStarFlare(ctx, 0, 0, curR * 0.65 * scale, 2.8, 4, ang, sec, pal.highlight, 1.3);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.88 * scale, 3, 0.52, ang + f * 2.4, pal.primary, 2.4, 0.85);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.58 * scale, 2, 0.65, -ang - f * 2.2, sec, 1.9, 0.8);
+      drawStarFlare(ctx, 0, 0, curR * 0.68 * scale, 2.8, 4, ang + f, sec, pal.highlight, 1.35);
       break;
     }
     case "hau": {
+      drawPolygonRing(ctx, 0, 0, curR * 0.76 * scale, 4, ang + f * 1.5, pal.primary, 2.2);
       for (let i = -1; i <= 1; i += 2) {
         const ba = ang + i * 0.55;
         drawWindStreamRibbon(ctx, { x1: -Math.cos(ba) * curR * 0.4, y1: -Math.sin(ba) * curR * 0.4, x2: Math.cos(ba) * curR * 0.95 * scale, y2: Math.sin(ba) * curR * 0.95 * scale, color: i > 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.2 * fade, phase: f * 12, isMono });
       }
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.72 * scale, y: Math.sin(ang) * curR * 0.72 * scale, size: 7.5 * fade, rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       break;
     }
     case "lam": {
-      drawPolygonRing(ctx, 0, 0, curR * 0.82 * scale, 5, ang + f * 2.5, pal.primary, 2.3);
+      drawPolygonRing(ctx, 0, 0, curR * 0.84 * scale, 5, ang + f * 2.5, pal.primary, 2.3);
+      drawFacetedShard(ctx, { x: Math.cos(ang + 0.6) * curR * 0.68 * scale, y: Math.sin(ang + 0.6) * curR * 0.68 * scale, size: 7.5 * fade, rot: ang + f * 3, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       drawStarFlare(ctx, 0, 0, curR * 0.74 * scale, 3.0, 5, -ang, sec, pal.highlight, 1.3);
       break;
     }
@@ -2638,12 +2821,13 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
         const sa = ang + s * (Math.PI / 6);
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(sa) * curR * 0.96 * scale, Math.sin(sa) * curR * 0.96 * scale);
+        ctx.lineTo(Math.cos(sa) * curR * 0.98 * scale, Math.sin(sa) * curR * 0.98 * scale);
         ctx.strokeStyle = s > 0 ? sec : pal.primary;
-        ctx.lineWidth = 2.4 * fade + 0.8;
+        ctx.lineWidth = 2.6 * fade + 0.8;
         ctx.stroke();
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.76 * scale, 3.0, 4, ang + f * 2, pal.highlight, pal.rim, 1.35);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.72 * scale, 4, 0.4, ang + f * 2, sec, 2.0, 0.8);
+      drawStarFlare(ctx, 0, 0, curR * 0.78 * scale, 3.0, 4, ang + f * 2, pal.highlight, pal.rim, 1.35);
       break;
     }
     default: {
@@ -2686,8 +2870,11 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
       break;
     case "lightning":
     case "mecha_emp":
-    case "emerald_rail":
       drawBranchingArc(ctx, { x1: -rad * 0.85, y1: -rad * 0.4, x2: rad * 0.85, y2: rad * 0.4, color: pal.primary, coreColor: pal.highlight, width: 2.4, seed: elapsedTime * 30 + x, isMono });
+      break;
+    case "emerald_rail":
+      drawPolygonRing(ctx, 0, 0, rad * (0.85 + f * 0.28), 6, ang + f * 0.8, sec, 1.9);
+      drawBranchingArc(ctx, { x1: -Math.cos(ang) * rad * 0.85, y1: -Math.sin(ang) * rad * 0.85, x2: Math.cos(ang) * rad * 0.95, y2: Math.sin(ang) * rad * 0.95, color: pal.primary, coreColor: pal.highlight, width: 2.4, seed: elapsedTime * 30 + x, isMono });
       break;
     case "fox_fire":
     case "dragon_fire":
@@ -2696,11 +2883,17 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
       drawStarFlare(ctx, 0, -4, rad * 0.7 * fade, 3, 4, ang, pal.highlight, pal.primary, 1.3);
       break;
     case "iron_quake":
-    case "gladiator_gold":
     case "tiger_steel":
       for (let i = -1; i <= 1; i++) {
         const a = ang + i * 0.55;
         drawFacetedShard(ctx, { x: Math.cos(a) * rad * (0.65 + f * 0.45), y: Math.sin(a) * rad * (0.65 + f * 0.45), size: 7.5 * fade, rot: a + f * 3, shape: "rock", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
+      break;
+    case "gladiator_gold":
+      drawSegmentedArcs(ctx, 0, 0, rad * (0.9 + f * 0.3), 4, 0.45, ang + f * 1.4, pal.primary, 2.2, 0.78);
+      for (let i = -1; i <= 1; i += 2) {
+        const a = ang + i * 0.58;
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * (0.65 + f * 0.4), y: Math.sin(a) * rad * (0.65 + f * 0.4), size: 7.5 * fade, rot: a, shape: "plate", primary: i > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
       break;
     case "alchemy_toxin":

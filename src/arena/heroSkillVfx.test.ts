@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import {
   HERO_SKILL_VFX_PROFILES,
   resolveHeroDamageElement,
@@ -13,7 +15,13 @@ import {
   renderElementalCorpseOverlay,
 } from "./heroSkillVfx";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
-import { drawUpgradedSlash } from "./weaponRenderer";
+import {
+  drawUpgradedSlash,
+  drawHeroBody,
+  drawHeroWeapon,
+  drawHeroPassiveAura,
+  drawUltimateSequence,
+} from "./weaponRenderer";
 
 const ALL_29_HEROES = [
   "dung",
@@ -82,7 +90,7 @@ const HERO_SLASH_KINDS: Record<string, string[]> = {
   thai: ["thai_arena_cleave", "thai_cyclone_ring", "thai_c3_colosseum_brand"],
   khair: ["khair_c1_beacon_deploy", "khair_sniper_muzzle", "khair_recoil_blast"],
   uyen: ["uyen_note_cast", "uyen_boomerang_cast", "uyen_dome_burst", "uyen_symphony_beat", "uyen_death_save"],
-  hau: ["hau_sickle_sweep", "hau_chain_cast", "hau_parry_stance", "hau_parry_riposte", "hau_exec_finisher"],
+  hau: ["hau_sickle_sweep", "hau_chain_cast", "hau_vital_shatter", "hau_parry_stance", "hau_parry_riposte", "hau_exec_finisher"],
   lam: ["lam_ink_cast", "lam_pincer_cast", "lam_bagua_cast", "lam_pentagram_pulse", "lam_seal_reaction"],
   sany: ["sany_charm_cast", "sany_hypnosis_wave", "sany_force_field", "sany_dung_summon", "sany_oath_barrier"],
   nhat: ["nhat_javelin_throw", "nhat_c1_split", "nhat_c2_dash", "nhat_c3_awaken"],
@@ -431,3 +439,119 @@ test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly
     }
   }
 });
+
+test("Heroes 21-28 (bach..nhat) bodies, weapons, passive auras, and ultimates satisfy strict Canvas 2D rules", () => {
+  const TARGET_HEROES = ["bach", "thai", "khair", "uyen", "hau", "lam", "sany", "nhat"] as const;
+
+  for (const isMono of [false, true]) {
+    for (const heroId of TARGET_HEROES) {
+      const prof = HERO_SKILL_VFX_PROFILES[heroId];
+      const fakePlayer: any = {
+        heroId,
+        radius: 22,
+        facing: 0.35,
+        color: prof.primary,
+        accentColor: prof.secondary,
+        moveSpeedFactor: 0.65,
+        walkCyclePhase: 2.1,
+        attackAnimTimer: 0.12,
+        weaponAttackDuration: 0.24,
+        weaponSkillTimer: 0.28,
+        weaponSkillDur: 0.48,
+        weaponSkillIdx: 3,
+        bachDashing: true,
+        bach_passiveStacks: 3,
+        bach_empoweredBasic: true,
+        thai_inArena: true,
+        thai_fervorStacks: 5,
+        khair_aimZoomBlend: 1,
+        khair_shotCount: 3,
+        uyen_c3Timer: 1.2,
+        uyen_noteStep: 2,
+        hau_parryTimer: 0.9,
+        hau_bloodSeals: 3,
+        lam_queuedSeal: "loi",
+        sany_immuneTimer: 1.5,
+        nhat_c2BuffTimer: 1.8,
+        nhat_c3Timer: 1.6,
+      };
+
+      const bodyCtx = createStrictCanvasCtx(`body:${heroId}:mono=${isMono}`);
+      drawHeroBody(bodyCtx, {
+        heroId,
+        radius: 22,
+        facing: 0.35,
+        color: prof.primary,
+        accentColor: prof.secondary,
+        bachDashing: true,
+        bachStacks: 3,
+        bachEmpowered: true,
+        thaiInArena: true,
+        thaiFervor: 5,
+        khairAiming: true,
+        khairShots: 3,
+        uyenActive: true,
+        uyenNoteStep: 2,
+        hauParrying: true,
+        hauSeals: 3,
+        lamSeal: "loi",
+        sanyActive: true,
+        nhatActive: true,
+        nhatC2Active: true,
+        nhatC3Active: true,
+        isMono,
+        isUlt: true,
+        elapsedTime: 4.5,
+        moveSpeedFactor: 0.65,
+        walkCyclePhase: 2.1,
+        attackAnimTimer: 0.12,
+        weaponAttackDuration: 0.24,
+        weaponSkillTimer: 0.28,
+        weaponSkillDur: 0.48,
+        weaponSkillIdx: 3,
+      });
+      assert.ok(bodyCtx.getStats().calls > 0);
+      assert.equal(bodyCtx.getStats().stackDepth, 0);
+
+      const weaponCtx = createStrictCanvasCtx(`weapon:${heroId}:mono=${isMono}`);
+      drawHeroWeapon(weaponCtx, heroId, fakePlayer, 4.5, isMono);
+      assert.ok(weaponCtx.getStats().calls > 0);
+      assert.equal(weaponCtx.getStats().stackDepth, 0);
+
+      const passiveCtx = createStrictCanvasCtx(`passive:${heroId}:mono=${isMono}`);
+      drawHeroPassiveAura(passiveCtx, {
+        heroId,
+        radius: 22,
+        facing: 0.35,
+        elapsedTime: 4.5,
+        isMono,
+        player: fakePlayer,
+      });
+      assert.ok(passiveCtx.getStats().calls > 0);
+      assert.equal(passiveCtx.getStats().stackDepth, 0);
+
+      for (const f of [0.15, 0.55, 0.85]) {
+        const ultCtx = createStrictCanvasCtx(`ult:${heroId}:f=${f}:mono=${isMono}`);
+        drawUltimateSequence(
+          ultCtx,
+          { x: 400, y: 300, heroId, radius: 130, angle: 0.5, color: prof.primary, accentColor: prof.secondary, life: f * 1.35, maxLife: 1.35 },
+          4.5,
+          isMono
+        );
+        assert.ok(ultCtx.getStats().calls > 0);
+        assert.equal(ultCtx.getStats().stackDepth, 0);
+      }
+    }
+  }
+});
+
+test("GameEngine removes repetitive C3/Ult underfoot ground formations while keeping C1/C2 decals", () => {
+  const engineSrc = fs.readFileSync(path.resolve("src/arena/GameEngine.js"), "utf8");
+  const decalCalls = [...engineSrc.matchAll(/this\.spawnSkillDecal\(\{([\s\S]*?)\}\);/g)].map((m) => m[1]);
+  assert.ok(decalCalls.length >= 1, "C1/C2 skill decals should still exist");
+  for (const callBody of decalCalls) {
+    assert.ok(!/skillIdx:\s*[34]\b/.test(callBody), `Found forbidden C3/Ult spawnSkillDecal: ${callBody}`);
+  }
+  assert.ok(!/heroId === "thien"[\s\S]{0,120}spawnWarpRing/.test(engineSrc), "Ult warp ring around Thien should be removed");
+});
+
