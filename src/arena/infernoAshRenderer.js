@@ -1,5 +1,5 @@
 import { isCircleInViewBounds } from "./combatLogic";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 import {
   INFERNO_MAP_WIDTH,
   INFERNO_MAP_HEIGHT,
@@ -475,8 +475,8 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
       targetCtx.restore();
     }
 
-    // Ambient Volcanic District Halos
-    if (!isMono && allowGlows) {
+    // Ambient Volcanic District Halos (baked once into terrain chunks)
+    if (!isMono) {
       const halos = [
         { x: 280, y: 1860, r: 280, col: "#EA580C", alpha: 0.22 },
         { x: 280, y: 775, r: 260, col: "#DC2626", alpha: 0.24 },
@@ -692,7 +692,7 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
     }
   };
 
-  const cacheKey = `inferno:${INFERNO_MAP_WIDTH}x${INFERNO_MAP_HEIGHT}:${isMono ? "m" : "c"}:${allowGlows ? "g" : "n"}:${isSaver ? "s" : "h"}`;
+  const cacheKey = `inferno:${INFERNO_MAP_WIDTH}x${INFERNO_MAP_HEIGHT}:${isMono ? "m" : "c"}`;
   if (!renderCachedTerrainChunks(ctx, { mapWidth: INFERNO_MAP_WIDTH, mapHeight: INFERNO_MAP_HEIGHT, viewBounds, cacheKey, drawChunk: drawStaticInfernoPass })) {
     drawStaticInfernoPass(ctx, viewBounds);
   }
@@ -2442,41 +2442,31 @@ export function renderInfernoAshAtmosphere(ctx, state, isMono, prof) {
     ctx.restore();
 
     if (allowGlows) {
-      // Warm subtle volcanic heat-haze edge rim at lower viewport edge
-      ctx.save();
-      const heat = ctx.createLinearGradient(0, h * 0.72, 0, h);
-      heat.addColorStop(0, "rgba(234, 88, 12, 0)");
-      heat.addColorStop(1, "rgba(180, 45, 12, 0.09)");
-      ctx.fillStyle = heat;
-      ctx.fillRect(0, h * 0.72, w, h * 0.28);
-
-      const rad = Math.max(w, h) * 0.72;
-      const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, rad * 0.45, w * 0.5, h * 0.5, rad);
-      vg.addColorStop(0, "rgba(0,0,0,0)");
-      vg.addColorStop(0.75, "rgba(28, 10, 8, 0.16)");
-      vg.addColorStop(1, "rgba(12, 4, 4, 0.48)");
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
+      drawCachedVignette(ctx, w, h, {
+        innerStop: 0.45,
+        midColor: "#1C0A08",
+        outerColor: "#0C0404",
+        alpha: 0.48,
+      });
     }
   }
 
   // Soft peripheral lightning sky shimmer (keeps gameplay center comfortable)
   if (rt?.lightningFlash > 0) {
-    ctx.save();
     const edgeAlpha = Math.min(0.13, rt.lightningFlash * 0.45);
     if (allowGlows) {
-      const rad = Math.max(w, h) * 0.72;
-      const lg = ctx.createRadialGradient(w * 0.5, h * 0.5, rad * 0.42, w * 0.5, h * 0.5, rad);
-      lg.addColorStop(0, "rgba(254, 240, 138, 0)");
-      lg.addColorStop(0.65, `rgba(253, 224, 71, ${edgeAlpha * 0.4})`);
-      lg.addColorStop(1, `rgba(254, 240, 138, ${edgeAlpha})`);
-      ctx.fillStyle = lg;
+      drawCachedVignette(ctx, w, h, {
+        innerStop: 0.42,
+        midColor: "#FDE047",
+        outerColor: "#FEF08A",
+        alpha: edgeAlpha,
+      });
     } else {
+      ctx.save();
       ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.05, rt.lightningFlash * 0.18)})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
     }
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
   }
 
   // Trung Zone 7 Reveal: subtle atmospheric screen darkening

@@ -9,7 +9,7 @@ import {
   findNearestGrudgeForestInteractable,
   normalizeGrudgeForestProgress,
 } from "./grudgeForestMap";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 
 // Strictly ZERO ctx.shadowBlur & zero ctx.setLineDash usage for steady 60fps Canvas 2D performance.
 
@@ -1335,26 +1335,26 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       tCtx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
     }
 
-    // Ambient Radial Zone Halos (cached offscreen glow pools)
-    if (!mono && allowGlows) {
+    // Ambient Radial Zone Halos (baked once into terrain chunks)
+    if (!mono) {
       const halos = [
-        { x: 460, y: 3560, r: 340, core: "rgba(16, 185, 129, 0.13)" },
-        { x: 740, y: 2200, r: 420, core: "rgba(45, 212, 191, 0.11)" },
-        { x: 2360, y: 600, r: 520, core: "rgba(168, 85, 247, 0.18)" },
-        { x: 740, y: 740, r: 420, core: "rgba(148, 163, 184, 0.1)" },
-        { x: 3820, y: 1080, r: 500, core: "rgba(52, 211, 153, 0.11)" },
-        { x: 3980, y: 3020, r: 480, core: "rgba(244, 114, 182, 0.14)" },
-        { x: 2360, y: 3340, r: 440, core: "rgba(96, 165, 250, 0.14)" },
-        { x: 2360, y: 2040, r: 540, core: "rgba(192, 132, 252, 0.2)" },
+        { x: 460, y: 3560, r: 340, core: "#10B981", alpha: 0.2 },
+        { x: 740, y: 2200, r: 420, core: "#2DD4BF", alpha: 0.18 },
+        { x: 2360, y: 600, r: 520, core: "#A855F7", alpha: 0.26 },
+        { x: 740, y: 740, r: 420, core: "#94A3B8", alpha: 0.16 },
+        { x: 3820, y: 1080, r: 500, core: "#34D399", alpha: 0.18 },
+        { x: 3980, y: 3020, r: 480, core: "#F472B6", alpha: 0.22 },
+        { x: 2360, y: 3340, r: 440, core: "#60A5FA", alpha: 0.22 },
+        { x: 2360, y: 2040, r: 540, core: "#C084FC", alpha: 0.28 },
       ];
       for (const h of halos) {
         if (!isCircleInViewBounds(h.x, h.y, h.r, cb)) continue;
-        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, "rgba(6, 14, 11, 0.03)", 1);
+        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, h.alpha, 1, mono);
       }
     }
 
     // Static Procedural Woodland Floor Layer: Roots, Ferns, Moss, Puddles, Leaves
-    const cell = tierKey === "saver" ? 210 : 150;
+    const cell = 150;
     const ix0 = Math.max(0, Math.floor(cb.minX / cell));
     const ix1 = Math.min(Math.ceil(GRUDGE_FOREST_WIDTH / cell), Math.ceil(cb.maxX / cell));
     const iy0 = Math.max(0, Math.floor(cb.minY / cell));
@@ -1390,9 +1390,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
           tCtx.beginPath();
           tCtx.ellipse(cx, cy, 34, 21, h3 * 3, 0, Math.PI * 2);
           tCtx.fill();
-          if (tierKey !== "saver") {
-            drawFernCluster(tCtx, cx, cy, 0.8 + h2 * 0.45, h3 * Math.PI * 2, mono);
-          }
+          drawFernCluster(tCtx, cx, cy, 0.8 + h2 * 0.45, h3 * Math.PI * 2, mono);
         } else if (h < 0.66) {
           if (h2 > 0.55) {
             tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.55)" : "rgba(6, 18, 28, 0.68)";
@@ -1467,11 +1465,11 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   const usedChunks =
     perf.enableTerrainChunkCache !== false &&
     renderCachedTerrainChunks(ctx, {
-      mapKey: `grudge:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      cacheKey: `grudge:${mono ? 1 : 0}`,
       mapWidth: GRUDGE_FOREST_WIDTH,
       mapHeight: GRUDGE_FOREST_HEIGHT,
       viewBounds: b,
-      drawRegion: drawStaticForestTerrain,
+      drawChunk: drawStaticForestTerrain,
     });
   if (!usedChunks) {
     drawStaticForestTerrain(ctx, b);
@@ -2793,7 +2791,7 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
   const hit = (boss.hitFlash || 0) > 0;
   // Multi-ring radial spore aura
-  drawCachedGlowPool(ctx, 0, 0, br + 30 + pulse * 8, "rgba(16, 185, 129, 0.24)", "rgba(192, 132, 252, 0.14)", 1);
+  drawCachedGlowPool(ctx, 0, 0, br + 30 + pulse * 8, "#10B981", 0.34, 1);
 
   ctx.strokeStyle = "rgba(192, 132, 252, 0.42)";
   ctx.lineWidth = 1.8;
@@ -2947,7 +2945,7 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.restore();
   }
 
-  // Two-Stage Bioluminescent Fireflies (soft halo + bright core, ZERO shadowBlur)
+  // Two-Stage Bioluminescent Fireflies (soft halo + bright core, ZERO shadowBlur, zero string allocs)
   const fireflyCount = Math.max(8, Math.round(44 * ambScale));
   for (let i = 0; i < fireflyCount; i++) {
     const fx =
@@ -2956,18 +2954,19 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
       ((i * 149.3 + Math.cos(t * 0.55 + i * 1.4) * 44 + t * (8 + (i % 3) * 5)) % (viewH + 60)) - 30;
     const blink = 0.25 + 0.65 * Math.max(0, Math.sin(t * 2.3 + i * 1.7));
     const isViolet = i % 3 === 0;
-    ctx.fillStyle = isViolet
-      ? `rgba(192, 132, 252, ${blink * 0.26})`
-      : `rgba(163, 230, 53, ${blink * 0.26})`;
+    ctx.globalAlpha = blink * 0.26;
+    ctx.fillStyle = isViolet ? "#C084FC" : "#A3E635";
     ctx.beginPath();
     ctx.arc(fx, fy, 6.2 + (i % 2) * 2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = isViolet ? `rgba(233, 213, 255, ${blink})` : `rgba(217, 249, 157, ${blink})`;
+    ctx.globalAlpha = blink;
+    ctx.fillStyle = isViolet ? "#E9D5FF" : "#D9F99D";
     ctx.beginPath();
     ctx.arc(fx, fy, 2 + (i % 2) * 0.9, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 
   // Layered drifting green & dark-violet forest mist (via offscreen glow pool)
   if (allowGlows) {
@@ -2979,8 +2978,8 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
         mx,
         my,
         230,
-        m % 2 === 0 ? "rgba(16, 185, 129, 0.085)" : "rgba(126, 34, 206, 0.095)",
-        "rgba(0, 0, 0, 0.02)",
+        m % 2 === 0 ? "#10B981" : "#7E22CE",
+        m % 2 === 0 ? 0.12 : 0.13,
         1
       );
     }
@@ -2989,18 +2988,11 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
   // Peripheral Vignette (thickens subtly inside Fog Pockets)
   const fogDim = engine.grudgeForestVisionDim || 0;
   const vigAlpha = Math.min(0.74, 0.28 + fogDim * 0.65);
-  const vg = ctx.createRadialGradient(
-    viewW * 0.5,
-    viewH * 0.5,
-    Math.min(viewW, viewH) * (0.34 - fogDim * 0.14),
-    viewW * 0.5,
-    viewH * 0.5,
-    Math.max(viewW, viewH) * 0.72
-  );
-  vg.addColorStop(0, "rgba(2, 8, 6, 0)");
-  vg.addColorStop(1, `rgba(4, 10, 14, ${vigAlpha})`);
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, viewW, viewH);
+  drawCachedVignette(ctx, viewW, viewH, {
+    innerStop: Math.max(0.24, 0.48 - fogDim * 0.18),
+    outerColor: "#040A0E",
+    alpha: vigAlpha,
+  });
 
   // Brief False Memory Flashes mimicking Map 1 / Map 2 / Map 3
   if (runtime.falseMemoryFlash?.kind && runtime.falseMemoryFlash.timer > 0) {

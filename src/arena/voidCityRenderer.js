@@ -15,7 +15,7 @@ import {
   normalizeVoidCityProgress,
   isRelic6Accessible,
 } from "./voidCityMap";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 
 export function getVoidCityZoneLabel(x, y, lang = "vi") {
   const z = getVoidCityZoneAt(x, y);
@@ -400,18 +400,18 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
                       : "#080714";
       tCtx.fillRect(z.rect.x, z.rect.y, z.rect.w, z.rect.h);
 
-      if (!mono && allowGlows && isCircleInViewBounds(z.center.x, z.center.y, 680, cb)) {
+      if (!mono && isCircleInViewBounds(z.center.x, z.center.y, 680, cb)) {
         const coreCol =
           z.id === "zone_5"
-            ? "rgba(168, 85, 247, 0.08)"
+            ? "#A855F7"
             : z.id === "zone_6"
-              ? "rgba(192, 132, 252, 0.085)"
+              ? "#C084FC"
               : z.id === "zone_7"
-                ? "rgba(253, 230, 138, 0.07)"
+                ? "#FDE68A"
                 : z.id === "zone_8"
-                  ? "rgba(56, 189, 248, 0.09)"
-                  : "rgba(148, 163, 184, 0.05)";
-        drawCachedGlowPool(tCtx, z.center.x, z.center.y, 560, coreCol, "rgba(0, 0, 0, 0.01)", 1);
+                  ? "#38BDF8"
+                  : "#94A3B8";
+        drawCachedGlowPool(tCtx, z.center.x, z.center.y, 560, coreCol, 0.12, 1, mono);
       }
 
       const stepX = z.id === "zone_4" || z.id === "zone_7" ? 80 : 100;
@@ -577,11 +577,11 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   const usedChunks =
     perf.enableTerrainChunkCache !== false &&
     renderCachedTerrainChunks(ctx, {
-      mapKey: `void:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      cacheKey: `void:${mono ? 1 : 0}`,
       mapWidth: VOID_CITY_WIDTH,
       mapHeight: VOID_CITY_HEIGHT,
       viewBounds: b,
-      drawRegion: drawStaticVoidTerrain,
+      drawChunk: drawStaticVoidTerrain,
     });
   if (!usedChunks) {
     drawStaticVoidTerrain(ctx, b);
@@ -2418,8 +2418,8 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
         mx,
         my,
         240,
-        m % 2 === 0 ? "rgba(56, 189, 248, 0.055)" : "rgba(168, 85, 247, 0.065)",
-        "rgba(0, 0, 0, 0.01)",
+        m % 2 === 0 ? "#38BDF8" : "#A855F7",
+        m % 2 === 0 ? 0.08 : 0.095,
         1
       );
     }
@@ -2427,18 +2427,11 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
 
   // Vision warp / twilight vignette during zone darkness or Boss Keeper of Dossiers skills
   const dim = Math.min(0.75, (engine.voidCityVisionDim || 0) + (runtime.visionDimFactor || 0) * 0.35);
-  const vg = ctx.createRadialGradient(
-    viewW * 0.5,
-    viewH * 0.5,
-    Math.min(viewW, viewH) * Math.max(0.14, 0.36 - dim * 0.16),
-    viewW * 0.5,
-    viewH * 0.5,
-    Math.max(viewW, viewH) * 0.72
-  );
-  vg.addColorStop(0, "rgba(5, 6, 11, 0)");
-  vg.addColorStop(1, `rgba(3, 5, 11, ${Math.min(0.82, 0.28 + dim)})`);
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, viewW, viewH);
+  drawCachedVignette(ctx, viewW, viewH, {
+    innerStop: Math.max(0.18, 0.46 - dim * 0.2),
+    outerColor: "#03050B",
+    alpha: Math.min(0.82, 0.28 + dim),
+  });
 
   ctx.restore();
 }

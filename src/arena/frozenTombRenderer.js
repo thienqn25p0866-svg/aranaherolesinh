@@ -11,7 +11,7 @@ import {
   findNearestFrozenTombInteractable,
   normalizeFrozenTombProgress,
 } from "./frozenTombMap";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 
 // Zero ctx.shadowBlur & zero ctx.setLineDash usage for smooth 60fps Canvas 2D performance on Android & desktop.
 
@@ -505,19 +505,19 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       tCtx.fillRect(2350, 1250, 1050, 1550);
     }
 
-    // Ambient Glacial District Halos (baked via offscreen glow cache)
-    if (!mono && allowGlows) {
+    // Ambient Glacial District Halos (baked once via offscreen glow cache)
+    if (!mono) {
       const halos = [
-        { x: 480, y: 2400, r: 340, core: "rgba(56, 189, 248, 0.16)" },
-        { x: 640, y: 1440, r: 360, core: "rgba(103, 232, 249, 0.14)" },
-        { x: 1800, y: 1350, r: 460, core: "rgba(99, 102, 241, 0.18)" },
-        { x: 1900, y: 340, r: 380, core: "rgba(129, 140, 248, 0.18)" },
-        { x: 2950, y: 380, r: 280, core: "rgba(168, 85, 247, 0.2)" },
-        { x: 1750, y: 2320, r: 440, core: "rgba(147, 51, 234, 0.22)" },
+        { x: 480, y: 2400, r: 340, core: "#38BDF8", alpha: 0.24 },
+        { x: 640, y: 1440, r: 360, core: "#67E8F9", alpha: 0.22 },
+        { x: 1800, y: 1350, r: 460, core: "#6366F1", alpha: 0.26 },
+        { x: 1900, y: 340, r: 380, core: "#818CF8", alpha: 0.26 },
+        { x: 2950, y: 380, r: 280, core: "#A855F7", alpha: 0.28 },
+        { x: 1750, y: 2320, r: 440, core: "#9333EA", alpha: 0.3 },
       ];
       for (const h of halos) {
         if (cb && !isCircleInViewBounds(h.x, h.y, h.r, cb)) continue;
-        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, "rgba(8, 22, 46, 0.04)", 1);
+        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, h.alpha, 1, mono);
       }
     }
 
@@ -757,11 +757,11 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     perf.enableTerrainChunkCache !== false &&
     vb &&
     renderCachedTerrainChunks(ctx, {
-      mapKey: `frozen:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      cacheKey: `frozen:${mono ? 1 : 0}`,
       mapWidth: FROZEN_TOMB_WIDTH,
       mapHeight: FROZEN_TOMB_HEIGHT,
       viewBounds: vb,
-      drawRegion: drawStaticFrozenTerrain,
+      drawChunk: drawStaticFrozenTerrain,
     });
   if (!usedChunks) {
     drawStaticFrozenTerrain(ctx, vb);
@@ -2350,18 +2350,11 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
   const inDanger = (engine.player?.y || 0) > 1750 && (engine.player?.x || 0) > 1150;
   const vigAlpha = Math.min(0.58, 0.16 + bliz * 0.32 + (inDanger ? 0.14 : 0));
   if (vigAlpha > 0.05) {
-    const vg = ctx.createRadialGradient(
-      viewW * 0.5,
-      viewH * 0.5,
-      Math.min(viewW, viewH) * 0.32,
-      viewW * 0.5,
-      viewH * 0.5,
-      Math.max(viewW, viewH) * 0.72
-    );
-    vg.addColorStop(0, "rgba(2, 6, 23, 0)");
-    vg.addColorStop(1, inDanger ? `rgba(18, 7, 36, ${vigAlpha})` : `rgba(8, 22, 46, ${vigAlpha})`);
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, viewW, viewH);
+    drawCachedVignette(ctx, viewW, viewH, {
+      innerStop: 0.44,
+      outerColor: inDanger ? "#120724" : "#08162E",
+      alpha: vigAlpha,
+    });
   }
 
   if (runtime.staticDistortionIntensity > 0.06) {

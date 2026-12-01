@@ -6,7 +6,7 @@ import {
   getActiveCitadelObstacles,
 } from "./bloodCitadelMap";
 import { isCircleInViewBounds } from "./combatLogic";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 
 // Zero ctx.shadowBlur & zero ctx.setLineDash usage for steady 60fps Canvas 2D performance on desktop and mobile.
 // Uses strictly ctxStub-safe Canvas 2D primitives for deterministic headless & browser rendering.
@@ -428,6 +428,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   const H = state.mapHeight;
   const t = state.elapsedTime || 0;
   const allowGlows = Boolean(prof?.enableRadialGlows);
+  const tier = prof?.effectiveTier || "high";
   const secrets = state.citadelSecrets || {};
   const heroId = state.currentHero?.id || state.selectedHeroId;
 
@@ -436,8 +437,8 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     targetCtx.fillStyle = isMono ? "#171C26" : "#08050A";
     targetCtx.fillRect(vb.minX, vb.minY, Math.max(1, vb.maxX - vb.minX), Math.max(1, vb.maxY - vb.minY));
 
-    // Subtle ambient gothic warmth centered on Ritual Arena, Secret Vault, Tin Lab & Bao Mirror
-    if (!isMono && allowGlows) {
+    // Subtle ambient gothic warmth centered on Ritual Arena, Secret Vault, Tin Lab & Bao Mirror (baked once into chunks)
+    if (!isMono) {
       drawCachedGlowPool(targetCtx, BLOOD_CITADEL_SPAWN.x, BLOOD_CITADEL_SPAWN.y, 620, "#9F1239", 0.3, 1, isMono);
       drawCachedGlowPool(targetCtx, 800, 195, 310, secrets.combinedUnlocked ? "#FACC15" : "#9333EA", 0.25, 1, isMono);
       if (vb.maxX >= 1150 && vb.minY <= 440) {
@@ -617,7 +618,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     targetCtx.restore();
   };
 
-  const cacheKey = `citadel:${W}x${H}:${isMono ? "m" : "c"}:${allowGlows ? "g" : "n"}:${secrets.combinedUnlocked ? "u" : "l"}:${heroId === "tin" || secrets.tinClue ? "t" : "n"}:${heroId === "bao" || secrets.baoClue ? "b" : "n"}`;
+  const cacheKey = `citadel:${W}x${H}:${isMono ? "m" : "c"}:${secrets.combinedUnlocked ? "u" : "l"}:${heroId === "tin" || secrets.tinClue ? "t" : "n"}:${heroId === "bao" || secrets.baoClue ? "b" : "n"}`;
   if (!renderCachedTerrainChunks(ctx, { mapWidth: W, mapHeight: H, viewBounds, cacheKey, drawChunk: drawStaticCitadelPass })) {
     drawStaticCitadelPass(ctx, viewBounds);
   }
@@ -2634,22 +2635,14 @@ export function renderBloodCitadelAtmosphere(ctx, state, isMono, prof) {
   const w = state.viewW || 1280;
   const h = state.viewH || 720;
 
-  // 1. Subtle drifting gothic mist wisps along outer corners (soft crimson/amethyst fog)
+  // 1. Subtle drifting gothic mist wisps along outer corners (stamp-cached)
   if (allowGlows && tier !== "saver") {
-    ctx.save();
     for (let m = 0; m < 3; m++) {
       const mx = ((w * (0.2 + m * 0.32) + Math.sin(t * 0.25 + m * 2.1) * 90) % w + w) % w;
       const my = ((h * (0.18 + m * 0.28) + Math.cos(t * 0.2 + m * 1.7) * 55) % h + h) % h;
       const mr = 160 + m * 35;
-      const mg = ctx.createRadialGradient(mx, my, 12, mx, my, mr);
-      mg.addColorStop(0, m === 1 ? "rgba(168, 85, 247, 0.055)" : "rgba(190, 18, 60, 0.055)");
-      mg.addColorStop(1, "rgba(8, 5, 10, 0)");
-      ctx.fillStyle = mg;
-      ctx.beginPath();
-      ctx.arc(mx, my, mr, 0, Math.PI * 2);
-      ctx.fill();
+      drawCachedGlowPool(ctx, mx, my, mr, m === 1 ? "#A855F7" : "#BE123C", 0.065, 1, false);
     }
-    ctx.restore();
   }
 
   // 2. Deterministic drifting crimson embers, mirror violet wisps & gold motes in screen space
@@ -2672,14 +2665,11 @@ export function renderBloodCitadelAtmosphere(ctx, state, isMono, prof) {
 
   // 3. Subtle gothic edge vignette framing the screen corners without obscuring combat center
   if (allowGlows) {
-    ctx.save();
-    const rad = Math.max(w, h) * 0.72;
-    const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, rad * 0.48, w * 0.5, h * 0.5, rad);
-    vg.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vg.addColorStop(0.74, "rgba(18, 5, 14, 0.16)");
-    vg.addColorStop(1, "rgba(6, 2, 10, 0.46)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, w, h);
-    ctx.restore();
+    drawCachedVignette(ctx, w, h, {
+      innerStop: 0.48,
+      midColor: "#12050E",
+      outerColor: "#06020A",
+      alpha: 0.48,
+    });
   }
 }

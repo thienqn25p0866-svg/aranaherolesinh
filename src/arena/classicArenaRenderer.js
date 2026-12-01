@@ -1,5 +1,5 @@
 import { isCircleInViewBounds } from "./combatLogic";
-import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
 
 // Classic Sanctum Colosseum Renderer (AoV / MLBB-inspired carved stone courtyard)
 // Strictly zero ctx.shadowBlur and zero ctx.setLineDash; safe under headless Node ctxStub.
@@ -191,7 +191,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
       targetCtx.save();
       targetCtx.translate(cx, cy);
 
-      if (!isMono && allowGlows) {
+      if (!isMono) {
         drawCachedGlowPool(targetCtx, 0, 0, 290, "#F59E0B", 0.18, 1, isMono);
       }
 
@@ -262,7 +262,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
     targetCtx.restore();
   };
 
-  const cacheKey = `classic:${mapWidth}x${mapHeight}:${isMono ? "m" : "c"}:${isHighDetail ? "h" : "s"}:${allowGlows ? "g" : "n"}`;
+  const cacheKey = `classic:${mapWidth}x${mapHeight}:${isMono ? "m" : "c"}`;
   if (!renderCachedTerrainChunks(ctx, { mapWidth, mapHeight, viewBounds, cacheKey, drawChunk: drawStaticClassicPass })) {
     drawStaticClassicPass(ctx, viewBounds);
   }
@@ -314,18 +314,17 @@ export function drawClassicArenaAtmosphereScene(ctx, engine, isMono = false, pro
   const t = engine?.elapsedTime || 0;
 
   ctx.save();
-  // Subtle edge depth vignette (leaves playfield crisp & readable)
+  // Subtle edge depth vignette (leaves playfield crisp & readable, stamp-cached)
   if (prof?.enableRadialGlows) {
-    const rad = Math.max(w, h) * 0.76;
-    const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, rad * 0.42, w * 0.5, h * 0.5, rad);
-    vg.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vg.addColorStop(0.74, "rgba(4, 7, 16, 0.14)");
-    vg.addColorStop(1, "rgba(2, 5, 12, 0.36)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, w, h);
+    drawCachedVignette(ctx, w, h, {
+      innerStop: 0.42,
+      midColor: "#040710",
+      outerColor: "#02050C",
+      alpha: 0.36,
+    });
   }
 
-  // Gentle drifting golden sanctuary dust motes (desktop / balanced+ tiers)
+  // Gentle drifting golden sanctuary dust motes (desktop / balanced+ tiers, zero string allocs)
   if (prof?.effectiveTier !== "saver") {
     const moteCount = prof?.effectiveTier === "high" ? 16 : 9;
     for (let i = 0; i < moteCount; i++) {
@@ -333,15 +332,13 @@ export function drawClassicArenaAtmosphereScene(ctx, engine, isMono = false, pro
       const mx = ((Math.sin(seed * 1.7) * 0.5 + 0.5) * w + t * (12 + (i % 4) * 5)) % w;
       const my = ((Math.cos(seed * 2.3) * 0.5 + 0.5) * h - t * (8 + (i % 3) * 4) + h * 10) % h;
       const pulse = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(t * 2.4 + seed));
-      ctx.fillStyle = isMono
-        ? `rgba(226, 232, 240, ${pulse.toFixed(3)})`
-        : i % 3 === 0
-          ? `rgba(125, 211, 252, ${pulse.toFixed(3)})`
-          : `rgba(253, 224, 71, ${pulse.toFixed(3)})`;
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = isMono ? "#E2E8F0" : i % 3 === 0 ? "#7DD3FC" : "#FDE047";
       ctx.beginPath();
       ctx.arc(mx, my, i % 3 === 0 ? 1.5 : 1.9, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 }

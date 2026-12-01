@@ -67,7 +67,7 @@ export function resolvePalette(primary, highlight, shadow, rim, isMono = false) 
 // BOUNDED OFFSCREEN SPRITE-STAMP CACHE (Mobile/Android FPS optimization)
 // Strictly safe when `document` is undefined (Node test environment).
 // ============================================================================
-const STAMP_CACHE_MAX = 96;
+const STAMP_CACHE_MAX = 256;
 const stampCache = new Map();
 
 function getCachedStamp(key, sizePx, painter) {
@@ -98,12 +98,56 @@ function getCachedStamp(key, sizePx, painter) {
   }
 }
 
+export function drawCachedVignette(ctx, viewW, viewH, opts = {}) {
+  const w = Math.max(1, safeNum(viewW, 1280));
+  const h = Math.max(1, safeNum(viewH, 720));
+  const innerStop = clamp(safeNum(opts.innerStop, 0.45), 0.1, 0.85);
+  const outerColor = opts.outerColor || "#02050C";
+  const midColor = opts.midColor || null;
+  const alpha = clamp(safeNum(opts.alpha, 0.48), 0, 1);
+  if (alpha <= 0.01) return;
+
+  const stopBucket = Math.round(innerStop * 20);
+  const key = `vig:${stopBucket}:${outerColor}:${midColor || ""}`;
+  const stamp =
+    typeof ctx?.drawImage === "function"
+      ? getCachedStamp(key, 256, (sCtx, dim) => {
+          const half = dim * 0.5;
+          const g = sCtx.createRadialGradient(half, half, half * innerStop * 0.72, half, half, half * 1.18);
+          g.addColorStop(0, "rgba(0, 0, 0, 0)");
+          if (midColor) {
+            g.addColorStop(0.72, colorWithAlpha(midColor, 0.36));
+          }
+          g.addColorStop(1, colorWithAlpha(outerColor, 1));
+          sCtx.fillStyle = g;
+          sCtx.fillRect(0, 0, dim, dim);
+        })
+      : null;
+
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  if (stamp) {
+    ctx.drawImage(stamp, 0, 0, w, h);
+  } else {
+    const rad = Math.max(w, h) * 0.72;
+    const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, rad * innerStop, w * 0.5, h * 0.5, rad);
+    vg.addColorStop(0, "rgba(0, 0, 0, 0)");
+    if (midColor) {
+      vg.addColorStop(0.74, colorWithAlpha(midColor, 0.36));
+    }
+    vg.addColorStop(1, colorWithAlpha(outerColor, 1));
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+}
+
 // ============================================================================
 // BOUNDED 512x512 OFFSCREEN TERRAIN CHUNK CACHE (turns 1,500+ floor draws -> ~6 blits)
 // Strictly returns false when `document` is undefined (Node stub unit tests pass 100%).
 // ============================================================================
 const TERRAIN_CHUNK_SIZE = 512;
-const TERRAIN_CHUNK_CACHE_MAX = 72;
+const TERRAIN_CHUNK_CACHE_MAX = 192;
 const terrainChunkCache = new Map();
 
 export function invalidateTerrainChunkCache(prefix = "") {
@@ -125,8 +169,8 @@ export function renderCachedTerrainChunks(ctx, opts) {
   const mapWidth = Math.max(1, Number(opts?.mapWidth) || 2000);
   const mapHeight = Math.max(1, Number(opts?.mapHeight) || 2000);
   const viewBounds = opts?.viewBounds;
-  const cachePrefix = String(opts?.cacheKey || "default");
-  const drawChunkFn = opts?.drawChunk;
+  const cachePrefix = String(opts?.cacheKey || opts?.mapKey || "default");
+  const drawChunkFn = opts?.drawChunk || opts?.drawRegion;
   if (typeof drawChunkFn !== "function") return false;
 
   const chunkSize = TERRAIN_CHUNK_SIZE;
@@ -528,18 +572,23 @@ export function drawVolumetricSmokeLobe(ctx, opts = {}) {
     { ox: -Math.cos(swirl * 0.9) * radius * 0.18, oy: -radius * 0.26, r: radius * 0.62, col: rimCol, str: 0.52 },
   ];
 
+  const canStamp = typeof document !== "undefined" && typeof ctx?.drawImage === "function";
   for (let i = 0; i < wisps.length; i++) {
     const w = wisps[i];
     const wr = safeRadius(w.r, 2);
-    const wg = ctx.createRadialGradient(w.ox, w.oy, 0, w.ox, w.oy, wr);
-    wg.addColorStop(0, colorWithAlpha(w.col, 0.72 * w.str));
-    wg.addColorStop(0.5, colorWithAlpha(w.col, 0.26 * w.str));
-    wg.addColorStop(0.84, colorWithAlpha(w.col, 0.05 * w.str));
-    wg.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = wg;
-    ctx.beginPath();
-    ctx.arc(w.ox, w.oy, wr, 0, Math.PI * 2);
-    ctx.fill();
+    if (canStamp) {
+      drawCachedGlowPool(ctx, w.ox, w.oy, wr, w.col, 0.72 * w.str, 1, isMono);
+    } else {
+      const wg = ctx.createRadialGradient(w.ox, w.oy, 0, w.ox, w.oy, wr);
+      wg.addColorStop(0, colorWithAlpha(w.col, 0.72 * w.str));
+      wg.addColorStop(0.5, colorWithAlpha(w.col, 0.26 * w.str));
+      wg.addColorStop(0.84, colorWithAlpha(w.col, 0.05 * w.str));
+      wg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.arc(w.ox, w.oy, wr, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // Delicate curling vapor wisp rim arc (adds volumetric motion without opacity)
@@ -772,15 +821,35 @@ export function drawPerspectiveZoneBase(ctx, opts = {}) {
   ctx.stroke();
   ctx.globalAlpha /= 0.55;
 
-  // Radial atmospheric wash
-  const grad = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius);
-  grad.addColorStop(0, opts.isMono ? "rgba(255,255,255,0.28)" : (opts.coreWash || "rgba(56, 189, 248, 0.34)"));
-  grad.addColorStop(0.62, opts.isMono ? "rgba(148,163,184,0.16)" : (opts.midWash || "rgba(2, 132, 199, 0.18)"));
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fill();
+  // Radial atmospheric wash (stamp-cached in browser, direct gradient fallback in Node)
+  const coreWash = opts.isMono ? "rgba(255,255,255,0.28)" : (opts.coreWash || "rgba(56, 189, 248, 0.34)");
+  const midWash = opts.isMono ? "rgba(148,163,184,0.16)" : (opts.midWash || "rgba(2, 132, 199, 0.18)");
+  const washStamp =
+    typeof document !== "undefined" && typeof ctx?.drawImage === "function"
+      ? getCachedStamp(`pzb:${coreWash}:${midWash}`, 128, (sCtx, dim) => {
+          const h = dim * 0.5;
+          const g = sCtx.createRadialGradient(h, h, h * 0.1, h, h, h);
+          g.addColorStop(0, coreWash);
+          g.addColorStop(0.62, midWash);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          sCtx.fillStyle = g;
+          sCtx.beginPath();
+          sCtx.arc(h, h, h, 0, Math.PI * 2);
+          sCtx.fill();
+        })
+      : null;
+  if (washStamp) {
+    ctx.drawImage(washStamp, -radius, -radius, radius * 2, radius * 2);
+  } else {
+    const grad = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius);
+    grad.addColorStop(0, coreWash);
+    grad.addColorStop(0.62, midWash);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Tapered broken outer calligraphic arcs (replaces dashed circle!)
   const span = (Math.PI * 2) / segments;
@@ -1164,14 +1233,33 @@ export function drawStructuralExplosion(ctx, opts = {}) {
   // 1. Perspective ground scorch basin (soft translucent center so heroes stay visible) + broken shock arcs
   ctx.save();
   ctx.scale(1, 0.72);
-  const scorchGrad = ctx.createRadialGradient(0, 0, radius * 0.08, 0, 0, rBlast * 0.96);
-  scorchGrad.addColorStop(0, isMono ? "rgba(0,0,0,0.34)" : "rgba(2, 6, 23, 0.42)");
-  scorchGrad.addColorStop(0.55, colorWithAlpha(pal.shadow, 0.22));
-  scorchGrad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = scorchGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, rBlast * 0.96, 0, Math.PI * 2);
-  ctx.fill();
+  const canStamp = typeof document !== "undefined" && typeof ctx?.drawImage === "function";
+  const scorchStamp = canStamp
+    ? getCachedStamp(`scorch:${isMono ? 1 : 0}:${pal.shadow}`, 128, (sCtx, dim) => {
+        const h = dim * 0.5;
+        const sg = sCtx.createRadialGradient(h, h, h * 0.08, h, h, h);
+        sg.addColorStop(0, isMono ? "rgba(0,0,0,0.34)" : "rgba(2, 6, 23, 0.42)");
+        sg.addColorStop(0.55, colorWithAlpha(pal.shadow, 0.22));
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        sCtx.fillStyle = sg;
+        sCtx.beginPath();
+        sCtx.arc(h, h, h, 0, Math.PI * 2);
+        sCtx.fill();
+      })
+    : null;
+  const scorchR = rBlast * 0.96;
+  if (scorchStamp) {
+    ctx.drawImage(scorchStamp, -scorchR, -scorchR, scorchR * 2, scorchR * 2);
+  } else {
+    const scorchGrad = ctx.createRadialGradient(0, 0, radius * 0.08, 0, 0, scorchR);
+    scorchGrad.addColorStop(0, isMono ? "rgba(0,0,0,0.34)" : "rgba(2, 6, 23, 0.42)");
+    scorchGrad.addColorStop(0.55, colorWithAlpha(pal.shadow, 0.22));
+    scorchGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = scorchGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, scorchR, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   for (let arcIdx = 0; arcIdx < 3; arcIdx++) {
     const a0 = seed + arcIdx * 2.1 + p * 1.15;
@@ -1197,16 +1285,36 @@ export function drawStructuralExplosion(ctx, opts = {}) {
     ctx.save();
     ctx.globalAlpha = fade * clamp(domeAlpha, 0, 0.65);
     const domeR = safeRadius(rBlast * 0.88, 4);
-    const domeGrad = ctx.createRadialGradient(-domeR * 0.18, -domeR * 0.22, domeR * 0.06, 0, 0, domeR);
-    domeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-    domeGrad.addColorStop(0.58, "rgba(0, 0, 0, 0)");
-    domeGrad.addColorStop(0.8, colorWithAlpha(pal.primary, 0.24));
-    domeGrad.addColorStop(0.92, colorWithAlpha(pal.rim, 0.34));
-    domeGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = domeGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, -rBlast * 0.07, domeR, safeRadius(domeR * 0.8, 3), 0, 0, Math.PI * 2);
-    ctx.fill();
+    const domeStamp = canStamp
+      ? getCachedStamp(`dome:${pal.primary}:${pal.rim}`, 128, (sCtx, dim) => {
+          const h = dim * 0.5;
+          const dg = sCtx.createRadialGradient(h * 0.82, h * 0.78, h * 0.06, h, h, h);
+          dg.addColorStop(0, "rgba(0, 0, 0, 0)");
+          dg.addColorStop(0.58, "rgba(0, 0, 0, 0)");
+          dg.addColorStop(0.8, colorWithAlpha(pal.primary, 0.24));
+          dg.addColorStop(0.92, colorWithAlpha(pal.rim, 0.34));
+          dg.addColorStop(1, "rgba(0, 0, 0, 0)");
+          sCtx.fillStyle = dg;
+          sCtx.beginPath();
+          sCtx.arc(h, h, h, 0, Math.PI * 2);
+          sCtx.fill();
+        })
+      : null;
+    if (domeStamp) {
+      const domeRy = safeRadius(domeR * 0.8, 3);
+      ctx.drawImage(domeStamp, -domeR, -rBlast * 0.07 - domeRy, domeR * 2, domeRy * 2);
+    } else {
+      const domeGrad = ctx.createRadialGradient(-domeR * 0.18, -domeR * 0.22, domeR * 0.06, 0, 0, domeR);
+      domeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+      domeGrad.addColorStop(0.58, "rgba(0, 0, 0, 0)");
+      domeGrad.addColorStop(0.8, colorWithAlpha(pal.primary, 0.24));
+      domeGrad.addColorStop(0.92, colorWithAlpha(pal.rim, 0.34));
+      domeGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -rBlast * 0.07, domeR, safeRadius(domeR * 0.8, 3), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Crisp upper dome specular rim arc
     ctx.strokeStyle = colorWithAlpha(pal.highlight, 0.58);
@@ -1227,16 +1335,20 @@ export function drawStructuralExplosion(ctx, opts = {}) {
     const lr = safeRadius(rBlast * (0.26 + (i % 3) * 0.05), 3);
     const lx = Math.cos(a) * dist;
     const ly = Math.sin(a) * dist * 0.82 - p * radius * 0.08;
-    const mg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
     const mistCol = i % 2 === 0 ? pal.shadow : pal.primary;
-    mg.addColorStop(0, colorWithAlpha(mistCol, 0.16));
-    mg.addColorStop(0.52, colorWithAlpha(mistCol, 0.06));
-    mg.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = mg;
-    ctx.globalAlpha = fade * 0.78;
-    ctx.beginPath();
-    ctx.arc(lx, ly, lr, 0, Math.PI * 2);
-    ctx.fill();
+    if (canStamp) {
+      drawCachedGlowPool(ctx, lx, ly, lr, mistCol, fade * 0.14, 1, isMono);
+    } else {
+      const mg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
+      mg.addColorStop(0, colorWithAlpha(mistCol, 0.16));
+      mg.addColorStop(0.52, colorWithAlpha(mistCol, 0.06));
+      mg.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = mg;
+      ctx.globalAlpha = fade * 0.78;
+      ctx.beginPath();
+      ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   // 3B. Sculpted radiating flame / energy tongues curving outward (keeps inner center eye open & clear!)
@@ -1707,14 +1819,32 @@ export function drawImpactCraterDecal(ctx, opts = {}) {
   // Perspective sunken crater basin with 3D rim relief (dark upper inner lip + sunlit lower lip)
   ctx.save();
   ctx.scale(1, tiltY);
-  const basinGrad = ctx.createRadialGradient(0, 0, radius * 0.06, 0, 0, radius);
-  basinGrad.addColorStop(0, isMono ? "rgba(0,0,0,0.58)" : "rgba(4, 6, 12, 0.65)");
-  basinGrad.addColorStop(0.55, isMono ? "rgba(15,23,42,0.34)" : "rgba(15, 23, 42, 0.38)");
-  basinGrad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = basinGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, 0, Math.PI * 2);
-  ctx.fill();
+  const basinStamp =
+    typeof document !== "undefined" && typeof ctx?.drawImage === "function"
+      ? getCachedStamp(`crater:${isMono ? 1 : 0}`, 128, (sCtx, dim) => {
+          const h = dim * 0.5;
+          const bg = sCtx.createRadialGradient(h, h, h * 0.06, h, h, h);
+          bg.addColorStop(0, isMono ? "rgba(0,0,0,0.58)" : "rgba(4, 6, 12, 0.65)");
+          bg.addColorStop(0.55, isMono ? "rgba(15,23,42,0.34)" : "rgba(15, 23, 42, 0.38)");
+          bg.addColorStop(1, "rgba(0,0,0,0)");
+          sCtx.fillStyle = bg;
+          sCtx.beginPath();
+          sCtx.arc(h, h, h, 0, Math.PI * 2);
+          sCtx.fill();
+        })
+      : null;
+  if (basinStamp) {
+    ctx.drawImage(basinStamp, -radius, -radius, radius * 2, radius * 2);
+  } else {
+    const basinGrad = ctx.createRadialGradient(0, 0, radius * 0.06, 0, 0, radius);
+    basinGrad.addColorStop(0, isMono ? "rgba(0,0,0,0.58)" : "rgba(4, 6, 12, 0.65)");
+    basinGrad.addColorStop(0.55, isMono ? "rgba(15,23,42,0.34)" : "rgba(15, 23, 42, 0.38)");
+    basinGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = basinGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Sunken upper overhang shadow + raised lower rim lip highlight
   ctx.strokeStyle = isMono ? "rgba(0,0,0,0.55)" : "rgba(2, 6, 18, 0.62)";
