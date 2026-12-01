@@ -9,8 +9,42 @@ import {
   findNearestGrudgeForestInteractable,
   normalizeGrudgeForestProgress,
 } from "./grudgeForestMap";
+import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
 
-// Strictly ZERO ctx.shadowBlur usage for steady 60fps Canvas 2D performance.
+// Strictly ZERO ctx.shadowBlur & zero ctx.setLineDash usage for steady 60fps Canvas 2D performance.
+
+function drawSegmentedArcCircle(ctx, radius, segCount = 16, dashFrac = 0.55) {
+  const step = (Math.PI * 2) / segCount;
+  const sweep = step * dashFrac;
+  ctx.beginPath();
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * step;
+    ctx.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+    ctx.arc(0, 0, radius, a0, a0 + sweep);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedPathChain(ctx, points, dashLen = 12, gapLen = 26) {
+  ctx.beginPath();
+  for (let p = 0; p < points.length - 1; p++) {
+    const p0 = points[p];
+    const p1 = points[p + 1];
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1) continue;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const step = dashLen + gapLen;
+    for (let d = 0; d < dist; d += step) {
+      const end = Math.min(dist, d + dashLen);
+      ctx.moveTo(p0.x + ux * d, p0.y + uy * d);
+      ctx.lineTo(p0.x + ux * end, p0.y + uy * end);
+    }
+  }
+  ctx.stroke();
+}
 
 export function getGrudgeForestZoneLabel(x, y, lang = "vi") {
   const z = getGrudgeForestZoneAt(x, y);
@@ -1227,7 +1261,13 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
 // ---------------------------------------------------------------------------
 
 export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
-  const perf = engine.getPerformanceProfile?.() || { tier: "high", effectiveTier: "high", enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    tier: "high",
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    enableTerrainChunkCache: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
   const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
   const b = getBoundsEdges(viewBounds) || {
@@ -1240,199 +1280,224 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   const progress = normalizeGrudgeForestProgress(engine.grudgeForestProgress);
   const player = engine.player;
   const heroId = player?.heroId || player?.id || "";
+  const tierKey = perf.effectiveTier || "high";
 
   ctx.save();
 
-  // Deep Dark-Fantasy Woodland Base Gradient
-  const clampX0 = Math.max(0, b.minX - 80);
-  const clampY0 = Math.max(0, b.minY - 80);
-  const clampX1 = Math.min(GRUDGE_FOREST_WIDTH, b.maxX + 80);
-  const clampY1 = Math.min(GRUDGE_FOREST_HEIGHT, b.maxY + 80);
-  if (mono) {
-    ctx.fillStyle = "#0F172A";
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, GRUDGE_FOREST_WIDTH, GRUDGE_FOREST_HEIGHT);
-    bg.addColorStop(0, "#091310");
-    bg.addColorStop(0.45, "#07100E");
-    bg.addColorStop(0.75, "#0A0916");
-    bg.addColorStop(1, "#060D0B");
-    ctx.fillStyle = bg;
-  }
-  ctx.fillRect(clampX0, clampY0, clampX1 - clampX0, clampY1 - clampY0);
+  const drawStaticForestTerrain = (tCtx, chunkBounds) => {
+    const cb = getBoundsEdges(chunkBounds) || {
+      minX: 0,
+      maxX: GRUDGE_FOREST_WIDTH,
+      minY: 0,
+      maxY: GRUDGE_FOREST_HEIGHT,
+    };
 
-  // Distinct Biome Zone Terrain Beds & Mosaic Inlays
-  for (const z of GRUDGE_FOREST_ZONES) {
-    if (!isRectVisible(z, viewBounds, 150)) continue;
-    ctx.fillStyle = mono
-      ? "rgba(30, 41, 59, 0.35)"
-      : z.id === "zone_1"
-        ? "rgba(11, 36, 26, 0.42)"
-        : z.id === "zone_2"
-          ? "rgba(13, 38, 34, 0.42)"
-          : z.id === "zone_3"
-            ? "rgba(28, 16, 48, 0.44)"
-            : z.id === "zone_4"
-              ? "rgba(22, 27, 38, 0.48)"
-              : z.id === "zone_5"
-                ? "rgba(10, 34, 24, 0.46)"
-                : z.id === "zone_6"
-                  ? "rgba(42, 18, 32, 0.38)"
-                  : z.id === "zone_7"
-                    ? "rgba(14, 24, 46, 0.42)"
-                    : "rgba(24, 14, 42, 0.5)";
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(52, 211, 153, 0.08)";
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
-  }
-
-  // Ambient Radial Zone Halos (culled & skipped on low/no-glows)
-  if (!mono && allowGlows) {
-    const halos = [
-      { x: 460, y: 3560, r: 340, c0: "rgba(16, 185, 129, 0.13)", c1: "rgba(6, 14, 11, 0)" },
-      { x: 740, y: 2200, r: 420, c0: "rgba(45, 212, 191, 0.11)", c1: "rgba(6, 14, 11, 0)" },
-      { x: 2360, y: 600, r: 520, c0: "rgba(168, 85, 247, 0.18)", c1: "rgba(10, 9, 22, 0)" },
-      { x: 740, y: 740, r: 420, c0: "rgba(148, 163, 184, 0.1)", c1: "rgba(6, 14, 11, 0)" },
-      { x: 3820, y: 1080, r: 500, c0: "rgba(52, 211, 153, 0.11)", c1: "rgba(6, 14, 11, 0)" },
-      { x: 3980, y: 3020, r: 480, c0: "rgba(244, 114, 182, 0.14)", c1: "rgba(10, 9, 22, 0)" },
-      { x: 2360, y: 3340, r: 440, c0: "rgba(96, 165, 250, 0.14)", c1: "rgba(6, 14, 11, 0)" },
-      { x: 2360, y: 2040, r: 540, c0: "rgba(192, 132, 252, 0.2)", c1: "rgba(10, 9, 22, 0)" },
-    ];
-    for (const h of halos) {
-      if (!isCircleInViewBounds(h.x, h.y, h.r, viewBounds)) continue;
-      const g = ctx.createRadialGradient(h.x, h.y, 20, h.x, h.y, h.r);
-      g.addColorStop(0, h.c0);
-      g.addColorStop(1, h.c1);
-      ctx.fillStyle = g;
-      ctx.fillRect(h.x - h.r, h.y - h.r, h.r * 2, h.r * 2);
+    const clampX0 = Math.max(0, cb.minX - 80);
+    const clampY0 = Math.max(0, cb.minY - 80);
+    const clampX1 = Math.min(GRUDGE_FOREST_WIDTH, cb.maxX + 80);
+    const clampY1 = Math.min(GRUDGE_FOREST_HEIGHT, cb.maxY + 80);
+    if (mono) {
+      tCtx.fillStyle = "#0F172A";
+    } else {
+      const bg = tCtx.createLinearGradient(0, 0, GRUDGE_FOREST_WIDTH, GRUDGE_FOREST_HEIGHT);
+      bg.addColorStop(0, "#091310");
+      bg.addColorStop(0.45, "#07100E");
+      bg.addColorStop(0.75, "#0A0916");
+      bg.addColorStop(1, "#060D0B");
+      tCtx.fillStyle = bg;
     }
-  }
+    tCtx.fillRect(clampX0, clampY0, clampX1 - clampX0, clampY1 - clampY0);
 
-  // Dense Procedural Woodland Floor Layer: Roots, Ferns, Moss, Puddles, Leaves, Flowers
-  const cell = perf.effectiveTier === "saver" ? 210 : 150;
-  const ix0 = Math.max(0, Math.floor(b.minX / cell));
-  const ix1 = Math.min(Math.ceil(GRUDGE_FOREST_WIDTH / cell), Math.ceil(b.maxX / cell));
-  const iy0 = Math.max(0, Math.floor(b.minY / cell));
-  const iy1 = Math.min(Math.ceil(GRUDGE_FOREST_HEIGHT / cell), Math.ceil(b.maxY / cell));
+    // Distinct Biome Zone Terrain Beds & Mosaic Inlays
+    for (const z of GRUDGE_FOREST_ZONES) {
+      if (!isRectVisible(z, cb, 150)) continue;
+      tCtx.fillStyle = mono
+        ? "rgba(30, 41, 59, 0.35)"
+        : z.id === "zone_1"
+          ? "rgba(11, 36, 26, 0.42)"
+          : z.id === "zone_2"
+            ? "rgba(13, 38, 34, 0.42)"
+            : z.id === "zone_3"
+              ? "rgba(28, 16, 48, 0.44)"
+              : z.id === "zone_4"
+                ? "rgba(22, 27, 38, 0.48)"
+                : z.id === "zone_5"
+                  ? "rgba(10, 34, 24, 0.46)"
+                  : z.id === "zone_6"
+                    ? "rgba(42, 18, 32, 0.38)"
+                    : z.id === "zone_7"
+                      ? "rgba(14, 24, 46, 0.42)"
+                      : "rgba(24, 14, 42, 0.5)";
+      tCtx.fillRect(z.x, z.y, z.w, z.h);
 
-  for (let iy = iy0; iy <= iy1; iy++) {
-    for (let ix = ix0; ix <= ix1; ix++) {
-      const h = hashCell(ix, iy);
-      const h2 = hashCell(ix + 19, iy + 7);
-      const h3 = hashCell(ix + 43, iy + 29);
-      const cx = ix * cell + (0.16 + h * 0.68) * cell;
-      const cy = iy * cell + (0.16 + h2 * 0.68) * cell;
+      tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(52, 211, 153, 0.08)";
+      tCtx.lineWidth = 1.6;
+      tCtx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+    }
 
-      // Avoid placing heavy clutter directly over Mirror Lake center
-      if (Math.hypot(cx - 2360, cy - 600) < 380) continue;
+    // Ambient Radial Zone Halos (cached offscreen glow pools)
+    if (!mono && allowGlows) {
+      const halos = [
+        { x: 460, y: 3560, r: 340, core: "rgba(16, 185, 129, 0.13)" },
+        { x: 740, y: 2200, r: 420, core: "rgba(45, 212, 191, 0.11)" },
+        { x: 2360, y: 600, r: 520, core: "rgba(168, 85, 247, 0.18)" },
+        { x: 740, y: 740, r: 420, core: "rgba(148, 163, 184, 0.1)" },
+        { x: 3820, y: 1080, r: 500, core: "rgba(52, 211, 153, 0.11)" },
+        { x: 3980, y: 3020, r: 480, core: "rgba(244, 114, 182, 0.14)" },
+        { x: 2360, y: 3340, r: 440, core: "rgba(96, 165, 250, 0.14)" },
+        { x: 2360, y: 2040, r: 540, core: "rgba(192, 132, 252, 0.2)" },
+      ];
+      for (const h of halos) {
+        if (!isCircleInViewBounds(h.x, h.y, h.r, cb)) continue;
+        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, "rgba(6, 14, 11, 0.03)", 1);
+      }
+    }
 
-      if (h < 0.26) {
-        // Multi-branched twisting sub-surface roots with moss highlight
-        ctx.strokeStyle = mono ? "rgba(71, 85, 105, 0.65)" : "rgba(28, 22, 18, 0.85)";
-        ctx.lineWidth = 4.6 + h2 * 4;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx - 48, cy - 14 * (h3 - 0.5));
-        ctx.quadraticCurveTo(cx - 4, cy + 18 * Math.sin(ix + iy), cx + 48, cy + 12);
-        ctx.stroke();
+    // Static Procedural Woodland Floor Layer: Roots, Ferns, Moss, Puddles, Leaves
+    const cell = tierKey === "saver" ? 210 : 150;
+    const ix0 = Math.max(0, Math.floor(cb.minX / cell));
+    const ix1 = Math.min(Math.ceil(GRUDGE_FOREST_WIDTH / cell), Math.ceil(cb.maxX / cell));
+    const iy0 = Math.max(0, Math.floor(cb.minY / cell));
+    const iy1 = Math.min(Math.ceil(GRUDGE_FOREST_HEIGHT / cell), Math.ceil(cb.maxY / cell));
 
-        ctx.strokeStyle = mono ? "rgba(148, 163, 184, 0.25)" : "rgba(16, 185, 129, 0.22)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(cx - 24, cy - 4);
-        ctx.quadraticCurveTo(cx, cy + 10 * Math.sin(ix + iy), cx + 26, cy + 6);
-        ctx.stroke();
-      } else if (h < 0.48) {
-        // Lush dark woodland fern cluster + moss cushion
-        ctx.fillStyle = mono ? "rgba(100, 116, 139, 0.16)" : "rgba(16, 185, 129, 0.12)";
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 34, 21, h3 * 3, 0, Math.PI * 2);
-        ctx.fill();
-        if (perf.effectiveTier !== "saver") {
-          drawFernCluster(ctx, cx, cy, 0.8 + h2 * 0.45, h3 * Math.PI * 2, mono);
-        }
-      } else if (h < 0.66) {
-        // Reflective woodland mud puddle or mossy slate stones
-        if (h2 > 0.55) {
-          ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.55)" : "rgba(6, 18, 28, 0.68)";
-          ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.18)" : "rgba(168, 85, 247, 0.22)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, 26 + h3 * 14, 15 + h2 * 8, h3 * 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          drawWoodlandRockAndMoss(ctx, cx, cy, 11 + h3 * 7, h2, mono);
-        }
-      } else if (h < 0.84) {
-        // Glowing haunted woodland flower cluster
-        const variant = (ix + iy) % 3;
-        drawEerieWoodlandFlower(ctx, cx, cy, variant, t, mono);
-        if (h2 > 0.5) {
-          drawEerieWoodlandFlower(ctx, cx + 14, cy + 7, (variant + 1) % 3, t + 1, mono);
-        }
-      } else {
-        // Scattered fallen dry leaves & creeping bioluminescent spore vein
-        ctx.fillStyle = mono ? "rgba(148,163,184,0.22)" : "rgba(120, 53, 15, 0.42)";
-        for (let lf = 0; lf < 4; lf++) {
-          const lx = cx + Math.cos(lf * 1.7 + h2 * 6) * 18;
-          const ly = cy + Math.sin(lf * 1.9 + h3 * 6) * 12;
-          ctx.beginPath();
-          ctx.ellipse(lx, ly, 4.5, 2.2, lf + h, 0, Math.PI * 2);
-          ctx.fill();
+    for (let iy = iy0; iy <= iy1; iy++) {
+      for (let ix = ix0; ix <= ix1; ix++) {
+        const h = hashCell(ix, iy);
+        const h2 = hashCell(ix + 19, iy + 7);
+        const h3 = hashCell(ix + 43, iy + 29);
+        const cx = ix * cell + (0.16 + h * 0.68) * cell;
+        const cy = iy * cell + (0.16 + h2 * 0.68) * cell;
+
+        if (Math.hypot(cx - 2360, cy - 600) < 380) continue;
+
+        if (h < 0.26) {
+          tCtx.strokeStyle = mono ? "rgba(71, 85, 105, 0.65)" : "rgba(28, 22, 18, 0.85)";
+          tCtx.lineWidth = 4.6 + h2 * 4;
+          tCtx.lineCap = "round";
+          tCtx.beginPath();
+          tCtx.moveTo(cx - 48, cy - 14 * (h3 - 0.5));
+          tCtx.quadraticCurveTo(cx - 4, cy + 18 * Math.sin(ix + iy), cx + 48, cy + 12);
+          tCtx.stroke();
+
+          tCtx.strokeStyle = mono ? "rgba(148, 163, 184, 0.25)" : "rgba(16, 185, 129, 0.22)";
+          tCtx.lineWidth = 1.6;
+          tCtx.beginPath();
+          tCtx.moveTo(cx - 24, cy - 4);
+          tCtx.quadraticCurveTo(cx, cy + 10 * Math.sin(ix + iy), cx + 26, cy + 6);
+          tCtx.stroke();
+        } else if (h < 0.48) {
+          tCtx.fillStyle = mono ? "rgba(100, 116, 139, 0.16)" : "rgba(16, 185, 129, 0.12)";
+          tCtx.beginPath();
+          tCtx.ellipse(cx, cy, 34, 21, h3 * 3, 0, Math.PI * 2);
+          tCtx.fill();
+          if (tierKey !== "saver") {
+            drawFernCluster(tCtx, cx, cy, 0.8 + h2 * 0.45, h3 * Math.PI * 2, mono);
+          }
+        } else if (h < 0.66) {
+          if (h2 > 0.55) {
+            tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.55)" : "rgba(6, 18, 28, 0.68)";
+            tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.18)" : "rgba(168, 85, 247, 0.22)";
+            tCtx.lineWidth = 1.2;
+            tCtx.beginPath();
+            tCtx.ellipse(cx, cy, 26 + h3 * 14, 15 + h2 * 8, h3 * 2, 0, Math.PI * 2);
+            tCtx.fill();
+            tCtx.stroke();
+          } else {
+            drawWoodlandRockAndMoss(tCtx, cx, cy, 11 + h3 * 7, h2, mono);
+          }
+        } else if (h >= 0.84) {
+          tCtx.fillStyle = mono ? "rgba(148,163,184,0.22)" : "rgba(120, 53, 15, 0.42)";
+          for (let lf = 0; lf < 4; lf++) {
+            const lx = cx + Math.cos(lf * 1.7 + h2 * 6) * 18;
+            const ly = cy + Math.sin(lf * 1.9 + h3 * 6) * 12;
+            tCtx.beginPath();
+            tCtx.ellipse(lx, ly, 4.5, 2.2, lf + h, 0, Math.PI * 2);
+            tCtx.fill();
+          }
         }
       }
     }
+
+    // Winding Multi-Layered Forest Paths Connecting All 8 Zones
+    const pathPoints = [
+      [
+        { x: 460, y: 3560 },
+        { x: 720, y: 2900 },
+        { x: 740, y: 2000 },
+        { x: 680, y: 740 },
+        { x: 1550, y: 660 },
+        { x: 2360, y: 880 },
+        { x: 2360, y: 1580 },
+      ],
+      [
+        { x: 2360, y: 2220 },
+        { x: 2360, y: 3360 },
+        { x: 3540, y: 3140 },
+        { x: 3920, y: 2320 },
+        { x: 3840, y: 960 },
+        { x: 2980, y: 840 },
+      ],
+      [
+        { x: 720, y: 3340 },
+        { x: 2120, y: 3440 },
+      ],
+    ];
+
+    tCtx.lineCap = "round";
+    tCtx.lineJoin = "round";
+    tCtx.strokeStyle = mono ? "rgba(30, 41, 59, 0.55)" : "rgba(24, 21, 16, 0.72)";
+    tCtx.lineWidth = 92;
+    tCtx.beginPath();
+    for (const chain of pathPoints) {
+      chain.forEach((pt, idx) => (idx === 0 ? tCtx.moveTo(pt.x, pt.y) : tCtx.lineTo(pt.x, pt.y)));
+    }
+    tCtx.stroke();
+
+    tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.52)" : "rgba(48, 39, 30, 0.68)";
+    tCtx.lineWidth = 56;
+    tCtx.stroke();
+
+    tCtx.strokeStyle = mono ? "rgba(148, 163, 184, 0.16)" : "rgba(120, 100, 80, 0.22)";
+    tCtx.lineWidth = 18;
+    for (const chain of pathPoints) {
+      drawSegmentedPathChain(tCtx, chain, 12, 26);
+    }
+  };
+
+  const usedChunks =
+    perf.enableTerrainChunkCache !== false &&
+    renderCachedTerrainChunks(ctx, {
+      mapKey: `grudge:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      mapWidth: GRUDGE_FOREST_WIDTH,
+      mapHeight: GRUDGE_FOREST_HEIGHT,
+      viewBounds: b,
+      drawRegion: drawStaticForestTerrain,
+    });
+  if (!usedChunks) {
+    drawStaticForestTerrain(ctx, b);
   }
 
-  // Winding Multi-Layered Forest Paths Connecting All 8 Zones
-  const pathPoints = [
-    [
-      { x: 460, y: 3560 },
-      { x: 720, y: 2900 },
-      { x: 740, y: 2000 },
-      { x: 680, y: 740 },
-      { x: 1550, y: 660 },
-      { x: 2360, y: 880 },
-      { x: 2360, y: 1580 },
-    ],
-    [
-      { x: 2360, y: 2220 },
-      { x: 2360, y: 3360 },
-      { x: 3540, y: 3140 },
-      { x: 3920, y: 2320 },
-      { x: 3840, y: 960 },
-      { x: 2980, y: 840 },
-    ],
-    [
-      { x: 720, y: 3340 },
-      { x: 2120, y: 3440 },
-    ],
-  ];
-
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  // Pass 1: Wide outer leaf-mulch shoulder
-  ctx.strokeStyle = mono ? "rgba(30, 41, 59, 0.55)" : "rgba(24, 21, 16, 0.72)";
-  ctx.lineWidth = 92;
-  ctx.beginPath();
-  for (const chain of pathPoints) {
-    chain.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+  // Dynamic Animated Bioluminescent Flowers (drawn live on top of cached woodland base)
+  const fCell = tierKey === "saver" ? 210 : 150;
+  const fix0 = Math.max(0, Math.floor(b.minX / fCell));
+  const fix1 = Math.min(Math.ceil(GRUDGE_FOREST_WIDTH / fCell), Math.ceil(b.maxX / fCell));
+  const fiy0 = Math.max(0, Math.floor(b.minY / fCell));
+  const fiy1 = Math.min(Math.ceil(GRUDGE_FOREST_HEIGHT / fCell), Math.ceil(b.maxY / fCell));
+  for (let iy = fiy0; iy <= fiy1; iy++) {
+    for (let ix = fix0; ix <= fix1; ix++) {
+      const h = hashCell(ix, iy);
+      if (h < 0.66 || h >= 0.84) continue;
+      const h2 = hashCell(ix + 19, iy + 7);
+      const cx = ix * fCell + (0.16 + h * 0.68) * fCell;
+      const cy = iy * fCell + (0.16 + h2 * 0.68) * fCell;
+      if (Math.hypot(cx - 2360, cy - 600) < 380) continue;
+      const variant = (ix + iy) % 3;
+      drawEerieWoodlandFlower(ctx, cx, cy, variant, t, mono);
+      if (h2 > 0.5 && tierKey !== "saver") {
+        drawEerieWoodlandFlower(ctx, cx + 14, cy + 7, (variant + 1) % 3, t + 1, mono);
+      }
+    }
   }
-  ctx.stroke();
-
-  // Pass 2: Worn sunken dirt footpath
-  ctx.strokeStyle = mono ? "rgba(51, 65, 85, 0.52)" : "rgba(48, 39, 30, 0.68)";
-  ctx.lineWidth = 56;
-  ctx.stroke();
-
-  // Pass 3: Subtle dashed wheel-rut / stepping stone spine along trail
-  ctx.strokeStyle = mono ? "rgba(148, 163, 184, 0.16)" : "rgba(120, 100, 80, 0.22)";
-  ctx.lineWidth = 18;
-  ctx.setLineDash([12, 26]);
-  ctx.stroke();
-  ctx.setLineDash([]);
 
   // Zone 1: Ancient Stone Gate Plaza Paving & Carved Threshold Sigil
   if (isRectVisible({ x: 200, y: 3260, w: 560, h: 460 }, viewBounds, 80)) {
@@ -1920,15 +1985,25 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.save();
       ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.35)" : "rgba(52, 211, 153, 0.38)";
       ctx.lineWidth = 2.6;
-      ctx.setLineDash([10, 8]);
-      ctx.beginPath();
-      ctx.moveTo(3520, 760);
-      ctx.lineTo(4020, 1040);
-      ctx.lineTo(3780, 1680);
-      ctx.moveTo(4020, 1040);
-      ctx.lineTo(4360, 510);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      drawSegmentedPathChain(
+        ctx,
+        [
+          { x: 3520, y: 760 },
+          { x: 4020, y: 1040 },
+          { x: 3780, y: 1680 },
+        ],
+        10,
+        8
+      );
+      drawSegmentedPathChain(
+        ctx,
+        [
+          { x: 4020, y: 1040 },
+          { x: 4360, y: 510 },
+        ],
+        10,
+        8
+      );
       ctx.restore();
     }
 
@@ -2187,14 +2262,13 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.arc(m.x, m.y, m.radius * (m.cooldown > 0 ? 0.55 : 1), 0, Math.PI * 2);
       ctx.fill();
 
-      // Ring of small spore dots around mushroom cluster
+      // Ring of small spore dots around mushroom cluster (zero setLineDash)
       ctx.strokeStyle = isGuide ? "rgba(52, 211, 153, 0.32)" : "rgba(217, 70, 239, 0.32)";
       ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 6]);
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, m.radius * 0.72, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      drawSegmentedArcCircle(ctx, m.radius * 0.72, 16, 0.42);
+      ctx.restore();
 
       const pts = [
         { dx: 0, dy: -7, r: 10 },
@@ -2702,12 +2776,10 @@ export function renderGrudgeForestPlayerEffects(ctx, player, t, runtime) {
   }
   if (runtime?.inSilenceZone) {
     ctx.save();
+    ctx.translate(player.x, player.y);
     ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 1.4;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, 28, 0, Math.PI * 2);
-    ctx.stroke();
+    drawSegmentedArcCircle(ctx, 28, 14, 0.52);
     ctx.restore();
   }
 }
@@ -2721,22 +2793,11 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
   const hit = (boss.hitFlash || 0) > 0;
   // Multi-ring radial spore aura
-  const auraGrad = ctx.createRadialGradient(0, 0, br * 0.35, 0, 0, br + 30 + pulse * 8);
-  auraGrad.addColorStop(0, "rgba(16, 185, 129, 0.24)");
-  auraGrad.addColorStop(0.65, "rgba(192, 132, 252, 0.14)");
-  auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = auraGrad;
-  ctx.beginPath();
-  ctx.arc(0, 0, br + 30 + pulse * 8, 0, Math.PI * 2);
-  ctx.fill();
+  drawCachedGlowPool(ctx, 0, 0, br + 30 + pulse * 8, "rgba(16, 185, 129, 0.24)", "rgba(192, 132, 252, 0.14)", 1);
 
   ctx.strokeStyle = "rgba(192, 132, 252, 0.42)";
   ctx.lineWidth = 1.8;
-  ctx.setLineDash([10, 6]);
-  ctx.beginPath();
-  ctx.arc(0, 0, br + 19 + pulse * 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  drawSegmentedArcCircle(ctx, br + 19 + pulse * 4, 18, 0.62);
 
   // Writhing colossal root tentacles with glowing sap tips
   ctx.lineCap = "round";
@@ -2830,12 +2891,25 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
   const runtime = engine.grudgeForestRuntime;
   if (!runtime) return;
 
-  const perf = engine.getPerformanceProfile?.() || { tier: "high", effectiveTier: "high", enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    tier: "high",
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
+  const effTier = perf.effectiveTier || perf.tier || "high";
+  const ambScale = Number.isFinite(perf.ambientDensityScale)
+    ? perf.ambientDensityScale
+    : effTier === "saver"
+      ? 0.35
+      : effTier === "balanced"
+        ? 0.65
+        : 1;
   ctx.save();
 
   // Subtle diagonal crepuscular moonbeams filtering through the ancient canopy
-  if (allowGlows && perf.effectiveTier !== "saver") {
+  if (allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 430 + Math.sin(t * 0.22 + ray) * 70) % (viewW + 260)) - 130;
       const g = ctx.createLinearGradient(rx, 0, rx + 190, viewH * 0.85);
@@ -2852,8 +2926,8 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Tumbling Falling Cursed Woodland Leaves
-  const leafCount = perf.tier === "low" ? 8 : perf.tier === "medium" ? 16 : 24;
+  // Tumbling Falling Cursed Woodland Leaves (properly scaled by effectiveTier)
+  const leafCount = Math.max(4, Math.round(24 * ambScale));
   for (let i = 0; i < leafCount; i++) {
     const lx = ((i * 193 + Math.sin(t * 0.9 + i) * 55 + t * (16 + (i % 3) * 7)) % (viewW + 80)) - 40;
     const ly = ((i * 137 + t * (26 + (i % 4) * 8)) % (viewH + 60)) - 30;
@@ -2874,7 +2948,7 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
   }
 
   // Two-Stage Bioluminescent Fireflies (soft halo + bright core, ZERO shadowBlur)
-  const fireflyCount = perf.tier === "low" ? 16 : perf.tier === "medium" ? 28 : 44;
+  const fireflyCount = Math.max(8, Math.round(44 * ambScale));
   for (let i = 0; i < fireflyCount; i++) {
     const fx =
       ((i * 211.7 + Math.sin(t * 0.65 + i) * 60 + t * (12 + (i % 4) * 6)) % (viewW + 80)) - 40;
@@ -2895,19 +2969,20 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.fill();
   }
 
-  // Layered drifting green & dark-violet forest mist
+  // Layered drifting green & dark-violet forest mist (via offscreen glow pool)
   if (allowGlows) {
     for (let m = 0; m < 4; m++) {
       const mx = ((t * (14 + m * 6) + m * 310) % (viewW + 320)) - 160;
       const my = (m * 190 + Math.sin(t * 0.3 + m) * 40) % viewH;
-      const grad = ctx.createRadialGradient(mx, my, 20, mx, my, 230);
-      grad.addColorStop(
-        0,
-        m % 2 === 0 ? "rgba(16, 185, 129, 0.085)" : "rgba(126, 34, 206, 0.095)"
+      drawCachedGlowPool(
+        ctx,
+        mx,
+        my,
+        230,
+        m % 2 === 0 ? "rgba(16, 185, 129, 0.085)" : "rgba(126, 34, 206, 0.095)",
+        "rgba(0, 0, 0, 0.02)",
+        1
       );
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, viewW, viewH);
     }
   }
 

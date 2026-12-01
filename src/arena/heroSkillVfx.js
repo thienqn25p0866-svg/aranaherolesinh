@@ -139,6 +139,566 @@ function drawTaperedArc(ctx, cx, cy, r, a0, a1, maxW, fillCol, coreCol, isMono =
   ctx.restore();
 }
 
+// ============================================================================
+// BESPOKE VISUAL PRIMITIVES FOR UYÊN, HẬU, LÂM, SA NY, NHẬT
+// Strictly zero shadowBlur, zero setLineDash, zero "lighter", all radii >= 0.25.
+// ============================================================================
+
+export function drawHarmonicStaffRibbon(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const radius = safeR(opts.radius, 48);
+  const startA = safeNum(opts.startAngle, -1.1);
+  const endA = safeNum(opts.endAngle, 1.1);
+  const phase = safeNum(opts.phase, 0);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#E2E8F0" : (opts.primary || "#2DD4BF");
+  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE68A");
+  const shadow = isMono ? "#0F172A" : (opts.shadow || "#0F3D3E");
+  const strands = Math.max(2, Math.min(4, Math.floor(safeNum(opts.strands, 3))));
+  const tiltY = clamp(safeNum(opts.tiltY, 1), 0.4, 1.1);
+  const noteCount = Math.max(0, Math.min(4, Math.floor(safeNum(opts.notes, 2))));
+  const segs = 14;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (tiltY !== 1) ctx.scale(1, tiltY);
+  ctx.lineCap = "round";
+
+  for (let s = 0; s < strands; s++) {
+    const laneOffset = (s - (strands - 1) * 0.5) * Math.max(3.2, radius * 0.068);
+    const strandCol = s === Math.floor(strands / 2) ? secondary : primary;
+    ctx.beginPath();
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs;
+      const a = startA + (endA - startA) * u;
+      const wave = Math.sin(u * Math.PI * 2.5 + phase + s * 0.85) * Math.min(5.5, radius * 0.055) * Math.sin(u * Math.PI);
+      const r = safeR(radius + laneOffset + wave, 2);
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = colorWithAlpha(shadow, 0.55);
+    ctx.lineWidth = Math.max(2.2, radius * 0.038);
+    ctx.stroke();
+
+    ctx.strokeStyle = colorWithAlpha(strandCol, s === 1 ? 0.92 : 0.72);
+    ctx.lineWidth = Math.max(1.0, radius * 0.018);
+    ctx.stroke();
+  }
+
+  for (let n = 0; n < noteCount; n++) {
+    const u = (n + 1) / (noteCount + 1);
+    const a = startA + (endA - startA) * u;
+    const wave = Math.sin(u * Math.PI * 2.5 + phase) * Math.min(4.5, radius * 0.045);
+    const nr = safeR(radius + wave, 4);
+    const nx = Math.cos(a) * nr;
+    const ny = Math.sin(a) * nr;
+    const headR = safeR(Math.min(5.2, Math.max(2.6, radius * 0.06)), 2.2);
+
+    ctx.save();
+    ctx.translate(nx, ny);
+    ctx.rotate(a + Math.PI * 0.5);
+    // Note stem + graceful treble flag
+    ctx.strokeStyle = secondary;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(headR * 0.65, 0);
+    ctx.lineTo(headR * 0.65, -headR * 2.6);
+    ctx.quadraticCurveTo(headR * 2.1, -headR * 1.9, headR * 1.35, -headR * 0.9);
+    ctx.stroke();
+    // Pearl note head
+    ctx.fillStyle = n % 2 === 0 ? secondary : primary;
+    ctx.strokeStyle = shadow;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, headR, safeR(headR * 0.72, 1.5), -0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function drawArticulatedChainArc(ctx, opts = {}) {
+  const isMono = Boolean(opts.isMono);
+  const steel = isMono ? "#E2E8F0" : (opts.steel || "#CBD5E1");
+  const crimson = isMono ? "#FFFFFF" : (opts.primary || "#E11D48");
+  const gold = isMono ? "#FFFFFF" : (opts.rim || "#FDE047");
+  const dark = "#090D16";
+  const linkSize = safeR(opts.linkSize, 4.4);
+
+  const hasEndpoints = opts.x1 !== undefined && opts.x2 !== undefined;
+  const x1 = safeCoord(opts.x1, -40);
+  const y1 = safeCoord(opts.y1, 0);
+  const x2 = safeCoord(opts.x2, 40);
+  const y2 = safeCoord(opts.y2, 0);
+  const sag = safeNum(opts.sag, 0);
+  const steps = Math.max(4, Math.min(18, Math.floor(safeNum(opts.links, 8))));
+
+  const pts = [];
+  if (hasEndpoints) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / len;
+    const ny = dx / len;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const arch = Math.sin(u * Math.PI) * sag;
+      pts.push({ x: x1 + dx * u + nx * arch, y: y1 + dy * u + ny * arch });
+    }
+  } else {
+    const cx = safeCoord(opts.x, 0);
+    const cy = safeCoord(opts.y, 0);
+    const rad = safeR(opts.radius, 48);
+    const a0 = safeNum(opts.startAngle, -1.0);
+    const a1 = safeNum(opts.endAngle, 1.0);
+    const tiltY = clamp(safeNum(opts.tiltY, 1), 0.4, 1.1);
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const a = a0 + (a1 - a0) * u;
+      pts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad * tiltY });
+    }
+  }
+
+  ctx.save();
+  // Underlying dark tension core + blood-energy filament running through links
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+    else ctx.lineTo(pts[i].x, pts[i].y);
+  }
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = linkSize * 1.15;
+  ctx.stroke();
+  ctx.strokeStyle = colorWithAlpha(crimson, 0.78);
+  ctx.lineWidth = Math.max(1.2, linkSize * 0.42);
+  ctx.stroke();
+
+  // Alternating forged steel chain links
+  for (let i = 0; i < pts.length - 1; i++) {
+    const pA = pts[i];
+    const pB = pts[i + 1];
+    const mx = (pA.x + pB.x) * 0.5;
+    const my = (pA.y + pB.y) * 0.5;
+    const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+    const rx = safeR(linkSize * 1.15, 1.5);
+    const ry = safeR(i % 2 === 0 ? linkSize * 0.64 : linkSize * 0.36, 0.9);
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(ang);
+    ctx.fillStyle = i % 2 === 0 ? "#1E293B" : dark;
+    ctx.strokeStyle = i === pts.length - 2 ? gold : steel;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+export function drawCalligraphyInkSweep(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const rad = safeR(opts.radius, 48);
+  const a0 = safeNum(opts.startAngle, -1.0);
+  const a1 = safeNum(opts.endAngle, 1.0);
+  const thick = safeR(opts.thickness, 12);
+  const p = clamp(safeNum(opts.progress, 0.35), 0, 1);
+  const isMono = Boolean(opts.isMono);
+  const inkBody = isMono ? "#0F172A" : (opts.inkColor || "#0F172A");
+  const primary = isMono ? "#E2E8F0" : (opts.primary || "#2563EB");
+  const rim = isMono ? "#FFFFFF" : (opts.rim || "#FBBF24");
+  const segs = 18;
+
+  const sweepA1 = a0 + (a1 - a0) * clamp(0.28 + p * 0.85, 0.28, 1);
+  const outer = [];
+  const inner = [];
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const a = a0 + (sweepA1 - a0) * u;
+    // Bold sumi-e ink head at ~22%, dry-brush feathered taper toward tail
+    const headShape = u < 0.2 ? Math.sin((u / 0.2) * Math.PI * 0.5) : Math.pow(Math.max(0, 1 - (u - 0.2) / 0.8), 0.72);
+    const halfW = Math.max(0.6, thick * 0.52 * headShape * (1 - p * 0.28));
+    outer.push({ x: Math.cos(a) * (rad + halfW), y: Math.sin(a) * (rad + halfW), a, halfW });
+    inner.push({ x: Math.cos(a) * Math.max(2, rad - halfW * 0.85), y: Math.sin(a) * Math.max(2, rad - halfW * 0.85) });
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Sumi-e deep ink stroke body
+  ctx.beginPath();
+  for (let i = 0; i <= segs; i++) {
+    if (i === 0) ctx.moveTo(outer[i].x, outer[i].y);
+    else ctx.lineTo(outer[i].x, outer[i].y);
+  }
+  for (let i = segs; i >= 0; i--) {
+    ctx.lineTo(inner[i].x, inner[i].y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = colorWithAlpha(inkBody, 0.84);
+  ctx.fill();
+
+  // Luminous cobalt/elemental wash & dry-brush hair lines
+  ctx.lineCap = "round";
+  for (let b = 0; b < 2; b++) {
+    const frac = b === 0 ? 0.16 : -0.22;
+    ctx.beginPath();
+    for (let i = 1; i <= segs - 1; i++) {
+      const a = outer[i].a;
+      const rr = safeR(rad + outer[i].halfW * frac, 2);
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 1) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = b === 0 ? rim : primary;
+    ctx.lineWidth = Math.max(1.2, thick * (b === 0 ? 0.18 : 0.34));
+    ctx.stroke();
+  }
+
+  // Ink splash droplets trailing off tail & crest
+  for (let di = 0; di < 3; di++) {
+    const idx = Math.min(segs, 5 + di * 5);
+    const dpt = outer[idx];
+    const da = dpt.a + 0.18;
+    const dist = rad + thick * (0.65 + di * 0.25) + p * 14;
+    drawViscousDroplet(ctx, {
+      x: Math.cos(da) * dist,
+      y: Math.sin(da) * dist,
+      rot: da + Math.PI * 0.5,
+      length: Math.max(5, thick * 0.65 * (1 - p * 0.4)),
+      width: Math.max(2.2, thick * 0.22),
+      primary: di === 1 ? rim : primary,
+      highlight: "#FFFFFF",
+      shadow: inkBody,
+      isMono,
+    });
+  }
+
+  ctx.restore();
+}
+
+export function drawBaguaTrigramRing(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const rad = safeR(opts.radius, 64);
+  const rot = safeNum(opts.rot, 0);
+  const tiltY = clamp(safeNum(opts.tiltY, 0.8), 0.45, 1.05);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#FFFFFF" : (opts.primary || "#F97316");
+  const rim = isMono ? "#CBD5E1" : (opts.rim || "#FBBF24");
+  const shadow = isMono ? "#0F172A" : (opts.shadow || "#172554");
+  // Classical Former-Heaven Bagua trigram bitmasks (1=Yang solid, 0=Yin broken)
+  const TRIGRAMS = [7, 3, 5, 1, 0, 4, 2, 6];
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, tiltY);
+
+  // Subtle octagonal dark ink frame + inner gold bevel
+  drawPolygonRing(ctx, 0, 0, rad * 0.72, 8, rot + Math.PI / 8, colorWithAlpha(shadow, 0.7), Math.max(2.0, rad * 0.024));
+  drawPolygonRing(ctx, 0, 0, rad * 0.72, 8, rot + Math.PI / 8, colorWithAlpha(rim, 0.75), Math.max(1.1, rad * 0.014));
+
+  const barHalfW = Math.max(4.5, rad * 0.145);
+  const gapHalfW = Math.max(1.8, barHalfW * 0.26);
+  const barStep = Math.max(3.2, rad * 0.055);
+  const barThick = Math.max(1.5, rad * 0.022);
+
+  ctx.lineCap = "round";
+  for (let i = 0; i < 8; i++) {
+    const a = rot + (Math.PI * 2 * i) / 8;
+    const mask = TRIGRAMS[i];
+    ctx.save();
+    ctx.rotate(a);
+    for (let bit = 0; bit < 3; bit++) {
+      const rDist = rad * 0.8 + bit * barStep;
+      const isYang = ((mask >> bit) & 1) === 1;
+      const col = bit === 1 ? rim : primary;
+      ctx.beginPath();
+      if (isYang) {
+        ctx.moveTo(rDist, -barHalfW);
+        ctx.lineTo(rDist, barHalfW);
+      } else {
+        ctx.moveTo(rDist, -barHalfW);
+        ctx.lineTo(rDist, -gapHalfW);
+        ctx.moveTo(rDist, gapHalfW);
+        ctx.lineTo(rDist, barHalfW);
+      }
+      ctx.strokeStyle = colorWithAlpha("#050811", 0.72);
+      ctx.lineWidth = barThick + 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = barThick;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function drawStainedGlassButterfly(ctx, opts = {}) {
+  const x = safeCoord(opts.x, 0);
+  const y = safeCoord(opts.y, 0);
+  const size = safeR(opts.size, 10);
+  const rot = safeNum(opts.rot, 0);
+  const flap = safeNum(opts.flap, 0);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#E2E8F0" : (opts.primary || "#EC4899");
+  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE047");
+  const accent = isMono ? "#CBD5E1" : (opts.accent || "#C084FC");
+  const dark = "#4A044E";
+  const wingScale = clamp(0.4 + 0.6 * Math.abs(Math.cos(flap)), 0.32, 1.05);
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+
+  for (const s of [-1, 1]) {
+    const wy = s * wingScale;
+    // Upper forewing (swept stained-glass lobe)
+    ctx.beginPath();
+    ctx.moveTo(size * 0.18, 0);
+    ctx.bezierCurveTo(size * 0.55, wy * size * 1.15, -size * 0.55, wy * size * 1.35, -size * 0.38, wy * size * 0.25);
+    ctx.closePath();
+    ctx.fillStyle = s < 0 ? colorWithAlpha(primary, 0.88) : colorWithAlpha(accent, 0.86);
+    ctx.fill();
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(0.9, size * 0.1);
+    ctx.stroke();
+
+    // Lower hindwing
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.12, wy * size * 0.12);
+    ctx.bezierCurveTo(-size * 0.68, wy * size * 0.92, -size * 1.05, wy * size * 0.28, -size * 0.42, 0);
+    ctx.closePath();
+    ctx.fillStyle = colorWithAlpha(secondary, 0.82);
+    ctx.fill();
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = Math.max(0.85, size * 0.09);
+    ctx.stroke();
+
+    // Stained-glass gold filigree vein + luminous eyespot
+    ctx.strokeStyle = secondary;
+    ctx.lineWidth = Math.max(0.75, size * 0.075);
+    ctx.beginPath();
+    ctx.moveTo(size * 0.05, wy * size * 0.1);
+    ctx.lineTo(-size * 0.28, wy * size * 0.72);
+    ctx.stroke();
+
+    const eyeR = safeR(size * 0.16, 0.6);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(-size * 0.18, wy * size * 0.56, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Slender golden-plum thorax & antennae
+  ctx.strokeStyle = secondary;
+  ctx.lineWidth = Math.max(1.2, size * 0.14);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.36, 0);
+  ctx.lineTo(size * 0.38, 0);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export function drawLotusMandalaPetalRing(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const rad = safeR(opts.radius, 48);
+  const petals = Math.max(4, Math.min(12, Math.floor(safeNum(opts.petals, 8))));
+  const rot = safeNum(opts.rot, 0);
+  const tiltY = clamp(safeNum(opts.tiltY, 0.82), 0.45, 1.05);
+  const petalLen = safeR(opts.petalLength, rad * 0.34);
+  const petalW = safeR(opts.petalWidth, petalLen * 0.48);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#E2E8F0" : (opts.primary || "#EC4899");
+  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE047");
+  const dark = "#4A044E";
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, tiltY);
+
+  for (let i = 0; i < petals; i++) {
+    const a = rot + (Math.PI * 2 * i) / petals;
+    const baseR = Math.max(4, rad - petalLen * 0.65);
+    ctx.save();
+    ctx.rotate(a);
+    ctx.translate(baseR, 0);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(petalLen * 0.48, -petalW, petalLen, 0);
+    ctx.quadraticCurveTo(petalLen * 0.48, petalW, 0, 0);
+    ctx.closePath();
+    ctx.fillStyle = colorWithAlpha(i % 2 === 0 ? primary : secondary, 0.28);
+    ctx.fill();
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.strokeStyle = i % 2 === 0 ? primary : secondary;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Central golden lotus petal vein
+    ctx.beginPath();
+    ctx.moveTo(petalLen * 0.14, 0);
+    ctx.lineTo(petalLen * 0.82, 0);
+    ctx.strokeStyle = colorWithAlpha(secondary, 0.85);
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function drawSolarLanceStreak(ctx, opts = {}) {
+  const x = safeCoord(opts.x, 0);
+  const y = safeCoord(opts.y, 0);
+  const ang = safeNum(opts.angle, 0);
+  const len = safeR(opts.length, 64);
+  const width = safeR(opts.width, 10);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#CBD5E1" : (opts.primary || "#F59E0B");
+  const rim = isMono ? "#FFFFFF" : (opts.rim || "#EF4444");
+  const highlight = isMono ? "#FFFFFF" : (opts.highlight || "#FEF9C3");
+  const shadow = "#451A03";
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+
+  // Outer aerodynamic Mach shock-cone wrapping around solar lance tip
+  const coneBack = len * 0.18;
+  const coneTip = len * 1.14;
+  const coneW = width * 1.65;
+  ctx.beginPath();
+  ctx.moveTo(coneBack, -coneW);
+  ctx.quadraticCurveTo(len * 0.84, -coneW * 0.65, coneTip, 0);
+  ctx.quadraticCurveTo(len * 0.84, coneW * 0.65, coneBack, coneW);
+  ctx.strokeStyle = colorWithAlpha(rim, 0.72);
+  ctx.lineWidth = Math.max(1.4, width * 0.2);
+  ctx.lineCap = "round";
+  ctx.stroke();
+
+  // Molten gradient plasma wake body
+  const wakeG = ctx.createLinearGradient(-len * 0.35, 0, len, 0);
+  wakeG.addColorStop(0, "rgba(0,0,0,0)");
+  wakeG.addColorStop(0.35, colorWithAlpha(rim, 0.58));
+  wakeG.addColorStop(0.75, colorWithAlpha(primary, 0.92));
+  wakeG.addColorStop(1, highlight);
+
+  ctx.beginPath();
+  ctx.moveTo(-len * 0.35, 0);
+  ctx.quadraticCurveTo(len * 0.45, -width * 0.52, len * 0.82, -width * 0.32);
+  ctx.lineTo(len * 1.08, 0);
+  ctx.lineTo(len * 0.82, width * 0.32);
+  ctx.quadraticCurveTo(len * 0.45, width * 0.52, -len * 0.35, 0);
+  ctx.closePath();
+  ctx.fillStyle = wakeG;
+  ctx.fill();
+
+  // Sharp gilded lance spearhead + dark edge bevel
+  ctx.beginPath();
+  ctx.moveTo(len * 0.62, -width * 0.42);
+  ctx.lineTo(len * 1.08, 0);
+  ctx.lineTo(len * 0.62, width * 0.42);
+  ctx.lineTo(len * 0.72, 0);
+  ctx.closePath();
+  ctx.fillStyle = highlight;
+  ctx.fill();
+  ctx.strokeStyle = shadow;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  // Crisp hot inner core spine + elliptical sonic ring
+  ctx.beginPath();
+  ctx.moveTo(-len * 0.1, 0);
+  ctx.lineTo(len * 0.96, 0);
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = Math.max(1.2, width * 0.18);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(len * 0.52, 0, safeR(width * 0.32, 1.5), safeR(width * 0.95, 2.2), 0, 0, Math.PI * 2);
+  ctx.strokeStyle = colorWithAlpha(highlight, 0.75);
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+export function drawSolarEclipseHalo(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const rad = safeR(opts.radius, 52);
+  const rot = safeNum(opts.rot, 0);
+  const tiltY = clamp(safeNum(opts.tiltY, 0.82), 0.45, 1.05);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#CBD5E1" : (opts.primary || "#F59E0B");
+  const rim = isMono ? "#FFFFFF" : (opts.rim || "#EF4444");
+  const highlight = isMono ? "#FFFFFF" : (opts.highlight || "#FEF9C3");
+  const flares = Math.max(4, Math.min(8, Math.floor(safeNum(opts.flares, 6))));
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, tiltY);
+
+  // Dark eclipse core contrast ring (translucent center so hero silhouette pops)
+  const eGrad = ctx.createRadialGradient(0, 0, rad * 0.12, 0, 0, rad * 0.72);
+  eGrad.addColorStop(0, isMono ? "rgba(0,0,0,0.22)" : "rgba(15, 6, 2, 0.28)");
+  eGrad.addColorStop(0.68, isMono ? "rgba(15,23,42,0.34)" : "rgba(69, 26, 3, 0.38)");
+  eGrad.addColorStop(0.88, colorWithAlpha(rim, 0.55));
+  eGrad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = eGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Blazing corona rim ring
+  ctx.beginPath();
+  ctx.arc(0, 0, rad * 0.58, 0, Math.PI * 2);
+  ctx.strokeStyle = highlight;
+  ctx.lineWidth = Math.max(2.0, rad * 0.045);
+  ctx.stroke();
+
+  // Sculpted curved solar prominence flame tongues around eclipse ring
+  for (let i = 0; i < flares; i++) {
+    const a = rot + (Math.PI * 2 * i) / flares;
+    const baseR = rad * 0.56;
+    const tipR = rad * (0.96 + (i % 2) * 0.16);
+    ctx.save();
+    ctx.rotate(a);
+    ctx.beginPath();
+    ctx.moveTo(baseR, -rad * 0.09);
+    ctx.quadraticCurveTo((baseR + tipR) * 0.5, -rad * 0.14, tipR, rad * 0.04);
+    ctx.quadraticCurveTo((baseR + tipR) * 0.5, rad * 0.08, baseR, rad * 0.09);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? primary : rim;
+    ctx.fill();
+    ctx.strokeStyle = highlight;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
 export const HERO_SKILL_VFX_PROFILES = {
   dung: {
     element: "lightning",
@@ -782,62 +1342,53 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       break;
     }
     case "uyen": {
-      const chords = isC1 ? 3 : isC2 ? 5 : 7;
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, chords, 0.36, t * 2.6, pal.primary, 2.2 * scale, 0.88);
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.72, 3, 0.52, -t * 3.1, sec, 1.8 * scale, 0.82);
+      const chords = isC1 ? 3 : isC2 ? 4 : 5;
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: reach * 0.94, startAngle: aimAng - 1.15, endAngle: aimAng + 1.15, phase: t * 8.5, strands: 3, notes: isC1 ? 1 : 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.92, isMono });
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.72, chords, 0.44, -t * 3.1, sec, 1.9 * scale, 0.84);
       const starCount = isC1 ? 3 : isC2 ? 4 : 5;
       for (let i = 0; i < starCount; i++) {
         const a = t * 3.1 + (Math.PI * 2 * i) / starCount;
-        drawStarFlare(ctx, Math.cos(a) * reach * 0.88, Math.sin(a) * reach * 0.88, 8.2 * scale, 2.4, 4, a + t * 2, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
+        drawStarFlare(ctx, Math.cos(a) * reach * 0.88, Math.sin(a) * reach * 0.82, 8.2 * scale, 2.4, 4, a + t * 2, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
       }
       break;
     }
     case "hau": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, isC2 ? 4 : 2, 0.62, aimAng - 0.5 + t * 4.5, pal.primary, 2.8 * scale, 0.88);
-      drawPolygonRing(ctx, 0, 0, reach * 0.72, 4, aimAng, pal.shadow, 2.2);
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: reach * 0.95, startAngle: aimAng - 1.1 + Math.sin(t * 6) * 0.25, endAngle: aimAng + 1.1 + Math.sin(t * 6) * 0.25, links: 8, linkSize: 4.0 * scale, primary: pal.primary, steel: sec, rim: pal.rim, tiltY: 0.88, isMono });
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.72, isC2 ? 4 : 2, 0.56, aimAng - 0.5 + t * 4.2, pal.primary, 2.4 * scale, 0.85);
       for (let i = 0; i < 4; i++) {
         const a = (isC2 ? aimAng : t * 4.2) + (Math.PI * 0.5) * i;
-        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.92, y: Math.sin(a) * reach * 0.92, size: (i === 0 ? 8.2 : 6.5) * scale, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.92, y: Math.sin(a) * reach * 0.84, size: (i === 0 ? 8.2 : 6.4) * scale, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
       }
       break;
     }
     case "lam": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.98, 8, 0.24, t * 2.2, pal.primary, 2.2 * scale, 0.92);
+      drawBaguaTrigramRing(ctx, { x: 0, y: 0, radius: reach * 0.95, rot: t * 2.1, tiltY: 0.88, primary: pal.primary, rim: sec, shadow: pal.shadow, isMono });
+      drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: reach * 0.78, startAngle: aimAng - 1.0, endAngle: aimAng + 1.0, thickness: 8.5 * scale, progress: (t * 2.5) % 1, primary: pal.primary, rim: sec, inkColor: "#0F172A", isMono });
       const elemCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
       const talismanCount = isC1 ? 3 : 5;
       for (let i = 0; i < talismanCount; i++) {
         const a = t * 2.5 + (Math.PI * 2 * i) / talismanCount;
-        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.9, y: Math.sin(a) * reach * 0.9, size: 6.4 * scale, rot: a + Math.PI * 0.25, shape: "paper", primary: elemCols[i % 5], highlight: elemCols[i % 5], shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.92, y: Math.sin(a) * reach * 0.86, size: 6.4 * scale, rot: a + Math.PI * 0.25, shape: "paper", primary: elemCols[i % 5], highlight: elemCols[i % 5], shadow: pal.shadow, rim: sec, isMono });
       }
-      drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.78, Math.sin(aimAng) * reach * 0.78, 8.8 * scale, 2.5, 4, aimAng, sec, pal.highlight, 1.2);
       break;
     }
     case "sany": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.98, isC1 ? 4 : 6, 0.36, t * 2.8, pal.primary, 2.3 * scale, 0.88);
-      drawPolygonRing(ctx, 0, 0, reach * 0.68, 6, -t * 2.1, sec, 1.8 * scale);
-      const wingCount = isC1 ? 4 : 6;
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: reach * 0.94, petals: isC1 ? 6 : 8, rot: t * 1.9, tiltY: 0.88, petalLength: reach * 0.34, petalWidth: reach * 0.14, primary: pal.primary, secondary: sec, isMono });
+      drawSegmentedArcs(ctx, 0, 0, reach * 0.68, 4, 0.42, -t * 2.6, sec, 1.9 * scale, 0.85);
+      const wingCount = isC1 ? 2 : 3;
       for (let i = 0; i < wingCount; i++) {
-        const a = t * 3.0 + (Math.PI * 2 * i) / wingCount;
-        drawViscousDroplet(ctx, { x: Math.cos(a) * reach * 0.84, y: Math.sin(a) * reach * 0.84, rot: a, length: 8.5 * scale, width: 3.8 * scale, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+        const a = t * 2.8 + (Math.PI * 2 * i) / wingCount;
+        drawStainedGlassButterfly(ctx, { x: Math.cos(a) * reach * 0.86, y: Math.sin(a) * reach * 0.8, size: 8.2 * scale, rot: a + Math.PI * 0.5, flap: t * 13 + i, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       }
       break;
     }
     case "nhat": {
-      drawSegmentedArcs(ctx, 0, 0, reach * 0.95, isC1 ? 3 : 6, 0.38, t * 3.2, pal.primary, 2.4 * scale, 0.88);
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: reach * 0.92, rot: t * 2.8, tiltY: 0.88, flares: isC2 ? 6 : 5, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       for (const s of [-1, 1]) {
         const a = aimAng + s * (Math.PI / 6);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a) * reach * 1.12, Math.sin(a) * reach * 1.12);
-        ctx.strokeStyle = s > 0 ? sec : pal.highlight;
-        ctx.lineWidth = 2.1 * scale;
-        ctx.stroke();
+        drawSolarLanceStreak(ctx, { x: Math.cos(a) * reach * 0.15, y: Math.sin(a) * reach * 0.15, angle: a, length: reach * 1.02, width: 6.5 * scale, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
-      for (let i = 0; i < (isC2 ? 4 : 2); i++) {
-        const a = aimAng + (Math.PI * 2 * i) / (isC2 ? 4 : 2) + t * 2.8;
-        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.86, y: Math.sin(a) * reach * 0.86, size: 7.0 * scale, rot: a, shape: "shard", primary: pal.highlight, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
-      }
-      drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.76, Math.sin(aimAng) * reach * 0.76, 9.2 * scale, 2.5 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.25);
+      drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.8, Math.sin(aimAng) * reach * 0.8, 9.8 * scale, 2.6 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.25);
       break;
     }
     default: {
@@ -991,18 +1542,13 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       break;
     }
     case "solar_javelin": {
-      // Nhật: Converging 30-degree solar twin-lance vector lock + sunburst corona
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, 6, 0.3, -t * 3 + f * 1.6, pal.primary, 2.4, 0.68);
+      // Nhật: Converging twin Mach-cone solar vectors + eclipse corona lock
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: rad * converge * 0.85, rot: -t * 3 + f * 1.6, tiltY: 0.72, flares: 6, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       for (const s of [-1, 1]) {
         const sa = ang + s * (Math.PI / 6);
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(sa) * rad * 0.2, Math.sin(sa) * rad * 0.14);
-        ctx.lineTo(Math.cos(sa) * rad * (1.14 * converge), Math.sin(sa) * rad * (0.78 * converge));
-        ctx.strokeStyle = s > 0 ? sec : pal.highlight;
-        ctx.lineWidth = 2.6 * (1 - f * 0.3);
-        ctx.stroke();
+        drawSolarLanceStreak(ctx, { x: Math.cos(sa) * rad * 0.16, y: Math.sin(sa) * rad * 0.12, angle: sa, length: rad * 0.96 * converge, width: 7.4 * (1 - f * 0.25), primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
-      drawStarFlare(ctx, Math.cos(ang) * rad * 0.65 * converge, Math.sin(ang) * rad * 0.45 * converge, 11 * (1 - f * 0.25), 2.8, 4, ang + f * 2, pal.highlight, sec, 1.3);
+      drawStarFlare(ctx, Math.cos(ang) * rad * 0.7 * converge, Math.sin(ang) * rad * 0.48 * converge, 12 * (1 - f * 0.25), 3.0, 4, ang + f * 2, pal.highlight, sec, 1.3);
       break;
     }
     case "gale":
@@ -1064,25 +1610,26 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       break;
     }
     case "astral_harmony": {
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, isC1 ? 3 : 5, 0.44, t * 2.8, pal.primary, 2.6, 0.78);
-      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.72, 3, 0.55, -t * 3.4, sec, 2.0, 0.74);
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: rad * converge * 0.92, startAngle: ang - 1.4, endAngle: ang + 1.4, phase: t * 8, strands: 3, notes: 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.72, isMono });
+      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.68, isC1 ? 3 : 5, 0.46, -t * 3.4, sec, 2.1, 0.72);
       for (let i = 0; i < 3; i++) {
         const a = ang + (Math.PI * 2 * i) / 3 + f * 1.8;
-        drawStarFlare(ctx, Math.cos(a) * rad * converge * 0.85, Math.sin(a) * rad * converge * 0.58, 7.5, 2.2, 4, a, sec, pal.highlight, 1.2);
+        drawStarFlare(ctx, Math.cos(a) * rad * converge * 0.85, Math.sin(a) * rad * converge * 0.58, 8.2, 2.3, 4, a, sec, pal.highlight, 1.2);
       }
       break;
     }
     case "chain_vital": {
-      drawPolygonRing(ctx, 0, 0, rad * converge, 4, ang + f * 1.5, pal.primary, 2.6);
-      drawWindStreamRibbon(ctx, { x1: -rad * 0.55, y1: 0, x2: Math.cos(ang) * rad * 0.92, y2: Math.sin(ang) * rad * 0.64, color: sec, coreColor: pal.highlight, width: 4.5, phase: t * 14, isMono });
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: rad * converge * 0.9, startAngle: ang - 1.35 + f * 1.5, endAngle: ang + 1.35 + f * 1.5, links: 8, linkSize: 4.4, primary: pal.primary, steel: sec, rim: pal.rim, tiltY: 0.72, isMono });
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: rad * converge * 0.78, startAngle: ang - 0.9, endAngle: ang + 0.9, thickness: 8.5 * (1 - f * 0.3), primary: pal.primary, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f * 0.65, isMono });
       for (let i = 0; i < 4; i++) {
         const a = ang + (Math.PI * 0.5) * i;
-        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.88, y: Math.sin(a) * rad * converge * 0.62, size: 6.2, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * converge * 0.88, y: Math.sin(a) * rad * converge * 0.62, size: 6.4, rot: a + Math.PI * 0.5, shape: "shard", primary: i === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
       break;
     }
     case "calligraphy_seal": {
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, 8, 0.28, t * 2.4, pal.primary, 2.5, 0.74);
+      drawBaguaTrigramRing(ctx, { x: 0, y: 0, radius: rad * converge, rot: t * 2.4, tiltY: 0.72, primary: pal.primary, rim: sec, shadow: pal.shadow, isMono });
+      drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: rad * converge * 0.76, startAngle: ang - 1.0, endAngle: ang + 1.0, thickness: 9, progress: f, primary: pal.primary, rim: sec, inkColor: "#0F172A", isMono });
       const slipCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
       const slips = isC1 ? 3 : 5;
       for (let i = 0; i < slips; i++) {
@@ -1092,11 +1639,11 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
       break;
     }
     case "mesmer_lotus": {
-      drawSegmentedArcs(ctx, 0, 0, rad * converge, 6, 0.38, t * 2.6, pal.primary, 2.6, 0.72);
-      drawPolygonRing(ctx, 0, 0, rad * converge * 0.66, 5, -t * 3.1, sec, 2.0);
-      for (let i = 0; i < 4; i++) {
-        const a = t * 2.4 + (Math.PI * 0.5) * i;
-        drawViscousDroplet(ctx, { x: Math.cos(a) * rad * converge * 0.8, y: Math.sin(a) * rad * converge * 0.58, rot: a, length: 9, width: 4.0, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: rad * converge * 0.94, petals: 8, rot: t * 2.2, tiltY: 0.72, petalLength: rad * 0.34, petalWidth: rad * 0.14, primary: pal.primary, secondary: sec, isMono });
+      drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.64, 6, 0.38, -t * 3.1, sec, 2.0, 0.72);
+      for (let i = 0; i < 3; i++) {
+        const a = t * 2.4 + (Math.PI * 2 * i) / 3;
+        drawStainedGlassButterfly(ctx, { x: Math.cos(a) * rad * converge * 0.8, y: Math.sin(a) * rad * converge * 0.58, size: 8.5, rot: a + Math.PI * 0.5, flap: t * 14 + i, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       }
       break;
     }
@@ -2320,26 +2867,63 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // -----------------------------------------------------------------------
     case "uyen_note_cast":
     case "uyen_boomerang_cast": {
-      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 18);
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang - 0.85, endAngle: ang + 0.85, thickness: 6.8 * (1 - f * 0.45), primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
-      drawSegmentedArcs(ctx, 0, 0, curR, 3, 0.54, ang - 0.75 + f * 2.1, pal.primary, 2.6 * (1 - f * 0.4), 0.9);
-      drawWindStreamRibbon(ctx, { x1: -10, y1: 0, x2: Math.cos(ang) * curR * 1.05, y2: Math.sin(ang) * curR * 1.05, color: sec, coreColor: pal.highlight, width: 4.8 * (1 - f * 0.45), phase: t * 14, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.74, Math.sin(ang) * curR * 0.74, 11 * (1 - f * 0.35), 3.0, 4, t * 4, sec, pal.highlight, 1.25);
+      const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 20);
+      const isBoom = kind === "uyen_boomerang_cast";
+      // Layered acoustic crescent + undulating 3-line musical staff ribbon + glowing chime pearls
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.9, startAngle: ang - (isBoom ? 1.15 : 0.88), endAngle: ang + (isBoom ? 1.15 : 0.88), thickness: (isBoom ? 10 : 7.5) * (1 - f * 0.42), style: "wind_gale", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: curR * 1.02, startAngle: ang - 1.15, endAngle: ang + 1.15, phase: t * 12 + f * 6, strands: 3, notes: isBoom ? 3 : 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, isMono });
+      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * 12, y1: -Math.sin(ang) * 12, x2: Math.cos(ang) * curR * 1.08, y2: Math.sin(ang) * curR * 1.08, color: sec, coreColor: pal.highlight, width: 5.2 * (1 - f * 0.4), phase: t * 14, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.82, Math.sin(ang) * curR * 0.82, (isBoom ? 13 : 10.5) * (1 - f * 0.3), 3.2, 4, t * 4, sec, pal.highlight, 1.3);
       ctx.restore();
       return true;
     }
     case "uyen_dome_burst":
     case "uyen_symphony_beat":
     case "uyen_death_save": {
-      const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 22);
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.84, 3, 0.55, t * 2.2, pal.primary, 3.2 * (1 - f * 0.45) + 0.9, 0.74);
-      drawSegmentedArcs(ctx, 0, 0, curR, 4, 0.5, -t * 3, sec, 3.0 * (1 - f * 0.5) + 0.8, 0.74);
-      const count = kind === "uyen_death_save" ? 6 : 4;
+      const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 24);
+      const isSave = kind === "uyen_death_save";
+      const isDome = kind === "uyen_dome_burst";
+      // Translucent acoustic prism shell + sweeping harmonic staff arcs + plucked harp chords
+      ctx.save();
+      ctx.scale(1, 0.78);
+      const domeG = ctx.createRadialGradient(0, 0, curR * 0.25, 0, 0, curR);
+      domeG.addColorStop(0, "rgba(0,0,0,0)");
+      domeG.addColorStop(0.65, colorWithAlpha(pal.primary, 0.12 * (1 - f)));
+      domeG.addColorStop(0.9, colorWithAlpha(sec, 0.34 * (1 - f * 0.5)));
+      domeG.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = domeG;
+      ctx.beginPath();
+      ctx.arc(0, 0, curR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      for (let si = 0; si < 2; si++) {
+        const sOff = si * Math.PI + t * (si === 0 ? 1.8 : -2.2);
+        drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: curR * (si === 0 ? 0.96 : 0.7), startAngle: sOff - 1.15, endAngle: sOff + 1.15, phase: t * 10 + si * 2, strands: 3, notes: isSave ? 3 : 2, primary: si === 0 ? pal.primary : sec, secondary: si === 0 ? sec : pal.highlight, shadow: pal.shadow, tiltY: 0.76, isMono });
+      }
+      if (isDome || isSave) {
+        for (let ci = 0; ci < 2; ci++) {
+          const ca = ang + ci * Math.PI + f * 0.6;
+          drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.88, startAngle: ca - 1.1, endAngle: ca + 1.1, thickness: 9 * (1 - f * 0.45), style: "celestial_gold", primary: ci === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, tiltY: 0.78, isMono });
+        }
+      }
+      // Ascending plucked harp-string chords
+      for (let hs = -2; hs <= 2; hs++) {
+        const hx = hs * curR * 0.16;
+        const vib = Math.sin(t * 28 + hs * 1.4) * 5.5 * (1 - f);
+        ctx.strokeStyle = colorWithAlpha(hs === 0 ? sec : pal.primary, 0.72 * (1 - f * 0.4));
+        ctx.lineWidth = (hs === 0 ? 2.4 : 1.4) * (1 - f * 0.35);
+        ctx.beginPath();
+        ctx.moveTo(hx, curR * 0.25);
+        ctx.quadraticCurveTo(hx + vib, -curR * 0.32, hx * 1.25, -curR * 0.85);
+        ctx.stroke();
+      }
+      const count = isSave ? 6 : 4;
       for (let i = 0; i < count; i++) {
         const na = t * 2.4 + (Math.PI * 2 * i) / count;
-        drawStarFlare(ctx, Math.cos(na) * curR * 0.88, Math.sin(na) * curR * 0.66, 9 * (1 - f * 0.35), 2.5, 4, na + t * 3, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
+        drawStarFlare(ctx, Math.cos(na) * curR * 0.92, Math.sin(na) * curR * 0.7, 9.5 * (1 - f * 0.3), 2.7, 4, na + t * 3, i % 2 === 0 ? sec : pal.primary, pal.highlight, 1.25);
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.36 * (1 - f * 0.35), 4.2, 4, t * 3, pal.highlight, sec, 1.4);
+      drawStarFlare(ctx, 0, 0, curR * 0.34 * (1 - f * 0.35), 4.0, 4, t * 3, pal.highlight, sec, 1.4);
       ctx.restore();
       return true;
     }
@@ -2351,39 +2935,58 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     case "hau_chain_cast": {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 22);
       const sp = safeNum(h.spread, 1.5);
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang - sp * 0.65, endAngle: ang + sp * 0.65, thickness: 10 * (1 - f * 0.45) + 1.5, primary: pal.primary, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
-      drawTaperedArc(ctx, 0, 0, curR * 0.72, ang - sp * 0.5, ang + sp * 0.5, 4.4 * (1 - f * 0.4) + 1.2, sec, pal.highlight, isMono);
-      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.86, y: Math.sin(ang) * curR * 0.86, size: 8 * (1 - f * 0.35), rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      const isChain = kind === "hau_chain_cast";
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.94, startAngle: ang - sp * 0.68, endAngle: ang + sp * 0.68, thickness: 12.5 * (1 - f * 0.42) + 2, style: "blood_crystal", primary: pal.primary, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * (isChain ? 0.96 : 0.76), startAngle: ang - sp * 0.55, endAngle: ang + sp * 0.55, links: isChain ? 9 : 7, linkSize: isChain ? 4.8 : 4.0, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
+      if (isChain) {
+        drawArticulatedChainArc(ctx, { x1: -Math.cos(ang) * 14, y1: -Math.sin(ang) * 14, x2: Math.cos(ang) * curR * 1.1, y2: Math.sin(ang) * curR * 1.1, sag: 10 * Math.sin(f * Math.PI * 2), links: 7, linkSize: 4.5, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
+      }
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.88, y: Math.sin(ang) * curR * 0.88, size: 9 * (1 - f * 0.3), rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       ctx.restore();
       return true;
     }
     case "hau_vital_shatter": {
-      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 22);
-      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f * 1.4, "#0F172A", 4.2);
-      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f * 1.4, pal.primary, 2.4);
+      const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 26);
+      // Curved opposing blood-crystal vital crescents + orbiting chain + 4-corner shards (zero straight sticks!)
+      for (let xi = 0; xi < 2; xi++) {
+        const xa = ang + (xi === 0 ? 0.68 : -0.68);
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * (0.86 + xi * 0.08), startAngle: xa - 1.05, endAngle: xa + 1.05, thickness: 11.5 * (1 - f * 0.42), style: "blood_crystal", primary: xi === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: "#FDE047", progress: f, dir: xi === 0 ? 1 : -1, tiltY: 0.82, isMono });
+      }
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.88, startAngle: ang + f * 0.9, endAngle: ang + f * 0.9 + Math.PI * 1.65, links: 10, linkSize: 4.2, primary: pal.primary, steel: sec, rim: "#FDE047", tiltY: 0.78, isMono });
       for (let vi = 0; vi < 4; vi++) {
         const va = ang + (Math.PI * 0.5 * vi) + f * 0.7;
-        drawFacetedShard(ctx, { x: Math.cos(va) * curR * 0.92, y: Math.sin(va) * curR * 0.72, size: 9 * (1 - f * 0.3), rot: va + Math.PI * 0.5, shape: "shard", primary: vi === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(va) * curR * 0.94, y: Math.sin(va) * curR * 0.74, size: 9.5 * (1 - f * 0.3), rot: va + Math.PI * 0.5, shape: "crystal", primary: vi % 2 === 0 ? pal.primary : "#FDE047", highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.42 * (1 - f * 0.3), 3.4, 4, ang + Math.PI * 0.25, pal.highlight, pal.primary, 1.35);
+      drawStarFlare(ctx, 0, 0, curR * 0.4 * (1 - f * 0.3), 3.6, 4, ang + Math.PI * 0.25, pal.highlight, pal.primary, 1.4);
       ctx.restore();
       return true;
     }
     case "hau_parry_stance":
     case "hau_parry_riposte":
     case "hau_exec_finisher": {
-      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 24);
-      const blades = kind === "hau_exec_finisher" ? 4 : 2;
-      for (let bi = 0; bi < blades; bi++) {
-        const ba = ang + (Math.PI * bi) / blades + 0.45;
-        drawWindStreamRibbon(ctx, { x1: -Math.cos(ba) * curR * 0.85, y1: -Math.sin(ba) * curR * 0.85, x2: Math.cos(ba) * curR * 0.95, y2: Math.sin(ba) * curR * 0.95, color: bi % 2 === 0 ? pal.primary : sec, coreColor: pal.highlight, width: 7.5 * (1 - f * 0.45), phase: t * 18 + bi, isMono });
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 26);
+      const isParry = kind === "hau_parry_stance";
+      const isExec = kind === "hau_exec_finisher";
+      if (isParry) {
+        // Metallic crossed guard crescents + radial parry spark flares
+        for (const s of [-1, 1]) {
+          drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.86, startAngle: ang + s * 0.3 - 0.95, endAngle: ang + s * 0.3 + 0.95, thickness: 10.5 * (1 - f * 0.35), style: "steel", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: "#020617", rim: "#FDE047", progress: f, tiltY: 0.84, isMono });
+        }
+        drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.94, startAngle: ang - 1.7, endAngle: ang + 1.7, links: 10, linkSize: 4.4, primary: pal.primary, steel: sec, rim: "#FDE047", tiltY: 0.84, isMono });
+        drawStarFlare(ctx, Math.cos(ang) * curR * 0.45, Math.sin(ang) * curR * 0.38, curR * 0.36 * (1 - f * 0.25), 3.6, 4, ang + f * 2, "#FDE047", pal.highlight, 1.35);
+      } else {
+        // Riposte / Execution Finisher: 4-blade curved reaper scythe crescents + orbiting forged chains (no straight yellow X)
+        const blades = isExec ? 4 : 2;
+        for (let bi = 0; bi < blades; bi++) {
+          const ba = ang + (Math.PI * bi) / (blades === 4 ? 2 : 1) + 0.45;
+          drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.95, startAngle: ba - 0.92, endAngle: ba + 0.92, thickness: (isExec ? 13 : 10.5) * (1 - f * 0.4), style: "blood_crystal", primary: bi % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: "#FDE047", progress: f, dir: bi % 2 === 0 ? 1 : -1, tiltY: 0.82, isMono });
+        }
+        drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ang + f * 1.2, endAngle: ang + f * 1.2 + Math.PI * 1.85, links: 12, linkSize: 4.5, primary: pal.primary, steel: sec, rim: "#FDE047", tiltY: 0.8, isMono });
+        for (let vi = 0; vi < 4; vi++) {
+          const va = ang + (Math.PI * 0.5 * vi);
+          drawFacetedShard(ctx, { x: Math.cos(va) * curR * 0.92, y: Math.sin(va) * curR * 0.72, size: 9 * (1 - f * 0.3), rot: va + Math.PI * 0.5, shape: "shard", primary: vi === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: "#FDE047", isMono });
+        }
       }
-      for (let vi = 0; vi < 4; vi++) {
-        const va = ang + (Math.PI * 0.5 * vi);
-        drawFacetedShard(ctx, { x: Math.cos(va) * curR * 0.9, y: Math.sin(va) * curR * 0.68, size: 8 * (1 - f * 0.35), rot: va + Math.PI * 0.5, shape: "shard", primary: vi === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
-      }
-      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f, "#0F172A", 4.0);
-      drawPolygonRing(ctx, 0, 0, curR * 0.86, 4, ang + f, pal.primary, 2.2);
       ctx.restore();
       return true;
     }
@@ -2393,28 +2996,46 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // -----------------------------------------------------------------------
     case "lam_ink_cast":
     case "lam_pincer_cast": {
-      const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 20);
+      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 22);
+      const isPin = kind === "lam_pincer_cast";
+      // Sumi-e calligraphic ink sweeps + golden star brush highlights
       for (const s of [-1, 1]) {
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.86, startAngle: ang + s * 0.15 - 0.58, endAngle: ang + s * 0.15 + 0.58, thickness: 6.4 * (1 - f * 0.4) + 1.0, primary: s > 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
+        drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: curR * 0.88, startAngle: ang + s * 0.14 - (isPin ? 0.82 : 0.58), endAngle: ang + s * 0.14 + (isPin ? 0.82 : 0.58), thickness: (isPin ? 11.5 : 8.5) * (1 - f * 0.35), progress: f, primary: s > 0 ? pal.primary : sec, rim: sec, inkColor: "#090D16", isMono });
       }
-      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.65, y: Math.sin(ang) * curR * 0.65, size: 6.8 * (1 - f * 0.35), rot: ang + Math.PI * 0.25, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.8, Math.sin(ang) * curR * 0.8, 9.5 * (1 - f * 0.35), 2.8, 4, ang, pal.highlight, sec, 1.2);
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.76, startAngle: ang - 0.72, endAngle: ang + 0.72, thickness: 6.8 * (1 - f * 0.42), style: "arcane", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, isMono });
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.68, y: Math.sin(ang) * curR * 0.68, size: 7.4 * (1 - f * 0.35), rot: ang + Math.PI * 0.25, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.84, Math.sin(ang) * curR * 0.84, 10.5 * (1 - f * 0.32), 2.9, 4, ang, pal.highlight, sec, 1.25);
       ctx.restore();
       return true;
     }
     case "lam_bagua_cast":
     case "lam_pentagram_pulse":
     case "lam_seal_reaction": {
-      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 22);
-      const sides = kind === "lam_bagua_cast" ? 8 : 5;
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.94, sides, 0.28, t * 2.5, pal.primary, 3.0, 0.74);
-      const elemCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
-      for (let i = 0; i < 5; i++) {
-        const ta = t * 2.6 + (Math.PI * 2 * i) / 5;
-        drawFacetedShard(ctx, { x: Math.cos(ta) * curR * 0.84, y: Math.sin(ta) * curR * 0.62, size: 8.5 * (1 - f * 0.3), rot: ta + Math.PI * 0.25, shape: "paper", primary: elemCols[i], highlight: elemCols[i], shadow: pal.shadow, rim: sec, isMono });
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 26);
+      const isBagua = kind === "lam_bagua_cast";
+      const isPent = kind === "lam_pentagram_pulse";
+      drawBaguaTrigramRing(ctx, { x: 0, y: 0, radius: curR * 0.96, rot: t * 2.1 + f * 0.6, tiltY: 0.78, primary: pal.primary, rim: sec, shadow: pal.shadow, isMono });
+      for (const s of [-1, 1]) {
+        drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: curR * 0.74, startAngle: ang + s * Math.PI * 0.5 - 0.85, endAngle: ang + s * Math.PI * 0.5 + 0.85, thickness: 9.5 * (1 - f * 0.38), progress: f, primary: s > 0 ? pal.primary : sec, rim: sec, inkColor: "#090D16", isMono });
       }
-      drawBranchingArc(ctx, { x1: -curR * 0.6, y1: -curR * 0.35, x2: curR * 0.6, y2: curR * 0.35, color: sec, coreColor: pal.highlight, width: 2.2 * (1 - f * 0.4) + 0.6, seed: Math.round(t * 16), isMono });
-      drawStarFlare(ctx, 0, 0, curR * 0.38 * (1 - f * 0.3), 3.8, 4, ang + t * 3, pal.highlight, sec, 1.35);
+      const elemCols = ["#F97316", "#38BDF8", "#A855F7", "#60A5FA", "#FBBF24"];
+      const pts = [];
+      for (let i = 0; i < 5; i++) {
+        const ta = t * 1.8 + (Math.PI * 2 * i) / 5;
+        const px = Math.cos(ta) * curR * 0.84;
+        const py = Math.sin(ta) * curR * 0.64;
+        pts.push({ x: px, y: py, col: elemCols[i] });
+        drawFacetedShard(ctx, { x: px, y: py, size: 8.6 * (1 - f * 0.3), rot: ta + Math.PI * 0.25, shape: "paper", primary: elemCols[i], highlight: elemCols[i], shadow: pal.shadow, rim: sec, isMono });
+      }
+      if (!isBagua) {
+        // Star pentagram calligraphy linkage across elemental seals
+        for (let i = 0; i < (isPent ? 5 : 3); i++) {
+          const aPt = pts[i % 5];
+          const bPt = pts[(i + 2) % 5];
+          drawBranchingArc(ctx, { x1: aPt.x, y1: aPt.y, x2: bPt.x, y2: bPt.y, color: i % 2 === 0 ? sec : pal.primary, coreColor: pal.highlight, width: 2.0 * (1 - f * 0.4) + 0.6, seed: Math.round(t * 16) + i * 5, isMono });
+        }
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.38 * (1 - f * 0.3), 3.8, 5, ang + t * 2.4, pal.highlight, sec, 1.35);
       ctx.restore();
       return true;
     }
@@ -2423,112 +3044,112 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     // 28. SA NY (MỘNG ĐIỆP THÔI MIÊN) — Charm Cast, Hypnosis Wave, Force Field, Dũng Oath
     // -----------------------------------------------------------------------
     case "sany_charm_cast": {
-      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 18);
+      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 20);
       for (const s of [-1, 1]) {
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.82, startAngle: ang + s * 0.16 - 0.55, endAngle: ang + s * 0.16 + 0.55, thickness: 6.2 * (1 - f * 0.4) + 1.0, primary: s > 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#020617", rim: sec, progress: f, isMono });
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.86, startAngle: ang + s * 0.16 - 0.64, endAngle: ang + s * 0.16 + 0.64, thickness: 7.4 * (1 - f * 0.4) + 1.0, style: "void", primary: s > 0 ? pal.primary : "#C084FC", highlight: pal.highlight, shadow: "#4A044E", rim: sec, progress: f, isMono });
       }
-      drawViscousDroplet(ctx, { x: Math.cos(ang) * curR * 0.62, y: Math.sin(ang) * curR * 0.62, rot: ang, length: 10 * (1 - f * 0.35), width: 4.5, primary: sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.74, Math.sin(ang) * curR * 0.74, 10 * (1 - f * 0.35), 2.8, 4, ang + f * 2, pal.highlight, sec, 1.25);
+      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * 10, y1: -Math.sin(ang) * 10, x2: Math.cos(ang) * curR * 0.96, y2: Math.sin(ang) * curR * 0.96, color: pal.primary, coreColor: sec, width: 4.6 * (1 - f * 0.4), phase: t * 14, isMono });
+      drawStainedGlassButterfly(ctx, { x: Math.cos(ang) * curR * 0.74, y: Math.sin(ang) * curR * 0.74, size: 9.5 * (1 - f * 0.25), rot: ang, flap: t * 18, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       ctx.restore();
       return true;
     }
     case "sany_hypnosis_wave":
     case "sany_force_field": {
-      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 24);
-      const rings = kind === "sany_hypnosis_wave" ? 3 : 2;
-      for (let ri = 0; ri < rings; ri++) {
-        drawSegmentedArcs(ctx, 0, 0, curR * (0.45 + ri * 0.24), 6, 0.34, t * (ri % 2 === 0 ? 2.4 : -2.2) + ri, ri % 2 === 0 ? pal.primary : sec, 2.4, 0.85);
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 26);
+      const isHyp = kind === "sany_hypnosis_wave";
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: curR * 0.94, petals: isHyp ? 8 : 6, rot: t * (isHyp ? 1.8 : -1.5), tiltY: 0.8, petalLength: curR * 0.34, petalWidth: curR * 0.14, primary: pal.primary, secondary: sec, isMono });
+      for (let ri = 0; ri < 2; ri++) {
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * (0.64 + ri * 0.26), startAngle: ang + ri * Math.PI - 1.25, endAngle: ang + ri * Math.PI + 1.25, thickness: 7.5 * (1 - f * 0.4), style: isHyp ? "void" : "wind_gale", primary: ri === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: "#4A044E", rim: sec, progress: f, tiltY: 0.8, isMono });
       }
-      drawPolygonRing(ctx, 0, 0, curR * 0.76, 6, ang + t * 1.4, pal.highlight, 1.8);
+      const bCnt = isHyp ? 4 : 3;
+      for (let bi = 0; bi < bCnt; bi++) {
+        const ba = t * 2.2 + (Math.PI * 2 * bi) / bCnt;
+        drawStainedGlassButterfly(ctx, { x: Math.cos(ba) * curR * 0.8, y: Math.sin(ba) * curR * 0.64, size: 9.2 * (1 - f * 0.25), rot: ba + Math.PI * 0.5, flap: t * 15 + bi, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.32 * (1 - f * 0.35), 3.4, 6, -t * 2, pal.highlight, pal.primary, 1.25);
       ctx.restore();
       return true;
     }
     case "sany_dung_summon":
     case "sany_oath_barrier": {
-      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 24);
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.94, 6, 0.36, t * 2.2, pal.primary, 2.8, 0.74);
-      for (let pi = 0; pi < 6; pi++) {
-        const pa = t * 1.8 + (Math.PI / 3) * pi;
-        drawViscousDroplet(ctx, { x: Math.cos(pa) * curR * 0.72, y: Math.sin(pa) * curR * 0.54, rot: pa, length: 13 * (1 - f * 0.3), width: 5.5, primary: pi % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 28);
+      // Grand stained-glass Morpho wings + blooming lotus mandala + golden Cerberus lightning conduit
+      const wingOpen = 0.65 + 0.35 * Math.sin(f * Math.PI);
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(s * curR * 0.6 * wingOpen, -curR * 0.78, s * curR * 1.04 * wingOpen, -curR * 0.08, s * curR * 0.54 * wingOpen, curR * 0.26);
+        ctx.closePath();
+        ctx.fillStyle = colorWithAlpha(s > 0 ? pal.primary : "#C084FC", 0.24 * (1 - f * 0.4));
+        ctx.fill();
+        ctx.strokeStyle = colorWithAlpha(sec, 0.85);
+        ctx.lineWidth = 2.0 * (1 - f * 0.35);
+        ctx.stroke();
+      }
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: curR * 0.92, petals: 8, rot: t * 1.8, tiltY: 0.76, petalLength: curR * 0.32, petalWidth: curR * 0.13, primary: pal.primary, secondary: sec, isMono });
+      for (let pi = 0; pi < 4; pi++) {
+        const pa = t * 1.9 + (Math.PI * 0.5) * pi;
+        drawStainedGlassButterfly(ctx, { x: Math.cos(pa) * curR * 0.78, y: Math.sin(pa) * curR * 0.6, size: 10.5 * (1 - f * 0.25), rot: pa + Math.PI * 0.5, flap: t * 16 + pi, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       }
       for (let i = 0; i < 4; i++) {
         const ba = ang + (Math.PI * 0.5) * i + f * 1.2;
-        drawBranchingArc(ctx, { x1: 0, y1: 0, x2: Math.cos(ba) * curR * 0.92, y2: Math.sin(ba) * curR * 0.92, color: i % 2 === 0 ? sec : pal.primary, coreColor: pal.highlight, width: 2.3 * (1 - f * 0.4) + 0.8, seed: Math.round(t * 20) + i * 13, isMono });
+        drawBranchingArc(ctx, { x1: 0, y1: 0, x2: Math.cos(ba) * curR * 0.92, y2: Math.sin(ba) * curR * 0.74, color: i % 2 === 0 ? sec : pal.primary, coreColor: pal.highlight, width: 2.3 * (1 - f * 0.4) + 0.8, seed: Math.round(t * 20) + i * 13, isMono });
       }
       drawStarFlare(ctx, 0, 0, curR * 0.42 * (1 - f * 0.3), 4.0, 4, ang + t * 3, pal.highlight, sec, 1.4);
       ctx.restore();
       return true;
     }
+
+    // -----------------------------------------------------------------------
+    // 29. NHẬT (PHI LAO NHẬT THỰC) — Solar Javelin, 60° Prism Split, Mach Dash, Eclipse
+    // -----------------------------------------------------------------------
     case "nhat_javelin_throw": {
-      const curR = safeR(maxR * (0.4 + 0.6 * easeOut), 18);
-      ctx.save();
-      ctx.rotate(ang);
-      ctx.beginPath();
-      ctx.moveTo(-curR * 0.35, 0);
-      ctx.lineTo(curR * 0.98, 0);
-      ctx.strokeStyle = pal.shadow;
-      ctx.lineWidth = 6.2 * (1 - f * 0.45) + 1.2;
-      ctx.stroke();
-      ctx.strokeStyle = sec;
-      ctx.lineWidth = 2.8 * (1 - f * 0.45) + 0.8;
-      ctx.stroke();
-      ctx.restore();
-      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.74, startAngle: ang - 0.55, endAngle: ang + 0.55, thickness: 5.5 * (1 - f * 0.45) + 1.0, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.84, Math.sin(ang) * curR * 0.84, 9.5 * (1 - f * 0.35), 2.5, 4, ang, pal.highlight, pal.rim, 1.25);
+      const curR = safeR(maxR * (0.4 + 0.6 * easeOut), 20);
+      drawSolarLanceStreak(ctx, { x: 0, y: 0, angle: ang, length: curR * 0.96, width: 10.5 * (1 - f * 0.35), primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
+      drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.76, startAngle: ang - 0.64, endAngle: ang + 0.64, thickness: 6.5 * (1 - f * 0.42) + 1.0, style: "celestial_gold", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.88, Math.sin(ang) * curR * 0.88, 10.5 * (1 - f * 0.3), 2.8, 4, ang, pal.highlight, pal.rim, 1.3);
       ctx.restore();
       return true;
     }
     case "nhat_c1_split": {
-      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 22);
+      const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 24);
+      // 60-degree twin solar prism refraction lances + sunburst shard shatter
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: curR * 0.56, rot: ang + f * 2.2, tiltY: 0.85, flares: 4, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       for (const s of [-1, 1]) {
         const ba = ang + s * (Math.PI / 6);
-        ctx.save();
-        ctx.rotate(ba);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(curR * 0.95, 0);
-        ctx.strokeStyle = pal.shadow;
-        ctx.lineWidth = 6.6 * (1 - f * 0.45) + 1.2;
-        ctx.stroke();
-        ctx.strokeStyle = s > 0 ? sec : pal.primary;
-        ctx.lineWidth = 3.0 * (1 - f * 0.45) + 0.8;
-        ctx.stroke();
-        ctx.restore();
+        drawSolarLanceStreak(ctx, { x: 0, y: 0, angle: ba, length: curR * 0.96, width: 10 * (1 - f * 0.35), primary: s > 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(ba) * curR * 0.82, y: Math.sin(ba) * curR * 0.82, size: 7.5 * (1 - f * 0.3), rot: ba, aspect: 1.7, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.45 * (1 - f * 0.3), 3.6, 4, ang + f * 1.5, pal.highlight, pal.rim, 1.35);
+      drawStarFlare(ctx, 0, 0, curR * 0.46 * (1 - f * 0.28), 3.8, 4, ang + f * 1.5, pal.highlight, pal.rim, 1.4);
       ctx.restore();
       return true;
     }
     case "nhat_c2_dash": {
-      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 24);
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.82, 3, 0.55, ang + f * 1.6, pal.primary, 2.8, 0.76);
-      for (let i = -1; i <= 1; i++) {
-        const ox = Math.cos(ang + Math.PI / 2) * i * 14;
-        const oy = Math.sin(ang + Math.PI / 2) * i * 14;
-        ctx.beginPath();
-        ctx.moveTo(ox - Math.cos(ang) * curR * 0.55, oy - Math.sin(ang) * curR * 0.55);
-        ctx.lineTo(ox + Math.cos(ang) * curR * 0.85, oy + Math.sin(ang) * curR * 0.85);
-        ctx.strokeStyle = i === 0 ? pal.highlight : sec;
-        ctx.lineWidth = 2.6 * (1 - f * 0.4) + 0.8;
-        ctx.stroke();
+      const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 26);
+      // Blazing Mach-cone solar spear dash corridor projecting forward along dash vector + flanking streaks
+      drawSolarLanceStreak(ctx, { x: Math.cos(ang) * curR * 0.1, y: Math.sin(ang) * curR * 0.1, angle: ang, length: curR * 2.1, width: 14 * (1 - f * 0.35), primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
+      for (const s of [-1, 1]) {
+        const perpX = Math.cos(ang + Math.PI * 0.5) * s * 18;
+        const perpY = Math.sin(ang + Math.PI * 0.5) * s * 18;
+        drawSolarLanceStreak(ctx, { x: perpX - Math.cos(ang) * curR * 0.15, y: perpY - Math.sin(ang) * curR * 0.15, angle: ang, length: curR * 1.45, width: 6.5 * (1 - f * 0.4), primary: sec, rim: pal.rim, highlight: pal.highlight, isMono });
       }
+      drawSculptedBladeSlash(ctx, { x: Math.cos(ang) * curR * 0.55, y: Math.sin(ang) * curR * 0.55, radius: curR * 0.88, startAngle: ang - 0.88, endAngle: ang + 0.88, thickness: 8.5 * (1 - f * 0.4), style: "celestial_gold", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
       ctx.restore();
       return true;
     }
     case "nhat_c3_awaken": {
-      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 28);
-      for (let si = 0; si < 8; si++) {
-        const sa = (Math.PI / 4) * si + t * 2.2;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(sa) * curR * 0.25, Math.sin(sa) * curR * 0.18);
-        ctx.lineTo(Math.cos(sa) * curR * 1.06, Math.sin(sa) * curR * 0.78);
-        ctx.strokeStyle = si % 2 === 0 ? pal.highlight : pal.primary;
-        ctx.lineWidth = (si % 2 === 0 ? 3.2 : 2.0) * (1 - f * 0.35) + 0.8;
-        ctx.stroke();
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 32);
+      // Solar Eclipse Awakening — Dark Eclipse Corona + Opposing Sunburst Crescents + Orbiting Lances
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: curR * 0.98, rot: t * 2.4, tiltY: 0.78, flares: 8, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
+      for (let ji = 0; ji < 2; ji++) {
+        const ja = ang + ji * Math.PI + f * 0.5;
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.92, startAngle: ja - 1.25, endAngle: ja + 1.25, thickness: 13 * (1 - f * 0.4), style: "celestial_gold", primary: ji === 0 ? pal.primary : pal.rim, highlight: pal.highlight, shadow: pal.shadow, rim: sec, progress: f, tiltY: 0.78, isMono });
       }
-      drawTaperedArc(ctx, 0, 0, curR * 0.86, ang - 1.35, ang + 1.35, 9 * (1 - f * 0.4), pal.primary, pal.highlight, isMono);
-      drawSegmentedArcs(ctx, 0, 0, curR * 1.02, 6, 0.34, -t * 2.8, sec, 2.6, 0.74);
-      drawStarFlare(ctx, 0, 0, curR * 0.48 * (1 - f * 0.25), 4.5, 4, ang + t * 2.5, pal.highlight, pal.rim, 1.45);
+      for (let ri = 0; ri < 4; ri++) {
+        const ra = ang + (Math.PI * 0.5) * ri + f * 0.8;
+        drawSolarLanceStreak(ctx, { x: Math.cos(ra) * curR * 0.24, y: Math.sin(ra) * curR * 0.18, angle: ra, length: curR * 0.82, width: 7.5 * (1 - f * 0.35), primary: ri % 2 === 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.46 * (1 - f * 0.25), 4.6, 4, ang + t * 2.5, pal.highlight, pal.rim, 1.5);
       ctx.restore();
       return true;
     }
@@ -2787,46 +3408,38 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       break;
     }
     case "uyen": {
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.88 * scale, 3, 0.52, ang + f * 2.4, pal.primary, 2.4, 0.85);
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.58 * scale, 2, 0.65, -ang - f * 2.2, sec, 1.9, 0.8);
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: curR * 0.88 * scale, startAngle: ang - 1.1 + f * 1.8, endAngle: ang + 1.1 + f * 1.8, phase: f * 12, strands: 3, notes: 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.84, isMono });
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.56 * scale, 2, 0.62, -ang - f * 2.2, sec, 2.0, 0.8);
       drawStarFlare(ctx, 0, 0, curR * 0.68 * scale, 2.8, 4, ang + f, sec, pal.highlight, 1.35);
       break;
     }
     case "hau": {
-      drawPolygonRing(ctx, 0, 0, curR * 0.76 * scale, 4, ang + f * 1.5, pal.primary, 2.2);
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.82 * scale, startAngle: ang - 1.4 + f * 1.2, endAngle: ang + 1.4 + f * 1.2, links: 6, linkSize: 3.6, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
       for (let i = -1; i <= 1; i += 2) {
-        const ba = ang + i * 0.55;
-        drawWindStreamRibbon(ctx, { x1: -Math.cos(ba) * curR * 0.4, y1: -Math.sin(ba) * curR * 0.4, x2: Math.cos(ba) * curR * 0.95 * scale, y2: Math.sin(ba) * curR * 0.95 * scale, color: i > 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.2 * fade, phase: f * 12, isMono });
+        const ba = ang + i * 0.58;
+        drawWindStreamRibbon(ctx, { x1: -Math.cos(ba) * curR * 0.45, y1: -Math.sin(ba) * curR * 0.45, x2: Math.cos(ba) * curR * 0.96 * scale, y2: Math.sin(ba) * curR * 0.96 * scale, color: i > 0 ? pal.primary : sec, coreColor: pal.highlight, width: 5.6 * fade, phase: f * 12, isMono });
       }
-      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.72 * scale, y: Math.sin(ang) * curR * 0.72 * scale, size: 7.5 * fade, rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.72 * scale, y: Math.sin(ang) * curR * 0.72 * scale, size: 7.8 * fade, rot: ang + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       break;
     }
     case "lam": {
-      drawPolygonRing(ctx, 0, 0, curR * 0.84 * scale, 5, ang + f * 2.5, pal.primary, 2.3);
+      drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: curR * 0.78 * scale, startAngle: ang - 1.2 + f * 1.6, endAngle: ang + 1.2 + f * 1.6, thickness: 7.5 * fade, progress: f, primary: pal.primary, rim: sec, inkColor: "#090D16", isMono });
       drawFacetedShard(ctx, { x: Math.cos(ang + 0.6) * curR * 0.68 * scale, y: Math.sin(ang + 0.6) * curR * 0.68 * scale, size: 7.5 * fade, rot: ang + f * 3, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       drawStarFlare(ctx, 0, 0, curR * 0.74 * scale, 3.0, 5, -ang, sec, pal.highlight, 1.3);
       break;
     }
     case "sany": {
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.88 * scale, 6, 0.36, ang + f * 2.6, pal.primary, 2.3, 0.85);
-      for (let i = 0; i < 4; i++) {
-        const pa = ang + (Math.PI * 0.5) * i + f * 1.4;
-        drawViscousDroplet(ctx, { x: Math.cos(pa) * curR * 0.72 * scale, y: Math.sin(pa) * curR * 0.72 * scale, rot: pa, length: 9.5 * scale * fade, width: 4.0, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
-      }
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: curR * 0.88 * scale, petals: 6, rot: ang + f * 2.2, tiltY: 0.85, petalLength: curR * 0.34, petalWidth: curR * 0.14, primary: pal.primary, secondary: sec, isMono });
+      drawStainedGlassButterfly(ctx, { x: Math.cos(ang) * curR * 0.54 * scale, y: Math.sin(ang) * curR * 0.54 * scale, size: 8.2 * fade, rot: ang, flap: f * 14, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       drawStarFlare(ctx, 0, 0, curR * 0.52 * scale, 2.8, 4, -ang, sec, pal.highlight, 1.3);
       break;
     }
     case "nhat": {
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: curR * 0.78 * scale, rot: ang + f * 2.2, tiltY: 0.84, flares: 4, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       for (const s of [-1, 1]) {
         const sa = ang + s * (Math.PI / 6);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(sa) * curR * 0.98 * scale, Math.sin(sa) * curR * 0.98 * scale);
-        ctx.strokeStyle = s > 0 ? sec : pal.primary;
-        ctx.lineWidth = 2.6 * fade + 0.8;
-        ctx.stroke();
+        drawSolarLanceStreak(ctx, { x: 0, y: 0, angle: sa, length: curR * 0.96 * scale, width: 7.2 * fade, primary: s > 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.72 * scale, 4, 0.4, ang + f * 2, sec, 2.0, 0.8);
       drawStarFlare(ctx, 0, 0, curR * 0.78 * scale, 3.0, 4, ang + f * 2, pal.highlight, pal.rim, 1.35);
       break;
     }
@@ -2905,29 +3518,25 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
       }
       break;
     case "astral_harmony":
-      drawSegmentedArcs(ctx, 0, 0, rad * (0.85 + f * 0.35), 3, 0.65, ang + f * 2, pal.primary, 2.2, 0.82);
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: rad * (0.85 + f * 0.32), startAngle: ang - 1.1 + f * 2, endAngle: ang + 1.1 + f * 2, phase: f * 12, strands: 2, notes: 1, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.82, isMono });
       drawStarFlare(ctx, 0, 0, rad * 0.58 * fade, 2.5, 4, ang, sec, pal.highlight, 1.2);
       break;
     case "chain_vital":
-      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * rad * 0.7, y1: -Math.sin(ang) * rad * 0.7, x2: Math.cos(ang) * rad * 0.95, y2: Math.sin(ang) * rad * 0.95, color: pal.primary, coreColor: pal.highlight, width: 4.5 * fade, phase: elapsedTime * 16, isMono });
+      drawArticulatedChainArc(ctx, { x1: -Math.cos(ang) * rad * 0.75, y1: -Math.sin(ang) * rad * 0.75, x2: Math.cos(ang) * rad * 0.95, y2: Math.sin(ang) * rad * 0.95, links: 5, linkSize: 3.4 * fade + 0.8, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
+      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * rad * 0.6, y1: -Math.sin(ang) * rad * 0.6, x2: Math.cos(ang) * rad * 0.9, y2: Math.sin(ang) * rad * 0.9, color: pal.primary, coreColor: pal.highlight, width: 4.5 * fade, phase: elapsedTime * 16, isMono });
       break;
     case "calligraphy_seal":
-      drawPolygonRing(ctx, 0, 0, rad * (0.9 + f * 0.28), 5, ang + f * 1.4, pal.primary, 2.1);
+      drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: rad * (0.86 + f * 0.25), startAngle: ang - 1.0, endAngle: ang + 1.0, thickness: 6.5 * fade, progress: f, primary: pal.primary, rim: sec, inkColor: "#090D16", isMono });
       drawFacetedShard(ctx, { x: Math.cos(ang) * rad * 0.55, y: Math.sin(ang) * rad * 0.55, size: 7.2 * fade, rot: ang, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       break;
     case "mesmer_lotus":
-      drawSegmentedArcs(ctx, 0, 0, rad * (0.92 + f * 0.34), 6, 0.35, ang + f * 2.4, pal.primary, 2.2, 0.84);
-      drawStarFlare(ctx, 0, 0, rad * 0.62 * fade, 2.6, 4, ang, sec, pal.highlight, 1.2);
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: rad * (0.9 + f * 0.3), petals: 6, rot: ang + f * 2.4, tiltY: 0.84, petalLength: rad * 0.36, petalWidth: rad * 0.15, primary: pal.primary, secondary: sec, isMono });
+      drawStainedGlassButterfly(ctx, { x: Math.cos(ang) * rad * 0.45, y: Math.sin(ang) * rad * 0.45, size: 7.5 * fade, rot: ang, flap: elapsedTime * 16, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       break;
     case "solar_javelin":
       for (const s of [-1, 1]) {
         const sa = ang + s * (Math.PI / 6);
-        ctx.beginPath();
-        ctx.moveTo(-Math.cos(sa) * rad * 0.5, -Math.sin(sa) * rad * 0.5);
-        ctx.lineTo(Math.cos(sa) * rad * 0.95, Math.sin(sa) * rad * 0.95);
-        ctx.strokeStyle = s > 0 ? sec : pal.primary;
-        ctx.lineWidth = 2.4 * fade + 0.6;
-        ctx.stroke();
+        drawSolarLanceStreak(ctx, { x: -Math.cos(sa) * rad * 0.35, y: -Math.sin(sa) * rad * 0.35, angle: sa, length: rad * 1.25, width: 5.8 * fade + 1.2, primary: s > 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
       drawStarFlare(ctx, 0, 0, rad * 0.58 * fade, 2.4, 4, ang, pal.highlight, pal.rim, 1.25);
       break;
@@ -3139,11 +3748,7 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
       break;
     }
     case "fate_harp": {
-      ctx.save();
-      ctx.scale(1, 0.68);
-      drawSegmentedArcs(ctx, 0, 0, rad * 0.86, 4, 0.45, ang + safeNum(elapsedTime, 0) * 0.3, colorWithAlpha(pal.primary, 0.62), 2.2);
-      drawPolygonRing(ctx, 0, 0, rad * 0.54, 6, -ang, colorWithAlpha(sec, 0.62), 1.8);
-      ctx.restore();
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: rad * 0.86, startAngle: ang - 1.5, endAngle: ang + 1.5, phase: safeNum(elapsedTime, 0) * 3, strands: 3, notes: 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.68, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.85, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spore", isMono });
       break;
     }
@@ -3151,35 +3756,20 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
       ctx.save();
       ctx.rotate(ang);
       ctx.scale(1, 0.72);
-      drawPolygonRing(ctx, 0, 0, rad * 0.82, 4, 0, colorWithAlpha(pal.primary, 0.62), 2.2);
-      for (let s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(-rad * 0.75, s * rad * 0.4);
-        ctx.lineTo(rad * 0.75, -s * rad * 0.4);
-        ctx.strokeStyle = colorWithAlpha(s > 0 ? pal.primary : sec, 0.72);
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-      }
+      drawArticulatedChainArc(ctx, { x1: -rad * 0.75, y1: rad * 0.36, x2: rad * 0.75, y2: -rad * 0.36, links: 7, linkSize: 3.6, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
+      drawArticulatedChainArc(ctx, { x1: -rad * 0.75, y1: -rad * 0.36, x2: rad * 0.75, y2: rad * 0.36, links: 7, linkSize: 3.6, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
       ctx.restore();
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.85, progress: f, seed: d.seed || y, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }
     case "ink_constellation": {
-      ctx.save();
-      ctx.scale(1, 0.7);
-      drawPolygonRing(ctx, 0, 0, rad * 0.86, 5, ang, colorWithAlpha(pal.primary, 0.58), 2.2, colorWithAlpha(pal.shadow, 0.25));
-      drawSegmentedArcs(ctx, 0, 0, rad * 0.62, 5, 0.32, -ang, colorWithAlpha(sec, 0.68), 1.9);
-      ctx.restore();
+      drawBaguaTrigramRing(ctx, { x: 0, y: 0, radius: rad * 0.88, rot: ang, tiltY: 0.7, primary: pal.primary, rim: sec, shadow: pal.shadow, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.85, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }
     case "hypnotic_lotus_oath":
     case "mesmer_lotus": {
-      ctx.save();
-      ctx.scale(1, 0.7);
-      drawSegmentedArcs(ctx, 0, 0, rad * 0.88, 6, 0.36, ang + safeNum(elapsedTime, 0) * 0.4, colorWithAlpha(pal.primary, 0.62), 2.2, 1.0);
-      drawPolygonRing(ctx, 0, 0, rad * 0.56, 6, -ang, colorWithAlpha(sec, 0.66), 1.8, colorWithAlpha(pal.shadow, 0.24));
-      ctx.restore();
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: rad * 0.88, petals: 6, rot: ang + safeNum(elapsedTime, 0) * 0.4, tiltY: 0.7, petalLength: rad * 0.32, petalWidth: rad * 0.14, primary: pal.primary, secondary: sec, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.86, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spore", isMono });
       break;
     }
@@ -3188,16 +3778,10 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
       ctx.save();
       ctx.rotate(ang);
       ctx.scale(1, 0.72);
+      drawSolarEclipseHalo(ctx, { x: 0, y: 0, radius: rad * 0.72, rot: 0, tiltY: 1, flares: 4, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       for (const s of [-1, 1]) {
-        const a = s * (Math.PI / 6);
-        ctx.beginPath();
-        ctx.moveTo(-rad * 0.45, 0);
-        ctx.lineTo(Math.cos(a) * rad * 0.9, Math.sin(a) * rad * 0.9);
-        ctx.strokeStyle = colorWithAlpha(s > 0 ? sec : pal.primary, 0.76);
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
+        drawSolarLanceStreak(ctx, { x: -rad * 0.32, y: 0, angle: s * (Math.PI / 6), length: rad * 1.15, width: 6.4, primary: s > 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
-      drawPolygonRing(ctx, 0, 0, rad * 0.65, 8, 0, colorWithAlpha(pal.rim, 0.48), 1.8);
       ctx.restore();
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
@@ -3350,47 +3934,29 @@ export function renderElementalCorpseOverlay(ctx, corpse, isMono = false) {
       break;
     }
     case "harmonic_ascension": {
-      drawSegmentedArcs(ctx, 0, 0, rad * 0.85, 3, 0.6, ang + f * 1.4, colorWithAlpha(pal.primary, 0.75), 2.0, 0.7);
+      drawHarmonicStaffRibbon(ctx, { x: 0, y: 0, radius: rad * 0.86, startAngle: ang - 1.2 + f * 1.4, endAngle: ang + 1.2 + f * 1.4, phase: f * 8, strands: 2, notes: 2, primary: pal.primary, secondary: sec, shadow: pal.shadow, tiltY: 0.7, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.9, progress: f, seed: corpse.seed || 5, primary: pal.primary, secondary: sec, kind: "spore", isMono });
       break;
     }
     case "vital_sever": {
-      for (let s of [-1, 1]) {
-        drawWindStreamRibbon(ctx, { x1: -rad * 0.6, y1: s * 5, x2: rad * 0.6, y2: -s * 5, color: pal.primary, coreColor: sec, width: 3.0 * fade, phase: f * 8, isMono });
+      for (const s of [-1, 1]) {
+        drawArticulatedChainArc(ctx, { x1: -rad * 0.62, y1: s * 6, x2: rad * 0.62, y2: -s * 6, links: 5, linkSize: 3.0 * fade + 0.6, primary: pal.primary, steel: sec, rim: "#FDE047", isMono });
       }
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.82, progress: f, seed: corpse.seed || 6, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }
     case "ink_obliteration": {
-      drawPolygonRing(ctx, 0, 0, rad * 0.78, 5, ang + f * 1.6, colorWithAlpha(pal.primary, 0.72), 2.0);
+      drawCalligraphyInkSweep(ctx, { x: 0, y: 0, radius: rad * 0.78, startAngle: ang - 1.3 + f * 1.6, endAngle: ang + 1.3 + f * 1.6, thickness: 6.5 * fade, progress: f, primary: pal.primary, rim: sec, inkColor: "#090D16", isMono });
       drawFacetedShard(ctx, { x: 0, y: -f * 14, size: 6.5 * fade, rot: f * 3, shape: "paper", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       break;
     }
     case "petal_entrancement": {
-      drawSegmentedArcs(ctx, 0, 0, rad * 0.84, 6, 0.38, ang + f * 1.8, colorWithAlpha(pal.primary, 0.74), 2.1, 0.72);
-      for (let i = 0; i < 4; i++) {
-        const pa = (Math.PI * 0.5) * i + f * 2.2;
-        drawViscousDroplet(ctx, { x: Math.cos(pa) * rad * 0.56, y: Math.sin(pa) * rad * 0.4 - f * 12, rot: pa, length: 8.5 * fade, width: 3.6, primary: i % 2 === 0 ? pal.primary : sec, highlight: pal.highlight, shadow: pal.shadow, isMono });
-      }
+      drawLotusMandalaPetalRing(ctx, { x: 0, y: 0, radius: rad * 0.84, petals: 6, rot: ang + f * 1.8, tiltY: 0.72, petalLength: rad * 0.3, petalWidth: rad * 0.13, primary: pal.primary, secondary: sec, isMono });
+      drawStainedGlassButterfly(ctx, { x: 0, y: -f * 14, size: 7.5 * fade, rot: ang, flap: f * 10, primary: pal.primary, secondary: sec, accent: "#C084FC", isMono });
       break;
     }
     case "lance_impale": {
-      ctx.save();
-      ctx.rotate(ang);
-      ctx.beginPath();
-      ctx.moveTo(-rad * 0.9, 0);
-      ctx.lineTo(rad * 1.05, 0);
-      ctx.strokeStyle = colorWithAlpha(pal.primary, 0.85);
-      ctx.lineWidth = 3.0 * fade + 0.6;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(rad * 0.65, -4 * fade);
-      ctx.lineTo(rad * 1.15, 0);
-      ctx.lineTo(rad * 0.65, 4 * fade);
-      ctx.closePath();
-      ctx.fillStyle = pal.highlight;
-      ctx.fill();
-      ctx.restore();
+      drawSolarLanceStreak(ctx, { x: -Math.cos(ang) * rad * 0.5, y: -Math.sin(ang) * rad * 0.5, angle: ang, length: rad * 1.5, width: 6.0 * fade + 1.2, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: corpse.seed || 7, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }

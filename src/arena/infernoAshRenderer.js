@@ -1,4 +1,5 @@
 import { isCircleInViewBounds } from "./combatLogic";
+import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
 import {
   INFERNO_MAP_WIDTH,
   INFERNO_MAP_HEIGHT,
@@ -10,8 +11,40 @@ import {
   findNearbyLockedGate,
 } from "./infernoAshMap";
 
-// Zero ctx.shadowBlur usage for steady 60fps Canvas 2D performance.
+// Zero ctx.shadowBlur & zero ctx.setLineDash usage for steady 60fps Canvas 2D performance.
 // Uses strictly ctxStub-safe Canvas 2D primitives.
+
+function drawSegmentedArcCircle(ctx, radius, segCount = 18, dashFrac = 0.58) {
+  const step = (Math.PI * 2) / segCount;
+  const sweep = step * dashFrac;
+  ctx.beginPath();
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * step;
+    ctx.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+    ctx.arc(0, 0, radius, a0, a0 + sweep);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedRectBorder(ctx, x, y, w, h, dash = 8, gap = 6) {
+  const step = dash + gap;
+  ctx.beginPath();
+  for (let px = x; px < x + w; px += step) {
+    const end = Math.min(x + w, px + dash);
+    ctx.moveTo(px, y);
+    ctx.lineTo(end, y);
+    ctx.moveTo(px, y + h);
+    ctx.lineTo(end, y + h);
+  }
+  for (let py = y; py < y + h; py += step) {
+    const end = Math.min(y + h, py + dash);
+    ctx.moveTo(x, py);
+    ctx.lineTo(x, end);
+    ctx.moveTo(x + w, py);
+    ctx.lineTo(x + w, end);
+  }
+  ctx.stroke();
+}
 
 function hashVal(ix, iy) {
   let n = Math.imul(ix + 53, 73856093) ^ Math.imul(iy + 97, 19349663);
@@ -412,259 +445,256 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
   const prog = state.infernoProgress || {};
   const t = state.elapsedTime || 0;
   const allowGlows = Boolean(prof?.enableRadialGlows);
+  const isSaver = prof?.effectiveTier === "saver";
 
-  // Base scorched volcanic slate ground
-  ctx.fillStyle = isMono ? "#1C222E" : "#120B0A";
-  ctx.fillRect(0, 0, INFERNO_MAP_WIDTH, INFERNO_MAP_HEIGHT);
+  const drawStaticInfernoPass = (targetCtx, vb) => {
+    // Base scorched volcanic slate ground
+    targetCtx.fillStyle = isMono ? "#1C222E" : "#120B0A";
+    targetCtx.fillRect(vb.minX, vb.minY, Math.max(1, vb.maxX - vb.minX), Math.max(1, vb.maxY - vb.minY));
 
-  // Zone atmospheric ground tints & district stone paving
-  for (const z of INFERNO_ZONES) {
-    if (!isCircleInViewBounds(z.x + z.w * 0.5, z.y + z.h * 0.5, Math.max(z.w, z.h) * 0.75, viewBounds)) {
-      continue;
+    // Zone atmospheric ground tints & district stone paving
+    for (const z of INFERNO_ZONES) {
+      if (!isCircleInViewBounds(z.x + z.w * 0.5, z.y + z.h * 0.5, Math.max(z.w, z.h) * 0.75, vb)) {
+        continue;
+      }
+      targetCtx.save();
+      let fillCol = "#160D0C";
+      if (z.id === "zone_1") fillCol = "#18100E";
+      else if (z.id === "zone_2") fillCol = "#1C100E";
+      else if (z.id === "zone_3") fillCol = "#141016";
+      else if (z.id === "zone_4") fillCol = "#1D0E0A";
+      else if (z.id === "zone_5") fillCol = "#161414";
+      else if (z.id === "zone_6") fillCol = "#170E11";
+      else if (z.id === "zone_7") fillCol = "#0D0914";
+      else if (z.id === "zone_8") fillCol = "#170912";
+      targetCtx.fillStyle = isMono ? "#232B3A" : fillCol;
+      targetCtx.fillRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.2)" : "rgba(251, 146, 60, 0.08)";
+      targetCtx.lineWidth = 1.5;
+      targetCtx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
+      targetCtx.restore();
     }
-    ctx.save();
-    let fillCol = "#160D0C";
-    if (z.id === "zone_1") fillCol = "#18100E";
-    else if (z.id === "zone_2") fillCol = "#1C100E";
-    else if (z.id === "zone_3") fillCol = "#141016";
-    else if (z.id === "zone_4") fillCol = "#1D0E0A";
-    else if (z.id === "zone_5") fillCol = "#161414";
-    else if (z.id === "zone_6") fillCol = "#170E11";
-    else if (z.id === "zone_7") fillCol = "#0D0914";
-    else if (z.id === "zone_8") fillCol = "#170912";
-    ctx.fillStyle = isMono ? "#232B3A" : fillCol;
-    ctx.fillRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.2)" : "rgba(251, 146, 60, 0.08)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
-    ctx.restore();
-  }
 
-  // Ambient Volcanic District Halos (only when glows enabled)
-  if (!isMono && allowGlows) {
-    const halos = [
-      { x: 280, y: 1860, r: 280, c0: "rgba(234, 88, 12, 0.18)", c1: "rgba(18, 11, 10, 0)" },
-      { x: 280, y: 775, r: 260, c0: "rgba(220, 38, 38, 0.2)", c1: "rgba(18, 11, 10, 0)" },
-      { x: 2022, y: 1265, r: 340, c0: "rgba(249, 115, 22, 0.2)", c1: "rgba(18, 11, 10, 0)" },
-      { x: 1980, y: 480, r: 320, c0: "rgba(245, 158, 11, 0.16)", c1: "rgba(18, 11, 10, 0)" },
+    // Ambient Volcanic District Halos
+    if (!isMono && allowGlows) {
+      const halos = [
+        { x: 280, y: 1860, r: 280, col: "#EA580C", alpha: 0.22 },
+        { x: 280, y: 775, r: 260, col: "#DC2626", alpha: 0.24 },
+        { x: 2022, y: 1265, r: 340, col: "#F97316", alpha: 0.24 },
+        { x: 1980, y: 480, r: 320, col: "#F59E0B", alpha: 0.2 },
+      ];
+      for (const h of halos) {
+        if (!isCircleInViewBounds(h.x, h.y, h.r, vb)) continue;
+        drawCachedGlowPool(targetCtx, h.x, h.y, h.r, h.col, h.alpha, 1, isMono);
+      }
+    }
+
+    // Staggered Running-Bond Charred Basalt Flagstones with District Character
+    const tileW = 104;
+    const tileH = 62;
+    const rowStart = Math.max(0, Math.floor(vb.minY / tileH));
+    const rowEnd = Math.min(Math.ceil(INFERNO_MAP_HEIGHT / tileH) - 1, Math.ceil(vb.maxY / tileH));
+
+    for (let row = rowStart; row <= rowEnd; row++) {
+      const y = row * tileH;
+      const offset = row % 2 === 1 ? tileW * 0.5 : 0;
+      const colStart = Math.max(-1, Math.floor((vb.minX - offset) / tileW));
+      const colEnd = Math.min(
+        Math.ceil(INFERNO_MAP_WIDTH / tileW),
+        Math.ceil((vb.maxX - offset) / tileW)
+      );
+
+      for (let col = colStart; col <= colEnd; col++) {
+        const x = col * tileW + offset;
+        if (x + tileW <= 0 || x >= INFERNO_MAP_WIDTH) continue;
+        const drawX = Math.max(16, x);
+        const drawW = Math.min(INFERNO_MAP_WIDTH - 16, x + tileW) - drawX;
+        const drawY = Math.max(16, y);
+        const drawH = Math.min(INFERNO_MAP_HEIGHT - 16, y + tileH) - drawY;
+        if (drawW <= 4 || drawH <= 4) continue;
+
+        const hv = hashVal(col, row);
+        const midX = drawX + drawW * 0.5;
+        const midY = drawY + drawH * 0.5;
+
+        if (isMono) {
+          const shade = 28 + Math.floor(hv * 11);
+          targetCtx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 12})`;
+        } else {
+          const inCrypt = midX <= 620 && midY >= 460 && midY <= 1120;
+          const inTemple = midX >= 1650 && midY >= 960 && midY <= 1650;
+          const inBastion = midX >= 1600 && midY <= 720;
+          const inSanctum = midX >= 840 && midX <= 1460 && midY <= 980;
+
+          let r = 22 + hv * 13;
+          let g = 13 + hv * 8;
+          let b = 12 + hv * 7;
+
+          if (inCrypt) {
+            r += 4;
+            b += 8;
+          } else if (inTemple) {
+            r += 11;
+            g += 3;
+          } else if (inBastion) {
+            r += 2;
+            g += 8;
+            b += 10;
+          } else if (inSanctum) {
+            r += 4;
+            g -= 3;
+            b += 13;
+          }
+          targetCtx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
+        }
+        targetCtx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
+
+        targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.1)" : "rgba(254, 215, 170, 0.045)";
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(drawX + 2, drawY + drawH - 3);
+        targetCtx.lineTo(drawX + 2, drawY + 2);
+        targetCtx.lineTo(drawX + drawW - 3, drawY + 2);
+        targetCtx.stroke();
+
+        if (hv > 0.43 && hv < 0.48 && drawW >= 60 && drawH >= 42) {
+          targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.12)" : "rgba(217, 119, 6, 0.14)";
+          targetCtx.lineWidth = 1;
+          targetCtx.beginPath();
+          targetCtx.moveTo(midX, drawY + 11);
+          targetCtx.lineTo(midX + 12, midY);
+          targetCtx.lineTo(midX, drawY + drawH - 11);
+          targetCtx.lineTo(midX - 12, midY);
+          targetCtx.closePath();
+          targetCtx.stroke();
+        }
+
+        if (!isSaver) {
+          if (hv > 0.88 && drawW > 42 && drawH > 30) {
+            targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.2)" : "rgba(249, 115, 22, 0.24)";
+            targetCtx.lineWidth = 1.2;
+            targetCtx.beginPath();
+            const fx = drawX + drawW * (0.24 + ((hv * 5) % 0.34));
+            const fy = drawY + drawH * 0.28;
+            targetCtx.moveTo(fx, fy);
+            targetCtx.lineTo(fx + 16, fy + 10);
+            targetCtx.lineTo(fx + 9, fy + 22);
+            targetCtx.stroke();
+          } else if (hv > 0.72 && hv <= 0.79 && drawW > 50) {
+            targetCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.22)" : "rgba(8, 3, 2, 0.34)";
+            targetCtx.beginPath();
+            targetCtx.ellipse(midX, midY, 16 * hv, 9 * hv, hv * 2, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        }
+      }
+    }
+
+    // Scorched Imperial War Causeways connecting Districts
+    const warRoads = [
+      { x: 240, y: 1340, w: 120, h: 580 },
+      { x: 300, y: 1310, w: 1620, h: 100 },
+      { x: 1075, y: 360, w: 130, h: 950 },
+      { x: 1840, y: 560, w: 120, h: 750 },
     ];
-    for (const h of halos) {
-      if (!isCircleInViewBounds(h.x, h.y, h.r, viewBounds)) continue;
-      const g = ctx.createRadialGradient(h.x, h.y, 18, h.x, h.y, h.r);
-      g.addColorStop(0, h.c0);
-      g.addColorStop(1, h.c1);
-      ctx.fillStyle = g;
-      ctx.fillRect(h.x - h.r, h.y - h.r, h.r * 2, h.r * 2);
-    }
-  }
+    for (const rd of warRoads) {
+      if (
+        rd.x + rd.w < vb.minX - 40 ||
+        rd.x > vb.maxX + 40 ||
+        rd.y + rd.h < vb.minY - 40 ||
+        rd.y > vb.maxY + 40
+      ) {
+        continue;
+      }
+      const isHorizontal = rd.w > rd.h;
+      targetCtx.save();
+      targetCtx.fillStyle = isMono ? "rgba(41, 50, 66, 0.52)" : "rgba(28, 16, 14, 0.65)";
+      targetCtx.fillRect(rd.x, rd.y, rd.w, rd.h);
 
-  // Staggered Running-Bond Charred Basalt Flagstones with District Character (culled to viewBounds)
-  const tileW = 104;
-  const tileH = 62;
-  const rowStart = Math.max(0, Math.floor(viewBounds.minY / tileH));
-  const rowEnd = Math.min(Math.ceil(INFERNO_MAP_HEIGHT / tileH) - 1, Math.ceil(viewBounds.maxY / tileH));
-
-  for (let row = rowStart; row <= rowEnd; row++) {
-    const y = row * tileH;
-    const offset = row % 2 === 1 ? tileW * 0.5 : 0;
-    const colStart = Math.max(-1, Math.floor((viewBounds.minX - offset) / tileW));
-    const colEnd = Math.min(
-      Math.ceil(INFERNO_MAP_WIDTH / tileW),
-      Math.ceil((viewBounds.maxX - offset) / tileW)
-    );
-
-    for (let col = colStart; col <= colEnd; col++) {
-      const x = col * tileW + offset;
-      if (x + tileW <= 0 || x >= INFERNO_MAP_WIDTH) continue;
-      const drawX = Math.max(16, x);
-      const drawW = Math.min(INFERNO_MAP_WIDTH - 16, x + tileW) - drawX;
-      const drawY = Math.max(16, y);
-      const drawH = Math.min(INFERNO_MAP_HEIGHT - 16, y + tileH) - drawY;
-      if (drawW <= 4 || drawH <= 4) continue;
-
-      const hv = hashVal(col, row);
-      const midX = drawX + drawW * 0.5;
-      const midY = drawY + drawH * 0.5;
-
-      if (isMono) {
-        const shade = 28 + Math.floor(hv * 11);
-        ctx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 12})`;
+      targetCtx.fillStyle = isMono ? "rgba(203, 213, 225, 0.08)" : "rgba(153, 27, 27, 0.22)";
+      if (isHorizontal) {
+        targetCtx.fillRect(rd.x, rd.y + 18, rd.w, rd.h - 36);
       } else {
-        const inCrypt = midX <= 620 && midY >= 460 && midY <= 1120;
-        const inTemple = midX >= 1650 && midY >= 960 && midY <= 1650;
-        const inBastion = midX >= 1600 && midY <= 720;
-        const inSanctum = midX >= 840 && midX <= 1460 && midY <= 980;
+        targetCtx.fillRect(rd.x + 20, rd.y, rd.w - 40, rd.h);
+      }
 
-        let r = 22 + hv * 13;
-        let g = 13 + hv * 8;
-        let b = 12 + hv * 7;
+      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.24)" : "rgba(217, 119, 6, 0.3)";
+      targetCtx.lineWidth = 1.4;
+      targetCtx.beginPath();
+      if (isHorizontal) {
+        targetCtx.moveTo(rd.x, rd.y + 12);
+        targetCtx.lineTo(rd.x + rd.w, rd.y + 12);
+        targetCtx.moveTo(rd.x, rd.y + rd.h - 12);
+        targetCtx.lineTo(rd.x + rd.w, rd.y + rd.h - 12);
+      } else {
+        targetCtx.moveTo(rd.x + 13, rd.y);
+        targetCtx.lineTo(rd.x + 13, rd.y + rd.h);
+        targetCtx.moveTo(rd.x + rd.w - 13, rd.y);
+        targetCtx.lineTo(rd.x + rd.w - 13, rd.y + rd.h);
+      }
+      targetCtx.stroke();
 
-        if (inCrypt) {
-          r += 4;
-          b += 8;
-        } else if (inTemple) {
-          r += 11;
-          g += 3;
-        } else if (inBastion) {
-          r += 2;
-          g += 8;
-          b += 10;
-        } else if (inSanctum) {
-          r += 4;
-          g -= 3;
-          b += 13;
+      targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.14)" : "rgba(0, 0, 0, 0.45)";
+      targetCtx.lineWidth = 1.3;
+      targetCtx.beginPath();
+      if (isHorizontal) {
+        for (let cx = rd.x + 56; cx < rd.x + rd.w; cx += 56) {
+          targetCtx.moveTo(cx, rd.y + 2);
+          targetCtx.lineTo(cx, rd.y + rd.h - 2);
         }
-        ctx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
-      }
-      ctx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
-
-      // Subtle basalt top-left rim bevel
-      ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.1)" : "rgba(254, 215, 170, 0.045)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(drawX + 2, drawY + drawH - 3);
-      ctx.lineTo(drawX + 2, drawY + 2);
-      ctx.lineTo(drawX + drawW - 3, drawY + 2);
-      ctx.stroke();
-
-      // Occasional imperial diamond floor inlay
-      if (hv > 0.43 && hv < 0.48 && drawW >= 60 && drawH >= 42) {
-        ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.12)" : "rgba(217, 119, 6, 0.14)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(midX, drawY + 11);
-        ctx.lineTo(midX + 12, midY);
-        ctx.lineTo(midX, drawY + drawH - 11);
-        ctx.lineTo(midX - 12, midY);
-        ctx.closePath();
-        ctx.stroke();
-      }
-
-      // Hairline glowing magma fissures (~12% of flagstones) & dark soot craters
-      if (prof?.effectiveTier !== "saver") {
-        if (hv > 0.88 && drawW > 42 && drawH > 30) {
-          ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.2)" : "rgba(249, 115, 22, 0.24)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          const fx = drawX + drawW * (0.24 + ((hv * 5) % 0.34));
-          const fy = drawY + drawH * 0.28;
-          ctx.moveTo(fx, fy);
-          ctx.lineTo(fx + 16, fy + 10);
-          ctx.lineTo(fx + 9, fy + 22);
-          ctx.stroke();
-        } else if (hv > 0.72 && hv <= 0.79 && drawW > 50) {
-          ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.22)" : "rgba(8, 3, 2, 0.34)";
-          ctx.beginPath();
-          ctx.ellipse(midX, midY, 16 * hv, 9 * hv, hv * 2, 0, Math.PI * 2);
-          ctx.fill();
+      } else {
+        for (let cy = rd.y + 56; cy < rd.y + rd.h; cy += 56) {
+          targetCtx.moveTo(rd.x + 2, cy);
+          targetCtx.lineTo(rd.x + rd.w - 2, cy);
         }
       }
-    }
-  }
+      targetCtx.stroke();
 
-  // Scorched Imperial War Causeways connecting Districts
-  const warRoads = [
-    { x: 240, y: 1340, w: 120, h: 580 }, // Spawn -> West Avenue
-    { x: 300, y: 1310, w: 1620, h: 100 }, // West-East Imperial Highway (Old Town -> Plaza -> Temple)
-    { x: 1075, y: 360, w: 130, h: 950 }, // Plaza -> Zone 7 Four Chairs Gate
-    { x: 1840, y: 560, w: 120, h: 750 }, // Wyrmfire Temple -> Bastion Approach
-  ];
-  for (const rd of warRoads) {
-    if (
-      rd.x + rd.w < viewBounds.minX - 40 ||
-      rd.x > viewBounds.maxX + 40 ||
-      rd.y + rd.h < viewBounds.minY - 40 ||
-      rd.y > viewBounds.maxY + 40
-    ) {
-      continue;
-    }
-    const isHorizontal = rd.w > rd.h;
-    ctx.save();
-    ctx.fillStyle = isMono ? "rgba(41, 50, 66, 0.52)" : "rgba(28, 16, 14, 0.65)";
-    ctx.fillRect(rd.x, rd.y, rd.w, rd.h);
-
-    // Scorched crimson-bronze runner carpet inlay
-    ctx.fillStyle = isMono ? "rgba(203, 213, 225, 0.08)" : "rgba(153, 27, 27, 0.22)";
-    if (isHorizontal) {
-      ctx.fillRect(rd.x, rd.y + 18, rd.w, rd.h - 36);
-    } else {
-      ctx.fillRect(rd.x + 20, rd.y, rd.w - 40, rd.h);
-    }
-
-    // Double bronze inner trim lines
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.24)" : "rgba(217, 119, 6, 0.3)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    if (isHorizontal) {
-      ctx.moveTo(rd.x, rd.y + 12);
-      ctx.lineTo(rd.x + rd.w, rd.y + 12);
-      ctx.moveTo(rd.x, rd.y + rd.h - 12);
-      ctx.lineTo(rd.x + rd.w, rd.y + rd.h - 12);
-    } else {
-      ctx.moveTo(rd.x + 13, rd.y);
-      ctx.lineTo(rd.x + 13, rd.y + rd.h);
-      ctx.moveTo(rd.x + rd.w - 13, rd.y);
-      ctx.lineTo(rd.x + rd.w - 13, rd.y + rd.h);
-    }
-    ctx.stroke();
-
-    // Basalt mortar cross seams every 56px
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.14)" : "rgba(0, 0, 0, 0.45)";
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    if (isHorizontal) {
-      for (let cx = rd.x + 56; cx < rd.x + rd.w; cx += 56) {
-        ctx.moveTo(cx, rd.y + 2);
-        ctx.lineTo(cx, rd.y + rd.h - 2);
+      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(249, 115, 22, 0.34)";
+      targetCtx.fillStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(250, 204, 21, 0.32)";
+      targetCtx.lineWidth = 1.3;
+      if (isHorizontal) {
+        const midY = rd.y + rd.h * 0.5;
+        for (let mx = rd.x + 84; mx < rd.x + rd.w - 60; mx += 168) {
+          if (Math.abs(mx - 980) < 200) continue;
+          targetCtx.beginPath();
+          targetCtx.moveTo(mx, midY - 13);
+          targetCtx.lineTo(mx + 14, midY);
+          targetCtx.lineTo(mx, midY + 13);
+          targetCtx.lineTo(mx - 14, midY);
+          targetCtx.closePath();
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(mx, midY, 2.6, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+      } else {
+        const midX = rd.x + rd.w * 0.5;
+        for (let my = rd.y + 84; my < rd.y + rd.h - 60; my += 168) {
+          if (Math.abs(my - 775) < 250 && Math.abs(midX - 1090) < 260) continue;
+          targetCtx.beginPath();
+          targetCtx.moveTo(midX, my - 13);
+          targetCtx.lineTo(midX + 14, my);
+          targetCtx.lineTo(midX, my + 13);
+          targetCtx.lineTo(midX - 14, my);
+          targetCtx.closePath();
+          targetCtx.stroke();
+          targetCtx.beginPath();
+          targetCtx.arc(midX, my, 2.6, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
       }
-    } else {
-      for (let cy = rd.y + 56; cy < rd.y + rd.h; cy += 56) {
-        ctx.moveTo(rd.x + 2, cy);
-        ctx.lineTo(rd.x + rd.w - 2, cy);
-      }
-    }
-    ctx.stroke();
 
-    // Embossed bronze-ember diamond medallions every 168px
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(249, 115, 22, 0.34)";
-    ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(250, 204, 21, 0.32)";
-    ctx.lineWidth = 1.3;
-    if (isHorizontal) {
-      const midY = rd.y + rd.h * 0.5;
-      for (let mx = rd.x + 84; mx < rd.x + rd.w - 60; mx += 168) {
-        if (Math.abs(mx - 980) < 200) continue; // skip Red Ash Plaza
-        ctx.beginPath();
-        ctx.moveTo(mx, midY - 13);
-        ctx.lineTo(mx + 14, midY);
-        ctx.lineTo(mx, midY + 13);
-        ctx.lineTo(mx - 14, midY);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(mx, midY, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else {
-      const midX = rd.x + rd.w * 0.5;
-      for (let my = rd.y + 84; my < rd.y + rd.h - 60; my += 168) {
-        if (Math.abs(my - 775) < 250 && Math.abs(midX - 1090) < 260) continue; // skip Crater
-        ctx.beginPath();
-        ctx.moveTo(midX, my - 13);
-        ctx.lineTo(midX + 14, my);
-        ctx.lineTo(midX, my + 13);
-        ctx.lineTo(midX - 14, my);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(midX, my, 2.6, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      targetCtx.strokeStyle = isMono ? "#94A3B8" : "rgba(180, 83, 9, 0.45)";
+      targetCtx.lineWidth = 2;
+      targetCtx.strokeRect(rd.x, rd.y, rd.w, rd.h);
+      targetCtx.restore();
     }
+  };
 
-    ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(180, 83, 9, 0.45)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(rd.x, rd.y, rd.w, rd.h);
-    ctx.restore();
+  const cacheKey = `inferno:${INFERNO_MAP_WIDTH}x${INFERNO_MAP_HEIGHT}:${isMono ? "m" : "c"}:${allowGlows ? "g" : "n"}:${isSaver ? "s" : "h"}`;
+  if (!renderCachedTerrainChunks(ctx, { mapWidth: INFERNO_MAP_WIDTH, mapHeight: INFERNO_MAP_HEIGHT, viewBounds, cacheKey, drawChunk: drawStaticInfernoPass })) {
+    drawStaticInfernoPass(ctx, viewBounds);
   }
 
   // Fortified Outer City Battlements Border (stone courses + merlon teeth)
@@ -759,27 +789,20 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.stroke();
     }
 
-    // Counter-rotating scorched ember compass rings
+    // Counter-rotating scorched ember compass rings (zero setLineDash)
     ctx.save();
     ctx.rotate(t * 0.12);
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.34)" : "rgba(248, 113, 113, 0.32)";
     ctx.lineWidth = 2.2;
-    ctx.setLineDash([14, 10]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 158, 0, Math.PI * 2);
-    ctx.stroke();
+    drawSegmentedArcCircle(ctx, 158, 22, 0.58);
     ctx.restore();
 
     ctx.save();
     ctx.rotate(-t * 0.2);
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.26)" : "rgba(250, 204, 21, 0.3)";
     ctx.lineWidth = 1.8;
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 125, 0, Math.PI * 2);
-    ctx.stroke();
+    drawSegmentedArcCircle(ctx, 125, 22, 0.56);
     ctx.restore();
-    ctx.setLineDash([]);
 
     // Engraved phoenix crest lines inside r=125
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.24)" : "rgba(251, 146, 60, 0.28)";
@@ -1017,9 +1040,7 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.fillRect(br.x, br.y, br.w, br.h);
       ctx.strokeStyle = isMono ? "#475569" : "#EA580C";
       ctx.lineWidth = 2.2;
-      ctx.setLineDash([8, 6]);
-      ctx.strokeRect(br.x, br.y, br.w, br.h);
-      ctx.setLineDash([]);
+      drawSegmentedRectBorder(ctx, br.x, br.y, br.w, br.h, 8, 6);
       ctx.fillStyle = isMono ? "rgba(148,163,184,0.2)" : "rgba(234, 88, 12, 0.24)";
       ctx.fillRect(br.x + 10, br.y + 10, br.w - 20, br.h - 20);
       drawRealisticFire(ctx, br.x + br.w * 0.5, br.y + br.h * 0.55, t, 0.85, "fire", br.x, allowGlows);
@@ -1082,11 +1103,7 @@ export function renderInfernoAshFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.rotate(t * 1.4 + arc.phase);
     ctx.strokeStyle = isMono ? "#CBD5E1" : "#E879F9";
     ctx.lineWidth = 2.2;
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath();
-    ctx.arc(0, 0, arc.radius * 0.85, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, arc.radius * 0.85, 18, 0.56);
     ctx.restore();
   }
 
@@ -2159,9 +2176,7 @@ export function renderInfernoAshStructuresAndProps(ctx, state, isMono, viewBound
     ctx.fillStyle = "rgba(41, 37, 36, 0.45)";
     ctx.fillRect(dw.x + 2, dw.y + 2, dw.w - 4, dw.h - 4);
     ctx.strokeStyle = "rgba(251, 146, 60, 0.35)";
-    ctx.setLineDash([6, 6]);
-    ctx.strokeRect(dw.x, dw.y, dw.w, dw.h);
-    ctx.setLineDash([]);
+    drawSegmentedRectBorder(ctx, dw.x, dw.y, dw.w, dw.h, 6, 6);
     // Fallen rubble stones
     ctx.fillStyle = isMono ? "#64748B" : "#44403C";
     for (let s = 0; s < 5; s++) {
@@ -2224,11 +2239,7 @@ export function renderInfernoAshStructuresAndProps(ctx, state, isMono, viewBound
       ctx.save();
       ctx.strokeStyle = ms.state === "locked" || ms.state === "flying" ? "#FEF08A" : "#EF4444";
       ctx.lineWidth = 2.6;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.arc(ms.targetX, ms.targetY, ms.blastRadius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      drawSegmentedArcCircle(ctx, ms.blastRadius, 20, 0.58);
       ctx.beginPath();
       ctx.moveTo(ms.targetX - 18, ms.targetY);
       ctx.lineTo(ms.targetX + 18, ms.targetY);
@@ -2269,11 +2280,7 @@ export function renderInfernoAshStructuresAndProps(ctx, state, isMono, viewBound
     ctx.save();
     ctx.strokeStyle = "#FB7185";
     ctx.lineWidth = 2.4;
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    ctx.arc(amb.x, amb.y, amb.spawnRadius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, amb.spawnRadius, 22, 0.58);
     ctx.restore();
   }
 
@@ -2340,12 +2347,15 @@ export function renderInfernoAshStructuresAndProps(ctx, state, isMono, viewBound
         ctx.save();
         ctx.strokeStyle = node.heroIdRequired === "trung" ? "rgba(192,132,252,0.5)" : "rgba(250,204,21,0.45)";
         ctx.lineWidth = 2;
-        ctx.setLineDash([7, 7]);
+        const segs = Math.max(4, Math.floor(dist / 16));
         ctx.beginPath();
-        ctx.moveTo(node.x, node.y);
-        ctx.lineTo(state.player.x, state.player.y);
+        for (let si = 0; si < segs; si += 2) {
+          const t0 = si / segs;
+          const t1 = Math.min(1, (si + 1) / segs);
+          ctx.moveTo(node.x + (state.player.x - node.x) * t0, node.y + (state.player.y - node.y) * t0);
+          ctx.lineTo(node.x + (state.player.x - node.x) * t1, node.y + (state.player.y - node.y) * t1);
+        }
         ctx.stroke();
-        ctx.setLineDash([]);
         ctx.restore();
       }
     }

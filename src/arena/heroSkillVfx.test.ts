@@ -13,14 +13,28 @@ import {
   drawHeroGroundDecal,
   spawnElementalDeathBurst,
   renderElementalCorpseOverlay,
+  drawHarmonicStaffRibbon,
+  drawArticulatedChainArc,
+  drawCalligraphyInkSweep,
+  drawBaguaTrigramRing,
+  drawStainedGlassButterfly,
+  drawLotusMandalaPetalRing,
+  drawSolarLanceStreak,
+  drawSolarEclipseHalo,
 } from "./heroSkillVfx";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import {
   drawUpgradedSlash,
+  drawUpgradedProjectile,
   drawHeroBody,
   drawHeroWeapon,
   drawHeroPassiveAura,
   drawUltimateSequence,
+  drawUyenWorldEffects,
+  drawHauWorldEffects,
+  drawLamWorldEffects,
+  drawSanyWorldEffects,
+  drawEnemyStatusVfx,
 } from "./weaponRenderer";
 
 const ALL_29_HEROES = [
@@ -553,5 +567,81 @@ test("GameEngine removes repetitive C3/Ult underfoot ground formations while kee
     assert.ok(!/skillIdx:\s*[34]\b/.test(callBody), `Found forbidden C3/Ult spawnSkillDecal: ${callBody}`);
   }
   assert.ok(!/heroId === "thien"[\s\S]{0,120}spawnWarpRing/.test(engineSrc), "Ult warp ring around Thien should be removed");
+});
+
+test("Bespoke primitives, projectiles, world effects, and status VFX for Uyen..Nhat satisfy strict Canvas 2D rules", () => {
+  for (const isMono of [false, true]) {
+    // 1. 8 Bespoke Primitives
+    const primCtx = createStrictCanvasCtx(`primitives:mono=${isMono}`);
+    drawHarmonicStaffRibbon(primCtx, { x: 100, y: 100, radius: 60, startAngle: -1.1, endAngle: 1.1, phase: 2.3, strands: 3, notes: 2, isMono });
+    drawArticulatedChainArc(primCtx, { x1: 20, y1: 30, x2: 140, y2: 90, sag: 12, links: 8, linkSize: 4.2, isMono });
+    drawArticulatedChainArc(primCtx, { x: 100, y: 100, radius: 54, startAngle: -0.9, endAngle: 0.9, links: 6, linkSize: 3.6, isMono });
+    drawCalligraphyInkSweep(primCtx, { x: 100, y: 100, radius: 64, startAngle: -1.0, endAngle: 1.0, thickness: 12, progress: 0.45, isMono });
+    drawBaguaTrigramRing(primCtx, { x: 100, y: 100, radius: 72, rot: 0.8, isMono });
+    drawStainedGlassButterfly(primCtx, { x: 100, y: 100, size: 12, rot: 0.4, flap: 1.2, isMono });
+    drawLotusMandalaPetalRing(primCtx, { x: 100, y: 100, radius: 64, petals: 8, rot: 0.5, isMono });
+    drawSolarLanceStreak(primCtx, { x: 80, y: 100, angle: 0.3, length: 56, width: 8, isMono });
+    drawSolarEclipseHalo(primCtx, { x: 100, y: 100, radius: 58, rot: 0.9, flares: 6, isMono });
+    assert.ok(primCtx.getStats().calls > 0);
+    assert.equal(primCtx.getStats().stackDepth, 0);
+
+    // 2. Projectiles for uyen..nhat
+    const projFixtures: any[] = [
+      { kind: "uyen_note", x: 100, y: 100, vx: 600, vy: 0, radius: 10, isResonantChord: false },
+      { kind: "uyen_note", x: 100, y: 100, vx: 600, vy: 0, radius: 11, isResonantChord: true },
+      { kind: "uyen_boomerang", x: 120, y: 100, vx: 500, vy: 0, uyenReturning: true },
+      { kind: "hau_chain", x: 140, y: 100, vx: 800, vy: 0 },
+      { kind: "lam_ink_bolt", x: 100, y: 100, vx: 700, vy: 0, lamSeal: "loi", lamSurged: true },
+      { kind: "lam_pincer_left", x: 100, y: 100, vx: 700, vy: 0, lamSeal: "hoa" },
+      { kind: "lam_star_shard", x: 100, y: 100, vx: 500, vy: 0, color: "#FBBF24" },
+      { kind: "sany_charm_orb", x: 100, y: 100, vx: 650, vy: 0 },
+      { kind: "nhat_javelin", x: 100, y: 100, vx: 800, vy: 0, nhatUltActive: false },
+      { kind: "nhat_c1_javelin", x: 100, y: 100, vx: 850, vy: 0, nhatUltActive: true, pierceLeft: 3 },
+    ];
+    for (const proj of projFixtures) {
+      const pCtx = createStrictCanvasCtx(`proj:${proj.kind}:mono=${isMono}`);
+      drawUpgradedProjectile(pCtx, proj, 4.2, isMono);
+      assert.ok(pCtx.getStats().calls > 0);
+      assert.equal(pCtx.getStats().stackDepth, 0);
+    }
+
+    // 3. World Effects & Enemy Status VFX
+    const wBase = createStrictCanvasCtx(`worldEffects:mono=${isMono}`);
+    const wCtx = {
+      ...wBase,
+      fillText: (_txt: string, x: number, y: number) => {
+        assert.ok(Number.isFinite(x) && Number.isFinite(y));
+      },
+      strokeText: (_txt: string, x: number, y: number) => {
+        assert.ok(Number.isFinite(x) && Number.isFinite(y));
+      },
+    };
+    const enemies = [
+      { id: 1, x: 260, y: 210, hp: 500, radius: 22, hau_vitalAngle: 0.4, lam_seal: "hoa", uyen_discordTimer: 1.2, sany_hypnosisLockTimer: 1.5 },
+      { id: 2, x: 340, y: 240, hp: 600, radius: 24, hau_allVitalsOpen: true, lam_seal: "huyen", sany_hypnotizedTimer: 1.0 },
+    ];
+    const engineMock: any = {
+      player: { heroId: "uyen", x: 200, y: 200, radius: 22, uyen_domeTimer: 2, uyen_domeRadius: 170, uyen_domeCharge: 3, uyen_c3Timer: 3, uyen_c3Radius: 250 },
+      enemies,
+      projectiles: [{ kind: "hau_chain", x: 310, y: 210 }],
+      uyenSoulLinks: [{ enemyId: 1, life: 0.8 }, { enemyId: 2, life: 0.9 }],
+      hau_execZones: [{ x: 280, y: 220, radius: 190, life: 4, maxLife: 6, shatterCount: 2 }],
+      lam_anchors: [{ x: 220, y: 180, seal: "hoa" }, { x: 340, y: 260, seal: "loi" }],
+      lam_baguaRings: [{ x: 280, y: 220, radius: 165, seal: "loi", life: 3, maxLife: 5 }],
+      lam_scrollDomains: [{ x: 280, y: 220, radius: 240, life: 4, maxLife: 5 }],
+      sanyHypnosisZones: [{ x: 280, y: 220, radius: 190, life: 4, maxLife: 6.75, lockedBossId: 1 }],
+      sanyForceFields: [{ x: 220, y: 200, radius: 220, life: 3, maxLife: 5, followPlayer: true }],
+      sanyDungSummons: [{ x: 240, y: 230, radius: 22, facing: 0.4, life: 6, maxLife: 10.5, shieldMode: false, attackAnimTimer: 0.1 }],
+    };
+    drawUyenWorldEffects(wCtx, engineMock, 4.2, isMono);
+    drawHauWorldEffects(wCtx, engineMock, 4.2, isMono);
+    drawLamWorldEffects(wCtx, engineMock, 4.2, isMono);
+    drawSanyWorldEffects(wCtx, engineMock, 4.2, isMono);
+    for (const en of enemies) {
+      drawEnemyStatusVfx(wCtx, en, 4.2, isMono);
+    }
+    assert.ok(wBase.getStats().calls > 0);
+    assert.equal(wBase.getStats().stackDepth, 0);
+  }
 });
 

@@ -11,8 +11,21 @@ import {
   findNearestFrozenTombInteractable,
   normalizeFrozenTombProgress,
 } from "./frozenTombMap";
+import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
 
-// Zero ctx.shadowBlur usage for smooth 60fps Canvas 2D performance on Android & desktop.
+// Zero ctx.shadowBlur & zero ctx.setLineDash usage for smooth 60fps Canvas 2D performance on Android & desktop.
+
+function drawSegmentedArcCircle(ctx, radius, segCount = 18, dashFrac = 0.62) {
+  const step = (Math.PI * 2) / segCount;
+  const sweep = step * dashFrac;
+  ctx.beginPath();
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * step;
+    ctx.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+    ctx.arc(0, 0, radius, a0, a0 + sweep);
+  }
+  ctx.stroke();
+}
 
 export function getFrozenTombZoneLabel(x, y, lang = "vi") {
   const z = getFrozenTombZoneAt(x, y);
@@ -431,311 +444,327 @@ function drawFrozenWarriorStatue(ctx, ob, isMono) {
 }
 
 export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
-  const perf = engine.getPerformanceProfile?.() || { tier: "high", enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    enableTerrainChunkCache: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
   const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
   const runtime = engine.frozenTombRuntime;
   const vb = getBoundsEdges(viewBounds);
+  const tierKey = perf.effectiveTier || "high";
 
-  // Base frozen abyssal ground gradient
-  const bg = ctx.createLinearGradient(0, 0, FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT);
-  if (mono) {
-    bg.addColorStop(0, "#0F172A");
-    bg.addColorStop(1, "#020617");
-  } else {
-    bg.addColorStop(0, "#0A172B");
-    bg.addColorStop(0.45, "#071224");
-    bg.addColorStop(0.75, "#0B0D21");
-    bg.addColorStop(1, "#06040E");
-  }
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT);
+  const drawStaticFrozenTerrain = (tCtx, chunkBounds) => {
+    const cb = getBoundsEdges(chunkBounds);
 
-  // Zone ambient floor plates + district ice mosaic borders (view-culled)
-  for (const z of FROZEN_TOMB_ZONES) {
-    if (!isRectVisible(z, vb, 60)) continue;
-    ctx.save();
-    if (z.id === "zone_1") ctx.fillStyle = "rgba(56, 189, 248, 0.055)";
-    else if (z.id === "zone_2") ctx.fillStyle = "rgba(103, 232, 249, 0.048)";
-    else if (z.id === "zone_3") ctx.fillStyle = "rgba(99, 102, 241, 0.065)";
-    else if (z.id === "zone_4") ctx.fillStyle = "rgba(147, 197, 253, 0.045)";
-    else if (z.id === "zone_5") ctx.fillStyle = "rgba(129, 140, 248, 0.06)";
-    else if (z.id === "zone_6") ctx.fillStyle = "rgba(147, 51, 234, 0.07)";
-    else ctx.fillStyle = "rgba(88, 28, 135, 0.1)";
-    ctx.fillRect(z.x, z.y, z.w, z.h);
-    ctx.strokeStyle = mono ? "rgba(226,232,240,0.12)" : "rgba(125, 211, 252, 0.09)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
-    ctx.restore();
-  }
-
-  // Deep cavern transition darkness gradient on Zone 6 South
-  if (!mono && isRectVisible({ x: 2350, y: 1250, w: 1050, h: 1550 }, vb, 60)) {
-    const gCav = ctx.createLinearGradient(2350, 1300, 3250, 2550);
-    gCav.addColorStop(0, "rgba(12, 74, 110, 0.05)");
-    gCav.addColorStop(0.5, "rgba(59, 7, 100, 0.24)");
-    gCav.addColorStop(1, "rgba(3, 5, 10, 0.62)");
-    ctx.fillStyle = gCav;
-    ctx.fillRect(2350, 1250, 1050, 1550);
-  }
-
-  // Ambient Glacial District Halos (only when glows enabled)
-  if (!mono && allowGlows) {
-    const halos = [
-      { x: 480, y: 2400, r: 340, c0: "rgba(56, 189, 248, 0.16)", c1: "rgba(8, 22, 46, 0)" },
-      { x: 640, y: 1440, r: 360, c0: "rgba(103, 232, 249, 0.14)", c1: "rgba(8, 22, 46, 0)" },
-      { x: 1800, y: 1350, r: 460, c0: "rgba(99, 102, 241, 0.18)", c1: "rgba(8, 22, 46, 0)" },
-      { x: 1900, y: 340, r: 380, c0: "rgba(129, 140, 248, 0.18)", c1: "rgba(8, 22, 46, 0)" },
-      { x: 2950, y: 380, r: 280, c0: "rgba(168, 85, 247, 0.2)", c1: "rgba(8, 22, 46, 0)" },
-      { x: 1750, y: 2320, r: 440, c0: "rgba(147, 51, 234, 0.22)", c1: "rgba(6, 4, 14, 0)" },
-    ];
-    for (const h of halos) {
-      if (!isCircleInViewBounds(h.x, h.y, h.r, viewBounds)) continue;
-      const g = ctx.createRadialGradient(h.x, h.y, 18, h.x, h.y, h.r);
-      g.addColorStop(0, h.c0);
-      g.addColorStop(1, h.c1);
-      ctx.fillStyle = g;
-      ctx.fillRect(h.x - h.r, h.y - h.r, h.r * 2, h.r * 2);
+    // Base frozen abyssal ground gradient
+    const bg = tCtx.createLinearGradient(0, 0, FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT);
+    if (mono) {
+      bg.addColorStop(0, "#0F172A");
+      bg.addColorStop(1, "#020617");
+    } else {
+      bg.addColorStop(0, "#0A172B");
+      bg.addColorStop(0.45, "#071224");
+      bg.addColorStop(0.75, "#0B0D21");
+      bg.addColorStop(1, "#06040E");
     }
-  }
+    tCtx.fillStyle = bg;
+    if (cb) {
+      tCtx.fillRect(cb.minX - 4, cb.minY - 4, cb.maxX - cb.minX + 8, cb.maxY - cb.minY + 8);
+    } else {
+      tCtx.fillRect(0, 0, FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT);
+    }
 
-  // Staggered Running-Bond Glacial Ashlar Stone Flagstones with District Tinting (view-culled)
-  if (vb) {
-    const tileW = 110;
-    const tileH = 68;
-    const rowStart = Math.max(0, Math.floor(vb.minY / tileH));
-    const rowEnd = Math.min(Math.ceil(FROZEN_TOMB_HEIGHT / tileH) - 1, Math.ceil(vb.maxY / tileH));
+    // Zone ambient floor plates + district ice mosaic borders (view-culled)
+    for (const z of FROZEN_TOMB_ZONES) {
+      if (cb && !isRectVisible(z, cb, 60)) continue;
+      tCtx.save();
+      if (z.id === "zone_1") tCtx.fillStyle = "rgba(56, 189, 248, 0.055)";
+      else if (z.id === "zone_2") tCtx.fillStyle = "rgba(103, 232, 249, 0.048)";
+      else if (z.id === "zone_3") tCtx.fillStyle = "rgba(99, 102, 241, 0.065)";
+      else if (z.id === "zone_4") tCtx.fillStyle = "rgba(147, 197, 253, 0.045)";
+      else if (z.id === "zone_5") tCtx.fillStyle = "rgba(129, 140, 248, 0.06)";
+      else if (z.id === "zone_6") tCtx.fillStyle = "rgba(147, 51, 234, 0.07)";
+      else tCtx.fillStyle = "rgba(88, 28, 135, 0.1)";
+      tCtx.fillRect(z.x, z.y, z.w, z.h);
+      tCtx.strokeStyle = mono ? "rgba(226,232,240,0.12)" : "rgba(125, 211, 252, 0.09)";
+      tCtx.lineWidth = 1.5;
+      tCtx.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
+      tCtx.restore();
+    }
 
-    for (let row = rowStart; row <= rowEnd; row++) {
-      const y = row * tileH;
-      const offset = row % 2 === 1 ? tileW * 0.5 : 0;
-      const colStart = Math.max(-1, Math.floor((vb.minX - offset) / tileW));
-      const colEnd = Math.min(
-        Math.ceil(FROZEN_TOMB_WIDTH / tileW),
-        Math.ceil((vb.maxX - offset) / tileW)
-      );
+    // Deep cavern transition darkness gradient on Zone 6 South
+    if (!mono && (!cb || isRectVisible({ x: 2350, y: 1250, w: 1050, h: 1550 }, cb, 60))) {
+      const gCav = tCtx.createLinearGradient(2350, 1300, 3250, 2550);
+      gCav.addColorStop(0, "rgba(12, 74, 110, 0.05)");
+      gCav.addColorStop(0.5, "rgba(59, 7, 100, 0.24)");
+      gCav.addColorStop(1, "rgba(3, 5, 10, 0.62)");
+      tCtx.fillStyle = gCav;
+      tCtx.fillRect(2350, 1250, 1050, 1550);
+    }
 
-      for (let col = colStart; col <= colEnd; col++) {
-        const x = col * tileW + offset;
-        if (x + tileW <= 0 || x >= FROZEN_TOMB_WIDTH) continue;
-        const drawX = Math.max(18, x);
-        const drawW = Math.min(FROZEN_TOMB_WIDTH - 18, x + tileW) - drawX;
-        const drawY = Math.max(18, y);
-        const drawH = Math.min(FROZEN_TOMB_HEIGHT - 18, y + tileH) - drawY;
-        if (drawW <= 4 || drawH <= 4) continue;
+    // Ambient Glacial District Halos (baked via offscreen glow cache)
+    if (!mono && allowGlows) {
+      const halos = [
+        { x: 480, y: 2400, r: 340, core: "rgba(56, 189, 248, 0.16)" },
+        { x: 640, y: 1440, r: 360, core: "rgba(103, 232, 249, 0.14)" },
+        { x: 1800, y: 1350, r: 460, core: "rgba(99, 102, 241, 0.18)" },
+        { x: 1900, y: 340, r: 380, core: "rgba(129, 140, 248, 0.18)" },
+        { x: 2950, y: 380, r: 280, core: "rgba(168, 85, 247, 0.2)" },
+        { x: 1750, y: 2320, r: 440, core: "rgba(147, 51, 234, 0.22)" },
+      ];
+      for (const h of halos) {
+        if (cb && !isCircleInViewBounds(h.x, h.y, h.r, cb)) continue;
+        drawCachedGlowPool(tCtx, h.x, h.y, h.r, h.core, "rgba(8, 22, 46, 0.04)", 1);
+      }
+    }
 
-        const hv = hashCell(col, row);
-        const midX = drawX + drawW * 0.5;
-        const midY = drawY + drawH * 0.5;
+    // Staggered Running-Bond Glacial Ashlar Stone Flagstones with District Tinting (view-culled)
+    if (cb) {
+      const tileW = 110;
+      const tileH = 68;
+      const rowStart = Math.max(0, Math.floor(cb.minY / tileH));
+      const rowEnd = Math.min(Math.ceil(FROZEN_TOMB_HEIGHT / tileH) - 1, Math.ceil(cb.maxY / tileH));
 
-        if (mono) {
-          const shade = 25 + Math.floor(hv * 11);
-          ctx.fillStyle = `rgb(${shade}, ${shade + 7}, ${shade + 18})`;
-        } else {
-          const inOldTown = midX <= 1250 && midY >= 960 && midY <= 1850;
-          const inCathedral = midX >= 1340 && midX <= 2280 && midY >= 960 && midY <= 1800;
-          const inPalace = midY <= 850 && midX >= 1360;
-          const inGraveyard = midY <= 920 && midX < 1360;
-          const inAbyss = midY >= 1750 && midX >= 1150;
+      for (let row = rowStart; row <= rowEnd; row++) {
+        const y = row * tileH;
+        const offset = row % 2 === 1 ? tileW * 0.5 : 0;
+        const colStart = Math.max(-1, Math.floor((cb.minX - offset) / tileW));
+        const colEnd = Math.min(
+          Math.ceil(FROZEN_TOMB_WIDTH / tileW),
+          Math.ceil((cb.maxX - offset) / tileW)
+        );
 
-          let r = 10 + hv * 10;
-          let g = 21 + hv * 13;
-          let b = 40 + hv * 16;
+        for (let col = colStart; col <= colEnd; col++) {
+          const x = col * tileW + offset;
+          if (x + tileW <= 0 || x >= FROZEN_TOMB_WIDTH) continue;
+          const drawX = Math.max(18, x);
+          const drawW = Math.min(FROZEN_TOMB_WIDTH - 18, x + tileW) - drawX;
+          const drawY = Math.max(18, y);
+          const drawH = Math.min(FROZEN_TOMB_HEIGHT - 18, y + tileH) - drawY;
+          if (drawW <= 4 || drawH <= 4) continue;
 
-          if (inOldTown) {
-            r += 4;
-            g += 6;
-            b += 10;
-          } else if (inCathedral || inPalace) {
-            r += 5;
-            g -= 2;
-            b += 14;
-          } else if (inGraveyard) {
-            r += 6;
-            g += 4;
-            b += 6;
-          } else if (inAbyss) {
-            r += 7;
-            g -= 8;
-            b += 4;
+          const hv = hashCell(col, row);
+          const midX = drawX + drawW * 0.5;
+          const midY = drawY + drawH * 0.5;
+
+          if (mono) {
+            const shade = 25 + Math.floor(hv * 11);
+            tCtx.fillStyle = `rgb(${shade}, ${shade + 7}, ${shade + 18})`;
+          } else {
+            const inOldTown = midX <= 1250 && midY >= 960 && midY <= 1850;
+            const inCathedral = midX >= 1340 && midX <= 2280 && midY >= 960 && midY <= 1800;
+            const inPalace = midY <= 850 && midX >= 1360;
+            const inGraveyard = midY <= 920 && midX < 1360;
+            const inAbyss = midY >= 1750 && midX >= 1150;
+
+            let r = 10 + hv * 10;
+            let g = 21 + hv * 13;
+            let b = 40 + hv * 16;
+
+            if (inOldTown) {
+              r += 4;
+              g += 6;
+              b += 10;
+            } else if (inCathedral || inPalace) {
+              r += 5;
+              g -= 2;
+              b += 14;
+            } else if (inGraveyard) {
+              r += 6;
+              g += 4;
+              b += 6;
+            } else if (inAbyss) {
+              r += 7;
+              g -= 8;
+              b += 4;
+            }
+            tCtx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
           }
-          ctx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
-        }
-        ctx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
+          tCtx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
 
-        // Crisp top-left frost bevel highlight
-        ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.12)" : "rgba(224, 242, 254, 0.06)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(drawX + 2, drawY + drawH - 3);
-        ctx.lineTo(drawX + 2, drawY + 2);
-        ctx.lineTo(drawX + drawW - 3, drawY + 2);
-        ctx.stroke();
+          tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.12)" : "rgba(224, 242, 254, 0.06)";
+          tCtx.lineWidth = 1;
+          tCtx.beginPath();
+          tCtx.moveTo(drawX + 2, drawY + drawH - 3);
+          tCtx.lineTo(drawX + 2, drawY + 2);
+          tCtx.lineTo(drawX + drawW - 3, drawY + 2);
+          tCtx.stroke();
 
-        // Occasional Nordic diamond inlay on courtyard stones
-        if (hv > 0.43 && hv < 0.49 && drawW >= 62 && drawH >= 46) {
-          ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.14)" : "rgba(125, 211, 252, 0.12)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(midX, drawY + 13);
-          ctx.lineTo(midX + 13, midY);
-          ctx.lineTo(midX, drawY + drawH - 13);
-          ctx.lineTo(midX - 13, midY);
-          ctx.closePath();
-          ctx.stroke();
-        }
+          if (hv > 0.43 && hv < 0.49 && drawW >= 62 && drawH >= 46) {
+            tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.14)" : "rgba(125, 211, 252, 0.12)";
+            tCtx.lineWidth = 1;
+            tCtx.beginPath();
+            tCtx.moveTo(midX, drawY + 13);
+            tCtx.lineTo(midX + 13, midY);
+            tCtx.lineTo(midX, drawY + drawH - 13);
+            tCtx.lineTo(midX - 13, midY);
+            tCtx.closePath();
+            tCtx.stroke();
+          }
 
-        // Hairline glacial cracks & frost rime veins
-        if (hv > 0.78 && drawW > 42 && drawH > 32) {
-          ctx.strokeStyle = mono
-            ? "rgba(226, 232, 240, 0.18)"
-            : hv > 0.91
-              ? "rgba(125, 211, 252, 0.24)"
-              : "rgba(3, 10, 22, 0.55)";
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          const fx = drawX + drawW * (0.24 + ((hv * 5) % 0.36));
-          const fy = drawY + drawH * 0.26;
-          ctx.moveTo(fx, fy);
-          ctx.lineTo(fx + 16, fy + 10);
-          ctx.lineTo(fx + 10, fy + 24);
-          ctx.stroke();
-        }
+          if (hv > 0.78 && drawW > 42 && drawH > 32) {
+            tCtx.strokeStyle = mono
+              ? "rgba(226, 232, 240, 0.18)"
+              : hv > 0.91
+                ? "rgba(125, 211, 252, 0.24)"
+                : "rgba(3, 10, 22, 0.55)";
+            tCtx.lineWidth = 1.15;
+            tCtx.beginPath();
+            const fx = drawX + drawW * (0.24 + ((hv * 5) % 0.36));
+            const fy = drawY + drawH * 0.26;
+            tCtx.moveTo(fx, fy);
+            tCtx.lineTo(fx + 16, fy + 10);
+            tCtx.lineTo(fx + 10, fy + 24);
+            tCtx.stroke();
+          }
 
-        // Soft snowdrift pockets (skipped on saver tier)
-        if (perf.effectiveTier !== "saver" && hv > 0.86) {
-          ctx.fillStyle = mono ? "rgba(226,232,240,0.08)" : "rgba(186, 230, 253, 0.085)";
-          ctx.beginPath();
-          ctx.ellipse(midX, midY, 26 * hv, 11 * hv, hv * 2.1, 0, Math.PI * 2);
-          ctx.fill();
+          if (tierKey !== "saver" && hv > 0.86) {
+            tCtx.fillStyle = mono ? "rgba(226,232,240,0.08)" : "rgba(186, 230, 253, 0.085)";
+            tCtx.beginPath();
+            tCtx.ellipse(midX, midY, 26 * hv, 11 * hv, hv * 2.1, 0, Math.PI * 2);
+            tCtx.fill();
+          }
         }
       }
     }
-  }
 
-  // Outer Frozen Kingdom Battlement Perimeter Walls (clearly visible edge boundary!)
-  ctx.save();
-  ctx.strokeStyle = mono ? "#334155" : "#0F2942";
-  ctx.lineWidth = 18;
-  ctx.strokeRect(9, 9, FROZEN_TOMB_WIDTH - 18, FROZEN_TOMB_HEIGHT - 18);
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#38BDF8";
-  ctx.lineWidth = 2.6;
-  ctx.strokeRect(18, 18, FROZEN_TOMB_WIDTH - 36, FROZEN_TOMB_HEIGHT - 36);
-  if (vb) {
-    ctx.fillStyle = mono ? "#64748B" : "#1E3A5F";
-    const step = 110;
-    for (let mx = 48; mx < FROZEN_TOMB_WIDTH - 48; mx += step) {
-      if (mx + 28 >= vb.minX && mx <= vb.maxX) {
-        if (vb.minY <= 40) ctx.fillRect(mx, 2, 28, 14);
-        if (vb.maxY >= FROZEN_TOMB_HEIGHT - 40) ctx.fillRect(mx, FROZEN_TOMB_HEIGHT - 16, 28, 14);
+    // Outer Frozen Kingdom Battlement Perimeter Walls
+    tCtx.save();
+    tCtx.strokeStyle = mono ? "#334155" : "#0F2942";
+    tCtx.lineWidth = 18;
+    tCtx.strokeRect(9, 9, FROZEN_TOMB_WIDTH - 18, FROZEN_TOMB_HEIGHT - 18);
+    tCtx.strokeStyle = mono ? "#CBD5E1" : "#38BDF8";
+    tCtx.lineWidth = 2.6;
+    tCtx.strokeRect(18, 18, FROZEN_TOMB_WIDTH - 36, FROZEN_TOMB_HEIGHT - 36);
+    if (cb) {
+      tCtx.fillStyle = mono ? "#64748B" : "#1E3A5F";
+      const step = 110;
+      for (let mx = 48; mx < FROZEN_TOMB_WIDTH - 48; mx += step) {
+        if (mx + 28 >= cb.minX && mx <= cb.maxX) {
+          if (cb.minY <= 40) tCtx.fillRect(mx, 2, 28, 14);
+          if (cb.maxY >= FROZEN_TOMB_HEIGHT - 40) tCtx.fillRect(mx, FROZEN_TOMB_HEIGHT - 16, 28, 14);
+        }
+      }
+      for (let my = 48; my < FROZEN_TOMB_HEIGHT - 48; my += step) {
+        if (my + 28 >= cb.minY && my <= cb.maxY) {
+          if (cb.minX <= 40) tCtx.fillRect(2, my, 14, 28);
+          if (cb.maxX >= FROZEN_TOMB_WIDTH - 40) tCtx.fillRect(FROZEN_TOMB_WIDTH - 16, my, 14, 28);
+        }
       }
     }
-    for (let my = 48; my < FROZEN_TOMB_HEIGHT - 48; my += step) {
-      if (my + 28 >= vb.minY && my <= vb.maxY) {
-        if (vb.minX <= 40) ctx.fillRect(2, my, 14, 28);
-        if (vb.maxX >= FROZEN_TOMB_WIDTH - 40) ctx.fillRect(FROZEN_TOMB_WIDTH - 16, my, 14, 28);
+    tCtx.restore();
+
+    // Royal Glacial Processional Causeways + Frosted Runner Inlays + Nordic Medallions
+    const roads = [
+      { x: 410, y: 1740, w: 140, h: 920 },
+      { x: 480, y: 1380, w: 940, h: 120 },
+      { x: 1710, y: 740, w: 180, h: 1220 },
+      { x: 640, y: 420, w: 1120, h: 110 },
+    ];
+    for (const rd of roads) {
+      if (cb && !isRectVisible(rd, cb, 60)) continue;
+      const isHorizontal = rd.w > rd.h;
+      tCtx.save();
+      tCtx.fillStyle = mono ? "rgba(51, 65, 85, 0.5)" : "rgba(18, 38, 68, 0.62)";
+      tCtx.fillRect(rd.x, rd.y, rd.w, rd.h);
+
+      tCtx.fillStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(56, 189, 248, 0.14)";
+      if (isHorizontal) {
+        tCtx.fillRect(rd.x, rd.y + 20, rd.w, rd.h - 40);
+      } else {
+        tCtx.fillRect(rd.x + 22, rd.y, rd.w - 44, rd.h);
       }
-    }
-  }
-  ctx.restore();
 
-  // Royal Glacial Processional Causeways + Frosted Runner Inlays + Nordic Medallions
-  const roads = [
-    { x: 410, y: 1740, w: 140, h: 920 },
-    { x: 480, y: 1380, w: 940, h: 120 },
-    { x: 1710, y: 740, w: 180, h: 1220 },
-    { x: 640, y: 420, w: 1120, h: 110 },
-  ];
-  for (const rd of roads) {
-    if (!isRectVisible(rd, vb, 60)) continue;
-    const isHorizontal = rd.w > rd.h;
-    ctx.save();
-    ctx.fillStyle = mono ? "rgba(51, 65, 85, 0.5)" : "rgba(18, 38, 68, 0.62)";
-    ctx.fillRect(rd.x, rd.y, rd.w, rd.h);
-
-    // Frosted silver-indigo ceremonial runner carpet down center
-    ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(56, 189, 248, 0.14)";
-    if (isHorizontal) {
-      ctx.fillRect(rd.x, rd.y + 20, rd.w, rd.h - 40);
-    } else {
-      ctx.fillRect(rd.x + 22, rd.y, rd.w - 44, rd.h);
-    }
-
-    // Double inner trim lines
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.25)" : "rgba(186, 230, 253, 0.3)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    if (isHorizontal) {
-      ctx.moveTo(rd.x, rd.y + 14);
-      ctx.lineTo(rd.x + rd.w, rd.y + 14);
-      ctx.moveTo(rd.x, rd.y + rd.h - 14);
-      ctx.lineTo(rd.x + rd.w, rd.y + rd.h - 14);
-    } else {
-      ctx.moveTo(rd.x + 15, rd.y);
-      ctx.lineTo(rd.x + 15, rd.y + rd.h);
-      ctx.moveTo(rd.x + rd.w - 15, rd.y);
-      ctx.lineTo(rd.x + rd.w - 15, rd.y + rd.h);
-    }
-    ctx.stroke();
-
-    // Cross-flagstone paver seams every 55px + Nordic star medallions every 165px
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(125, 211, 252, 0.16)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    if (isHorizontal) {
-      for (let cx = rd.x + 55; cx < rd.x + rd.w; cx += 55) {
-        ctx.moveTo(cx, rd.y + 3);
-        ctx.lineTo(cx, rd.y + rd.h - 3);
+      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.25)" : "rgba(186, 230, 253, 0.3)";
+      tCtx.lineWidth = 1.4;
+      tCtx.beginPath();
+      if (isHorizontal) {
+        tCtx.moveTo(rd.x, rd.y + 14);
+        tCtx.lineTo(rd.x + rd.w, rd.y + 14);
+        tCtx.moveTo(rd.x, rd.y + rd.h - 14);
+        tCtx.lineTo(rd.x + rd.w, rd.y + rd.h - 14);
+      } else {
+        tCtx.moveTo(rd.x + 15, rd.y);
+        tCtx.lineTo(rd.x + 15, rd.y + rd.h);
+        tCtx.moveTo(rd.x + rd.w - 15, rd.y);
+        tCtx.lineTo(rd.x + rd.w - 15, rd.y + rd.h);
       }
-    } else {
-      for (let cy = rd.y + 55; cy < rd.y + rd.h; cy += 55) {
-        ctx.moveTo(rd.x + 3, cy);
-        ctx.lineTo(rd.x + rd.w - 3, cy);
-      }
-    }
-    ctx.stroke();
+      tCtx.stroke();
 
-    // Etched Nordic diamond medallions along causeway center
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.26)" : "rgba(125, 211, 252, 0.32)";
-    ctx.fillStyle = mono ? "rgba(226, 232, 240, 0.24)" : "rgba(165, 180, 252, 0.35)";
-    ctx.lineWidth = 1.3;
-    if (isHorizontal) {
-      const midY = rd.y + rd.h * 0.5;
-      for (let mx = rd.x + 85; mx < rd.x + rd.w - 60; mx += 165) {
-        if (vb && (mx < vb.minX - 40 || mx > vb.maxX + 40)) continue;
-        ctx.beginPath();
-        ctx.moveTo(mx, midY - 14);
-        ctx.lineTo(mx + 15, midY);
-        ctx.lineTo(mx, midY + 14);
-        ctx.lineTo(mx - 15, midY);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(mx, midY, 2.8, 0, Math.PI * 2);
-        ctx.fill();
+      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(125, 211, 252, 0.16)";
+      tCtx.lineWidth = 1.2;
+      tCtx.beginPath();
+      if (isHorizontal) {
+        for (let cx = rd.x + 55; cx < rd.x + rd.w; cx += 55) {
+          tCtx.moveTo(cx, rd.y + 3);
+          tCtx.lineTo(cx, rd.y + rd.h - 3);
+        }
+      } else {
+        for (let cy = rd.y + 55; cy < rd.y + rd.h; cy += 55) {
+          tCtx.moveTo(rd.x + 3, cy);
+          tCtx.lineTo(rd.x + rd.w - 3, cy);
+        }
       }
-    } else {
-      const midX = rd.x + rd.w * 0.5;
-      for (let my = rd.y + 85; my < rd.y + rd.h - 60; my += 165) {
-        if (vb && (my < vb.minY - 40 || my > vb.maxY + 40)) continue;
-        if (Math.abs(my - 1350) < 120) continue; // skip Cathedral Rose Crossing
-        ctx.beginPath();
-        ctx.moveTo(midX, my - 15);
-        ctx.lineTo(midX + 15, my);
-        ctx.lineTo(midX, my + 15);
-        ctx.lineTo(midX - 15, my);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(midX, my, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+      tCtx.stroke();
 
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.32)" : "rgba(186, 230, 253, 0.34)";
-    ctx.lineWidth = 2.2;
-    ctx.strokeRect(rd.x, rd.y, rd.w, rd.h);
-    ctx.restore();
+      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.26)" : "rgba(125, 211, 252, 0.32)";
+      tCtx.fillStyle = mono ? "rgba(226, 232, 240, 0.24)" : "rgba(165, 180, 252, 0.35)";
+      tCtx.lineWidth = 1.3;
+      if (isHorizontal) {
+        const midY = rd.y + rd.h * 0.5;
+        for (let mx = rd.x + 85; mx < rd.x + rd.w - 60; mx += 165) {
+          if (cb && (mx < cb.minX - 40 || mx > cb.maxX + 40)) continue;
+          tCtx.beginPath();
+          tCtx.moveTo(mx, midY - 14);
+          tCtx.lineTo(mx + 15, midY);
+          tCtx.lineTo(mx, midY + 14);
+          tCtx.lineTo(mx - 15, midY);
+          tCtx.closePath();
+          tCtx.stroke();
+          tCtx.beginPath();
+          tCtx.arc(mx, midY, 2.8, 0, Math.PI * 2);
+          tCtx.fill();
+        }
+      } else {
+        const midX = rd.x + rd.w * 0.5;
+        for (let my = rd.y + 85; my < rd.y + rd.h - 60; my += 165) {
+          if (cb && (my < cb.minY - 40 || my > cb.maxY + 40)) continue;
+          if (Math.abs(my - 1350) < 120) continue;
+          tCtx.beginPath();
+          tCtx.moveTo(midX, my - 15);
+          tCtx.lineTo(midX + 15, my);
+          tCtx.lineTo(midX, my + 15);
+          tCtx.lineTo(midX - 15, my);
+          tCtx.closePath();
+          tCtx.stroke();
+          tCtx.beginPath();
+          tCtx.arc(midX, my, 2.8, 0, Math.PI * 2);
+          tCtx.fill();
+        }
+      }
+
+      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.32)" : "rgba(186, 230, 253, 0.34)";
+      tCtx.lineWidth = 2.2;
+      tCtx.strokeRect(rd.x, rd.y, rd.w, rd.h);
+      tCtx.restore();
+    }
+  };
+
+  const usedChunks =
+    perf.enableTerrainChunkCache !== false &&
+    vb &&
+    renderCachedTerrainChunks(ctx, {
+      mapKey: `frozen:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      mapWidth: FROZEN_TOMB_WIDTH,
+      mapHeight: FROZEN_TOMB_HEIGHT,
+      viewBounds: vb,
+      drawRegion: drawStaticFrozenTerrain,
+    });
+  if (!usedChunks) {
+    drawStaticFrozenTerrain(ctx, vb);
   }
 
   // Ambient Frosted Eternal Lanterns Flanking Causeways & Thresholds
@@ -1202,27 +1231,20 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       ctx.stroke();
     }
 
-    // Counter-rotating astral & glacial dashed rune circles
+    // Counter-rotating astral & glacial segmented rune circles (zero setLineDash)
     ctx.save();
     ctx.rotate(t * 0.14);
     ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.34)" : `rgba(192, 132, 252, ${0.4 + pulse * 0.25})`;
     ctx.lineWidth = 2.4;
-    ctx.setLineDash([16, 10]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 265, 0, Math.PI * 2);
-    ctx.stroke();
+    drawSegmentedArcCircle(ctx, 265, 24, 0.62);
     ctx.restore();
 
     ctx.save();
     ctx.rotate(-t * 0.22);
     ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.28)" : "rgba(56, 189, 248, 0.45)";
     ctx.lineWidth = 2;
-    ctx.setLineDash([10, 12]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 195, 0, Math.PI * 2);
-    ctx.stroke();
+    drawSegmentedArcCircle(ctx, 195, 20, 0.46);
     ctx.restore();
-    ctx.setLineDash([]);
 
     // 8 vertex crystal pylons around the octagonal dais
     for (let k = 0; k < 8; k++) {
@@ -1342,21 +1364,24 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       ctx.save();
       ctx.translate(rem.x, rem.y);
       if (allowGlows) {
-        const rg = ctx.createRadialGradient(0, 0, 10, 0, 0, rem.radius);
-        rg.addColorStop(0, `rgba(168, 85, 247, ${0.34 * pulse})`);
-        rg.addColorStop(0.7, "rgba(126, 34, 206, 0.18)");
-        rg.addColorStop(1, "rgba(59, 7, 100, 0)");
-        ctx.fillStyle = rg;
+        drawCachedGlowPool(
+          ctx,
+          0,
+          0,
+          rem.radius,
+          `rgba(168, 85, 247, ${0.34 * pulse})`,
+          "rgba(126, 34, 206, 0.16)",
+          0.95
+        );
       } else {
         ctx.fillStyle = "rgba(147, 51, 234, 0.22)";
+        ctx.beginPath();
+        ctx.arc(0, 0, rem.radius, 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.beginPath();
-      ctx.arc(0, 0, rem.radius, 0, Math.PI * 2);
-      ctx.fill();
       ctx.strokeStyle = `rgba(192, 132, 252, ${0.46 + pulse * 0.28})`;
       ctx.lineWidth = 1.8;
-      ctx.setLineDash([7, 5]);
-      ctx.stroke();
+      drawSegmentedArcCircle(ctx, rem.radius, 18, 0.58);
       ctx.restore();
     }
 
@@ -2172,16 +2197,12 @@ export function renderFrozenTombEntityBoss(ctx, boss, t) {
   ctx.arc(0, 0, br + 28 + pulse * 8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Outer rotating necrotic rune ring
+  // Outer rotating necrotic rune ring (zero setLineDash)
   ctx.save();
   ctx.rotate(-t * (phase >= 2 ? 1.5 : 0.85));
   ctx.strokeStyle = phase >= 2 ? "#E879F9" : "#38BDF8";
   ctx.lineWidth = 2;
-  ctx.setLineDash([10, 6]);
-  ctx.beginPath();
-  ctx.arc(0, 0, br + 16, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  drawSegmentedArcCircle(ctx, br + 16, 16, 0.62);
   ctx.restore();
 
   // Writhing void-frost tendrils with bioluminescent tips
@@ -2260,10 +2281,22 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
   const runtime = engine.frozenTombRuntime;
   if (!runtime) return;
 
-  const perf = engine.getPerformanceProfile?.() || { tier: "high", enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
+  const effTier = perf.effectiveTier || perf.tier || "high";
+  const ambScale = Number.isFinite(perf.ambientDensityScale)
+    ? perf.ambientDensityScale
+    : effTier === "saver"
+      ? 0.38
+      : effTier === "balanced"
+        ? 0.65
+        : 1;
   const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
-  const snowCount = perf.tier === "low" ? 28 : perf.tier === "medium" ? 48 : 76;
+  const snowCount = Math.max(14, Math.round(76 * ambScale));
   const bliz = runtime.blizzardIntensity || 0.12;
   const count = Math.round(snowCount * (0.65 + bliz * 0.8));
 
@@ -2281,9 +2314,9 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.stroke();
   }
 
-  // Drifting crystalline hexagonal frost motes (medium & high tiers)
-  if (!mono && perf.tier !== "low") {
-    const flakeCount = perf.tier === "medium" ? 12 : 22;
+  // Drifting crystalline hexagonal frost motes (balanced & high tiers)
+  if (!mono && effTier !== "saver") {
+    const flakeCount = effTier === "balanced" ? 12 : 22;
     for (let f = 0; f < flakeCount; f++) {
       const fx = ((f * 271.3 - t * (32 + (f % 3) * 14) + Math.sin(t * 0.7 + f) * 28) % (viewW + 80) + (viewW + 80)) % (viewW + 80) - 40;
       const fy = ((f * 137.9 + t * (22 + (f % 4) * 9)) % (viewH + 60)) - 30;

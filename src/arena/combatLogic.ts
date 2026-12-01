@@ -1626,6 +1626,7 @@ export interface DeviceHardwareProfile {
   isMobile: boolean;
   isInAppBrowser: boolean;
   isIOS: boolean;
+  isWeakDevice?: boolean;
   cores: number;
   memoryGb: number;
   reducedMotion: boolean;
@@ -1635,8 +1636,11 @@ export interface PerformanceProfile {
   effectiveTier: EffectivePerformanceTier;
   targetFps: number;
   maxDpr: number;
+  minDpr?: number;
+  renderScale?: number;
   maxCanvasDim: number;
   particleBudgetScale: number;
+  ambientDensityScale?: number;
   maxParticles: number;
   maxFlames: number;
   maxBlood: number;
@@ -1654,6 +1658,8 @@ export interface PerformanceProfile {
   maxXpOrbs: number;
   enableRadialGlows: boolean;
   enableSecondaryGradients: boolean;
+  enableTerrainChunkCache?: boolean;
+  enableBackdropBlur?: boolean;
   gridStepPx: number;
   hudIntervalMs: number;
   audioMaxVoices: number;
@@ -1725,14 +1731,19 @@ export function detectDeviceHardwareTier(env?: {
         Boolean(window.matchMedia("(prefers-reduced-motion: reduce)")?.matches);
 
   let tier: EffectivePerformanceTier = "balanced";
-  if (reducedMotion || cores <= 2 || memoryGb <= 2 || (isInAppBrowser && isMobile)) {
+  const isWeakDevice = Boolean(
+    reducedMotion ||
+      cores <= 2 ||
+      memoryGb <= 2 ||
+      (isInAppBrowser && isMobile) ||
+      (isMobile && (cores <= 4 || memoryGb <= 3))
+  );
+  if (isWeakDevice) {
     tier = "saver";
   } else if (!isMobile && cores >= 6 && memoryGb >= 4) {
     tier = "high";
   } else if (isMobile && cores >= 6 && memoryGb >= 6 && !isInAppBrowser) {
     tier = "balanced";
-  } else if (isMobile && (cores <= 4 || memoryGb <= 3)) {
-    tier = "saver";
   }
 
   return {
@@ -1740,6 +1751,7 @@ export function detectDeviceHardwareTier(env?: {
     isMobile,
     isInAppBrowser,
     isIOS,
+    isWeakDevice,
     cores,
     memoryGb,
     reducedMotion,
@@ -1762,11 +1774,12 @@ export function resolvePerformanceProfile({
   const hw = hardware || detectDeviceHardwareTier();
   const qMode = normalizeQualityMode(qualityMode);
   const fMode = normalizeFpsCapMode(fpsCapMode);
+  const safeAdaptiveStep = Math.max(0, Math.min(3, Math.floor(Number(adaptiveStep) || 0)));
 
   let effectiveTier: EffectivePerformanceTier = qMode === "auto" ? hw.tier : qMode;
 
-  if (qMode === "auto" && adaptiveStep > 0) {
-    if (adaptiveStep >= 2) {
+  if (qMode === "auto" && safeAdaptiveStep > 0) {
+    if (safeAdaptiveStep >= 2) {
       effectiveTier = "saver";
     } else if (effectiveTier === "high") {
       effectiveTier = "balanced";
@@ -1788,41 +1801,58 @@ export function resolvePerformanceProfile({
   } else {
     // auto fps cap
     if (effectiveTier === "saver") {
-      targetFps = hw.isMobile ? 45 : 60;
+      if (qMode === "auto" && safeAdaptiveStep >= 3) {
+        targetFps = 30;
+      } else {
+        targetFps = hw.isMobile || hw.isWeakDevice ? 45 : 60;
+      }
     } else if (hw.isMobile && effectiveTier === "balanced") {
-      targetFps = adaptiveStep >= 1 ? 45 : 60;
+      targetFps = safeAdaptiveStep >= 1 ? 45 : 60;
     } else {
       targetFps = 60;
     }
   }
 
   if (effectiveTier === "saver") {
+    const ultraSaver = qMode === "auto" && safeAdaptiveStep >= 3;
+    const renderScale = ultraSaver
+      ? 0.72
+      : safeAdaptiveStep >= 2
+      ? 0.8
+      : hw.isMobile || hw.isWeakDevice
+      ? 0.86
+      : 0.92;
     return {
       effectiveTier,
       targetFps,
       maxDpr: hw.isIOS ? 1.25 : 1.15,
+      minDpr: ultraSaver ? 0.68 : 0.75,
+      renderScale,
       maxCanvasDim: hw.isMobile ? 1600 : 1920,
-      particleBudgetScale: 0.38,
-      maxParticles: 56,
-      maxFlames: 30,
-      maxBlood: 26,
-      maxCrystals: 24,
-      maxSmoke: 22,
-      maxFloatingTexts: 22,
-      maxCracks: 14,
-      maxScorch: 14,
-      maxCorpses: 12,
-      maxAfterimages: 16,
-      maxSlashes: 24,
-      maxLightnings: 18,
-      maxExplosions: 8,
-      maxImpactBursts: 14,
-      maxXpOrbs: 85,
+      particleBudgetScale: ultraSaver ? 0.25 : 0.38,
+      ambientDensityScale: ultraSaver ? 0.22 : 0.38,
+      maxParticles: ultraSaver ? 36 : 56,
+      maxFlames: ultraSaver ? 20 : 30,
+      maxBlood: ultraSaver ? 16 : 26,
+      maxCrystals: ultraSaver ? 16 : 24,
+      maxSmoke: ultraSaver ? 14 : 22,
+      maxFloatingTexts: ultraSaver ? 16 : 22,
+      maxCracks: ultraSaver ? 10 : 14,
+      maxScorch: ultraSaver ? 10 : 14,
+      maxCorpses: ultraSaver ? 8 : 12,
+      maxAfterimages: ultraSaver ? 10 : 16,
+      maxSlashes: ultraSaver ? 16 : 24,
+      maxLightnings: ultraSaver ? 12 : 18,
+      maxExplosions: ultraSaver ? 5 : 8,
+      maxImpactBursts: ultraSaver ? 10 : 14,
+      maxXpOrbs: ultraSaver ? 60 : 85,
       enableRadialGlows: false,
       enableSecondaryGradients: false,
+      enableTerrainChunkCache: true,
+      enableBackdropBlur: false,
       gridStepPx: 200,
-      hudIntervalMs: 110,
-      audioMaxVoices: 14,
+      hudIntervalMs: ultraSaver ? 130 : 110,
+      audioMaxVoices: ultraSaver ? 10 : 14,
       audioLowPower: true,
     };
   }
@@ -1832,8 +1862,11 @@ export function resolvePerformanceProfile({
       effectiveTier,
       targetFps,
       maxDpr: hw.isMobile ? 1.45 : 1.6,
+      minDpr: 0.85,
+      renderScale: qMode === "auto" && safeAdaptiveStep >= 1 ? 0.9 : 1,
       maxCanvasDim: hw.isIOS ? 2048 : 2560,
       particleBudgetScale: 0.62,
+      ambientDensityScale: 0.65,
       maxParticles: 84,
       maxFlames: 46,
       maxBlood: 38,
@@ -1851,6 +1884,8 @@ export function resolvePerformanceProfile({
       maxXpOrbs: 130,
       enableRadialGlows: true,
       enableSecondaryGradients: !hw.isMobile,
+      enableTerrainChunkCache: true,
+      enableBackdropBlur: !hw.isMobile,
       gridStepPx: 100,
       hudIntervalMs: 85,
       audioMaxVoices: 20,
@@ -1863,8 +1898,11 @@ export function resolvePerformanceProfile({
     effectiveTier,
     targetFps,
     maxDpr: hw.isMobile ? 1.7 : 2,
+    minDpr: 1,
+    renderScale: 1,
     maxCanvasDim: 2880,
     particleBudgetScale: 0.78,
+    ambientDensityScale: 1,
     maxParticles: 110,
     maxFlames: 60,
     maxBlood: 48,
@@ -1882,6 +1920,8 @@ export function resolvePerformanceProfile({
     maxXpOrbs: 180,
     enableRadialGlows: true,
     enableSecondaryGradients: true,
+    enableTerrainChunkCache: true,
+    enableBackdropBlur: true,
     gridStepPx: 100,
     hudIntervalMs: 65,
     audioMaxVoices: 26,
@@ -1904,7 +1944,7 @@ export function stepAdaptiveQualityGovernor({
   if (safeCooldown > 0) {
     return { nextStep: currentStep, nextCooldownSec: safeCooldown, changed: false };
   }
-  if (frameTimeEmaMs > 23 && currentStep < 2) {
+  if (frameTimeEmaMs > 23 && currentStep < 3) {
     return { nextStep: currentStep + 1, nextCooldownSec: 3.0, changed: true };
   }
   if (frameTimeEmaMs < 11.5 && currentStep > 0) {
@@ -4096,6 +4136,231 @@ export function computeEohyenC3DurationAndIcicles(pillarCount: number): {
   const duration = Math.max(4.5, Math.min(18, 4.5 + (safeCount / 30) * 13.5));
   const totalIcicles = Math.max(36, safeCount * 10 + 24);
   return { duration, totalIcicles };
+}
+
+/**
+ * Zero-GC Spatial Hash Grid for O(N) enemy separation & AoE queries.
+ * Uses integer packed cell keys and pooled bucket arrays so no objects or arrays are allocated during steady play.
+ */
+export class SpatialHashGrid<T extends { x: number; y: number }> {
+  readonly cellSize: number;
+  private readonly invCellSize: number;
+  private readonly buckets: Map<number, T[]> = new Map();
+  private readonly activeBuckets: T[][] = [];
+  private readonly pool: T[][] = [];
+  private queryEpoch = 1;
+
+  constructor(cellSize = 110) {
+    this.cellSize = Math.max(32, Number(cellSize) || 110);
+    this.invCellSize = 1 / this.cellSize;
+  }
+
+  private packKey(cx: number, cy: number): number {
+    // Supports world coords well beyond [-32000..32000] cells cleanly as a 32-bit packed number
+    return ((cx + 4096) & 0x1fff) * 8192 + ((cy + 4096) & 0x1fff);
+  }
+
+  clear(): void {
+    for (let i = 0; i < this.activeBuckets.length; i++) {
+      const b = this.activeBuckets[i];
+      b.length = 0;
+      if (this.pool.length < 512) {
+        this.pool.push(b);
+      }
+    }
+    this.activeBuckets.length = 0;
+    this.buckets.clear();
+  }
+
+  insert(item: T): void {
+    const cx = Math.floor((Number(item.x) || 0) * this.invCellSize);
+    const cy = Math.floor((Number(item.y) || 0) * this.invCellSize);
+    const key = this.packKey(cx, cy);
+    let bucket = this.buckets.get(key);
+    if (!bucket) {
+      bucket = this.pool.length > 0 ? (this.pool.pop() as T[]) : [];
+      this.buckets.set(key, bucket);
+      this.activeBuckets.push(bucket);
+    }
+    bucket.push(item);
+  }
+
+  build(items: readonly T[]): void {
+    this.clear();
+    for (let i = 0; i < items.length; i++) {
+      this.insert(items[i]);
+    }
+  }
+
+  query(x: number, y: number, radius: number, out: T[]): T[] {
+    out.length = 0;
+    const r = Math.max(0, radius || 0);
+    const minCx = Math.floor((x - r) * this.invCellSize);
+    const maxCx = Math.floor((x + r) * this.invCellSize);
+    const minCy = Math.floor((y - r) * this.invCellSize);
+    const maxCy = Math.floor((y + r) * this.invCellSize);
+    const epoch = (this.queryEpoch = (this.queryEpoch + 1) & 0x7fffffff || 1);
+
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        const bucket = this.buckets.get(this.packKey(cx, cy));
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const item = bucket[i] as T & { _shEpoch?: number };
+          if (item._shEpoch !== epoch) {
+            item._shEpoch = epoch;
+            out.push(item);
+          }
+        }
+      }
+    }
+    return out;
+  }
+}
+
+function quantizeCooldownValue(val: number): number {
+  const v = Number(val) || 0;
+  if (v <= 0) return 0;
+  if (v < 3) return Math.round(v * 10);
+  if (v < 10) return Math.round(v * 4) + 100;
+  return Math.ceil(v) + 1000;
+}
+
+function shallowEqualPrimitives(a: Record<string, unknown> | null | undefined, b: Record<string, unknown> | null | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (let i = 0; i < keysA.length; i++) {
+    const k = keysA[i];
+    const va = a[k];
+    const vb = b[k];
+    if (va === vb) continue;
+    if (Array.isArray(va) && Array.isArray(vb)) {
+      if (va.length !== vb.length) return false;
+      for (let j = 0; j < va.length; j++) {
+        if (va[j] !== vb[j]) return false;
+      }
+      continue;
+    }
+    if (typeof va === "object" && typeof vb === "object" && va !== null && vb !== null) {
+      if (JSON.stringify(va) !== JSON.stringify(vb)) return false;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Pure dirty-check for React HUD snapshots so idle 60fps/15Hz ticks don't force full UI reconciliation.
+ */
+export function hasHudSnapshotChanged(prev: Record<string, any> | null | undefined, next: Record<string, any> | null | undefined): boolean {
+  if (!prev || !next) return prev !== next;
+
+  const scalarKeys = [
+    "heroName",
+    "level",
+    "hp",
+    "maxHp",
+    "shield",
+    "wave",
+    "kills",
+    "waveTotal",
+    "totalKilled",
+    "totalDamage",
+    "buffsText",
+    "resourceText",
+    "droneMode",
+    "droneLabel",
+    "chargeActive",
+    "chargeLabel",
+    "coopActive",
+    "localDowned",
+    "powerMultiplier",
+    "mapId",
+  ];
+  for (let i = 0; i < scalarKeys.length; i++) {
+    const k = scalarKeys[i];
+    if (prev[k] !== next[k]) return true;
+  }
+
+  if (Math.round((Number(prev.xpPct) || 0) * 2) !== Math.round((Number(next.xpPct) || 0) * 2)) return true;
+  if (Math.floor(Number(prev.waveElapsedTime) || 0) !== Math.floor(Number(next.waveElapsedTime) || 0)) return true;
+  if (Math.round((Number(prev.chargeProgress) || 0) * 20) !== Math.round((Number(next.chargeProgress) || 0) * 20)) return true;
+
+  // Cooldowns & skill states
+  const pc = prev.cooldowns || [];
+  const nc = next.cooldowns || [];
+  if (pc.length !== nc.length) return true;
+  for (let i = 0; i < nc.length; i++) {
+    if (quantizeCooldownValue(pc[i]) !== quantizeCooldownValue(nc[i])) return true;
+  }
+
+  const ps = prev.skillStates || [];
+  const ns = next.skillStates || [];
+  if (ps.length !== ns.length) return true;
+  for (let i = 0; i < ns.length; i++) {
+    if (ps[i] !== ns[i]) return true;
+  }
+
+  const pp = prev.padTeleportCds || [];
+  const np = next.padTeleportCds || [];
+  if (pp.length !== np.length) return true;
+  for (let i = 0; i < np.length; i++) {
+    if (quantizeCooldownValue(pp[i]) !== quantizeCooldownValue(np[i])) return true;
+  }
+
+  // Boss & Combo
+  if (Boolean(prev.boss) !== Boolean(next.boss)) return true;
+  if (prev.boss && next.boss) {
+    if (
+      prev.boss.name !== next.boss.name ||
+      prev.boss.hp !== next.boss.hp ||
+      prev.boss.maxHp !== next.boss.maxHp ||
+      prev.boss.phase !== next.boss.phase
+    ) {
+      return true;
+    }
+  }
+  if ((prev.combo?.count || 0) !== (next.combo?.count || 0) || (prev.combo?.tier || 0) !== (next.combo?.tier || 0)) {
+    return true;
+  }
+
+  // Active items & interactable & teammates
+  const pai = prev.activeItems || [];
+  const nai = next.activeItems || [];
+  if (pai.length !== nai.length) return true;
+  for (let i = 0; i < nai.length; i++) {
+    if (
+      pai[i]?.uid !== nai[i]?.uid ||
+      quantizeCooldownValue(pai[i]?.cdRemaining) !== quantizeCooldownValue(nai[i]?.cdRemaining)
+    ) {
+      return true;
+    }
+  }
+  if ((prev.nearbyInteractable?.id || null) !== (next.nearbyInteractable?.id || null)) return true;
+
+  const pm = prev.teammates || [];
+  const nm = next.teammates || [];
+  if (pm.length !== nm.length) return true;
+  for (let i = 0; i < nm.length; i++) {
+    if (pm[i]?.id !== nm[i]?.id || pm[i]?.hp !== nm[i]?.hp || pm[i]?.alive !== nm[i]?.alive || pm[i]?.level !== nm[i]?.level) {
+      return true;
+    }
+  }
+
+  // Map-specific HUD sub-objects & Thien state
+  if (!shallowEqualPrimitives(prev.thienState, next.thienState)) return true;
+  const activeMap = next.mapId || "classic";
+  if (activeMap === "blood_citadel" && !shallowEqualPrimitives(prev.citadelHud, next.citadelHud)) return true;
+  if (activeMap === "inferno_ash" && !shallowEqualPrimitives(prev.infernoHud, next.infernoHud)) return true;
+  if (activeMap === "frozen_tomb" && !shallowEqualPrimitives(prev.frozenTombHud, next.frozenTombHud)) return true;
+  if (activeMap === "grudge_forest" && !shallowEqualPrimitives(prev.grudgeForestHud, next.grudgeForestHud)) return true;
+  if (activeMap === "void_city" && !shallowEqualPrimitives(prev.voidCityHud, next.voidCityHud)) return true;
+
+  return false;
 }
 
 

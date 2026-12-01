@@ -15,13 +15,63 @@ import {
   normalizeVoidCityProgress,
   isRelic6Accessible,
 } from "./voidCityMap";
+import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
 
 export function getVoidCityZoneLabel(x, y, lang = "vi") {
   const z = getVoidCityZoneAt(x, y);
   return lang === "en" ? `Area ${z.order} · ${z.name.en}` : `Khu ${z.order} · ${z.name.vi}`;
 }
 
-// Strictly ZERO ctx.shadowBlur usage for smooth 60fps mobile & desktop Canvas 2D performance.
+// Strictly ZERO ctx.shadowBlur & zero ctx.setLineDash usage for smooth 60fps mobile & desktop Canvas 2D performance.
+
+function drawSegmentedArcCircle(ctx, radius, segCount = 16, dashFrac = 0.6) {
+  const step = (Math.PI * 2) / segCount;
+  const sweep = step * dashFrac;
+  ctx.beginPath();
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * step;
+    ctx.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+    ctx.arc(0, 0, radius, a0, a0 + sweep);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedRectBorder(ctx, x, y, w, h, dash = 12, gap = 8) {
+  const step = dash + gap;
+  ctx.beginPath();
+  for (let px = x; px < x + w; px += step) {
+    const end = Math.min(x + w, px + dash);
+    ctx.moveTo(px, y);
+    ctx.lineTo(end, y);
+    ctx.moveTo(px, y + h);
+    ctx.lineTo(end, y + h);
+  }
+  for (let py = y; py < y + h; py += step) {
+    const end = Math.min(y + h, py + dash);
+    ctx.moveTo(x, py);
+    ctx.lineTo(x, end);
+    ctx.moveTo(x + w, py);
+    ctx.lineTo(x + w, end);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedSegment(ctx, x1, y1, x2, y2, dash = 12, gap = 8) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1) return;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const step = dash + gap;
+  ctx.beginPath();
+  for (let d = 0; d < dist; d += step) {
+    const end = Math.min(dist, d + dash);
+    ctx.moveTo(x1 + ux * d, y1 + uy * d);
+    ctx.lineTo(x1 + ux * end, y1 + uy * end);
+  }
+  ctx.stroke();
+}
 
 function getBoundsEdges(vb) {
   if (!vb) {
@@ -306,138 +356,240 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   const runtime = engine.voidCityRuntime;
   const progress = normalizeVoidCityProgress(engine.voidCityProgress);
   const b = getBoundsEdges(viewBounds);
-  const perf = engine.getPerformanceProfile?.() || { enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    enableTerrainChunkCache: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
   const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
+  const tierKey = perf.effectiveTier || "high";
 
-  // Base obsidian void slate
-  ctx.fillStyle = "#05060B";
-  ctx.fillRect(b.minX - 60, b.minY - 60, b.maxX - b.minX + 120, b.maxY - b.minY + 120);
-
-  // Zone background washes + distinct floor stone masonry & weathered scattered parchment
-  for (const z of VOID_CITY_ZONES) {
-    if (!isRectVisible(z.rect, viewBounds, 80)) continue;
-    ctx.fillStyle = mono
-      ? "#0F172A"
-      : z.id === "zone_1"
-        ? "#0A0D16"
-        : z.id === "zone_2"
-          ? "#0C101B"
-          : z.id === "zone_3"
-            ? "#08101D"
-            : z.id === "zone_4"
-              ? "#0C1121"
-              : z.id === "zone_5"
-                ? "#110B1F"
-                : z.id === "zone_6"
-                  ? "#160B1D"
-                  : z.id === "zone_7"
-                    ? "#12101A"
-                    : "#080714";
-    ctx.fillRect(z.rect.x, z.rect.y, z.rect.w, z.rect.h);
-
-    // Zone-specific ambient floor sheen (radial, zero shadowBlur)
-    if (!mono && allowGlows && isCircleInViewBounds(z.center.x, z.center.y, 680, viewBounds)) {
-      const zg = ctx.createRadialGradient(z.center.x, z.center.y, 20, z.center.x, z.center.y, 560);
-      zg.addColorStop(
-        0,
-        z.id === "zone_5"
-          ? "rgba(168, 85, 247, 0.08)"
-          : z.id === "zone_6"
-            ? "rgba(192, 132, 252, 0.085)"
-            : z.id === "zone_7"
-              ? "rgba(253, 230, 138, 0.07)"
-              : z.id === "zone_8"
-                ? "rgba(56, 189, 248, 0.09)"
-                : "rgba(148, 163, 184, 0.05)"
-      );
-      zg.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = zg;
-      ctx.beginPath();
-      ctx.arc(z.center.x, z.center.y, 560, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Running-bond Gothic flagstone grid & weathered slate variation inside viewBounds
-    const stepX = z.id === "zone_4" || z.id === "zone_7" ? 80 : 100;
-    const stepY = z.id === "zone_4" || z.id === "zone_7" ? 80 : 100;
-    const gx0 = Math.max(z.rect.x, Math.floor(b.minX / stepX) * stepX);
-    const gx1 = Math.min(z.rect.x + z.rect.w, Math.ceil(b.maxX / stepX) * stepX);
-    const gy0 = Math.max(z.rect.y, Math.floor(b.minY / stepY) * stepY);
-    const gy1 = Math.min(z.rect.y + z.rect.h, Math.ceil(b.maxY / stepY) * stepY);
-
-    for (let y = gy0; y < gy1; y += stepY) {
-      const rowIdx = Math.round(y / stepY);
-      const stagger = rowIdx % 2 === 1 ? stepX * 0.5 : 0;
-      for (let x = gx0; x < gx1; x += stepX) {
-        const hv = hashCell(Math.round(x / stepX), rowIdx);
-        if (hv > 0.72) {
-          ctx.fillStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.035)" : "rgba(148, 163, 184, 0.045)";
-          ctx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
-        } else if (hv < 0.14) {
-          ctx.fillStyle = "rgba(3, 5, 12, 0.32)";
-          ctx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
-        }
-        // Decorative diamond rosette inlay in Library & Palace
-        if ((z.id === "zone_4" || z.id === "zone_7") && hv > 0.86) {
-          const cx = x + stepX * 0.5;
-          const cy = y + stepY * 0.5;
-          ctx.strokeStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.14)" : "rgba(96, 165, 250, 0.14)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - 10);
-          ctx.lineTo(cx + 10, cy);
-          ctx.lineTo(cx, cy + 10);
-          ctx.lineTo(cx - 10, cy);
-          ctx.closePath();
-          ctx.stroke();
-        }
-        // Occasional fallen archival page in Library, Palace, or Empty Town
-        if ((z.id === "zone_3" || z.id === "zone_4" || z.id === "zone_7") && hv > 0.91 && !isRectVisible({ x: 3800, y: 800, w: 200, h: 200 }, { minX: x, maxX: x + 20, minY: y, maxY: y + 20 }, 0)) {
-          drawFallenParchmentScatter(ctx, x + 26 + stagger * 0.3, y + 32, (hv - 0.91) * 28, hv * 7 % 1, mono);
-        }
-      }
-    }
-
-    // Crisp flagstone joints
-    ctx.strokeStyle =
-      z.id === "zone_7"
-        ? "rgba(253, 230, 138, 0.075)"
-        : z.id === "zone_5" || z.id === "zone_6"
-          ? "rgba(192, 132, 252, 0.07)"
-          : "rgba(148, 163, 184, 0.07)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = gx0; x <= gx1; x += stepX) {
-      ctx.moveTo(x, gy0);
-      ctx.lineTo(x, gy1);
-    }
-    for (let y = gy0; y <= gy1; y += stepY) {
-      ctx.moveTo(gx0, y);
-      ctx.lineTo(gx1, y);
-    }
-    ctx.stroke();
-  }
-
-  // Deep Abyssal Void Canals separating Palace & Heart of the Void (with shimmering starlight currents)
   const canals = [
     { x: 2860, y: 1250, w: 280, h: 2750 },
     { x: 3140, y: 1700, w: 1660, h: 200 },
   ];
+
+  const drawStaticVoidTerrain = (tCtx, chunkBounds) => {
+    const cb = getBoundsEdges(chunkBounds);
+
+    // Base obsidian void slate
+    tCtx.fillStyle = "#05060B";
+    tCtx.fillRect(cb.minX - 60, cb.minY - 60, cb.maxX - cb.minX + 120, cb.maxY - cb.minY + 120);
+
+    // Zone background washes + distinct floor stone masonry & weathered scattered parchment
+    for (const z of VOID_CITY_ZONES) {
+      if (!isRectVisible(z.rect, cb, 80)) continue;
+      tCtx.fillStyle = mono
+        ? "#0F172A"
+        : z.id === "zone_1"
+          ? "#0A0D16"
+          : z.id === "zone_2"
+            ? "#0C101B"
+            : z.id === "zone_3"
+              ? "#08101D"
+              : z.id === "zone_4"
+                ? "#0C1121"
+                : z.id === "zone_5"
+                  ? "#110B1F"
+                  : z.id === "zone_6"
+                    ? "#160B1D"
+                    : z.id === "zone_7"
+                      ? "#12101A"
+                      : "#080714";
+      tCtx.fillRect(z.rect.x, z.rect.y, z.rect.w, z.rect.h);
+
+      if (!mono && allowGlows && isCircleInViewBounds(z.center.x, z.center.y, 680, cb)) {
+        const coreCol =
+          z.id === "zone_5"
+            ? "rgba(168, 85, 247, 0.08)"
+            : z.id === "zone_6"
+              ? "rgba(192, 132, 252, 0.085)"
+              : z.id === "zone_7"
+                ? "rgba(253, 230, 138, 0.07)"
+                : z.id === "zone_8"
+                  ? "rgba(56, 189, 248, 0.09)"
+                  : "rgba(148, 163, 184, 0.05)";
+        drawCachedGlowPool(tCtx, z.center.x, z.center.y, 560, coreCol, "rgba(0, 0, 0, 0.01)", 1);
+      }
+
+      const stepX = z.id === "zone_4" || z.id === "zone_7" ? 80 : 100;
+      const stepY = z.id === "zone_4" || z.id === "zone_7" ? 80 : 100;
+      const gx0 = Math.max(z.rect.x, Math.floor(cb.minX / stepX) * stepX);
+      const gx1 = Math.min(z.rect.x + z.rect.w, Math.ceil(cb.maxX / stepX) * stepX);
+      const gy0 = Math.max(z.rect.y, Math.floor(cb.minY / stepY) * stepY);
+      const gy1 = Math.min(z.rect.y + z.rect.h, Math.ceil(cb.maxY / stepY) * stepY);
+
+      for (let y = gy0; y < gy1; y += stepY) {
+        const rowIdx = Math.round(y / stepY);
+        const stagger = rowIdx % 2 === 1 ? stepX * 0.5 : 0;
+        for (let x = gx0; x < gx1; x += stepX) {
+          const hv = hashCell(Math.round(x / stepX), rowIdx);
+          if (hv > 0.72) {
+            tCtx.fillStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.035)" : "rgba(148, 163, 184, 0.045)";
+            tCtx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
+          } else if (hv < 0.14) {
+            tCtx.fillStyle = "rgba(3, 5, 12, 0.32)";
+            tCtx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
+          }
+          if ((z.id === "zone_4" || z.id === "zone_7") && hv > 0.86) {
+            const cx = x + stepX * 0.5;
+            const cy = y + stepY * 0.5;
+            tCtx.strokeStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.14)" : "rgba(96, 165, 250, 0.14)";
+            tCtx.lineWidth = 1;
+            tCtx.beginPath();
+            tCtx.moveTo(cx, cy - 10);
+            tCtx.lineTo(cx + 10, cy);
+            tCtx.lineTo(cx, cy + 10);
+            tCtx.lineTo(cx - 10, cy);
+            tCtx.closePath();
+            tCtx.stroke();
+          }
+          if (
+            (z.id === "zone_3" || z.id === "zone_4" || z.id === "zone_7") &&
+            hv > 0.91 &&
+            !isRectVisible({ x: 3800, y: 800, w: 200, h: 200 }, { minX: x, maxX: x + 20, minY: y, maxY: y + 20 }, 0)
+          ) {
+            drawFallenParchmentScatter(tCtx, x + 26 + stagger * 0.3, y + 32, (hv - 0.91) * 28, (hv * 7) % 1, mono);
+          }
+        }
+      }
+
+      tCtx.strokeStyle =
+        z.id === "zone_7"
+          ? "rgba(253, 230, 138, 0.075)"
+          : z.id === "zone_5" || z.id === "zone_6"
+            ? "rgba(192, 132, 252, 0.07)"
+            : "rgba(148, 163, 184, 0.07)";
+      tCtx.lineWidth = 1;
+      tCtx.beginPath();
+      for (let x = gx0; x <= gx1; x += stepX) {
+        tCtx.moveTo(x, gy0);
+        tCtx.lineTo(x, gy1);
+      }
+      for (let y = gy0; y <= gy1; y += stepY) {
+        tCtx.moveTo(gx0, y);
+        tCtx.lineTo(gx1, y);
+      }
+      tCtx.stroke();
+    }
+
+    // Static Canal Beds & Quay Borders (ripples drawn live on top)
+    for (const c of canals) {
+      if (!isRectVisible(c, cb, 80)) continue;
+      tCtx.fillStyle = "#020308";
+      tCtx.fillRect(c.x, c.y, c.w, c.h);
+      tCtx.strokeStyle = mono ? "#64748B" : "rgba(56, 189, 248, 0.28)";
+      tCtx.lineWidth = 3;
+      tCtx.strokeRect(c.x, c.y, c.w, c.h);
+      tCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      tCtx.lineWidth = 1.5;
+      tCtx.strokeRect(c.x + 6, c.y + 6, Math.max(4, c.w - 12), Math.max(4, c.h - 12));
+    }
+
+    // Main Boulevards, Alleys, Canal Stone Bridges, and Underground Catacombs
+    for (const corr of VOID_CITY_CORRIDORS) {
+      if (!isRectVisible(corr, cb, 100)) continue;
+      if (corr.kind === "underground_tunnel") {
+        tCtx.fillStyle = "#0B0E1D";
+        tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
+        tCtx.strokeStyle = mono ? "#CBD5E1" : "rgba(168, 85, 247, 0.52)";
+        tCtx.lineWidth = 2.2;
+        drawSegmentedRectBorder(tCtx, corr.x + 3, corr.y + 3, corr.w - 6, corr.h - 6, 12, 8);
+        for (let sx = Math.max(corr.x + 55, Math.floor(cb.minX / 110) * 110); sx < Math.min(corr.x + corr.w - 40, cb.maxX + 60); sx += 110) {
+          tCtx.fillStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(192, 132, 252, 0.16)";
+          tCtx.beginPath();
+          tCtx.ellipse(sx, corr.y + corr.h * 0.5, 22, 12, 0, 0, Math.PI * 2);
+          tCtx.fill();
+          tCtx.strokeStyle = mono ? "#E2E8F0" : "rgba(192, 132, 252, 0.45)";
+          tCtx.lineWidth = 1.2;
+          tCtx.stroke();
+        }
+        for (const ex of [corr.x + 8, corr.x + corr.w - 22]) {
+          tCtx.fillStyle = "#1E1B4B";
+          tCtx.strokeStyle = "#A855F7";
+          tCtx.lineWidth = 2;
+          tCtx.fillRect(ex, corr.y + 6, 14, corr.h - 12);
+          tCtx.strokeRect(ex, corr.y + 6, 14, corr.h - 12);
+        }
+      } else if (corr.kind === "canal_bridge") {
+        tCtx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        tCtx.fillRect(corr.x + 8, corr.y + 10, corr.w, corr.h);
+        tCtx.fillStyle = "#1A2233";
+        tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
+        const horiz = corr.w > corr.h;
+        tCtx.strokeStyle = "rgba(15, 23, 42, 0.65)";
+        tCtx.lineWidth = 1.6;
+        if (horiz) {
+          for (let px = corr.x + 36; px < corr.x + corr.w - 20; px += 40) {
+            tCtx.beginPath();
+            tCtx.moveTo(px, corr.y + 12);
+            tCtx.lineTo(px, corr.y + corr.h - 12);
+            tCtx.stroke();
+          }
+        } else {
+          for (let py = corr.y + 36; py < corr.y + corr.h - 20; py += 40) {
+            tCtx.beginPath();
+            tCtx.moveTo(corr.x + 12, py);
+            tCtx.lineTo(corr.x + corr.w - 12, py);
+            tCtx.stroke();
+          }
+        }
+        tCtx.strokeStyle = "#94A3B8";
+        tCtx.lineWidth = 3.6;
+        tCtx.strokeRect(corr.x, corr.y, corr.w, corr.h);
+        tCtx.strokeStyle = "rgba(253, 230, 138, 0.36)";
+        tCtx.lineWidth = 1.6;
+        tCtx.strokeRect(corr.x + 10, corr.y + 10, corr.w - 20, corr.h - 20);
+        for (const [cx, cy] of [
+          [corr.x, corr.y],
+          [corr.x + corr.w - 18, corr.y],
+          [corr.x, corr.y + corr.h - 18],
+          [corr.x + corr.w - 18, corr.y + corr.h - 18],
+        ]) {
+          tCtx.fillStyle = "#334155";
+          tCtx.strokeStyle = "#FDE68A";
+          tCtx.lineWidth = 1.3;
+          tCtx.fillRect(cx, cy, 18, 18);
+          tCtx.strokeRect(cx, cy, 18, 18);
+        }
+      } else {
+        tCtx.fillStyle = corr.kind === "alley" ? "#0E131F" : "#131928";
+        tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
+        tCtx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        tCtx.lineWidth = 2.2;
+        tCtx.strokeRect(corr.x, corr.y, corr.w, corr.h);
+        if (corr.kind === "avenue") {
+          const horiz = corr.w > corr.h;
+          tCtx.strokeStyle = "rgba(253, 230, 138, 0.14)";
+          tCtx.lineWidth = 2;
+          if (horiz) {
+            drawSegmentedSegment(tCtx, corr.x + 20, corr.y + corr.h * 0.5, corr.x + corr.w - 20, corr.y + corr.h * 0.5, 28, 18);
+          } else {
+            drawSegmentedSegment(tCtx, corr.x + corr.w * 0.5, corr.y + 20, corr.x + corr.w * 0.5, corr.y + corr.h - 20, 28, 18);
+          }
+        }
+      }
+    }
+  };
+
+  const usedChunks =
+    perf.enableTerrainChunkCache !== false &&
+    renderCachedTerrainChunks(ctx, {
+      mapKey: `void:${mono ? 1 : 0}:${allowGlows ? 1 : 0}:${tierKey}`,
+      mapWidth: VOID_CITY_WIDTH,
+      mapHeight: VOID_CITY_HEIGHT,
+      viewBounds: b,
+      drawRegion: drawStaticVoidTerrain,
+    });
+  if (!usedChunks) {
+    drawStaticVoidTerrain(ctx, b);
+  }
+
+  // Animated Abyssal Water Current Ripples inside Canals (live overlay)
   for (const c of canals) {
     if (!isRectVisible(c, viewBounds, 80)) continue;
-    ctx.fillStyle = "#020308";
-    ctx.fillRect(c.x, c.y, c.w, c.h);
-
-    // Stone quay border
-    ctx.strokeStyle = mono ? "#64748B" : "rgba(56, 189, 248, 0.28)";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(c.x, c.y, c.w, c.h);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(c.x + 6, c.y + 6, Math.max(4, c.w - 12), Math.max(4, c.h - 12));
-
-    // Drifting abyssal current ripples & drowned starlight glints
     const isVert = c.h > c.w;
     ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.14)" : "rgba(56, 189, 248, 0.16)";
     ctx.lineWidth = 1.4;
@@ -460,107 +612,6 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
         ctx.moveTo(rx, c.y + 38);
         ctx.quadraticCurveTo(rx + wave, c.y + c.h * 0.5, rx, c.y + c.h - 38);
         ctx.stroke();
-      }
-    }
-  }
-
-  // Main Boulevards, Alleys, Canal Stone Bridges, and Underground Catacombs
-  for (const corr of VOID_CITY_CORRIDORS) {
-    if (!isRectVisible(corr, viewBounds, 100)) continue;
-    if (corr.kind === "underground_tunnel") {
-      ctx.fillStyle = "#0B0E1D";
-      ctx.fillRect(corr.x, corr.y, corr.w, corr.h);
-      ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(168, 85, 247, 0.52)";
-      ctx.setLineDash([12, 8]);
-      ctx.lineWidth = 2.2;
-      ctx.strokeRect(corr.x + 3, corr.y + 3, corr.w - 6, corr.h - 6);
-      ctx.setLineDash([]);
-      // Catacomb glowing stepping-rune stones along floor
-      for (let sx = Math.max(corr.x + 55, Math.floor(b.minX / 110) * 110); sx < Math.min(corr.x + corr.w - 40, b.maxX + 60); sx += 110) {
-        ctx.fillStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(192, 132, 252, 0.16)";
-        ctx.beginPath();
-        ctx.ellipse(sx, corr.y + corr.h * 0.5, 22, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = mono ? "#E2E8F0" : "rgba(192, 132, 252, 0.45)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-      // Archway threshold markers at west & east exits
-      for (const ex of [corr.x + 8, corr.x + corr.w - 22]) {
-        ctx.fillStyle = "#1E1B4B";
-        ctx.strokeStyle = "#A855F7";
-        ctx.lineWidth = 2;
-        ctx.fillRect(ex, corr.y + 6, 14, corr.h - 12);
-        ctx.strokeRect(ex, corr.y + 6, 14, corr.h - 12);
-      }
-    } else if (corr.kind === "canal_bridge") {
-      // Drop shadow onto abyssal canal water
-      ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-      ctx.fillRect(corr.x + 8, corr.y + 10, corr.w, corr.h);
-      ctx.fillStyle = "#1A2233";
-      ctx.fillRect(corr.x, corr.y, corr.w, corr.h);
-      // Heavy bridge paving seams
-      const horiz = corr.w > corr.h;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.65)";
-      ctx.lineWidth = 1.6;
-      if (horiz) {
-        for (let px = corr.x + 36; px < corr.x + corr.w - 20; px += 40) {
-          ctx.beginPath();
-          ctx.moveTo(px, corr.y + 12);
-          ctx.lineTo(px, corr.y + corr.h - 12);
-          ctx.stroke();
-        }
-      } else {
-        for (let py = corr.y + 36; py < corr.y + corr.h - 20; py += 40) {
-          ctx.beginPath();
-          ctx.moveTo(corr.x + 12, py);
-          ctx.lineTo(corr.x + corr.w - 12, py);
-          ctx.stroke();
-        }
-      }
-      // Carved stone parapets & golden filigree border
-      ctx.strokeStyle = "#94A3B8";
-      ctx.lineWidth = 3.6;
-      ctx.strokeRect(corr.x, corr.y, corr.w, corr.h);
-      ctx.strokeStyle = "rgba(253, 230, 138, 0.36)";
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(corr.x + 10, corr.y + 10, corr.w - 20, corr.h - 20);
-      // Corner crenellated stone posts
-      for (const [cx, cy] of [
-        [corr.x, corr.y],
-        [corr.x + corr.w - 18, corr.y],
-        [corr.x, corr.y + corr.h - 18],
-        [corr.x + corr.w - 18, corr.y + corr.h - 18],
-      ]) {
-        ctx.fillStyle = "#334155";
-        ctx.strokeStyle = "#FDE68A";
-        ctx.lineWidth = 1.3;
-        ctx.fillRect(cx, cy, 18, 18);
-        ctx.strokeRect(cx, cy, 18, 18);
-      }
-    } else {
-      // Main Gothic Boulevards & Alleys
-      ctx.fillStyle = corr.kind === "alley" ? "#0E131F" : "#131928";
-      ctx.fillRect(corr.x, corr.y, corr.w, corr.h);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
-      ctx.lineWidth = 2.2;
-      ctx.strokeRect(corr.x, corr.y, corr.w, corr.h);
-      // Center inlaid brass/silver guide strip on wide avenues
-      if (corr.kind === "avenue") {
-        const horiz = corr.w > corr.h;
-        ctx.strokeStyle = "rgba(253, 230, 138, 0.14)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([28, 18]);
-        ctx.beginPath();
-        if (horiz) {
-          ctx.moveTo(corr.x + 20, corr.y + corr.h * 0.5);
-          ctx.lineTo(corr.x + corr.w - 20, corr.y + corr.h * 0.5);
-        } else {
-          ctx.moveTo(corr.x + corr.w * 0.5, corr.y + 20);
-          ctx.lineTo(corr.x + corr.w * 0.5, corr.y + corr.h - 20);
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
       }
     }
   }
@@ -864,18 +915,12 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     ctx.stroke();
     ctx.restore();
 
-    // Glowing floor energy conduits linking Clock Mechanism to Time Gates
+    // Glowing floor energy conduits linking Clock Mechanism to Time Gates (zero setLineDash)
     ctx.save();
     ctx.strokeStyle = rev ? "rgba(56, 189, 248, 0.52)" : "rgba(168, 85, 247, 0.34)";
     ctx.lineWidth = 3;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.moveTo(780, 660);
-    ctx.lineTo(1050, 875);
-    ctx.moveTo(780, 660);
-    ctx.lineTo(1390, 610);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedSegment(ctx, 780, 660, 1050, 875, 12, 8);
+    drawSegmentedSegment(ctx, 780, 660, 1390, 610, 12, 8);
     ctx.restore();
   }
 
@@ -1057,11 +1102,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
 
     ctx.save();
     ctx.rotate(t * 0.24);
-    ctx.setLineDash([18, 10]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 265, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 265, 22, 0.64);
     ctx.restore();
 
     ctx.save();
@@ -1156,13 +1197,9 @@ function drawVoidCityMonumentNode(ctx, node, isNearest, isSolved, chestOpened, p
   if (node.kind === "relic_puzzle") {
     ctx.save();
     ctx.rotate(t * (isSolved ? 0.55 : -0.35));
-    ctx.setLineDash([7, 5]);
     ctx.strokeStyle = isSolved ? "#FDE68A" : "#38BDF8";
     ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, 26, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 26, 14, 0.58);
     ctx.restore();
   }
 
@@ -1927,11 +1964,7 @@ export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t
     ctx.rotate(t * 0.9);
     ctx.strokeStyle = "rgba(253, 230, 138, 0.78)";
     ctx.lineWidth = 2.2;
-    ctx.setLineDash([9, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, radius + 12, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, radius + 12, 16, 0.6);
     ctx.restore();
   }
   if (p.memoryMaskActive) {
@@ -1985,11 +2018,7 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.rotate(t * 1.6);
     ctx.strokeStyle = `rgba(253, 224, 71, ${0.72 * pulse})`;
     ctx.lineWidth = 2.0;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, r + 7, 14, 0.58);
     ctx.restore();
   }
 
@@ -2081,11 +2110,7 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.rotate(t * 1.4);
     ctx.strokeStyle = `rgba(253, 230, 138, ${0.62 * pulse})`;
     ctx.lineWidth = 1.8;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 5.5, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, r + 5.5, 14, 0.6);
     ctx.restore();
 
     const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
@@ -2283,11 +2308,7 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
   ctx.stroke();
   ctx.strokeStyle = rimCol;
   ctx.lineWidth = 1.4;
-  ctx.setLineDash([6, 6]);
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.64, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  drawSegmentedArcCircle(ctx, r * 0.64, 16, 0.5);
 
   // Swirling Paper Vortex where the Face should be
   ctx.fillStyle = "#030408";
@@ -2327,12 +2348,25 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
 export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
   const runtime = engine.voidCityRuntime;
   if (!runtime) return;
-  const perf = engine.getPerformanceProfile?.() || { tier: "high", effectiveTier: "high", enableRadialGlows: true };
+  const perf = engine.getPerformanceProfile?.() || {
+    tier: "high",
+    effectiveTier: "high",
+    enableRadialGlows: true,
+    ambientDensityScale: 1,
+  };
   const allowGlows = perf.enableRadialGlows !== false;
+  const effTier = perf.effectiveTier || perf.tier || "high";
+  const ambScale = Number.isFinite(perf.ambientDensityScale)
+    ? perf.ambientDensityScale
+    : effTier === "saver"
+      ? 0.35
+      : effTier === "balanced"
+        ? 0.65
+        : 1;
   ctx.save();
 
   // Diagonal Twilight Azure-Violet Cathedral Beams
-  if (allowGlows && perf.effectiveTier !== "saver") {
+  if (allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 440 + Math.sin(t * 0.18 + ray) * 60) % (viewW + 260)) - 130;
       const g = ctx.createLinearGradient(rx, 0, rx + 200, viewH * 0.85);
@@ -2349,13 +2383,12 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Drifting Torn Archive Pages & Pale Gold-Silver Dust Motes
-  const count = perf.tier === "low" ? 12 : perf.tier === "medium" ? 20 : 30;
+  // Drifting Torn Archive Pages & Pale Gold-Silver Dust Motes (scaled by effectiveTier)
+  const count = Math.max(6, Math.round(30 * ambScale));
   for (let i = 0; i < count; i++) {
     const x = ((i * 199 + t * (14 + (i % 4) * 5) + Math.sin(t + i) * 38) % (viewW + 60)) - 30;
     const y = ((i * 131 + t * (18 + (i % 3) * 7)) % (viewH + 60)) - 30;
     if (i % 4 === 0) {
-      // Drifting antique paper page
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(t * 0.9 + i);
@@ -2375,16 +2408,20 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Layered Drifting Void City Mist Pockets
+  // Layered Drifting Void City Mist Pockets (via offscreen glow pool)
   if (allowGlows) {
     for (let m = 0; m < 4; m++) {
       const mx = ((t * (12 + m * 5) + m * 330) % (viewW + 320)) - 160;
       const my = (m * 200 + Math.cos(t * 0.26 + m) * 42) % viewH;
-      const g = ctx.createRadialGradient(mx, my, 20, mx, my, 240);
-      g.addColorStop(0, m % 2 === 0 ? "rgba(56, 189, 248, 0.055)" : "rgba(168, 85, 247, 0.065)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, viewW, viewH);
+      drawCachedGlowPool(
+        ctx,
+        mx,
+        my,
+        240,
+        m % 2 === 0 ? "rgba(56, 189, 248, 0.055)" : "rgba(168, 85, 247, 0.065)",
+        "rgba(0, 0, 0, 0.01)",
+        1
+      );
     }
   }
 

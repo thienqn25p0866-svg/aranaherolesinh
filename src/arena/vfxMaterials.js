@@ -98,6 +98,80 @@ function getCachedStamp(key, sizePx, painter) {
   }
 }
 
+// ============================================================================
+// BOUNDED 512x512 OFFSCREEN TERRAIN CHUNK CACHE (turns 1,500+ floor draws -> ~6 blits)
+// Strictly returns false when `document` is undefined (Node stub unit tests pass 100%).
+// ============================================================================
+const TERRAIN_CHUNK_SIZE = 512;
+const TERRAIN_CHUNK_CACHE_MAX = 72;
+const terrainChunkCache = new Map();
+
+export function invalidateTerrainChunkCache(prefix = "") {
+  if (!prefix) {
+    terrainChunkCache.clear();
+    return;
+  }
+  for (const k of terrainChunkCache.keys()) {
+    if (typeof k === "string" && k.startsWith(prefix)) {
+      terrainChunkCache.delete(k);
+    }
+  }
+}
+
+export function renderCachedTerrainChunks(ctx, opts) {
+  if (typeof document === "undefined" || typeof ctx?.drawImage !== "function") {
+    return false;
+  }
+  const mapWidth = Math.max(1, Number(opts?.mapWidth) || 2000);
+  const mapHeight = Math.max(1, Number(opts?.mapHeight) || 2000);
+  const viewBounds = opts?.viewBounds;
+  const cachePrefix = String(opts?.cacheKey || "default");
+  const drawChunkFn = opts?.drawChunk;
+  if (typeof drawChunkFn !== "function") return false;
+
+  const chunkSize = TERRAIN_CHUNK_SIZE;
+  const minX = Math.max(0, Math.floor((viewBounds?.minX ?? 0) / chunkSize) * chunkSize);
+  const maxX = Math.min(mapWidth, Math.ceil((viewBounds?.maxX ?? mapWidth) / chunkSize) * chunkSize);
+  const minY = Math.max(0, Math.floor((viewBounds?.minY ?? 0) / chunkSize) * chunkSize);
+  const maxY = Math.min(mapHeight, Math.ceil((viewBounds?.maxY ?? mapHeight) / chunkSize) * chunkSize);
+
+  try {
+    for (let cy = minY; cy < maxY; cy += chunkSize) {
+      const chunkH = Math.min(chunkSize, mapHeight - cy);
+      for (let cx = minX; cx < maxX; cx += chunkSize) {
+        const chunkW = Math.min(chunkSize, mapWidth - cx);
+        if (chunkW <= 0 || chunkH <= 0) continue;
+        const key = `${cachePrefix}:${cx}:${cy}`;
+        let entry = terrainChunkCache.get(key);
+        if (entry) {
+          terrainChunkCache.delete(key);
+          terrainChunkCache.set(key, entry);
+        } else {
+          const canvas = document.createElement("canvas");
+          canvas.width = chunkW;
+          canvas.height = chunkH;
+          const c2d = canvas.getContext("2d", { alpha: false }) || canvas.getContext("2d");
+          if (!c2d) return false;
+          c2d.save();
+          c2d.translate(-cx, -cy);
+          drawChunkFn(c2d, { minX: cx, maxX: cx + chunkW, minY: cy, maxY: cy + chunkH });
+          c2d.restore();
+          if (terrainChunkCache.size >= TERRAIN_CHUNK_CACHE_MAX) {
+            const oldest = terrainChunkCache.keys().next().value;
+            if (oldest !== undefined) terrainChunkCache.delete(oldest);
+          }
+          entry = canvas;
+          terrainChunkCache.set(key, entry);
+        }
+        ctx.drawImage(entry, cx, cy);
+      }
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function drawCachedGlowPool(ctx, x, y, radius, color, alpha = 0.25, tiltY = 0.68, isMono = false) {
   const rad = safeRadius(radius, 4);
   const a = clamp(safeNum(alpha, 0.25), 0, 0.85);

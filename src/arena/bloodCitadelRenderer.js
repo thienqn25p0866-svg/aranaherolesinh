@@ -6,9 +6,59 @@ import {
   getActiveCitadelObstacles,
 } from "./bloodCitadelMap";
 import { isCircleInViewBounds } from "./combatLogic";
+import { drawCachedGlowPool, renderCachedTerrainChunks } from "./vfxMaterials";
 
-// Zero ctx.shadowBlur usage for steady 60fps Canvas 2D performance on desktop and mobile.
+// Zero ctx.shadowBlur & zero ctx.setLineDash usage for steady 60fps Canvas 2D performance on desktop and mobile.
 // Uses strictly ctxStub-safe Canvas 2D primitives for deterministic headless & browser rendering.
+
+function drawSegmentedArcCircle(ctx, radius, segCount = 16, dashFrac = 0.58) {
+  const step = (Math.PI * 2) / segCount;
+  const sweep = step * dashFrac;
+  ctx.beginPath();
+  for (let i = 0; i < segCount; i++) {
+    const a0 = i * step;
+    ctx.moveTo(Math.cos(a0) * radius, Math.sin(a0) * radius);
+    ctx.arc(0, 0, radius, a0, a0 + sweep);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedRectBorder(ctx, x, y, w, h, dash = 8, gap = 6) {
+  const step = dash + gap;
+  ctx.beginPath();
+  for (let px = x; px < x + w; px += step) {
+    const end = Math.min(x + w, px + dash);
+    ctx.moveTo(px, y);
+    ctx.lineTo(end, y);
+    ctx.moveTo(px, y + h);
+    ctx.lineTo(end, y + h);
+  }
+  for (let py = y; py < y + h; py += step) {
+    const end = Math.min(y + h, py + dash);
+    ctx.moveTo(x, py);
+    ctx.lineTo(x, end);
+    ctx.moveTo(x + w, py);
+    ctx.lineTo(x + w, end);
+  }
+  ctx.stroke();
+}
+
+function drawSegmentedLine(ctx, x1, y1, x2, y2, dash = 10, gap = 7) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 1) return;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const step = dash + gap;
+  ctx.beginPath();
+  for (let d = 0; d < dist; d += step) {
+    const end = Math.min(dist, d + dash);
+    ctx.moveTo(x1 + ux * d, y1 + uy * d);
+    ctx.lineTo(x1 + ux * end, y1 + uy * end);
+  }
+  ctx.stroke();
+}
 
 function hashCell(ix, iy) {
   let n = Math.imul(ix + 37, 73856093) ^ Math.imul(iy + 91, 19349663);
@@ -99,22 +149,9 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
 
   if (!isMono) {
     if (allowGlows) {
-      const halo = ctx.createRadialGradient(0, 0, 2 * scale, 0, 0, 32 * scale * flicker);
-      const c0 =
-        colorMode === "violet"
-          ? "rgba(192, 132, 252, 0.30)"
-          : colorMode === "gold"
-            ? "rgba(250, 204, 21, 0.30)"
-            : "rgba(244, 63, 94, 0.28)";
-      const c1 =
-        colorMode === "violet"
-          ? "rgba(168, 85, 247, 0)"
-          : colorMode === "gold"
-            ? "rgba(245, 158, 11, 0)"
-            : "rgba(190, 18, 60, 0)";
-      halo.addColorStop(0, c0);
-      halo.addColorStop(1, c1);
-      ctx.fillStyle = halo;
+      const glowCol =
+        colorMode === "violet" ? "#C084FC" : colorMode === "gold" ? "#FACC15" : "#F43F5E";
+      drawCachedGlowPool(ctx, 0, 0, 32 * scale * flicker, glowCol, 0.28, 1, isMono);
     } else {
       ctx.fillStyle =
         colorMode === "violet"
@@ -122,10 +159,10 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
           : colorMode === "gold"
             ? "rgba(250, 204, 21, 0.18)"
             : "rgba(244, 63, 94, 0.18)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 26 * scale * flicker, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(0, 0, 26 * scale * flicker, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   // Iron tripod feet
@@ -391,241 +428,201 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   const H = state.mapHeight;
   const t = state.elapsedTime || 0;
   const allowGlows = Boolean(prof?.enableRadialGlows);
-  const tier = prof?.effectiveTier || "high";
   const secrets = state.citadelSecrets || {};
   const heroId = state.currentHero?.id || state.selectedHeroId;
 
-  // 1. Deep Obsidian Base (Ink-noir slate in monochrome mode to eliminate glare)
-  ctx.fillStyle = isMono ? "#171C26" : "#08050A";
-  ctx.fillRect(0, 0, W, H);
+  const drawStaticCitadelPass = (targetCtx, vb) => {
+    // 1. Deep Obsidian Base (Ink-noir slate in monochrome mode to eliminate glare)
+    targetCtx.fillStyle = isMono ? "#171C26" : "#08050A";
+    targetCtx.fillRect(vb.minX, vb.minY, Math.max(1, vb.maxX - vb.minX), Math.max(1, vb.maxY - vb.minY));
 
-  // Subtle ambient gothic warmth centered on Ritual Arena, Secret Vault, Tin Lab & Bao Mirror
-  if (!isMono && allowGlows) {
-    const arenaGlow = ctx.createRadialGradient(
-      BLOOD_CITADEL_SPAWN.x,
-      BLOOD_CITADEL_SPAWN.y,
-      45,
-      BLOOD_CITADEL_SPAWN.x,
-      BLOOD_CITADEL_SPAWN.y,
-      620
-    );
-    arenaGlow.addColorStop(0, "rgba(159, 18, 57, 0.28)");
-    arenaGlow.addColorStop(0.55, "rgba(69, 10, 28, 0.14)");
-    arenaGlow.addColorStop(1, "rgba(8, 5, 10, 0)");
-    ctx.fillStyle = arenaGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    const vaultGlow = ctx.createRadialGradient(800, 195, 20, 800, 195, 310);
-    vaultGlow.addColorStop(
-      0,
-      secrets.combinedUnlocked ? "rgba(250, 204, 21, 0.26)" : "rgba(147, 51, 234, 0.22)"
-    );
-    vaultGlow.addColorStop(1, "rgba(8, 5, 10, 0)");
-    ctx.fillStyle = vaultGlow;
-    ctx.fillRect(460, 0, 680, 520);
-
-    // NE Crimson Lab Aura
-    if (viewBounds.maxX >= 1150 && viewBounds.minY <= 440) {
-      const labGlow = ctx.createRadialGradient(1440, 175, 16, 1440, 175, 240);
-      labGlow.addColorStop(
-        0,
-        heroId === "tin" || secrets.tinClue ? "rgba(244, 63, 94, 0.28)" : "rgba(159, 18, 57, 0.18)"
-      );
-      labGlow.addColorStop(1, "rgba(8, 5, 10, 0)");
-      ctx.fillStyle = labGlow;
-      ctx.fillRect(1160, 0, 440, 440);
+    // Subtle ambient gothic warmth centered on Ritual Arena, Secret Vault, Tin Lab & Bao Mirror
+    if (!isMono && allowGlows) {
+      drawCachedGlowPool(targetCtx, BLOOD_CITADEL_SPAWN.x, BLOOD_CITADEL_SPAWN.y, 620, "#9F1239", 0.3, 1, isMono);
+      drawCachedGlowPool(targetCtx, 800, 195, 310, secrets.combinedUnlocked ? "#FACC15" : "#9333EA", 0.25, 1, isMono);
+      if (vb.maxX >= 1150 && vb.minY <= 440) {
+        drawCachedGlowPool(targetCtx, 1440, 175, 240, heroId === "tin" || secrets.tinClue ? "#F43F5E" : "#9F1239", 0.26, 1, isMono);
+      }
+      if (vb.minX <= 450 && vb.maxY >= 960) {
+        drawCachedGlowPool(targetCtx, 165, 1215, 240, heroId === "bao" || secrets.baoClue ? "#C084FC" : "#7E22CE", 0.26, 1, isMono);
+      }
     }
 
-    // SW Violet Mirror Aura
-    if (viewBounds.minX <= 450 && viewBounds.maxY >= 960) {
-      const mirGlow = ctx.createRadialGradient(165, 1215, 16, 165, 1215, 240);
-      mirGlow.addColorStop(
-        0,
-        heroId === "bao" || secrets.baoClue ? "rgba(192, 132, 252, 0.28)" : "rgba(126, 34, 206, 0.18)"
-      );
-      mirGlow.addColorStop(1, "rgba(8, 5, 10, 0)");
-      ctx.fillStyle = mirGlow;
-      ctx.fillRect(0, 960, 440, 500);
-    }
-  }
+    // 2. Staggered Running-Bond Ashlar Stone Flagstones with District Character (culled to vb)
+    const tileW = 100;
+    const tileH = 60;
+    const rowStart = Math.max(0, Math.floor(vb.minY / tileH));
+    const rowEnd = Math.min(Math.ceil(H / tileH) - 1, Math.ceil(vb.maxY / tileH));
 
-  // 2. Staggered Running-Bond Ashlar Stone Flagstones with District Character (culled to viewBounds)
-  const tileW = 100;
-  const tileH = 60;
-  const rowStart = Math.max(0, Math.floor(viewBounds.minY / tileH));
-  const rowEnd = Math.min(Math.ceil(H / tileH) - 1, Math.ceil(viewBounds.maxY / tileH));
+    for (let row = rowStart; row <= rowEnd; row++) {
+      const y = row * tileH;
+      const offset = row % 2 === 1 ? tileW * 0.5 : 0;
+      const colStart = Math.max(-1, Math.floor((vb.minX - offset) / tileW));
+      const colEnd = Math.min(Math.ceil(W / tileW), Math.ceil((vb.maxX - offset) / tileW));
 
-  for (let row = rowStart; row <= rowEnd; row++) {
-    const y = row * tileH;
-    const offset = row % 2 === 1 ? tileW * 0.5 : 0;
-    const colStart = Math.max(-1, Math.floor((viewBounds.minX - offset) / tileW));
-    const colEnd = Math.min(Math.ceil(W / tileW), Math.ceil((viewBounds.maxX - offset) / tileW));
+      for (let col = colStart; col <= colEnd; col++) {
+        const x = col * tileW + offset;
+        if (x + tileW <= 0 || x >= W) continue;
+        const drawX = Math.max(16, x);
+        const drawW = Math.min(W - 16, x + tileW) - drawX;
+        const drawY = Math.max(16, y);
+        const drawH = Math.min(H - 16, y + tileH) - drawY;
+        if (drawW <= 2 || drawH <= 2) continue;
 
-    for (let col = colStart; col <= colEnd; col++) {
-      const x = col * tileW + offset;
-      if (x + tileW <= 0 || x >= W) continue;
-      const drawX = Math.max(16, x);
-      const drawW = Math.min(W - 16, x + tileW) - drawX;
-      const drawY = Math.max(16, y);
-      const drawH = Math.min(H - 16, y + tileH) - drawY;
-      if (drawW <= 2 || drawH <= 2) continue;
+        const hVal = hashCell(col, row);
+        const midX = drawX + drawW * 0.5;
+        const midY = drawY + drawH * 0.5;
 
-      const hVal = hashCell(col, row);
-      const midX = drawX + drawW * 0.5;
-      const midY = drawY + drawH * 0.5;
+        if (isMono) {
+          const shade = 29 + Math.floor(hVal * 12);
+          targetCtx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 13})`;
+        } else {
+          const inLabDistrict = midX >= 1200 && midY <= 380;
+          const inMirrorDistrict = midX <= 380 && midY >= 1020;
+          const inNorthSanctum = midY <= 380 && midX >= 520 && midX <= 1080;
 
-      if (isMono) {
-        const shade = 29 + Math.floor(hVal * 12);
-        ctx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 13})`;
-      } else {
-        const inLabDistrict = midX >= 1200 && midY <= 380;
-        const inMirrorDistrict = midX <= 380 && midY >= 1020;
-        const inNorthSanctum = midY <= 380 && midX >= 520 && midX <= 1080;
+          let r = 17 + hVal * 12;
+          let g = 11 + hVal * 7;
+          let b = 18 + hVal * 10;
 
-        let r = 17 + hVal * 12;
-        let g = 11 + hVal * 7;
-        let b = 18 + hVal * 10;
-
-        if (inLabDistrict) {
-          r += 10;
-          g += 1;
-          b += 3;
-        } else if (inMirrorDistrict) {
-          r += 3;
-          g += 2;
-          b += 12;
-        } else if (inNorthSanctum) {
-          r += 5;
-          b += 10;
+          if (inLabDistrict) {
+            r += 10;
+            g += 1;
+            b += 3;
+          } else if (inMirrorDistrict) {
+            r += 3;
+            g += 2;
+            b += 12;
+          } else if (inNorthSanctum) {
+            r += 5;
+            b += 10;
+          }
+          targetCtx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
         }
-        ctx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
-      }
-      ctx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
+        targetCtx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
 
-      // Subtle inner top-left stone bevel highlight & bottom-right shadow seam
-      ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.1)" : "rgba(255, 228, 230, 0.045)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(drawX + 2, drawY + drawH - 3);
-      ctx.lineTo(drawX + 2, drawY + 2);
-      ctx.lineTo(drawX + drawW - 3, drawY + 2);
-      ctx.stroke();
+        targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.1)" : "rgba(255, 228, 230, 0.045)";
+        targetCtx.lineWidth = 1;
+        targetCtx.beginPath();
+        targetCtx.moveTo(drawX + 2, drawY + drawH - 3);
+        targetCtx.lineTo(drawX + 2, drawY + 2);
+        targetCtx.lineTo(drawX + drawW - 3, drawY + 2);
+        targetCtx.stroke();
 
-      // Occasional gothic diamond floor inlay on courtyard flagstones
-      if (hVal > 0.42 && hVal < 0.48 && drawW >= 60 && drawH >= 44) {
-        ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.1)" : "rgba(180, 83, 9, 0.12)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(midX, drawY + 12);
-        ctx.lineTo(midX + 12, midY);
-        ctx.lineTo(midX, drawY + drawH - 12);
-        ctx.lineTo(midX - 12, midY);
-        ctx.closePath();
-        ctx.stroke();
-      }
+        if (hVal > 0.42 && hVal < 0.48 && drawW >= 60 && drawH >= 44) {
+          targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.1)" : "rgba(180, 83, 9, 0.12)";
+          targetCtx.lineWidth = 1;
+          targetCtx.beginPath();
+          targetCtx.moveTo(midX, drawY + 12);
+          targetCtx.lineTo(midX + 12, midY);
+          targetCtx.lineTo(midX, drawY + drawH - 12);
+          targetCtx.lineTo(midX - 12, midY);
+          targetCtx.closePath();
+          targetCtx.stroke();
+        }
 
-      // Sparse deterministic fractures / moss / crimson veins
-      if (hVal > 0.74 && drawW > 40 && drawH > 30) {
-        ctx.strokeStyle = isMono
-          ? "rgba(203, 213, 225, 0.16)"
-          : hVal > 0.9
-            ? "rgba(225, 29, 72, 0.3)"
-            : hVal < 0.8
-              ? "rgba(16, 185, 129, 0.12)"
-              : "rgba(0, 0, 0, 0.48)";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        const sx = drawX + drawW * (0.22 + ((hVal * 7) % 0.35));
-        const sy = drawY + drawH * 0.24;
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + 16, sy + 11);
-        ctx.lineTo(sx + 9, sy + 24);
-        ctx.stroke();
+        if (hVal > 0.74 && drawW > 40 && drawH > 30) {
+          targetCtx.strokeStyle = isMono
+            ? "rgba(203, 213, 225, 0.16)"
+            : hVal > 0.9
+              ? "rgba(225, 29, 72, 0.3)"
+              : hVal < 0.8
+                ? "rgba(16, 185, 129, 0.12)"
+                : "rgba(0, 0, 0, 0.48)";
+          targetCtx.lineWidth = 1.25;
+          targetCtx.beginPath();
+          const sx = drawX + drawW * (0.22 + ((hVal * 7) % 0.35));
+          const sy = drawY + drawH * 0.24;
+          targetCtx.moveTo(sx, sy);
+          targetCtx.lineTo(sx + 16, sy + 11);
+          targetCtx.lineTo(sx + 9, sy + 24);
+          targetCtx.stroke();
+        }
       }
     }
-  }
 
-  // 3. Grand Ceremonial Causeway (South Gate -> Central Arena -> Northern Vault) & Cross-Aisle
-  ctx.save();
-  const roadX = 708;
-  const roadW = 184;
-  if (viewBounds.maxX >= roadX - 30 && viewBounds.minX <= roadX + roadW + 30) {
-    ctx.fillStyle = isMono ? "#212836" : "#180C16";
-    ctx.fillRect(roadX, 330, roadW, 1110);
+    // 3. Grand Ceremonial Causeway & Cross-Aisle
+    targetCtx.save();
+    const roadX = 708;
+    const roadW = 184;
+    if (vb.maxX >= roadX - 30 && vb.minX <= roadX + roadW + 30) {
+      targetCtx.fillStyle = isMono ? "#212836" : "#180C16";
+      targetCtx.fillRect(roadX, 330, roadW, 1110);
 
-    // Crimson ceremonial velvet runner inlay down center of causeway
-    ctx.fillStyle = isMono ? "rgba(203, 213, 225, 0.08)" : "rgba(136, 19, 55, 0.22)";
-    ctx.fillRect(roadX + 26, 330, roadW - 52, 1110);
+      targetCtx.fillStyle = isMono ? "rgba(203, 213, 225, 0.08)" : "rgba(136, 19, 55, 0.22)";
+      targetCtx.fillRect(roadX + 26, 330, roadW - 52, 1110);
 
-    // Outer stepped stone curb
-    ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.56)";
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(roadX, 330, roadW, 1110);
+      targetCtx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.56)";
+      targetCtx.lineWidth = 2.4;
+      targetCtx.strokeRect(roadX, 330, roadW, 1110);
 
-    // Inner ceremonial bronze/crimson runner lines
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.28)" : "rgba(217, 119, 6, 0.34)";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(roadX + 18, 330);
-    ctx.lineTo(roadX + 18, 1440);
-    ctx.moveTo(roadX + roadW - 18, 330);
-    ctx.lineTo(roadX + roadW - 18, 1440);
-    ctx.stroke();
+      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.28)" : "rgba(217, 119, 6, 0.34)";
+      targetCtx.lineWidth = 1.6;
+      targetCtx.beginPath();
+      targetCtx.moveTo(roadX + 18, 330);
+      targetCtx.lineTo(roadX + 18, 1440);
+      targetCtx.moveTo(roadX + roadW - 18, 330);
+      targetCtx.lineTo(roadX + roadW - 18, 1440);
+      targetCtx.stroke();
 
-    // Flagstone paver cross seams along causeway
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.14)" : "rgba(0, 0, 0, 0.45)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let py = 360; py <= 1410; py += 60) {
-      if (py < viewBounds.minY - 20 || py > viewBounds.maxY + 20) continue;
-      ctx.moveTo(roadX, py);
-      ctx.lineTo(roadX + roadW, py);
+      targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.14)" : "rgba(0, 0, 0, 0.45)";
+      targetCtx.lineWidth = 1.5;
+      targetCtx.beginPath();
+      for (let py = 360; py <= 1410; py += 60) {
+        if (py < vb.minY - 20 || py > vb.maxY + 20) continue;
+        targetCtx.moveTo(roadX, py);
+        targetCtx.lineTo(roadX + roadW, py);
+      }
+      targetCtx.stroke();
+
+      for (let cy = 390; cy <= 1350; cy += 120) {
+        if (cy > 640 && cy < 1040) continue;
+        if (cy < vb.minY - 30 || cy > vb.maxY + 30) continue;
+        targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(225, 29, 72, 0.32)";
+        targetCtx.lineWidth = 1.4;
+        targetCtx.beginPath();
+        targetCtx.moveTo(800, cy - 16);
+        targetCtx.lineTo(818, cy);
+        targetCtx.lineTo(800, cy + 16);
+        targetCtx.lineTo(782, cy);
+        targetCtx.closePath();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(245, 158, 11, 0.32)";
+        targetCtx.beginPath();
+        targetCtx.arc(800, cy, 3.2, 0, Math.PI * 2);
+        targetCtx.fill();
+      }
     }
-    ctx.stroke();
 
-    // Ornate double-nested gothic medallions along causeway center
-    for (let cy = 390; cy <= 1350; cy += 120) {
-      if (cy > 640 && cy < 1040) continue;
-      if (cy < viewBounds.minY - 30 || cy > viewBounds.maxY + 30) continue;
-      ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(225, 29, 72, 0.32)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(800, cy - 16);
-      ctx.lineTo(818, cy);
-      ctx.lineTo(800, cy + 16);
-      ctx.lineTo(782, cy);
-      ctx.closePath();
-      ctx.stroke();
-
-      ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(245, 158, 11, 0.32)";
-      ctx.beginPath();
-      ctx.arc(800, cy, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+    const crossY = 790;
+    const crossH = 100;
+    if (vb.maxY >= crossY - 20 && vb.minY <= crossY + crossH + 20) {
+      targetCtx.fillStyle = isMono ? "#1F2634" : "#150C15";
+      targetCtx.fillRect(320, crossY, 960, crossH);
+      targetCtx.fillStyle = isMono ? "rgba(203, 213, 225, 0.06)" : "rgba(136, 19, 55, 0.14)";
+      targetCtx.fillRect(320, crossY + 18, 960, crossH - 36);
+      targetCtx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.38)";
+      targetCtx.lineWidth = 1.8;
+      targetCtx.strokeRect(320, crossY, 960, crossH);
+      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(217, 119, 6, 0.22)";
+      targetCtx.lineWidth = 1.2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(320, crossY + 12);
+      targetCtx.lineTo(1280, crossY + 12);
+      targetCtx.moveTo(320, crossY + crossH - 12);
+      targetCtx.lineTo(1280, crossY + crossH - 12);
+      targetCtx.stroke();
     }
+    targetCtx.restore();
+  };
+
+  const cacheKey = `citadel:${W}x${H}:${isMono ? "m" : "c"}:${allowGlows ? "g" : "n"}:${secrets.combinedUnlocked ? "u" : "l"}:${heroId === "tin" || secrets.tinClue ? "t" : "n"}:${heroId === "bao" || secrets.baoClue ? "b" : "n"}`;
+  if (!renderCachedTerrainChunks(ctx, { mapWidth: W, mapHeight: H, viewBounds, cacheKey, drawChunk: drawStaticCitadelPass })) {
+    drawStaticCitadelPass(ctx, viewBounds);
   }
 
-  // East-West Cross Aisle
-  const crossY = 790;
-  const crossH = 100;
-  if (viewBounds.maxY >= crossY - 20 && viewBounds.minY <= crossY + crossH + 20) {
-    ctx.fillStyle = isMono ? "#1F2634" : "#150C15";
-    ctx.fillRect(320, crossY, 960, crossH);
-    ctx.fillStyle = isMono ? "rgba(203, 213, 225, 0.06)" : "rgba(136, 19, 55, 0.14)";
-    ctx.fillRect(320, crossY + 18, 960, crossH - 36);
-    ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.38)";
-    ctx.lineWidth = 1.8;
-    ctx.strokeRect(320, crossY, 960, crossH);
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(217, 119, 6, 0.22)";
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(320, crossY + 12);
-    ctx.lineTo(1280, crossY + 12);
-    ctx.moveTo(320, crossY + crossH - 12);
-    ctx.lineTo(1280, crossY + crossH - 12);
-    ctx.stroke();
-  }
-
-  // Flanking Grand Causeway Braziers (safe courtyard edges)
+  // Flanking Grand Causeway Braziers (animated)
   const aisleBraziers = [
     [684, 575],
     [916, 575],
@@ -637,7 +634,6 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       drawBraizerFlame(ctx, bx, by, t, 0.92, isMono, "crimson", allowGlows);
     }
   }
-  ctx.restore();
 
   // 4. Engraved Animated Blood Channels linking Central Arena toward the 5 Blood Traps
   const bloodChannels = [
@@ -775,11 +771,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.rotate(t * 0.16);
     ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.35)" : "rgba(244, 63, 94, 0.56)";
     ctx.lineWidth = 2.2;
-    ctx.setLineDash([18, 12]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 154, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 154, 24, 0.6);
 
     for (let i = 0; i < 8; i++) {
       const ang = (Math.PI * 2 * i) / 8;
@@ -805,11 +797,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.rotate(-t * 0.24);
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.3)" : "rgba(251, 191, 36, 0.42)";
     ctx.lineWidth = 1.8;
-    ctx.setLineDash([8, 10]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 130, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 130, 24, 0.45);
     ctx.restore();
 
     // Inner sacred 8-point mandala geometry & core ring
@@ -1005,11 +993,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         ? "rgba(250, 204, 21, 0.75)"
         : "rgba(192, 132, 252, 0.42)";
     ctx.lineWidth = 2;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 94, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 94, 22, 0.6);
     ctx.restore();
 
     // Twin Serpent-Gargoyle Entrance Plinths flanking stairs
@@ -1143,11 +1127,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       if (tw.state === "telegraph") {
         ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.45)" : "rgba(244, 63, 94, 0.28)";
         ctx.lineWidth = 1.6;
-        ctx.setLineDash([12, 10]);
-        ctx.beginPath();
-        ctx.arc(0, 0, tw.range, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawSegmentedArcCircle(ctx, tw.range, 32, 0.55);
       }
       ctx.restore();
     }
@@ -1286,11 +1266,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
           ? "#FB7185"
           : "rgba(168, 85, 247, 0.32)";
       ctx.lineWidth = isWarn ? 3 : 1.5;
-      ctx.setLineDash([12, 8]);
-      ctx.beginPath();
-      ctx.arc(0, 0, az.triggerRadius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      drawSegmentedArcCircle(ctx, az.triggerRadius, 24, 0.6);
 
       if (isWarn) {
         ctx.rotate(t * 2.2);
@@ -1459,11 +1435,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.24)" : active ? "rgba(232, 121, 249, 0.42)" : "rgba(147, 51, 234, 0.24)";
     ctx.lineWidth = 1.4;
-    ctx.setLineDash([10, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 80, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 80, 20, 0.62);
 
     // Radiating spiderweb mirror fracture lines across the flagstones (10 jagged seams)
     ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.3)" : active ? "rgba(232, 121, 249, 0.38)" : "rgba(147, 51, 234, 0.22)";
@@ -1837,11 +1809,7 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   ctx.rotate(t * (tinHere ? 1.55 : 0.45));
   ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(253, 164, 175, 0.68)";
   ctx.lineWidth = 1.6;
-  ctx.setLineDash([8, 10]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 44, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  drawSegmentedArcCircle(ctx, 44, 14, 0.45);
   ctx.restore();
 
   // Ornate Alchemist Workbench (shadow + weathered mahogany + riveted iron rim)
@@ -2375,11 +2343,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
     ctx.rotate(-t * 0.8);
     ctx.strokeStyle = isMono ? "#F8FAFC" : "rgba(250, 204, 21, 0.78)";
     ctx.lineWidth = 1.5;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 23, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, 23, 14, 0.5);
     ctx.restore();
 
     // Twin orbiting crimson + violet gems around the golden Zero Star
@@ -2436,10 +2400,8 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
     ctx.fillStyle = isMono ? "rgba(100,116,139,0.28)" : "rgba(41, 37, 36, 0.58)";
     ctx.fillRect(cw.x + 2, cw.y + 2, cw.w - 4, cw.h - 4);
     ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(168, 162, 158, 0.44)";
-    ctx.setLineDash([6, 5]);
     ctx.lineWidth = 1.4;
-    ctx.strokeRect(cw.x, cw.y, cw.w, cw.h);
-    ctx.setLineDash([]);
+    drawSegmentedRectBorder(ctx, cw.x, cw.y, cw.w, cw.h, 6, 5);
 
     const count = 9;
     for (let i = 0; i < count; i++) {
@@ -2473,12 +2435,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
       const urgent = tw.timer < 0.35;
       ctx.strokeStyle = isMono ? "#F8FAFC" : urgent ? "#FDE047" : "rgba(244, 63, 94, 0.9)";
       ctx.lineWidth = urgent ? 3.2 : 2.2;
-      ctx.setLineDash([12, 8]);
-      ctx.beginPath();
-      ctx.moveTo(tw.x, tw.y);
-      ctx.lineTo(tw.targetX, tw.targetY);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      drawSegmentedLine(ctx, tw.x, tw.y, tw.targetX, tw.targetY, 12, 8);
 
       const lockR = 16 + Math.max(0, tw.timer) * 10;
       ctx.beginPath();
@@ -2506,11 +2463,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
     ctx.rotate(t * (isTele ? 1.8 : 0.35));
     ctx.strokeStyle = isMono ? "#94A3B8" : "#92400E";
     ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, tw.radius + 3, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    drawSegmentedArcCircle(ctx, tw.radius + 3, 14, 0.5);
     ctx.restore();
 
     // Octagonal stone turret body
@@ -2592,12 +2545,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
         ctx.save();
         ctx.strokeStyle = `rgba(251, 113, 133, ${beat})`;
         ctx.lineWidth = 2.4;
-        ctx.setLineDash([7, 7]);
-        ctx.beginPath();
-        ctx.moveTo(tinNode.x, tinNode.y - 16);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawSegmentedLine(ctx, tinNode.x, tinNode.y - 16, px, py, 7, 7);
         // Traveling resonance spark toward Tin
         const prog = (t * 0.9) % 1;
         ctx.fillStyle = "#FFE4E6";
@@ -2620,12 +2568,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
         ctx.save();
         ctx.strokeStyle = `rgba(232, 121, 249, ${beat})`;
         ctx.lineWidth = 2.4;
-        ctx.setLineDash([7, 7]);
-        ctx.beginPath();
-        ctx.moveTo(baoNode.x, baoNode.y - 10);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawSegmentedLine(ctx, baoNode.x, baoNode.y - 10, px, py, 7, 7);
         const prog = (t * 0.85) % 1;
         ctx.fillStyle = "#FAE8FF";
         ctx.beginPath();
