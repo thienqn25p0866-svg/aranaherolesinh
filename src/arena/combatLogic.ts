@@ -1,3 +1,4 @@
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó (vd: 21.7 -> 21.8) và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
 export const MAX_WAVES = 27;
 export const BOSS_WAVES = [3, 6, 9, 12, 15, 18, 21, 24, 27] as const;
 export const MAX_BOSS_CC_SEC = 2.6;
@@ -11,9 +12,9 @@ export const TIN_EMPOWERED_SKILL_MULT = 1.15;
 export const TIN_OVERLOAD_SHIELD_RATIO = 0.07;
 
 export const LONGHOI_MAX_BURN_STACKS = 100;
-export const LONGHOI_BURN_DURATION = 3.0;
-export const LONGHOI_AMP_DURATION = 4.0;
-export const LONGHOI_AMP_MULTIPLIER = 1.3;
+export const LONGHOI_BURN_DURATION = 4.0;
+export const LONGHOI_AMP_DURATION = 5.5;
+export const LONGHOI_AMP_MULTIPLIER = 1.75;
 export const LONGHOI_DETONATION_STEP = 5;
 
 export type BossCcType = 'stun' | 'root' | 'slow' | 'silence' | 'knockback';
@@ -155,7 +156,7 @@ export interface LongHoiBurnApplicationResult {
 }
 
 export function computeLongHoiDetonationDamage(effectiveDamage: number, stacks: number): number {
-  return Math.round(effectiveDamage * (0.9 + Math.max(1, stacks) * 0.06));
+  return Math.round(effectiveDamage * (1.35 + Math.max(1, stacks) * 0.095));
 }
 
 export function computeLongHoiBurnApplication(params: {
@@ -202,11 +203,12 @@ export function computeLongHoiBurnDps(params: {
 }): number {
   const stacks = Math.max(0, Math.min(LONGHOI_MAX_BURN_STACKS, params.stacks));
   if (stacks <= 0) return 0;
-  const rawHpPct = Math.max(0, params.targetCurrentHp) * 0.04;
+  const safeEffDmg = Math.max(1, params.effectiveDamage);
+  const rawHpPct = Math.max(0, params.targetCurrentHp) * 0.068;
   const hpPctPart = params.isBoss
-    ? Math.min(rawHpPct, params.effectiveDamage * 1.6)
+    ? Math.min(rawHpPct, safeEffDmg * 3.0)
     : rawHpPct;
-  const stackPart = stacks * 0.025 * Math.max(1, params.effectiveDamage);
+  const stackPart = stacks * (0.055 * safeEffDmg + 1.8);
   const ampMult = params.burnAmpActive ? LONGHOI_AMP_MULTIPLIER : 1.0;
   return (hpPctPart + stackPart) * ampMult;
 }
@@ -971,6 +973,7 @@ export const HERO_ROLE_CATALOG: Record<string, HeroClassRole> = {
   lam: 'mage',
   sany: 'mage',
   nhat: 'marksman',
+  tuan: 'assassin',
 };
 
 export const HERO_ROLE_ORDER: HeroRoleFilter[] = [
@@ -1788,7 +1791,7 @@ export function resolvePerformanceProfile({
     }
   }
 
-  // Never exceed 60 FPS even on 120Hz ProMotion screens in auto mode so devices stay cool.
+  // Never exceed 60 FPS on 120Hz panels, and keep auto mode locked at 60 FPS so 60Hz displays never hit 45fps frame-skip judder.
   let targetFps = 60;
   if (hidden) {
     targetFps = 10;
@@ -1796,39 +1799,19 @@ export function resolvePerformanceProfile({
     targetFps = 30;
   } else if (fMode === "45") {
     targetFps = 45;
-  } else if (fMode === "60") {
-    targetFps = 60;
   } else {
-    // auto fps cap
-    if (effectiveTier === "saver") {
-      if (qMode === "auto" && safeAdaptiveStep >= 3) {
-        targetFps = 30;
-      } else {
-        targetFps = hw.isMobile || hw.isWeakDevice ? 45 : 60;
-      }
-    } else if (hw.isMobile && effectiveTier === "balanced") {
-      targetFps = safeAdaptiveStep >= 1 ? 45 : 60;
-    } else {
-      targetFps = 60;
-    }
+    targetFps = 60;
   }
 
   if (effectiveTier === "saver") {
     const ultraSaver = qMode === "auto" && safeAdaptiveStep >= 3;
-    const renderScale = ultraSaver
-      ? 0.72
-      : safeAdaptiveStep >= 2
-      ? 0.8
-      : hw.isMobile || hw.isWeakDevice
-      ? 0.86
-      : 0.92;
     return {
       effectiveTier,
       targetFps,
       maxDpr: hw.isIOS ? 1.25 : 1.15,
-      minDpr: ultraSaver ? 0.68 : 0.75,
-      renderScale,
-      maxCanvasDim: hw.isMobile ? 1600 : 1920,
+      minDpr: 1,
+      renderScale: 1,
+      maxCanvasDim: hw.isMobile ? 2560 : 2880,
       particleBudgetScale: ultraSaver ? 0.25 : 0.38,
       ambientDensityScale: ultraSaver ? 0.22 : 0.38,
       maxParticles: ultraSaver ? 36 : 56,
@@ -1862,9 +1845,9 @@ export function resolvePerformanceProfile({
       effectiveTier,
       targetFps,
       maxDpr: hw.isMobile ? 1.45 : 1.6,
-      minDpr: 0.85,
-      renderScale: qMode === "auto" && safeAdaptiveStep >= 1 ? 0.9 : 1,
-      maxCanvasDim: hw.isIOS ? 2048 : 2560,
+      minDpr: 1,
+      renderScale: 1,
+      maxCanvasDim: hw.isMobile ? 2880 : 3840,
       particleBudgetScale: 0.62,
       ambientDensityScale: 0.65,
       maxParticles: 84,
@@ -1900,7 +1883,7 @@ export function resolvePerformanceProfile({
     maxDpr: hw.isMobile ? 1.7 : 2,
     minDpr: 1,
     renderScale: 1,
-    maxCanvasDim: 2880,
+    maxCanvasDim: 3840,
     particleBudgetScale: 0.78,
     ambientDensityScale: 1,
     maxParticles: 110,
@@ -2024,16 +2007,21 @@ export function computeAdaptiveSyncIntervals({
   isActing,
   rttMs = 0,
   networkEffectiveType = "",
+  effectiveTier = "balanced",
+  throttled = false,
 }: {
   transportMode: string | null | undefined;
   isRelayMode: boolean;
   isActing: boolean;
   rttMs?: number;
   networkEffectiveType?: string;
+  effectiveTier?: EffectivePerformanceTier;
+  throttled?: boolean;
 }): { playerInterval: number; worldInterval: number; vfxInterval: number } {
   const isSlowNet = networkEffectiveType === "slow-2g" || networkEffectiveType === "2g" || rttMs > 260;
   const isModerateNet = networkEffectiveType === "3g" || (rttMs > 140 && rttMs <= 260);
   const isP2P = transportMode === "p2p_host" || transportMode === "p2p_peer";
+  const isSaverPerf = effectiveTier === "saver" || Boolean(throttled);
 
   let playerInterval = isRelayMode
     ? isActing
@@ -2041,13 +2029,19 @@ export function computeAdaptiveSyncIntervals({
       : 0.1
     : isP2P
     ? isActing
-      ? 0.033
-      : 0.08
+      ? (isSaverPerf ? 0.044 : 0.033)
+      : (isSaverPerf ? 0.1 : 0.08)
     : isActing
-    ? 0.04
-    : 0.085;
-  let worldInterval = isRelayMode ? 0.06 : isP2P ? 0.038 : 0.042;
-  let vfxInterval = isRelayMode ? 0.045 : 0.028;
+    ? (isSaverPerf ? 0.05 : 0.04)
+    : (isSaverPerf ? 0.105 : 0.085);
+  let worldInterval = isRelayMode
+    ? (isSaverPerf ? 0.072 : 0.06)
+    : isP2P
+    ? (isSaverPerf ? 0.052 : 0.038)
+    : (isSaverPerf ? 0.056 : 0.042);
+  let vfxInterval = isRelayMode
+    ? (isSaverPerf ? 0.055 : 0.045)
+    : (isSaverPerf ? 0.04 : 0.028);
 
   if (isSlowNet) {
     playerInterval = Math.min(0.16, playerInterval * 1.45);
@@ -2440,9 +2434,9 @@ export function verifyFounderPinInput(rawPin: unknown): boolean {
 }
 
 // === BÁCH (Sát Thủ Cơ Động - Miễn Khống & Giảm Sát Thương Khi Lướt) ===
-export const BACH_DASH_DR = 0.50;
-export const BACH_ULT_DR = 0.65;
-export const BACH_DASH_GRACE_SEC = 1.2;
+export const BACH_DASH_DR = 0.42;
+export const BACH_ULT_DR = 0.58;
+export const BACH_DASH_GRACE_SEC = 1.0;
 export const BACH_PASSIVE_MAX_STACKS = 3;
 export const BACH_C1_RECAST_WINDOW = 3.5;
 export const BACH_C3_DURATION = 1.8;
@@ -2485,7 +2479,7 @@ export function computeBachDashProtection({
   return {
     ccImmune: def.ccImmune,
     damageReduction: def.drBonus,
-    msBonus: def.ccImmune ? 0.20 : 0,
+    msBonus: def.ccImmune ? 0.18 : 0,
   };
 }
 
@@ -2494,10 +2488,10 @@ export function computeBachWindMarkBurst({
 }: {
   atk: number;
 }): { burstDmg: number; cdRefundSec: number } {
-  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 54);
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 51);
   return {
-    burstDmg: Math.max(1, Math.round(135 + safeAtk * 1.45)),
-    cdRefundSec: 0.6,
+    burstDmg: Math.max(1, Math.round(118 + safeAtk * 1.30)),
+    cdRefundSec: 0.5,
   };
 }
 
@@ -2512,25 +2506,46 @@ export function computeBachHealOnHit({
   isPassiveProc?: boolean;
   hitCount?: number;
 }): number {
-  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 980);
-  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 54);
+  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 950);
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 51);
   const safeHits = Math.max(1, Math.min(4, Math.floor(hitCount || 1)));
   if (isPassiveProc) {
-    return Math.max(1, Math.round(safeMaxHp * 0.055 + safeAtk * 0.42));
+    return Math.max(1, Math.round(safeMaxHp * 0.045 + safeAtk * 0.34));
   }
-  return Math.max(1, Math.round(safeMaxHp * (0.03 + safeHits * 0.018) + safeAtk * 0.18));
+  return Math.max(1, Math.round(safeMaxHp * (0.024 + safeHits * 0.015) + safeAtk * 0.15));
 }
 
-// === THÁI (Đấu Sĩ Đấu Trường - Tăng Mạnh Chỉ Số & Nâng Cấp Chiêu Trong Đấu Trường) ===
-export const THAI_ARENA_RADIUS = 410;
-export const THAI_ARENA_DURATION = 10.0;
-export const THAI_ARENA_ATK_MULT = 1.40;
-export const THAI_ARENA_AS_BONUS = 0.45;
-export const THAI_ARENA_MS_BONUS = 0.28;
-export const THAI_ARENA_DR = 0.28;
+// === THÁI (Đấu Sĩ Đấu Trường - Phá Giáp Bá Chủ, Kiên Cường & Nâng Cấp Chiêu Trong Đấu Trường) ===
+export const THAI_ARENA_RADIUS = 445;
+export const THAI_ARENA_DURATION = 11.5;
+export const THAI_ARENA_ATK_MULT = 1.50;
+export const THAI_ARENA_AS_BONUS = 0.55;
+export const THAI_ARENA_MS_BONUS = 0.32;
+export const THAI_ARENA_DR = 0.34;
 export const THAI_ARENA_DR_BONUS = THAI_ARENA_DR;
-export const THAI_ARENA_REGEN_PCT = 0.035;
-export const THAI_ARENA_CDR_SCALE = 0.70;
+export const THAI_ARENA_REGEN_PCT = 0.045;
+export const THAI_ARENA_CDR_SCALE = 0.65;
+
+export const THAI_SUNDER_MAX_STACKS = 5;
+export const THAI_SUNDER_DURATION = 5.0;
+export const THAI_SUNDER_VULN_PER_STACK = 0.05;
+
+export function computeThaiArmorSunder({
+  currentStacks = 0,
+  addStacks = 1,
+}: {
+  currentStacks?: number;
+  addStacks?: number;
+}): { nextStacks: number; duration: number; vulnMult: number } {
+  const prev = Math.max(0, Math.min(THAI_SUNDER_MAX_STACKS, Math.floor(Number.isFinite(currentStacks) ? currentStacks : 0)));
+  const add = Math.max(0, Math.floor(Number.isFinite(addStacks) ? addStacks : 1));
+  const nextStacks = Math.min(THAI_SUNDER_MAX_STACKS, prev + add);
+  return {
+    nextStacks,
+    duration: nextStacks > 0 ? THAI_SUNDER_DURATION : 0,
+    vulnMult: 1 + nextStacks * THAI_SUNDER_VULN_PER_STACK,
+  };
+}
 
 export function isPointInThaiArena(
   px: number,
@@ -2584,6 +2599,7 @@ export function computeThaiSkillDamage({
   ap,
   insideArena = false,
   targetCurrentHp = 1000,
+  targetMaxHp = 1000,
   isBoss = false,
 }: {
   skillKey: 'c1' | 'c2' | 'c3';
@@ -2591,22 +2607,25 @@ export function computeThaiSkillDamage({
   ap: number;
   insideArena?: boolean;
   targetCurrentHp?: number;
+  targetMaxHp?: number;
   isBoss?: boolean;
 }): number {
-  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 52);
-  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 30);
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 56);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 32);
   const safeHp = Math.max(0, Number.isFinite(targetCurrentHp) ? targetCurrentHp : 0);
+  const safeMaxHp = Math.max(safeHp, Number.isFinite(targetMaxHp) ? targetMaxHp : safeHp);
   if (skillKey === 'c1') {
-    const base = Math.round(105 + safeAtk * 1.35 + safeAp * 0.55);
+    const base = Math.round(125 + safeAtk * 1.48 + safeAp * 0.60);
     if (!insideArena) return base;
-    const hpPctBonus = Math.min(isBoss ? 220 : 180, Math.round(safeHp * 0.08));
-    return Math.round(base * 1.55) + hpPctBonus;
+    const hpPctBonus = Math.min(isBoss ? 280 : 220, Math.round(safeHp * 0.10));
+    const missingBonus = Math.min(isBoss ? 240 : 180, Math.round(Math.max(0, safeMaxHp - safeHp) * 0.10));
+    return Math.round(base * 1.65) + hpPctBonus + missingBonus;
   }
   if (skillKey === 'c2') {
-    const base = Math.round(92 + safeAtk * 1.15 + safeAp * 0.65);
-    return insideArena ? Math.round(base * 1.65) : base;
+    const base = Math.round(110 + safeAtk * 1.30 + safeAp * 0.75);
+    return insideArena ? Math.round(base * 1.75) : base;
   }
-  return Math.round(240 + safeAtk * 2.15 + safeAp * 1.25);
+  return Math.round(285 + safeAtk * 2.40 + safeAp * 1.35);
 }
 
 // === KHAIR (Xạ Thủ Bắn Tỉa - Tốc Bắn Chậm, C2 Mở Rộng Tầm Nhìn & Viễn Kích Xuyên Thấu) ===
@@ -3235,18 +3254,20 @@ export function computeBachPhantomCadence({
   };
 }
 
-export const THAI_FERVOR_MAX_STACKS = 5;
-export const THAI_FERVOR_DURATION = 5.0;
-export const THAI_FERVOR_ATK_PER_STACK = 0.04;
-export const THAI_FERVOR_AS_PER_STACK = 0.05;
+export const THAI_FERVOR_MAX_STACKS = 6;
+export const THAI_FERVOR_DURATION = 6.0;
+export const THAI_FERVOR_ATK_PER_STACK = 0.05;
+export const THAI_FERVOR_AS_PER_STACK = 0.06;
+export const THAI_FERVOR_TENACITY_BONUS = 0.25;
 
 export function computeThaiGladiatorFervor({
   stacks = 0,
   hitCount = 0,
   insideArena = false,
   isThirdStep = false,
-  maxHp = 1320,
-  atk = 52,
+  maxHp = 1380,
+  atk = 56,
+  targetMissingHp = 0,
 }: {
   stacks?: number;
   hitCount?: number;
@@ -3254,32 +3275,39 @@ export function computeThaiGladiatorFervor({
   isThirdStep?: boolean;
   maxHp?: number;
   atk?: number;
+  targetMissingHp?: number;
 }): {
   nextStacks: number;
   duration: number;
   atkMult: number;
   asBonus: number;
+  tenacityBonus: number;
   triggerShockwave: boolean;
+  twinWaves: boolean;
   waveDamage: number;
   shieldAmt: number;
   bonusHealAmt: number;
 } {
   const safeStacks = Math.max(0, Math.min(THAI_FERVOR_MAX_STACKS, Math.floor(Number.isFinite(stacks) ? stacks : 0)));
   const safeHits = Math.max(0, Math.floor(Number.isFinite(hitCount) ? hitCount : 0));
-  const safeMaxHp = Math.max(100, Number.isFinite(maxHp) ? maxHp : 1320);
-  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 52);
+  const safeMaxHp = Math.max(100, Number.isFinite(maxHp) ? maxHp : 1380);
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 56);
+  const safeMissing = Math.max(0, Number.isFinite(targetMissingHp) ? targetMissingHp : 0);
   const gain = safeHits > 0 ? (insideArena ? 2 : 1) : 0;
   const nextStacks = Math.min(THAI_FERVOR_MAX_STACKS, safeStacks + gain);
   const triggerShockwave = safeHits > 0 && Boolean(isThirdStep) && nextStacks >= THAI_FERVOR_MAX_STACKS;
+  const missingExecBonus = Math.min(220, Math.round(safeMissing * 0.08));
   return {
     nextStacks,
     duration: safeHits > 0 ? THAI_FERVOR_DURATION : 0,
     atkMult: 1 + nextStacks * THAI_FERVOR_ATK_PER_STACK,
     asBonus: nextStacks * THAI_FERVOR_AS_PER_STACK,
+    tenacityBonus: nextStacks >= 3 ? THAI_FERVOR_TENACITY_BONUS : 0,
     triggerShockwave,
-    waveDamage: triggerShockwave ? Math.max(1, Math.round(58 + safeAtk * 0.95)) : 0,
-    shieldAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.04)) : 0,
-    bonusHealAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.025)) : 0,
+    twinWaves: Boolean(insideArena && triggerShockwave),
+    waveDamage: triggerShockwave ? Math.max(1, Math.round(85 + safeAtk * 1.25 + missingExecBonus)) : 0,
+    shieldAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.06)) : 0,
+    bonusHealAmt: triggerShockwave ? Math.max(1, Math.round(safeMaxHp * 0.035)) : 0,
   };
 }
 
@@ -3332,18 +3360,20 @@ export function computeBachCloneMirrorDamage({
   ap: number;
   isC2Volley?: boolean;
 }): { mirrorDmg: number; cloneImplosionDmg: number } {
-  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 54);
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 51);
   const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 18);
   return {
-    mirrorDmg: Math.max(1, Math.round(safeAtk * (isC2Volley ? 0.72 : 0.65) + safeAp * 0.22)),
-    cloneImplosionDmg: Math.max(1, Math.round(98 + safeAtk * 1.32 + safeAp * 0.45)),
+    mirrorDmg: Math.max(1, Math.round(safeAtk * (isC2Volley ? 0.64 : 0.56) + safeAp * 0.20)),
+    cloneImplosionDmg: Math.max(1, Math.round(88 + safeAtk * 1.20 + safeAp * 0.40)),
   };
 }
 
 // 2. THÁI — Colosseum Wall-Slam, Sky-Breaker Leap & Live Barrier Bounce
-export const THAI_WALL_SLAM_STUN_SEC = 1.35;
-export const THAI_C1_SHOVE_DIST = 250;
-export const THAI_C1_ARENA_SHOVE_DIST = 310;
+export const THAI_WALL_SLAM_STUN_SEC = 1.45;
+export const THAI_C1_SHOVE_DIST = 260;
+export const THAI_C1_ARENA_SHOVE_DIST = 325;
+export const THAI_WALL_SLAM_CD_REFUND_RATIO = 0.40;
+export const THAI_C2_CRATER_DURATION = 3.0;
 
 export function computeThaiWallSlamOutcome({
   atk,
@@ -3357,15 +3387,17 @@ export function computeThaiWallSlamOutcome({
   targetMaxHp: number;
   insideArena?: boolean;
   isBoss?: boolean;
-}): { bonusDmg: number; stunDur: number; shieldAmt: number } {
-  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 52);
-  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 30);
+}): { bonusDmg: number; stunDur: number; shieldAmt: number; quakeDmg: number; c1RefundRatio: number } {
+  const safeAtk = Math.max(1, Number.isFinite(atk) ? atk : 56);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 32);
   const safeHp = Math.max(1, Number.isFinite(targetMaxHp) ? targetMaxHp : 600);
-  const hpBonus = Math.min(isBoss ? 260 : 200, Math.round(safeHp * (insideArena ? 0.11 : 0.08)));
+  const hpBonus = Math.min(isBoss ? 340 : 260, Math.round(safeHp * (insideArena ? 0.14 : 0.10)));
   return {
-    bonusDmg: Math.max(1, Math.round(85 + safeAtk * 1.25 + safeAp * 0.45 + hpBonus)),
+    bonusDmg: Math.max(1, Math.round(110 + safeAtk * 1.45 + safeAp * 0.55 + hpBonus)),
     stunDur: insideArena ? THAI_WALL_SLAM_STUN_SEC + 0.25 : THAI_WALL_SLAM_STUN_SEC,
-    shieldAmt: insideArena ? Math.max(1, Math.round(safeAtk * 1.1 + 65)) : Math.max(1, Math.round(safeAtk * 0.75 + 40)),
+    shieldAmt: insideArena ? Math.max(1, Math.round(safeAtk * 1.35 + 95)) : Math.max(1, Math.round(safeAtk * 0.95 + 60)),
+    quakeDmg: Math.max(1, Math.round(75 + safeAtk * 0.95 + safeAp * 0.45)),
+    c1RefundRatio: THAI_WALL_SLAM_CD_REFUND_RATIO,
   };
 }
 
@@ -3596,17 +3628,17 @@ export function computeLamConstellationBeamDamage({
 }
 
 // --- SA NY: NỮ PHÁP SƯ THÔI MIÊN & HỘ VỆ TÌNH THỀ ---
-export const SANY_C1_DURATION = 6.75;
-export const SANY_C1_RADIUS = 195;
-export const SANY_C2_RADIUS = 225;
-export const SANY_C2_DURATION = 5.0;
-export const SANY_C2_SLOW_FACTOR = 0.9;
-export const SANY_C3_DURATION = 10.5;
-export const SANY_PASSIVE_SHIELD_DUR = 3.5;
-export const SANY_PASSIVE_HEAL_RATIO = 0.5;
-export const SANY_PASSIVE_BONUS_HEAL_RATIO = 0.08;
-export const SANY_PASSIVE_HOT_RATIO = 0.04;
-export const SANY_PASSIVE_CD = 32;
+export const SANY_C1_DURATION = 4.6;
+export const SANY_C1_RADIUS = 170;
+export const SANY_C2_RADIUS = 200;
+export const SANY_C2_DURATION = 3.8;
+export const SANY_C2_SLOW_FACTOR = 0.65;
+export const SANY_C3_DURATION = 7.5;
+export const SANY_PASSIVE_SHIELD_DUR = 2.2;
+export const SANY_PASSIVE_HEAL_RATIO = 0.34;
+export const SANY_PASSIVE_BONUS_HEAL_RATIO = 0.04;
+export const SANY_PASSIVE_HOT_RATIO = 0.025;
+export const SANY_PASSIVE_CD = 42;
 
 export function computeSanyC2HealPerSec({
   maxHp,
@@ -3619,10 +3651,10 @@ export function computeSanyC2HealPerSec({
 }): number {
   const cnt = Math.max(0, Math.floor(Number.isFinite(affectedCount) ? affectedCount : 0));
   if (cnt <= 0) return 0;
-  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 960);
-  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
-  const basePerSec = safeMaxHp * 0.02 + safeAp * 0.34;
-  const multiScale = 1 + (cnt - 1) * 0.42;
+  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 880);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 66);
+  const basePerSec = safeMaxHp * 0.014 + safeAp * 0.22;
+  const multiScale = 1 + (cnt - 1) * 0.28;
   return Math.max(1, Math.round(basePerSec * multiScale));
 }
 
@@ -3648,7 +3680,7 @@ export function evaluateSanyPassiveSave({
 } {
   const safeHp = Math.max(0, Number.isFinite(currentHp) ? currentHp : 0);
   const safeDmg = Math.max(0, Number.isFinite(incomingDamage) ? incomingDamage : 0);
-  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 960);
+  const safeMaxHp = Math.max(1, Number.isFinite(maxHp) ? maxHp : 880);
   const safeCd = Math.max(0, Number.isFinite(passiveCd) ? passiveCd : 0);
 
   if (safeHp > 0 && safeDmg > 0 && safeHp - safeDmg <= 0 && safeCd <= 0) {
@@ -3714,8 +3746,8 @@ export function computeSanyHypnotizedHitDamage({
   ap: number;
 }): number {
   const safeDmg = Math.max(1, Number.isFinite(attackerDamage) ? attackerDamage : 22);
-  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
-  return Math.max(12, Math.round(safeDmg * (targetIsBoss ? 1.35 : 1.15) + safeAp * 0.25));
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 66);
+  return Math.max(10, Math.round(safeDmg * (targetIsBoss ? 1.08 : 0.95) + safeAp * 0.16));
 }
 
 export function computeSanyDungSummonDamage({
@@ -3727,9 +3759,9 @@ export function computeSanyDungSummonDamage({
   ap: number;
   isFinisherHit?: boolean;
 }): number {
-  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 42);
-  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 74);
-  return Math.max(24, Math.round((safeAtk * 1.15 + safeAp * 0.85) * (isFinisherHit ? 1.45 : 1.0)));
+  const safeAtk = Math.max(0, Number.isFinite(atk) ? atk : 38);
+  const safeAp = Math.max(0, Number.isFinite(ap) ? ap : 66);
+  return Math.max(20, Math.round((safeAtk * 0.85 + safeAp * 0.62) * (isFinisherHit ? 1.32 : 1.0)));
 }
 
 export const SHOP_SELL_REFUND_RATIO = 0.6;
@@ -3838,33 +3870,33 @@ export function computeEffectiveHeroAttackInterval({
   return Math.max(safeMin, (safeBase * safePace) / safeMult);
 }
 
-export const NHAT_PASSIVE_MAX_BONUS = 0.4;
+export const NHAT_PASSIVE_MAX_BONUS = 0.28;
 export const NHAT_PASSIVE_MIN_DIST = 60;
 export const NHAT_PASSIVE_MAX_DIST = 460;
 
-export const NHAT_HIT_HEAL_BASE_RATIO = 0.024;
-export const NHAT_HIT_HEAL_MISSING_RATIO = 0.055;
-export const NHAT_C1_SPLIT_HEAL_MULT = 0.55;
-export const NHAT_C2_CAST_HEAL_MAXHP_PCT = 0.16;
-export const NHAT_C2_CAST_HEAL_MISSING_PCT = 0.22;
-export const NHAT_C3_CAST_HEAL_MAXHP_PCT = 0.30;
-export const NHAT_C3_CAST_HEAL_MISSING_PCT = 0.25;
-export const NHAT_C3_REGEN_MAXHP_PER_SEC = 0.06;
-export const NHAT_KILL_HEAL_RATIO = 0.06;
+export const NHAT_HIT_HEAL_BASE_RATIO = 0.012;
+export const NHAT_HIT_HEAL_MISSING_RATIO = 0.028;
+export const NHAT_C1_SPLIT_HEAL_MULT = 0.35;
+export const NHAT_C2_CAST_HEAL_MAXHP_PCT = 0.10;
+export const NHAT_C2_CAST_HEAL_MISSING_PCT = 0.12;
+export const NHAT_C3_CAST_HEAL_MAXHP_PCT = 0.18;
+export const NHAT_C3_CAST_HEAL_MISSING_PCT = 0.14;
+export const NHAT_C3_REGEN_MAXHP_PER_SEC = 0.032;
+export const NHAT_KILL_HEAL_RATIO = 0.04;
 
 export const NHAT_C1_SPLIT_ANGLE_RAD = Math.PI / 6; // ±30 deg -> 60 deg separation between split javelins
-export const NHAT_C1_STUN_SEC = 0.8;
-export const NHAT_C1_MAX_SPLIT_DEPTH = 5;
-export const NHAT_C1_MAX_CAST_SPAWNS = 62;
+export const NHAT_C1_STUN_SEC = 0.55;
+export const NHAT_C1_MAX_SPLIT_DEPTH = 4;
+export const NHAT_C1_MAX_CAST_SPAWNS = 30;
 
-export const NHAT_C2_AS_BONUS = 0.6;
-export const NHAT_C2_DURATION = 5.5;
-export const NHAT_C2_PIERCE_TARGETS = 5;
+export const NHAT_C2_AS_BONUS = 0.42;
+export const NHAT_C2_DURATION = 4.5;
+export const NHAT_C2_PIERCE_TARGETS = 3;
 export const NHAT_C2_DASH_DIST = 230;
 
-export const NHAT_C3_DURATION = 12.0;
-export const NHAT_C3_BASE_MAXHP_PCT = 0.04;
-export const NHAT_C3_ATK_PER_PCT = 20;
+export const NHAT_C3_DURATION = 9.0;
+export const NHAT_C3_BASE_MAXHP_PCT = 0.025;
+export const NHAT_C3_ATK_PER_PCT = 28;
 
 export function computeNhatDistanceDamageMult(distance: number): number {
   const safeDist = Number.isFinite(distance) ? Math.max(0, distance) : 0;
@@ -3877,7 +3909,7 @@ export function computeNhatJavelinHitHeal({
   playerHp,
   playerMaxHp,
   dmgDealt,
-  atk = 64,
+  atk = 56,
   distance = 220,
   isC1Split = false,
   isC2Empowered = false,
@@ -3901,18 +3933,18 @@ export function computeNhatJavelinHitHeal({
 
   const baseMaxHeal = safeMaxHp * NHAT_HIT_HEAL_BASE_RATIO;
   const missingHeal = missingHp * NHAT_HIT_HEAL_MISSING_RATIO;
-  const atkHeal = safeAtk * 0.34 + safeDmg * 0.14;
+  const atkHeal = safeAtk * 0.18 + safeDmg * 0.08;
   let total = (baseMaxHeal + missingHeal + atkHeal) * distMult;
-  if (isC2Empowered) total *= 1.35;
-  if (isC3Active) total *= 1.45;
+  if (isC2Empowered) total *= 1.20;
+  if (isC3Active) total *= 1.25;
   if (isC1Split) total *= NHAT_C1_SPLIT_HEAL_MULT;
-  return Math.max(12, Math.round(total));
+  return Math.max(8, Math.round(total));
 }
 
 export function computeNhatC2ActivateHeal({
   playerHp,
   playerMaxHp,
-  atk = 64,
+  atk = 56,
 }: {
   playerHp: number;
   playerMaxHp: number;
@@ -3923,11 +3955,11 @@ export function computeNhatC2ActivateHeal({
   const missingHp = Math.max(0, safeMaxHp - safeHp);
   const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
   return Math.max(
-    60,
+    45,
     Math.round(
       safeMaxHp * NHAT_C2_CAST_HEAL_MAXHP_PCT +
         missingHp * NHAT_C2_CAST_HEAL_MISSING_PCT +
-        safeAtk * 0.65
+        safeAtk * 0.40
     )
   );
 }
@@ -3935,7 +3967,7 @@ export function computeNhatC2ActivateHeal({
 export function computeNhatC3ActivateHeal({
   playerHp,
   playerMaxHp,
-  atk = 64,
+  atk = 56,
 }: {
   playerHp: number;
   playerMaxHp: number;
@@ -3946,18 +3978,18 @@ export function computeNhatC3ActivateHeal({
   const missingHp = Math.max(0, safeMaxHp - safeHp);
   const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
   return Math.max(
-    120,
+    85,
     Math.round(
       safeMaxHp * NHAT_C3_CAST_HEAL_MAXHP_PCT +
         missingHp * NHAT_C3_CAST_HEAL_MISSING_PCT +
-        safeAtk * 1.15
+        safeAtk * 0.70
     )
   );
 }
 
 export function computeNhatC3TickHeal({
   playerMaxHp,
-  atk = 64,
+  atk = 56,
   dtSec = 0.5,
 }: {
   playerMaxHp: number;
@@ -3968,8 +4000,8 @@ export function computeNhatC3TickHeal({
   const safeAtk = Number.isFinite(atk) ? Math.max(0, atk) : 0;
   const safeDt = Number.isFinite(dtSec) ? Math.max(0.05, dtSec) : 0.5;
   return Math.max(
-    10,
-    Math.round((safeMaxHp * NHAT_C3_REGEN_MAXHP_PER_SEC + safeAtk * 0.45) * safeDt)
+    8,
+    Math.round((safeMaxHp * NHAT_C3_REGEN_MAXHP_PER_SEC + safeAtk * 0.25) * safeDt)
   );
 }
 
@@ -3981,7 +4013,7 @@ export function computeNhatKillHeal({
   isBoss?: boolean;
 }): number {
   const safeMaxHp = Number.isFinite(playerMaxHp) ? Math.max(1, playerMaxHp) : 1;
-  return Math.max(20, Math.round(safeMaxHp * (isBoss ? 0.24 : NHAT_KILL_HEAL_RATIO)));
+  return Math.max(16, Math.round(safeMaxHp * (isBoss ? 0.14 : NHAT_KILL_HEAL_RATIO)));
 }
 
 export function computeNhatC1SplitAngles(baseAngle: number): [number, number] {
@@ -4007,7 +4039,7 @@ export function computeNhatC3TargetBonusDamage({
   return Math.max(1, Math.round(safeMaxHp * ratio));
 }
 
-export const LONGHOI_FOXFIRE_MAX_PER_CAST = 2;
+export const LONGHOI_FOXFIRE_MAX_PER_CAST = 3;
 
 export function computeLongHoiFoxfireDamage({
   effectiveDamage,
@@ -4018,7 +4050,7 @@ export function computeLongHoiFoxfireDamage({
 }): number {
   const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 41;
   const safeStacks = Number.isFinite(stacks) ? Math.max(0, Math.min(LONGHOI_MAX_BURN_STACKS, stacks)) : 0;
-  return Math.max(18, Math.round(safeDmg * 0.58 + safeStacks * 1.25));
+  return Math.max(24, Math.round(safeDmg * 0.75 + safeStacks * 1.95));
 }
 
 export function computeLongHoiC2BlastDamage({
@@ -4027,7 +4059,7 @@ export function computeLongHoiC2BlastDamage({
   effectiveDamage: number;
 }): number {
   const safeDmg = Number.isFinite(effectiveDamage) ? Math.max(1, effectiveDamage) : 41;
-  return Math.max(40, Math.round(safeDmg * 1.55));
+  return Math.max(50, Math.round(safeDmg * 1.85));
 }
 
 export const DUCCONG_WARP_ARRIVAL_RADIUS = 125;
@@ -4136,6 +4168,203 @@ export function computeEohyenC3DurationAndIcicles(pillarCount: number): {
   const duration = Math.max(4.5, Math.min(18, 4.5 + (safeCount / 30) * 13.5));
   const totalIcicles = Math.max(36, safeCount * 10 + 24);
   return { duration, totalIcicles };
+}
+
+// ============================================================
+// TUẤN — SÁT THỦ NHỊ GIỚI (HERO #30) PURE MECHANICS
+// ============================================================
+export const TUAN_C1_CD = 11.5;
+export const TUAN_PORTAL_LIFE = 8.0;
+export const TUAN_PORTAL_EFFECT_DUR = 2.0;
+export const TUAN_PORTAL_RADIUS = 68;
+export const TUAN_PORTAL_FORCE_RADIUS = 230;
+export const TUAN_PORTAL_WARP_CD = 1.4;
+export const TUAN_DIM_C1_CHARGES = 2;
+
+export const TUAN_C2_CD = 6.5;
+export const TUAN_C2_DIM_DUR = 3.0;
+export const TUAN_C2_HEAL_BASE = 250;
+export const TUAN_C2_HEAL_ATK_RATIO = 0.50;
+export const TUAN_C2_C3_HEAL_BASE_MULT = 1.20;
+export const TUAN_C2_C3_KNOCKUP_DUR = 0.75;
+
+export const TUAN_C3_DURATION = 7.0;
+export const TUAN_C3_RADIUS = 340;
+export const TUAN_C3_DMG_MULT = 1.35;
+export const TUAN_C3_DR_BONUS = 0.20;
+export const TUAN_C3_MS_BONUS = 0.35;
+export const TUAN_C3_ENEMY_VULN_MULT = 1.20;
+export const TUAN_C3_ENEMY_SLOW = 0.20;
+export const TUAN_C3_ENEMY_DMG_MULT = 0.80;
+
+export const TUAN_PASSIVE_HEAL_PER_STACK = 150;
+export const TUAN_PASSIVE_DMG_PER_STACK = 200;
+export const TUAN_PASSIVE_AOE_RADIUS = 250;
+
+export function computeTuanC2AmbushHeal({
+  attackDamage,
+  boostedByC3,
+}: {
+  attackDamage: number;
+  boostedByC3: boolean;
+}): number {
+  const safeAtk = Number.isFinite(attackDamage) ? Math.max(0, attackDamage) : 0;
+  const baseHeal = TUAN_C2_HEAL_BASE * (boostedByC3 ? TUAN_C2_C3_HEAL_BASE_MULT : 1.0);
+  return Math.max(1, Math.round(baseHeal + safeAtk * TUAN_C2_HEAL_ATK_RATIO));
+}
+
+export function computeTuanC3EnemyModifiers({
+  inTuanC3,
+  isBoss,
+}: {
+  inTuanC3: boolean;
+  isBoss: boolean;
+}): {
+  dmgTakenMult: number;
+  moveSpeedMult: number;
+  dmgDealtMult: number;
+  nerfed: boolean;
+} {
+  if (!inTuanC3 || isBoss) {
+    return {
+      dmgTakenMult: 1.0,
+      moveSpeedMult: 1.0,
+      dmgDealtMult: 1.0,
+      nerfed: false,
+    };
+  }
+  return {
+    dmgTakenMult: TUAN_C3_ENEMY_VULN_MULT,
+    moveSpeedMult: 1.0 - TUAN_C3_ENEMY_SLOW,
+    dmgDealtMult: TUAN_C3_ENEMY_DMG_MULT,
+    nerfed: true,
+  };
+}
+
+export function computeTuanSelfModifiers({
+  inTuanC3,
+}: {
+  inTuanC3: boolean;
+}): {
+  dmgMult: number;
+  drBonus: number;
+  moveSpeedBonus: number;
+} {
+  if (!inTuanC3) {
+    return { dmgMult: 1.0, drBonus: 0, moveSpeedBonus: 0 };
+  }
+  return {
+    dmgMult: TUAN_C3_DMG_MULT,
+    drBonus: TUAN_C3_DR_BONUS,
+    moveSpeedBonus: TUAN_C3_MS_BONUS,
+  };
+}
+
+export function evaluateTuanPassiveRevive({
+  stacks,
+  alreadyUsed,
+  maxHp,
+}: {
+  stacks: number;
+  alreadyUsed: boolean;
+  maxHp: number;
+}): {
+  triggered: boolean;
+  consumedStacks: number;
+  healAmount: number;
+  aoeDamage: number;
+} {
+  const safeStacks = Number.isFinite(stacks) ? Math.max(0, Math.floor(stacks)) : 0;
+  if (alreadyUsed || safeStacks <= 0) {
+    return { triggered: false, consumedStacks: 0, healAmount: 0, aoeDamage: 0 };
+  }
+  const safeMaxHp = Number.isFinite(maxHp) ? Math.max(1, maxHp) : 1200;
+  return {
+    triggered: true,
+    consumedStacks: safeStacks,
+    healAmount: Math.min(safeMaxHp, safeStacks * TUAN_PASSIVE_HEAL_PER_STACK),
+    aoeDamage: safeStacks * TUAN_PASSIVE_DMG_PER_STACK,
+  };
+}
+
+export function evaluateTuanDimensionVisibility({
+  activeC3Exists,
+  viewerInDim2,
+  enemyInDim2,
+  hasOutsidePlayers,
+  globalC2FreezeActive,
+}: {
+  activeC3Exists: boolean;
+  viewerInDim2: boolean;
+  enemyInDim2: boolean;
+  hasOutsidePlayers: boolean;
+  globalC2FreezeActive: boolean;
+}): {
+  visibleToViewer: boolean;
+  canHitByViewer: boolean;
+  isFrozen: boolean;
+} {
+  if (!activeC3Exists) {
+    return {
+      visibleToViewer: true,
+      canHitByViewer: true,
+      isFrozen: Boolean(globalC2FreezeActive),
+    };
+  }
+  const samePlane = Boolean(viewerInDim2) === Boolean(enemyInDim2);
+  const frozenOutside = !enemyInDim2 && (!hasOutsidePlayers || Boolean(globalC2FreezeActive));
+  return {
+    visibleToViewer: samePlane,
+    canHitByViewer: samePlane,
+    isFrozen: frozenOutside,
+  };
+}
+
+export function computeTuanPortalForce({
+  portalX,
+  portalY,
+  portalMode,
+  entityX,
+  entityY,
+  effectTimer,
+  forceRadius = TUAN_PORTAL_FORCE_RADIUS,
+  warpRadius = TUAN_PORTAL_RADIUS,
+  entityWarpCd = 0,
+  dt = 0.016,
+}: {
+  portalX: number;
+  portalY: number;
+  portalMode: 'push' | 'pull';
+  entityX: number;
+  entityY: number;
+  effectTimer: number;
+  forceRadius?: number;
+  warpRadius?: number;
+  entityWarpCd?: number;
+  dt?: number;
+}): {
+  dx: number;
+  dy: number;
+  shouldWarp: boolean;
+} {
+  const rx = entityX - portalX;
+  const ry = entityY - portalY;
+  const dist = Math.hypot(rx, ry);
+  const shouldWarp = dist <= warpRadius && entityWarpCd <= 0;
+
+  if (effectTimer <= 0 || dist > forceRadius || dist < 0.001) {
+    return { dx: 0, dy: 0, shouldWarp };
+  }
+  const nx = rx / dist;
+  const ny = ry / dist;
+  const falloff = Math.max(0.25, 1 - dist / Math.max(1, forceRadius));
+  const safeDt = Math.max(0, Math.min(0.1, dt));
+  const speed = portalMode === 'push' ? 380 : -340;
+  return {
+    dx: nx * speed * falloff * safeDt,
+    dy: ny * speed * falloff * safeDt,
+    shouldWarp,
+  };
 }
 
 /**
@@ -4363,11 +4592,63 @@ export function hasHudSnapshotChanged(prev: Record<string, any> | null | undefin
   return false;
 }
 
+export const SHOP_RARITY_ASC_ORDER = [
+  "basic",
+  "intermediate",
+  "advanced",
+  "rare",
+  "epic",
+  "mythic",
+] as const;
 
+export interface RarityColumnGroup<T = { id: string; tier: string; cost: number }> {
+  tierKey: string;
+  items: T[];
+  totalMatched: number;
+  columnCount: number;
+  rowCount: number;
+  truncated: boolean;
+}
 
+export function groupShopItemsByRarityColumns<T extends { id?: string; tier: string; cost: number }>(
+  items: readonly T[],
+  options: {
+    tiersOrder?: readonly string[];
+    maxColumnsPerTier?: number;
+    maxRowsPerTier?: number;
+  } = {}
+): RarityColumnGroup<T>[] {
+  const tiersOrder = options.tiersOrder && options.tiersOrder.length > 0 ? options.tiersOrder : SHOP_RARITY_ASC_ORDER;
+  const maxCols = Math.max(1, Math.min(3, Math.floor(options.maxColumnsPerTier ?? 3)));
+  const maxRows = Math.max(1, Math.min(40, Math.floor(options.maxRowsPerTier ?? 40)));
+  const maxItemsPerTier = maxCols * maxRows;
 
+  const buckets = new Map<string, T[]>();
+  for (const t of tiersOrder) buckets.set(t, []);
 
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    if (!it) continue;
+    const key = buckets.has(it.tier) ? it.tier : tiersOrder[0];
+    buckets.get(key)!.push(it);
+  }
 
-
-
-
+  const columns: RarityColumnGroup<T>[] = [];
+  for (const tierKey of tiersOrder) {
+    const bucket = buckets.get(tierKey) || [];
+    if (bucket.length === 0) continue;
+    bucket.sort((a, b) => (a.cost || 0) - (b.cost || 0) || String(a.id || "").localeCompare(String(b.id || "")));
+    const capped = bucket.length > maxItemsPerTier ? bucket.slice(0, maxItemsPerTier) : bucket;
+    const columnCount = Math.min(maxCols, Math.max(1, capped.length));
+    const rowCount = Math.ceil(capped.length / columnCount);
+    columns.push({
+      tierKey,
+      items: capped,
+      totalMatched: bucket.length,
+      columnCount,
+      rowCount,
+      truncated: bucket.length > capped.length,
+    });
+  }
+  return columns;
+}

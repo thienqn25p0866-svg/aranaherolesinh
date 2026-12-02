@@ -690,11 +690,13 @@ class MultiplayerClient {
   startHeartbeat() {
     this.stopHeartbeat();
     this.pingTimer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       if (this.transportMode === "ws") {
-        if (typeof document !== "undefined" && document.hidden) return;
+        this.send({ type: "PING", pingTs: Date.now() });
+      } else if (this.transportMode === "p2p_peer" && this.connected && (this.p2pPeer?.isDirectOpen?.() || this.p2pRelayActive)) {
         this.send({ type: "PING", pingTs: Date.now() });
       }
-    }, 15000);
+    }, 8000);
   }
 
   stopHeartbeat() {
@@ -1619,6 +1621,13 @@ class MultiplayerClient {
     if (httpBase.ok && httpBase.baseUrl) {
       peer.setRelaySender((payload) => {
         if (!this.p2pRelayActive || this.p2pPeer !== peer) return;
+        if (payload?.type === "SYNC_PLAYER") {
+          for (let i = this.p2pRelayOutbox.length - 1; i >= 0; i--) {
+            if (this.p2pRelayOutbox[i]?.type === "SYNC_PLAYER") {
+              this.p2pRelayOutbox.splice(i, 1);
+            }
+          }
+        }
         this.p2pRelayOutbox.push(payload);
         if (CRITICAL_HTTP_TYPES.has(payload?.type) || payload?.type === "P2P_HELLO" || payload?.type === "P2P_JOIN_ACK" || payload?.type === "P2P_MATCH_ACK") {
           this._flushP2PPeerRelayOutbox(roomCode, peer, httpBase.baseUrl).catch(() => {});
@@ -1799,6 +1808,10 @@ class MultiplayerClient {
       onEvent: (ev) => {
         if (ev?.type === "CONNECTED") {
           this.connected = true;
+          this.startHeartbeat();
+          if (peer.isDirectOpen?.()) {
+            this.send({ type: "PING", pingTs: Date.now() });
+          }
           this.emit({ type: "WS_OPEN", transport: "p2p_peer" });
         }
         this._handleIncomingMessage(ev);

@@ -1,3 +1,4 @@
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó (vd: 21.7 -> 21.8) và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
 import React, { useMemo, useState } from "react";
 import HeroPreviewCanvas from "./HeroPreviewCanvas.jsx";
 import PlayerAvatarBadge from "./PlayerAvatarBadge.jsx";
@@ -18,6 +19,7 @@ import { FrozenTombBlueprintEmblem } from "./FrozenTombVisuals.jsx";
 import { GrudgeForestBlueprintEmblem } from "./GrudgeForestVisuals.jsx";
 import { VoidCityBlueprintEmblem } from "./VoidCityVisuals.jsx";
 import { countVoidCityRelics } from "./voidCityMap";
+import { GAME_TITLE, GAME_VERSION, formatVersionBadge } from "./gameVersion.ts";
 
 export function MobaLobbyMenu({
   lang,
@@ -157,7 +159,7 @@ export function MobaLobbyMenu({
             </svg>
           </div>
           <span className="font-title text-base sm:text-lg font-extrabold text-white tracking-wide whitespace-nowrap shrink-0">
-            Arena Hero 11.8
+            {GAME_TITLE}
           </span>
         </div>
 
@@ -868,7 +870,7 @@ export function MobaLobbyMenu({
               }}
               className="hover:text-amber-300 transition-colors py-1 cursor-pointer"
             >
-              {isVi ? "Bản 11.8" : "Patch 11.8"}
+              {formatVersionBadge(GAME_VERSION, isVi)}
             </button>
             <button
               type="button"

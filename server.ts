@@ -590,14 +590,26 @@ function drainSessionQueue(session: ClientSession): unknown[] {
   return session.queue.splice(0, session.queue.length);
 }
 
-function sendToPlayer(playerId: string, data: unknown) {
+const VOLATILE_WS_TYPES = new Set(["WORLD_SYNC", "PLAYER_STATE", "REMOTE_VFX"]);
+const WS_BACKPRESSURE_LIMIT = 65536;
+
+function sendToPlayer(playerId: string, data: unknown, preSerializedRaw?: string) {
   const session = sessions.get(playerId);
   if (!session) return;
   if (session.mode === "ws") {
     const ws = session.ws;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const msgType = (data as any)?.type;
+    if (
+      typeof msgType === "string" &&
+      VOLATILE_WS_TYPES.has(msgType) &&
+      typeof ws.bufferedAmount === "number" &&
+      ws.bufferedAmount > WS_BACKPRESSURE_LIMIT
+    ) {
+      return;
+    }
     try {
-      ws.send(JSON.stringify(data));
+      ws.send(preSerializedRaw || JSON.stringify(data));
     } catch {
     }
     return;
@@ -636,9 +648,15 @@ function sendToPlayer(playerId: string, data: unknown) {
 }
 
 function broadcastRoom(room: Room, data: unknown, excludePlayerId?: string) {
+  let preSerialized: string | undefined;
   for (const pid of room.players.keys()) {
     if (excludePlayerId && pid === excludePlayerId) continue;
-    sendToPlayer(pid, data);
+    const session = sessions.get(pid);
+    if (!session) continue;
+    if (session.mode === "ws" && preSerialized === undefined) {
+      preSerialized = JSON.stringify(data);
+    }
+    sendToPlayer(pid, data, preSerialized);
   }
 }
 
@@ -1283,40 +1301,55 @@ function handleClientMessage(playerId: string, msg: Record<string, any>) {
         serverEnemy.stunTimer = Number(e.stunTimer) || 0;
         serverEnemy.slowFactor = Number(e.slowFactor) || 0;
         serverEnemy.frozenTimer = Number(e.frozenTimer) || 0;
+        (serverEnemy as any).rootTimer = Number(e.rootTimer) || 0;
+        (serverEnemy as any).sealTimer = Number(e.sealTimer) || 0;
+        (serverEnemy as any).knockupTimer = Number(e.knockupTimer) || 0;
+        (serverEnemy as any).bossCcImmunityTimer = Number(e.bossCcImmunityTimer) || 0;
         serverEnemy.bao_marks = Number(e.bao_marks) || 0;
         serverEnemy.gau_quakeTimer = Number(e.gau_quakeTimer) || 0;
         serverEnemy.tin_hasMark = Boolean(e.tin_hasMark);
+        (serverEnemy as any).duy_marks = Number(e.duy_marks) || 0;
         serverEnemy.burnCount = Number(e.burnCount) || 0;
 
-        syncedEnemies.push({
+        const includeMeta = msg.fullMeta !== false || !(serverEnemy as any).metaSyncedOnce;
+        (serverEnemy as any).metaSyncedOnce = true;
+        const outEnemy: Record<string, unknown> = {
           id: serverEnemy.id,
-          kind: serverEnemy.kind,
-          bossWave: serverEnemy.bossWave,
-          name: serverEnemy.name,
-          radius: serverEnemy.radius,
-          color: serverEnemy.color,
-          accentColor: serverEnemy.accentColor,
-          speed: serverEnemy.speed,
-          damage: serverEnemy.damage,
-          xpValue: serverEnemy.xpValue,
           x: Math.round(serverEnemy.x * 10) / 10,
           y: Math.round(serverEnemy.y * 10) / 10,
-          vx: Math.round((serverEnemy.vx || 0)),
-          vy: Math.round((serverEnemy.vy || 0)),
+          vx: Math.round(serverEnemy.vx || 0),
+          vy: Math.round(serverEnemy.vy || 0),
           facing: Math.round(serverEnemy.facing * 100) / 100,
           hp: serverEnemy.hp,
           maxHp: serverEnemy.maxHp,
-          phase: serverEnemy.phase,
-          castSkillIdx: serverEnemy.castSkillIdx,
-          castWindupTimer: serverEnemy.castWindupTimer,
-          stunTimer: serverEnemy.stunTimer,
-          slowFactor: serverEnemy.slowFactor,
-          frozenTimer: serverEnemy.frozenTimer,
-          bao_marks: serverEnemy.bao_marks,
-          gau_quakeTimer: serverEnemy.gau_quakeTimer,
-          tin_hasMark: serverEnemy.tin_hasMark,
-          burnCount: serverEnemy.burnCount,
-        });
+        };
+        if (serverEnemy.phase && serverEnemy.phase !== 1) outEnemy.phase = serverEnemy.phase;
+        if (serverEnemy.castSkillIdx) outEnemy.castSkillIdx = serverEnemy.castSkillIdx;
+        if (serverEnemy.castWindupTimer) outEnemy.castWindupTimer = serverEnemy.castWindupTimer;
+        if (serverEnemy.stunTimer) outEnemy.stunTimer = serverEnemy.stunTimer;
+        if (serverEnemy.slowFactor) outEnemy.slowFactor = serverEnemy.slowFactor;
+        if (serverEnemy.frozenTimer) outEnemy.frozenTimer = serverEnemy.frozenTimer;
+        if ((serverEnemy as any).rootTimer) outEnemy.rootTimer = (serverEnemy as any).rootTimer;
+        if ((serverEnemy as any).sealTimer) outEnemy.sealTimer = (serverEnemy as any).sealTimer;
+        if ((serverEnemy as any).knockupTimer) outEnemy.knockupTimer = (serverEnemy as any).knockupTimer;
+        if ((serverEnemy as any).bossCcImmunityTimer) outEnemy.bossCcImmunityTimer = (serverEnemy as any).bossCcImmunityTimer;
+        if (serverEnemy.bao_marks) outEnemy.bao_marks = serverEnemy.bao_marks;
+        if (serverEnemy.gau_quakeTimer) outEnemy.gau_quakeTimer = serverEnemy.gau_quakeTimer;
+        if (serverEnemy.tin_hasMark) outEnemy.tin_hasMark = true;
+        if ((serverEnemy as any).duy_marks) outEnemy.duy_marks = (serverEnemy as any).duy_marks;
+        if (serverEnemy.burnCount) outEnemy.burnCount = serverEnemy.burnCount;
+        if (includeMeta) {
+          outEnemy.kind = serverEnemy.kind;
+          if (serverEnemy.bossWave) outEnemy.bossWave = serverEnemy.bossWave;
+          outEnemy.name = serverEnemy.name;
+          outEnemy.radius = serverEnemy.radius;
+          outEnemy.color = serverEnemy.color;
+          if (serverEnemy.accentColor) outEnemy.accentColor = serverEnemy.accentColor;
+          outEnemy.speed = serverEnemy.speed;
+          outEnemy.damage = serverEnemy.damage;
+          outEnemy.xpValue = serverEnemy.xpValue;
+        }
+        syncedEnemies.push(outEnemy);
       }
     }
 
@@ -1328,22 +1361,20 @@ function handleClientMessage(playerId: string, msg: Record<string, any>) {
       }
     }
 
-    broadcastRoom(
-      room,
-      {
-        type: "WORLD_SYNC",
-        wave: room.wave,
-        waveTotal: room.waveTotal,
-        waveSpawned: room.waveSpawned,
-        waveKilled: room.waveKilled,
-        fullList: Boolean(msg.fullList),
-        enemies: syncedEnemies,
-        bossWarnings: Array.isArray(msg.bossWarnings) ? msg.bossWarnings : [],
-        bossBeams: Array.isArray(msg.bossBeams) ? msg.bossBeams : [],
-        bossShockRings: Array.isArray(msg.bossShockRings) ? msg.bossShockRings : [],
-      },
-      playerId
-    );
+    const syncPacket: Record<string, unknown> = {
+      type: "WORLD_SYNC",
+      wave: room.wave,
+      waveTotal: room.waveTotal,
+      waveSpawned: room.waveSpawned,
+      waveKilled: room.waveKilled,
+      fullList: Boolean(msg.fullList),
+      enemies: syncedEnemies,
+    };
+    if (Array.isArray(msg.bossWarnings) && msg.bossWarnings.length > 0) syncPacket.bossWarnings = msg.bossWarnings;
+    if (Array.isArray(msg.bossBeams) && msg.bossBeams.length > 0) syncPacket.bossBeams = msg.bossBeams;
+    if (Array.isArray(msg.bossShockRings) && msg.bossShockRings.length > 0) syncPacket.bossShockRings = msg.bossShockRings;
+
+    broadcastRoom(room, syncPacket, playerId);
     return;
   }
 

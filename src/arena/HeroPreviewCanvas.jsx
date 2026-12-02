@@ -805,6 +805,43 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
       ctx.restore();
     }
     ctx.restore();
+  } else if (heroId === "tuan") {
+    // Tuấn — Octagonal Nhị Giới Dimensional Ring & Orbiting Cold-Cyan Shackle Diamonds
+    ctx.save();
+    ctx.rotate(-t * 1.15);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI / 4) * i + Math.PI / 8;
+      const px = Math.cos(a) * auraR * 1.1;
+      const py = Math.sin(a) * auraR * 1.1;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+    for (let i = 0; i < 4; i++) {
+      const a = t * 1.9 + (Math.PI * 0.5) * i;
+      const sx = Math.cos(a) * auraR * 1.18;
+      const sy = Math.sin(a) * auraR * 1.18;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a + Math.PI * 0.5);
+      ctx.fillStyle = i % 2 === 0 ? "#38BDF8" : "#6366F1";
+      ctx.strokeStyle = "#E0F2FE";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -6.2);
+      ctx.lineTo(3.4, 0);
+      ctx.lineTo(0, 6.2);
+      ctx.lineTo(-3.4, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 }
 
@@ -1099,6 +1136,10 @@ export default function HeroPreviewCanvas({
         sany_immuneTimer: hero.id === "sany" && st.skillTimer > 0 ? 1.5 : 0,
         nhat_c2BuffTimer: hero.id === "nhat" && st.skillTimer > 0 ? 1.5 : 0,
         nhat_c3Timer: hero.id === "nhat" && st.skillTimer > 0 ? 1.5 : 0,
+        tuan_passiveStacks: hero.id === "tuan" ? 3 : 0,
+        tuan_dim2Timer: hero.id === "tuan" && st.skillTimer > 0 ? 1.5 : 0,
+        tuan_c3Timer: hero.id === "tuan" && st.skillTimer > 0 ? 1.5 : 0,
+        tuan_c2AmbushReady: hero.id === "tuan" && st.skillTimer > 0,
       };
 
       if (st.atkTimer > 0) {
@@ -1123,6 +1164,7 @@ export default function HeroPreviewCanvas({
           lam: "lam_ink_cast",
           sany: "sany_charm_cast",
           nhat: "nhat_javelin_throw",
+          tuan: "tuan_phase_slash",
         };
         const slashKind = previewSlashMap[hero.id] || "cast_muzzle";
         const isMuzzleKind = slashKind === "cast_muzzle" || slashKind === "khair_sniper_muzzle";
@@ -1220,6 +1262,9 @@ export default function HeroPreviewCanvas({
             nhatActive: hero.id === "nhat" && st.skillTimer > 0,
             nhatC2Active: (fakePlayer.nhat_c2BuffTimer || 0) > 0,
             nhatC3Active: (fakePlayer.nhat_c3Timer || 0) > 0,
+            tuanDim2: (fakePlayer.tuan_dim2Timer || 0) > 0,
+            tuanC3Active: (fakePlayer.tuan_c3Timer || 0) > 0,
+            tuanAmbushReady: Boolean(fakePlayer.tuan_c2AmbushReady),
             isMono: false,
             hitFlash: false,
             isUlt: hero.id === "thien" || st.skillTimer > 0,

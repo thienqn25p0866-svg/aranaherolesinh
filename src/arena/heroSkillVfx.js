@@ -1019,7 +1019,220 @@ export const HERO_SKILL_VFX_PROFILES = {
     motif: "sunburst_lance",
     deathStyle: "lance_impale",
   },
+  tuan: {
+    element: "second_realm_chain",
+    primary: "#4338CA",
+    secondary: "#38BDF8",
+    highlight: "#E0F2FE",
+    shadow: "#090D16",
+    rim: "#93C5FD",
+    debrisShape: "shard",
+    motif: "glacial_shackle_rift",
+    deathStyle: "dimensional_chain_shatter",
+  },
 };
+
+export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
+  if (!ctx || !portal) return;
+  const x = safeCoord(portal.x, 0);
+  const y = safeCoord(portal.y, 0);
+  const r = safeR(portal.radius, 52);
+  const life = safeNum(portal.life, 0.2);
+  const maxLife = Math.max(0.25, safeNum(portal.maxLife, 8.0));
+  const fade = clamp(Math.min(life / 0.22, (maxLife - life) / 0.35), 0.16, 1);
+  const remain = clamp(1 - life / maxLife, 0, 1);
+  const t = safeNum(elapsedTime, 0);
+  const isPull = portal.mode === "pull";
+  const forceActive = (portal.effectTimer || 0) > 0;
+  const primary = isMono ? "#CBD5E1" : isPull ? "#6366F1" : "#38BDF8";
+  const secondary = isMono ? "#FFFFFF" : isPull ? "#38BDF8" : "#A5F3FC";
+  const coreDark = isMono ? "#09090B" : "#070B19";
+  const iron = isMono ? "#94A3B8" : "#1E293B";
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= fade;
+
+  // Ground perspective compression for dimensional threshold gate
+  ctx.save();
+  ctx.scale(1, 0.72);
+
+  // Abyssal ice-indigo rift pool
+  const gateGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 1.25);
+  gateGrad.addColorStop(0, coreDark);
+  gateGrad.addColorStop(0.5, isMono ? "rgba(30,41,59,0.72)" : isPull ? "rgba(67, 56, 202, 0.62)" : "rgba(14, 165, 233, 0.56)");
+  gateGrad.addColorStop(0.84, colorWithAlpha(secondary, 0.28));
+  gateGrad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = gateGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Octagonal dimensional seal frame + cold-iron rim
+  drawPolygonRing(ctx, 0, 0, r, 8, t * (isPull ? -1.4 : 1.4), "#020617", 4.6, colorWithAlpha(coreDark, 0.65));
+  drawPolygonRing(ctx, 0, 0, r, 8, t * (isPull ? -1.4 : 1.4), primary, 2.4);
+  drawPolygonRing(ctx, 0, 0, r * 0.68, 4, -t * 1.9, secondary, 1.8);
+
+  // Remaining lifetime gauge arc
+  ctx.strokeStyle = colorWithAlpha(secondary, 0.75);
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 9, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * remain);
+  ctx.stroke();
+
+  // Push / Pull directional chevrons while 2s force window is active
+  if (forceActive) {
+    const wave = (t * 2.4) % 1;
+    for (let i = 0; i < 4; i++) {
+      const a = (Math.PI * 0.5) * i + t * (isPull ? -1.2 : 1.2);
+      const dist = isPull ? r * (1.28 - wave * 0.72) : r * (0.48 + wave * 0.78);
+      const tipSign = isPull ? -1 : 1;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.translate(dist, 0);
+      ctx.beginPath();
+      ctx.moveTo(tipSign * 8, 0);
+      ctx.lineTo(-tipSign * 4, -7);
+      ctx.lineTo(-tipSign * 1, 0);
+      ctx.lineTo(-tipSign * 4, 7);
+      ctx.closePath();
+      ctx.fillStyle = secondary;
+      ctx.fill();
+      ctx.strokeStyle = iron;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Orbiting 4 cold-iron shackle diamond nodes
+  for (let i = 0; i < 4; i++) {
+    const a = t * (isPull ? -2.2 : 2.2) + (Math.PI * 0.5) * i;
+    drawFacetedShard(ctx, {
+      x: Math.cos(a) * r * 0.94,
+      y: Math.sin(a) * r * 0.94,
+      size: 6.4,
+      rot: a + Math.PI * 0.5,
+      shape: "shard",
+      primary: secondary,
+      highlight: "#FFFFFF",
+      shadow: coreDark,
+      rim: primary,
+      isMono,
+    });
+  }
+  ctx.restore();
+
+  // Crisp inner vertical rift diamond standing above ground plane
+  ctx.beginPath();
+  ctx.moveTo(0, -r * 0.55);
+  ctx.lineTo(r * 0.24, 0);
+  ctx.lineTo(0, r * 0.34);
+  ctx.lineTo(-r * 0.24, 0);
+  ctx.closePath();
+  ctx.fillStyle = coreDark;
+  ctx.fill();
+  ctx.strokeStyle = secondary;
+  ctx.lineWidth = 2.1;
+  ctx.stroke();
+  drawStarFlare(ctx, 0, -r * 0.1, r * 0.24, 2.2, 4, t * 2.5, "#FFFFFF", primary, 1.1);
+
+  ctx.restore();
+}
+
+export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0, intensity = 1, isMono = false) {
+  if (!ctx || !Number.isFinite(viewW) || !Number.isFinite(viewH) || viewW < 40 || viewH < 40) return;
+  const k = clamp(safeNum(intensity, 1), 0.08, 1);
+  const t = safeNum(elapsedTime, 0);
+
+  ctx.save();
+  // 1. Cool icy/indigo second-dimension atmospheric color shift across screen
+  ctx.fillStyle = isMono
+    ? `rgba(15, 23, 42, ${0.14 * k})`
+    : `rgba(12, 74, 110, ${0.14 * k})`;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  const maxDim = Math.max(viewW, viewH);
+  const coldVig = ctx.createRadialGradient(
+    viewW * 0.5,
+    viewH * 0.5,
+    Math.min(viewW, viewH) * 0.28,
+    viewW * 0.5,
+    viewH * 0.5,
+    maxDim * 0.72
+  );
+  coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+  coldVig.addColorStop(0.65, isMono ? `rgba(30, 41, 59, ${0.16 * k})` : `rgba(30, 58, 138, ${0.18 * k})`);
+  coldVig.addColorStop(1, isMono ? `rgba(2, 6, 23, ${0.42 * k})` : `rgba(7, 25, 58, ${0.48 * k})`);
+  ctx.fillStyle = coldVig;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  // 2. Diagonal cold-colored iron-ice chains crossing near all 4 screen corners
+  const spanX = clamp(viewW * 0.21, 90, 260);
+  const spanY = clamp(viewH * 0.24, 80, 220);
+  const swayA = Math.sin(t * 2.6) * 4.5;
+  const swayB = Math.cos(t * 2.1) * 4.5;
+  const linkSz = clamp(Math.min(viewW, viewH) * 0.0085, 4.4, 7.2);
+  const chainPrimary = isMono ? "#CBD5E1" : "#38BDF8";
+  const chainSteel = isMono ? "#E2E8F0" : "#93C5FD";
+  const chainRim = isMono ? "#FFFFFF" : "#E0F2FE";
+
+  const cornerStrands = [
+    // Top-left crossed diagonal chains
+    { x1: -12, y1: spanY * 0.88, x2: spanX * 0.92, y2: -12, sag: 10 + swayA, links: 10 },
+    { x1: -10, y1: spanY * 0.48, x2: spanX * 1.18, y2: spanY * 0.22, sag: -7 + swayB, links: 9 },
+    // Top-right crossed diagonal chains
+    { x1: viewW + 12, y1: spanY * 0.88, x2: viewW - spanX * 0.92, y2: -12, sag: -10 - swayA, links: 10 },
+    { x1: viewW + 10, y1: spanY * 0.48, x2: viewW - spanX * 1.18, y2: spanY * 0.22, sag: 7 - swayB, links: 9 },
+    // Bottom-left crossed diagonal chains
+    { x1: -12, y1: viewH - spanY * 0.88, x2: spanX * 0.92, y2: viewH + 12, sag: -10 + swayB, links: 10 },
+    { x1: -10, y1: viewH - spanY * 0.48, x2: spanX * 1.18, y2: viewH - spanY * 0.22, sag: 7 + swayA, links: 9 },
+    // Bottom-right crossed diagonal chains
+    { x1: viewW + 12, y1: viewH - spanY * 0.88, x2: viewW - spanX * 0.92, y2: viewH + 12, sag: 10 - swayB, links: 10 },
+    { x1: viewW + 10, y1: viewH - spanY * 0.48, x2: viewW - spanX * 1.18, y2: viewH - spanY * 0.22, sag: -7 - swayA, links: 9 },
+  ];
+
+  ctx.globalAlpha *= clamp(0.88 * k, 0.1, 0.94);
+  for (let i = 0; i < cornerStrands.length; i++) {
+    const s = cornerStrands[i];
+    drawArticulatedChainArc(ctx, {
+      x1: s.x1,
+      y1: s.y1,
+      x2: s.x2,
+      y2: s.y2,
+      sag: s.sag,
+      links: s.links,
+      linkSize: linkSz,
+      primary: chainPrimary,
+      steel: chainSteel,
+      rim: chainRim,
+      isMono,
+    });
+  }
+
+  // Subtle corner frost-diamond anchor lock at chain intersections
+  const anchors = [
+    { x: spanX * 0.42, y: spanY * 0.36 },
+    { x: viewW - spanX * 0.42, y: spanY * 0.36 },
+    { x: spanX * 0.42, y: viewH - spanY * 0.36 },
+    { x: viewW - spanX * 0.42, y: viewH - spanY * 0.36 },
+  ];
+  for (let i = 0; i < anchors.length; i++) {
+    drawStarFlare(
+      ctx,
+      anchors[i].x,
+      anchors[i].y,
+      linkSz * 2.4,
+      linkSz * 0.7,
+      4,
+      Math.PI * 0.25 + t * 0.5,
+      chainRim,
+      chainPrimary,
+      1.2
+    );
+  }
+  ctx.restore();
+}
 
 export function resolveHeroDamageElement(heroId, opts = {}) {
   const prof = HERO_SKILL_VFX_PROFILES[heroId] || HERO_SKILL_VFX_PROFILES.eohyen;
@@ -1391,6 +1604,15 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       drawStarFlare(ctx, Math.cos(aimAng) * reach * 0.8, Math.sin(aimAng) * reach * 0.8, 9.8 * scale, 2.6 * scale, 4, t * 2.5, pal.highlight, pal.rim, 1.25);
       break;
     }
+    case "tuan": {
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: reach * 0.94, startAngle: aimAng - 1.25, endAngle: aimAng + 1.25, links: isC1 ? 6 : 8, linkSize: 3.6 * scale, primary: pal.primary, steel: sec, rim: pal.highlight, tiltY: 0.88, isMono });
+      drawPolygonRing(ctx, 0, 0, reach * 0.82, isC2 ? 4 : 8, t * 2.2, sec, 2.0 * scale);
+      for (const s of [-1, 1]) {
+        const a = aimAng + s * 0.42;
+        drawFacetedShard(ctx, { x: Math.cos(a) * reach * 0.86, y: Math.sin(a) * reach * 0.8, size: 7.4 * scale, rot: a, aspect: 1.65, shape: "shard", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+      }
+      break;
+    }
     default: {
       drawSegmentedArcs(ctx, 0, 0, reach, 4, 0.4, t * 4, pal.primary, 2.2);
       break;
@@ -1549,6 +1771,12 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
         drawSolarLanceStreak(ctx, { x: Math.cos(sa) * rad * 0.16, y: Math.sin(sa) * rad * 0.12, angle: sa, length: rad * 0.96 * converge, width: 7.4 * (1 - f * 0.25), primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
       drawStarFlare(ctx, Math.cos(ang) * rad * 0.7 * converge, Math.sin(ang) * rad * 0.48 * converge, 12 * (1 - f * 0.25), 3.0, 4, ang + f * 2, pal.highlight, sec, 1.3);
+      break;
+    }
+    case "second_realm_chain": {
+      drawPolygonRing(ctx, 0, 0, rad * converge * 0.92, 8, ang + f * 1.4, pal.primary, 2.4);
+      drawArticulatedChainArc(ctx, { x1: -Math.cos(ang + 0.65) * rad * converge, y1: -Math.sin(ang + 0.65) * rad * converge * 0.7, x2: Math.cos(ang + 0.65) * rad * converge, y2: Math.sin(ang + 0.65) * rad * converge * 0.7, links: 7, linkSize: 3.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      drawArticulatedChainArc(ctx, { x1: -Math.cos(ang - 0.65) * rad * converge, y1: -Math.sin(ang - 0.65) * rad * converge * 0.7, x2: Math.cos(ang - 0.65) * rad * converge, y2: Math.sin(ang - 0.65) * rad * converge * 0.7, links: 7, linkSize: 3.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
       break;
     }
     case "gale":
@@ -3155,6 +3383,92 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     }
 
     // -----------------------------------------------------------------------
+    // 30. TUẤN (SÁT THỦ NHỊ GIỚI) — Phase Katar, Push/Pull Portal, Dim-2 Chains, Launch
+    // -----------------------------------------------------------------------
+    case "tuan_phase_slash": {
+      const curR = safeR(maxR * (0.38 + 0.62 * easeOut), 22);
+      for (const s of [-1, 1]) {
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * (s > 0 ? 0.94 : 0.76), startAngle: ang + s * 0.14 - 0.74, endAngle: ang + s * 0.14 + 0.74, thickness: (s > 0 ? 10 : 7) * (1 - f * 0.36), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, isMono });
+      }
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.88, y: Math.sin(ang) * curR * 0.88, size: 8.4 * (1 - f * 0.28), rot: ang, aspect: 1.6, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      ctx.restore();
+      return true;
+    }
+    case "tuan_c1_portal_cast": {
+      const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 24);
+      const isPull = h.portalMode === "pull";
+      drawPolygonRing(ctx, 0, 0, curR * 0.92, 8, ang + f * (isPull ? -1.8 : 1.8), isPull ? pal.primary : sec, 2.8);
+      drawPolygonRing(ctx, 0, 0, curR * 0.58, 4, -ang - f * 2.4, pal.highlight, 2.0);
+      for (let i = 0; i < 4; i++) {
+        const a = ang + (Math.PI * 0.5) * i;
+        const from = isPull ? curR : curR * 0.25;
+        const to = isPull ? curR * 0.22 : curR * 1.05;
+        drawWindStreamRibbon(ctx, { x1: Math.cos(a) * from, y1: Math.sin(a) * from * 0.76, x2: Math.cos(a) * to, y2: Math.sin(a) * to * 0.76, color: isPull ? pal.primary : sec, coreColor: pal.highlight, width: 4.8 * (1 - f * 0.35), phase: t * 14 + i, isMono });
+      }
+      ctx.restore();
+      return true;
+    }
+    case "tuan_c1_dim_double_slash": {
+      const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 26);
+      for (const s of [-1, 1]) {
+        const sa = ang + s * 0.55;
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.96, startAngle: sa - 0.95, endAngle: sa + 0.95, thickness: 11.5 * (1 - f * 0.36), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, dir: s, isMono });
+        drawArticulatedChainArc(ctx, { x1: -Math.cos(sa) * curR * 0.65, y1: -Math.sin(sa) * curR * 0.65, x2: Math.cos(sa) * curR * 0.95, y2: Math.sin(sa) * curR * 0.95, links: 6, linkSize: 3.4 * (1 - f * 0.3) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.42 * (1 - f * 0.25), 3.4, 4, ang, pal.highlight, sec, 1.35);
+      ctx.restore();
+      return true;
+    }
+    case "tuan_c2_dim_shift": {
+      const curR = safeR(maxR * (0.32 + 0.68 * easeOut), 28);
+      drawPolygonRing(ctx, 0, 0, curR, 8, ang + f * 1.4, sec, 2.6, colorWithAlpha(pal.shadow, 0.25));
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI * 0.25) + (Math.PI * 0.5) * i;
+        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.22, y1: Math.sin(a) * curR * 0.18, x2: Math.cos(a) * curR * 0.98, y2: Math.sin(a) * curR * 0.82, links: 7, linkSize: 3.8 * (1 - f * 0.3) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.48 * (1 - f * 0.3), 4.0, 4, ang + f, pal.highlight, sec, 1.4);
+      ctx.restore();
+      return true;
+    }
+    case "tuan_c2_c3_launch_slash": {
+      const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 32);
+      const liftY = -curR * 0.95 * Math.sin(Math.min(1, f * 1.35) * Math.PI * 0.5);
+      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * curR * 0.35, y1: -Math.sin(ang) * curR * 0.35, x2: Math.cos(ang) * curR * 0.72, y2: Math.sin(ang) * curR * 0.72, color: sec, coreColor: pal.highlight, width: 13 * (1 - f * 0.35), phase: t * 18, isMono });
+      // Ascending upward knockup cleave arc + rising cold chains
+      drawSculptedBladeSlash(ctx, { x: 0, y: liftY * 0.45, radius: curR * 0.96, startAngle: -Math.PI * 0.88, endAngle: -Math.PI * 0.12, thickness: 14 * (1 - f * 0.35), style: "plasma_cyan", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, progress: f, isMono });
+      drawArticulatedChainArc(ctx, { x1: -18, y1: 10, x2: 12, y2: liftY * 1.15, sag: 12, links: 8, linkSize: 4.0 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      drawStarFlare(ctx, 0, liftY * 0.85, curR * 0.36 * (1 - f * 0.25), 3.6, 4, t * 3, pal.highlight, sec, 1.45);
+      ctx.restore();
+      return true;
+    }
+    case "tuan_c3_domain_cast": {
+      const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 42);
+      ctx.save();
+      ctx.scale(1, 0.74);
+      drawPolygonRing(ctx, 0, 0, curR, 8, t * 1.6, sec, 3.2, colorWithAlpha(pal.primary, 0.16 * (1 - f * 0.4)));
+      drawPolygonRing(ctx, 0, 0, curR * 0.72, 4, -t * 2.1, pal.highlight, 2.2);
+      ctx.restore();
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI * 0.25) + (Math.PI * 0.5) * i + f * 0.35;
+        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.24, y1: Math.sin(a) * curR * 0.18, x2: Math.cos(a) * curR * 0.96, y2: Math.sin(a) * curR * 0.72, links: 9, linkSize: 4.2 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      }
+      drawStarFlare(ctx, 0, 0, curR * 0.34 * (1 - f * 0.25), 4.4, 4, ang + t * 2, pal.highlight, sec, 1.5);
+      ctx.restore();
+      return true;
+    }
+    case "tuan_passive_revive": {
+      const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 38);
+      drawPolygonRing(ctx, 0, 0, curR * 0.96, 8, t * 2.8, pal.highlight, 3.0);
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i + f * 1.2;
+        drawArticulatedChainArc(ctx, { x1: 0, y1: 0, x2: Math.cos(a) * curR * 0.98, y2: Math.sin(a) * curR * 0.78, links: 7, linkSize: 3.8 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      }
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.24, height: curR * 1.15, progress: f, phase: t * 8, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      ctx.restore();
+      return true;
+    }
+
+    // -----------------------------------------------------------------------
     // SHARED SYSTEM UTILITIES
     // -----------------------------------------------------------------------
     case "shield_burst":
@@ -3443,6 +3757,12 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       drawStarFlare(ctx, 0, 0, curR * 0.78 * scale, 3.0, 4, ang + f * 2, pal.highlight, pal.rim, 1.35);
       break;
     }
+    case "tuan": {
+      drawPolygonRing(ctx, 0, 0, curR * 0.78 * scale, 8, ang + f * 1.6, sec, 2.2);
+      drawArticulatedChainArc(ctx, { x1: -Math.cos(ang + 0.7) * curR * 0.72 * scale, y1: -Math.sin(ang + 0.7) * curR * 0.72 * scale, x2: Math.cos(ang + 0.7) * curR * 0.88 * scale, y2: Math.sin(ang + 0.7) * curR * 0.88 * scale, links: 5, linkSize: 3.4, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.7 * scale, y: Math.sin(ang) * curR * 0.7 * scale, size: 7.8 * fade, rot: ang, aspect: 1.6, shape: "shard", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      break;
+    }
     default: {
       drawStarFlare(ctx, 0, 0, curR * 0.85 * scale, curR * 0.2 * scale, 4, ang + f, pal.highlight, pal.primary, 1.5);
       break;
@@ -3539,6 +3859,11 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
         drawSolarLanceStreak(ctx, { x: -Math.cos(sa) * rad * 0.35, y: -Math.sin(sa) * rad * 0.35, angle: sa, length: rad * 1.25, width: 5.8 * fade + 1.2, primary: s > 0 ? sec : pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       }
       drawStarFlare(ctx, 0, 0, rad * 0.58 * fade, 2.4, 4, ang, pal.highlight, pal.rim, 1.25);
+      break;
+    case "second_realm_chain":
+      drawPolygonRing(ctx, 0, 0, rad * (0.88 + f * 0.28), 8, ang + f * 1.2, sec, 2.0);
+      drawArticulatedChainArc(ctx, { x1: -Math.cos(ang) * rad * 0.75, y1: -Math.sin(ang) * rad * 0.75, x2: Math.cos(ang) * rad * 0.92, y2: Math.sin(ang) * rad * 0.92, links: 5, linkSize: 3.2 * fade + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      drawFacetedShard(ctx, { x: Math.cos(ang) * rad * 0.6, y: Math.sin(ang) * rad * 0.6, size: 7.2 * fade, rot: ang, shape: "shard", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       break;
     default:
       ctx.save();
@@ -3786,6 +4111,18 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "spark", isMono });
       break;
     }
+    case "second_realm_chain":
+    case "glacial_shackle_rift": {
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.scale(1, 0.72);
+      drawPolygonRing(ctx, 0, 0, rad * 0.84, 8, f * 0.6, colorWithAlpha(sec, 0.48 + 0.32 * coreHot), 2.1, colorWithAlpha(pal.shadow, 0.32));
+      drawArticulatedChainArc(ctx, { x1: -rad * 0.78, y1: -rad * 0.34, x2: rad * 0.78, y2: rad * 0.34, links: 6, linkSize: 3.4, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      drawArticulatedChainArc(ctx, { x1: -rad * 0.78, y1: rad * 0.34, x2: rad * 0.78, y2: -rad * 0.34, links: 6, linkSize: 3.4, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      ctx.restore();
+      drawStage4DissipationOverlay(ctx, { radius: rad * 0.85, progress: f, seed: d.seed || x, primary: pal.primary, secondary: sec, kind: "frost", isMono });
+      break;
+    }
     default: {
       // cosmos, chrono_sword, celestial_chain, shinobi_decoy
       ctx.save();
@@ -3958,6 +4295,15 @@ export function renderElementalCorpseOverlay(ctx, corpse, isMono = false) {
     case "lance_impale": {
       drawSolarLanceStreak(ctx, { x: -Math.cos(ang) * rad * 0.5, y: -Math.sin(ang) * rad * 0.5, angle: ang, length: rad * 1.5, width: 6.0 * fade + 1.2, primary: pal.primary, rim: pal.rim, highlight: pal.highlight, isMono });
       drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: corpse.seed || 7, primary: pal.primary, secondary: sec, kind: "spark", isMono });
+      break;
+    }
+    case "dimensional_chain_shatter": {
+      drawArticulatedChainArc(ctx, { x1: -rad * 0.66, y1: -8, x2: rad * 0.66, y2: 8, links: 5, linkSize: 3.2 * fade + 0.6, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      for (let i = 0; i < 4; i++) {
+        const a = (Math.PI * 0.5) * i + (corpse.seed || 0.3);
+        drawFacetedShard(ctx, { x: Math.cos(a) * rad * 0.56, y: Math.sin(a) * rad * 0.42, size: 6.8 * fade, rot: a, shape: "crystal", primary: i % 2 === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+      }
+      drawStage4DissipationOverlay(ctx, { radius: rad * 0.84, progress: f, seed: corpse.seed || 8, primary: pal.primary, secondary: sec, kind: "frost", isMono });
       break;
     }
     default: {

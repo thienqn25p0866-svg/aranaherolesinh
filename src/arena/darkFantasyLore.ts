@@ -719,6 +719,26 @@ export const HERO_CHRONICLES: Record<string, HeroChronicleEntry> = {
       en: "From the Citadel ramparts, a single solar javelin thrown by Nhật split across seven ranks to impale an entire dark cavalry column.",
     },
   },
+  tuan: {
+    heroId: "tuan",
+    faction: { vi: "Ảo Ảnh Ngục Băng · Khe Nứt Nhị Giới", en: "Frostbound Rift · Second-Realm Veil" },
+    originTitle: {
+      vi: "Sát Thủ Nhị Giới · Xiềng Xích Hư Ảnh",
+      en: "Second-Realm Assassin · Glacial Rift Chains",
+    },
+    epitaph: {
+      vi: "“Khi xiềng xích băng giá đan chéo bốn góc trời, cả không gian này ngừng thở — chỉ còn lưỡi đoản nhận của ta dịch chuyển qua từng khe nứt.”",
+      en: "“When frostbound chains cross all four corners of the sky, reality itself holds its breath — only my phase blades slip between the rifts.”",
+    },
+    story: {
+      vi: "Tuấn là sát thủ bước ra từ Khe Nứt Nhị Giới, mang trên tay Song Đoản Nhận Nhị Giới và những mắt xích băng hàn trói buộc thực tại. Chàng có thể mở liên tiếp Cổng Đẩy và Cổng Hút để điều khiển vị trí giao tranh hoặc tự dịch chuyển qua lại. Khi tiến vào Không Gian Thứ 2 bằng Chiêu 2 hay Lãnh Địa Chiêu 3, sắc trời lập tức đông cứng trong tông lạnh cùng bốn dải xích băng vắt chéo góc màn hình — kẻ địch bên ngoài bất động còn kẻ bị kéo vào suy yếu thảm hại, tích lũy ấn ký để Tuấn tái sinh một lần duy nhất ngay trước ngưỡng cửa tử.",
+      en: "Tuấn is an assassin forged inside the Second-Realm Rift, wielding Twin Rift-Phase Katars and frostbound shackles that bind reality. He opens sequential Push and Pull portals that warp both foes and himself across the arena. Entering the 2nd Dimension with Skill 2 or Ultimate 3 freezes outsiders and plunges the screen into icy tones framed by four-corner chains—debilitating trapped non-Boss foes while stacking permanent Second-Realm pacts for a one-time lethal revival.",
+    },
+    citadelBond: {
+      vi: "Giữa phòng tuyến Huyết Thành thất thủ, Tuấn kéo cả đội cận vệ ma quái vào Nhị Giới đóng băng để đồng đội ở thực tại kịp phá hủy cổng triệu hồi.",
+      en: "As the Blood Citadel's outer gate fell, Tuấn dragged the demonic vanguard into his frozen 2nd Dimension so allies outside could shatter the summoning spire.",
+    },
+  },
 };
 
 export const BOSS_CHRONICLES: BossChronicleEntry[] = [

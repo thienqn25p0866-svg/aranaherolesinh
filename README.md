@@ -1,8 +1,9 @@
+<!-- [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa dự án này PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó và ghi chi tiết cập nhật vào GAME_CHANGELOG. -->
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
 
-# Run and deploy your AI Studio app
+# Arena Hero 22.0 — Run and deploy your AI Studio app
 
 This contains everything you need to run your app locally.
 

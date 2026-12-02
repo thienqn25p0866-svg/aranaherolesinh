@@ -1,12 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  AI_AUTO_VERSION_RULE,
+  GAME_CHANGELOG,
+  GAME_FILE_SLUG,
+  GAME_TITLE,
+  GAME_VERSION,
+  bumpMinorVersion,
+  formatVersionBadge,
+} from './gameVersion';
+import {
   MAX_WAVES,
   BOSS_WAVES,
   MAX_BOSS_CC_SEC,
   TIN_RESONANCE_MAX,
   TIN_OVERLOAD_SHIELD_RATIO,
   LONGHOI_MAX_BURN_STACKS,
+  LONGHOI_BURN_DURATION,
+  LONGHOI_AMP_DURATION,
+  LONGHOI_AMP_MULTIPLIER,
   clampBossCcDuration,
   getBossStageCcDuration,
   getBossCcDuration,
@@ -199,6 +211,10 @@ import {
   THAI_ARENA_DR_BONUS,
   THAI_ARENA_REGEN_PCT,
   THAI_ARENA_CDR_SCALE,
+  THAI_SUNDER_MAX_STACKS,
+  THAI_SUNDER_DURATION,
+  THAI_SUNDER_VULN_PER_STACK,
+  computeThaiArmorSunder,
   isPointInThaiArena,
   computeThaiArenaModifiers,
   computeThaiSkillDamage,
@@ -285,6 +301,24 @@ import {
   EOHYEN_PILLAR_SHARD_RANGE,
   computeEohyenPillarResonance,
   computeEohyenC3DurationAndIcicles,
+  TUAN_C1_CD,
+  TUAN_PORTAL_LIFE,
+  TUAN_PORTAL_EFFECT_DUR,
+  TUAN_PORTAL_WARP_CD,
+  TUAN_DIM_C1_CHARGES,
+  TUAN_C2_CD,
+  TUAN_C2_DIM_DUR,
+  TUAN_C2_C3_KNOCKUP_DUR,
+  TUAN_C3_DURATION,
+  TUAN_C3_RADIUS,
+  TUAN_PASSIVE_HEAL_PER_STACK,
+  TUAN_PASSIVE_DMG_PER_STACK,
+  computeTuanC2AmbushHeal,
+  computeTuanC3EnemyModifiers,
+  computeTuanSelfModifiers,
+  evaluateTuanPassiveRevive,
+  evaluateTuanDimensionVisibility,
+  computeTuanPortalForce,
 } from './combatLogic.ts';
 import {
   DAILY_CHECKIN_REWARD,
@@ -559,7 +593,10 @@ test('Long Hoi Eternal Ember stacks up to 100, activates Hoa Ach amp, and detona
     isBoss: false,
     burnAmpActive: true,
   });
-  assert.ok(Math.abs(ampedDps / baseDps - 1.3) < 0.001);
+  assert.equal(LONGHOI_BURN_DURATION, 4.0);
+  assert.equal(LONGHOI_AMP_DURATION, 5.5);
+  assert.equal(LONGHOI_AMP_MULTIPLIER, 1.75);
+  assert.ok(Math.abs(ampedDps / baseDps - 1.75) < 0.001);
 });
 
 test('Co-op WebSocket URL builder handles https, http, and blocks file:// cleanly', () => {
@@ -957,17 +994,23 @@ test('Tai Du drone cycling, Luan portal boost, item parry/reflect, and Danh Drag
   assert.equal(dragonOn.transformsC1C2ToFireBreath, true);
 });
 
-test('Upgraded Arena Hero roster (28 standard + 1 secret Founder = 29 heroes) and 320-item catalog satisfy exact design specs', async () => {
+test('Upgraded Arena Hero roster (29 standard + 1 secret Founder = 30 heroes) and 320-item catalog satisfy exact design specs', async () => {
   const { Mi, zr, Ff } = await import('./gameData.js');
   const { HERO_SKILL_ICONS } = await import('./skillIcons.js');
 
-  assert.equal(Mi.length, 29, 'Must preserve all 28 standard heroes + secret Founder hero Thien');
-  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 28, 'Standard unlocked roster must be 28 heroes');
+  assert.equal(Mi.length, 30, 'Must preserve all 29 standard heroes + secret Founder hero Thien');
+  assert.equal(Mi.filter((h: any) => !h.isSecretFounder).length, 29, 'Standard unlocked roster must be 29 heroes');
   const heroIds = new Set(Mi.map((h: any) => h.id));
-  assert.equal(heroIds.size, 29);
-  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'thien']) {
+  assert.equal(heroIds.size, 30);
+  for (const id of ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'duccong', 'gau', 'bao', 'danh', 'luan', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'tuan', 'thien']) {
     assert.ok(heroIds.has(id), `Missing hero ${id}`);
   }
+
+  const tuanHero = Mi.find((h: any) => h.id === 'tuan');
+  assert.ok(tuanHero);
+  assert.equal(tuanHero.skills[0].cooldown, 11.5);
+  assert.equal(tuanHero.skills[1].cooldown, 6.5);
+  assert.equal(HERO_ROLE_CATALOG.tuan, 'assassin');
 
   const thien = Mi.find((h: any) => h.id === 'thien');
   assert.ok(thien);
@@ -1540,6 +1583,220 @@ test('P2PRoomHost generates uniform 6-digit room IDs and GameEngine syncs Boss, 
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
     (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCaf;
+  }
+});
+
+test('Hero #30 Tuấn (Sát Thủ Nhị Giới) pure rules & GameEngine kit (C1 portals, C2 dim+chains+ambush, C3 isolation+boss immunity+drag, 1-time passive) work accurately', async () => {
+  // 1. Pure combat calculations
+  assert.equal(TUAN_C1_CD, 11.5);
+  assert.equal(TUAN_PORTAL_LIFE, 8.0);
+  assert.equal(TUAN_PORTAL_EFFECT_DUR, 2.0);
+  assert.equal(TUAN_PORTAL_WARP_CD, 1.4);
+  assert.equal(TUAN_DIM_C1_CHARGES, 2);
+  assert.equal(TUAN_C2_CD, 6.5);
+  assert.equal(TUAN_C2_DIM_DUR, 3.0);
+  assert.equal(TUAN_C2_C3_KNOCKUP_DUR, 0.75);
+  assert.equal(TUAN_C3_DURATION, 7.0);
+  assert.equal(TUAN_C3_RADIUS, 340);
+  assert.equal(TUAN_PASSIVE_HEAL_PER_STACK, 150);
+  assert.equal(TUAN_PASSIVE_DMG_PER_STACK, 200);
+
+  // C2 ambush heal: 250 + 50% ATK, +20% base (300 + 50% ATK) when boosted via C3->C2
+  assert.equal(computeTuanC2AmbushHeal({ attackDamage: 100, boostedByC3: false }), 300);
+  assert.equal(computeTuanC2AmbushHeal({ attackDamage: 100, boostedByC3: true }), 350);
+
+  // C3 enemy modifiers: +20% dmg taken, -20% speed, -20% dmg dealt; Boss immune!
+  const mobMod = computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: false });
+  assert.equal(mobMod.nerfed, true);
+  assert.equal(mobMod.dmgTakenMult, 1.2);
+  assert.equal(mobMod.moveSpeedMult, 0.8);
+  assert.equal(mobMod.dmgDealtMult, 0.8);
+
+  const bossMod = computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: true });
+  assert.equal(bossMod.nerfed, false);
+  assert.equal(bossMod.dmgTakenMult, 1.0);
+  assert.equal(bossMod.moveSpeedMult, 1.0);
+  assert.equal(bossMod.dmgDealtMult, 1.0);
+
+  // Self buffs inside C3: +35% dmg, +20% DR, +35% MS
+  const selfMod = computeTuanSelfModifiers({ inTuanC3: true });
+  assert.equal(selfMod.dmgMult, 1.35);
+  assert.equal(selfMod.drBonus, 0.2);
+  assert.equal(selfMod.moveSpeedBonus, 0.35);
+
+  // Passive revive: 150 HP + 200 AoE DMG per stack, usable ONLY ONCE
+  const rev1 = evaluateTuanPassiveRevive({ stacks: 4, alreadyUsed: false, maxHp: 2000 });
+  assert.equal(rev1.triggered, true);
+  assert.equal(rev1.consumedStacks, 4);
+  assert.equal(rev1.healAmount, 600);
+  assert.equal(rev1.aoeDamage, 800);
+  const rev2 = evaluateTuanPassiveRevive({ stacks: 4, alreadyUsed: true, maxHp: 2000 });
+  assert.equal(rev2.triggered, false);
+
+  // Plane visibility isolation in Co-op vs Solo
+  const soloInside = evaluateTuanDimensionVisibility({ activeC3Exists: true, viewerInDim2: true, enemyInDim2: true, hasOutsidePlayers: false, globalC2FreezeActive: false });
+  assert.equal(soloInside.visibleToViewer, true);
+  assert.equal(soloInside.canHitByViewer, true);
+  const outsideEnemySolo = evaluateTuanDimensionVisibility({ activeC3Exists: true, viewerInDim2: true, enemyInDim2: false, hasOutsidePlayers: false, globalC2FreezeActive: false });
+  assert.equal(outsideEnemySolo.visibleToViewer, false);
+  assert.equal(outsideEnemySolo.isFrozen, true);
+
+  const outsideAllySeesInside = evaluateTuanDimensionVisibility({ activeC3Exists: true, viewerInDim2: false, enemyInDim2: true, hasOutsidePlayers: true, globalC2FreezeActive: false });
+  assert.equal(outsideAllySeesInside.visibleToViewer, false);
+  assert.equal(outsideAllySeesInside.canHitByViewer, false);
+  const outsideAllySeesOutside = evaluateTuanDimensionVisibility({ activeC3Exists: true, viewerInDim2: false, enemyInDim2: false, hasOutsidePlayers: true, globalC2FreezeActive: false });
+  assert.equal(outsideAllySeesOutside.visibleToViewer, true);
+  assert.equal(outsideAllySeesOutside.isFrozen, false);
+
+  // Portal force directions
+  const pushForce = computeTuanPortalForce({ portalX: 100, portalY: 100, portalMode: 'push', entityX: 180, entityY: 100, effectTimer: 1.5, dt: 0.05 });
+  assert.ok(pushForce.dx > 0);
+  const pullForce = computeTuanPortalForce({ portalX: 100, portalY: 100, portalMode: 'pull', entityX: 180, entityY: 100, effectTimer: 1.5, dt: 0.05 });
+  assert.ok(pullForce.dx < 0);
+  assert.equal(computeTuanPortalForce({ portalX: 100, portalY: 100, portalMode: 'push', entityX: 180, entityY: 100, effectTimer: 0, dt: 0.05 }).dx, 0);
+
+  // 2. GameEngine runtime integration for Tuấn
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCancelRaf = (globalThis as any).cancelAnimationFrame;
+  const store = new Map<string, string>();
+  const noop = () => {};
+  const ctxStub: any = {
+    save: noop, restore: noop, translate: noop, rotate: noop, scale: noop,
+    beginPath: noop, closePath: noop, moveTo: noop, lineTo: noop,
+    quadraticCurveTo: noop, bezierCurveTo: noop, arc: noop, ellipse: noop,
+    rect: noop, roundRect: noop, fillRect: noop, strokeRect: noop, clearRect: noop,
+    fill: noop, stroke: noop, clip: noop, setTransform: noop, setLineDash: noop,
+    fillText: noop, strokeText: noop, measureText: () => ({ width: 20 }),
+    createRadialGradient: () => ({ addColorStop: noop }),
+    createLinearGradient: () => ({ addColorStop: noop }),
+  };
+
+  (globalThis as any).window = {
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = noop;
+
+  try {
+    const { Mi } = await import('./gameData.js');
+    const { GameEngine } = await import('./GameEngine.js');
+    const tuanHero = Mi.find((h: any) => h.id === 'tuan');
+    assert.ok(tuanHero);
+
+    const eng: any = new GameEngine({
+      width: 1280,
+      height: 720,
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => ctxStub,
+    });
+    eng.startNewGame(tuanHero);
+
+    const px = eng.player.x;
+    const py = eng.player.y;
+    const nearMob: any = { id: 5001, kind: 'minion', x: px + 140, y: py, vx: 0, vy: 0, radius: 22, hp: 4000, maxHp: 4000, speed: 100 };
+    const farMob: any = { id: 5002, kind: 'minion', x: px + 560, y: py, vx: 0, vy: 0, radius: 22, hp: 4000, maxHp: 4000, speed: 100 };
+    eng.enemies = [nearMob, farMob];
+
+    // C1 cast 1 -> push portal created, CD still 0 waiting for cast 2
+    eng.player.cooldowns[0] = 0;
+    eng.castSkill(0, 0, px + 120, py);
+    assert.equal(eng.tuanPortals.length, 1);
+    assert.equal(eng.tuanPortals[0].mode, 'push');
+    assert.equal(eng.player.tuan_c1PendingCast2, true);
+    assert.equal(eng.player.cooldowns[0], 0);
+
+    // C1 cast 2 -> pull portal created, 11.5s CD triggered
+    eng.castSkill(0, 0, px + 260, py);
+    assert.equal(eng.tuanPortals.length, 2);
+    assert.equal(eng.tuanPortals[1].mode, 'pull');
+    assert.equal(eng.player.tuan_c1PendingCast2, false);
+    assert.ok(eng.player.cooldowns[0] >= 10);
+
+    // C2 outside C3 -> enters Dim-2 (3s), freezes enemies, gains +1 passive stack, readies ambush heal
+    eng.player.cooldowns[1] = 0;
+    eng.player.hp = 600;
+    eng.castSkill(1, 0, nearMob.x, nearMob.y);
+    assert.ok(eng.player.tuan_dim2Timer >= 2.9);
+    assert.equal(eng.player.tuan_passiveStacks, 1);
+    assert.equal(eng.player.tuan_c2AmbushReady, true);
+    assert.ok(nearMob.tuan_c2FreezeTimer >= 2.9);
+
+    // Inside Dim-2: C1 transforms to 2-charge double-slash dash
+    eng.castSkill(0, 0, nearMob.x, nearMob.y);
+    assert.equal(eng.player.dashKind, 'tuan_dim_c1');
+    assert.equal(eng.player.tuan_dimC1Charges, 1);
+    eng.player.dashTimer = 0;
+    eng.update(0.016);
+    assert.equal(eng.player.dashActive, false);
+
+    // Basic attack consumes C2 Ambush -> heals 250 + 50% ATK
+    const hpBeforeAmbush = eng.player.hp;
+    eng.player.attackCooldown = 0;
+    eng.triggerBasicAttack(0);
+    assert.equal(eng.player.tuan_c2AmbushReady, false);
+    assert.ok(eng.player.hp > hpBeforeAmbush);
+
+    // C3 domain -> pulls nearMob into Dim-2, leaves farMob out, adds +1 stack, resets C2 CD
+    eng.player.cooldowns[2] = 0;
+    eng.castSkill(2, 0, nearMob.x, nearMob.y);
+    assert.ok(eng.player.tuan_c3Timer >= 6.9);
+    assert.equal(eng.player.tuan_passiveStacks, 2);
+    assert.equal(eng.player.cooldowns[1], 0);
+    assert.equal(nearMob._inTuanDim2, true);
+    assert.equal(farMob._inTuanDim2, false);
+    assert.equal(eng.isEnemyVisibleOnLocalPlane(nearMob), true);
+    assert.equal(eng.isEnemyVisibleOnLocalPlane(farMob), false);
+
+    // C2 inside C3 -> long drag dash + knockup on end + boosts C2 ambush heal
+    nearMob.x = eng.player.x + 60;
+    nearMob.y = eng.player.y;
+    eng.castSkill(1, 0, nearMob.x, nearMob.y);
+    assert.equal(eng.player.dashKind, 'tuan_c2_c3_drag');
+    for (let i = 0; i < 20 && eng.player.dashActive; i++) {
+      eng.update(0.016);
+    }
+    assert.equal(eng.player.dashActive, false);
+    assert.ok((nearMob.knockupTimer || 0) > 0, 'C3+C2 drag end slash must knockup hit enemies');
+    assert.equal(eng.player.tuan_c2AmbushBoosted, true);
+
+    // Passive 1-time lethal revive: consumes all stacks -> heals 150/stack + 200 AoE dmg/stack, never triggers twice
+    eng.player.tuan_passiveStacks = 3;
+    eng.player.tuan_passiveUsed = false;
+    eng.player.invulnTimer = 0;
+    eng.player.shield = 0;
+    eng.player.hp = 10;
+    nearMob.x = eng.player.x + 40;
+    nearMob.y = eng.player.y;
+    const mobHpBeforePassive = nearMob.hp;
+    eng.damagePlayer(99999);
+    assert.equal(eng.player.tuan_passiveUsed, true);
+    assert.equal(eng.player.tuan_passiveStacks, 0);
+    assert.equal(eng.player.hp, 450);
+    assert.ok(nearMob.hp < mobHpBeforePassive);
+    assert.equal(eng.gameOver, false);
+
+    // Second lethal hit must kill Tuấn (passive only usable once)
+    eng.player.invulnTimer = 0;
+    eng.player.shield = 0;
+    eng.player.tuan_c3Timer = 0;
+    eng.damagePlayer(99999);
+    assert.equal(eng.player.hp, 0);
+    assert.equal(eng.gameOver, true);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
     (globalThis as any).cancelAnimationFrame = prevCancelRaf;
   }
 });
@@ -1841,9 +2098,9 @@ test('Waves 15-27 upgraded bosses render bodies/weapons safely across phases/ani
   }
 });
 
-test('MOBA hero role classification & filtering covers all 29 champions accurately', async () => {
+test('MOBA hero role classification & filtering covers all 30 champions accurately', async () => {
   const { Mi } = await import('./gameData.js');
-  assert.equal(Mi.length, 29);
+  assert.equal(Mi.length, 30);
   assert.deepEqual(HERO_ROLE_ORDER, ['all', 'fighter', 'assassin', 'marksman', 'mage', 'tank']);
 
   const allFiltered = filterHeroesByRole(Mi, 'all');
@@ -1868,7 +2125,7 @@ test('SoundEngine lobby, UI, combat SFX & music modes execute cleanly with and w
   const prevWindow = (globalThis as any).window;
 
   const invokeAllSounds = () => {
-    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'thien'];
+    const heroIds = ['dung', 'tin', 'kin', 'trung', 'eohyen', 'longhoi', 'gau', 'duccong', 'bao', 'luan', 'danh', 'taidu', 'nguyen', 'duy', 'phong', 'dang', 'thanh', 'nhi', 'minh', 'ducanh', 'bach', 'thai', 'khair', 'uyen', 'hau', 'lam', 'sany', 'nhat', 'tuan', 'thien'];
     for (const id of heroIds) {
       R.lastCooldowns.clear();
       R.playHeroSelect(id);
@@ -1878,6 +2135,15 @@ test('SoundEngine lobby, UI, combat SFX & music modes execute cleanly with and w
       R.playHeroSkillPreview(id, 'c2');
       R.playHeroSkillPreview(id, 'c3');
     }
+    R.lastCooldowns.clear();
+    R.playTuanSlash(false);
+    R.playTuanSlash(true);
+    R.playTuanPortal('push');
+    R.playTuanPortal('pull');
+    R.playTuanDimensionShift(false);
+    R.playTuanDimensionShift(true);
+    R.playTuanC3Domain();
+    R.playTuanPassiveRevive();
     R.lastCooldowns.clear();
     R.playHeroSkillPreview('thien', 'c4');
     R.playThienBasic();
@@ -3617,9 +3883,15 @@ test('Performance helpers: hardware detection, adaptive profile, governor, frust
   const fastNet = computeAdaptiveSyncIntervals({ transportMode: 'p2p_host', isRelayMode: false, isActing: true, rttMs: 30, networkEffectiveType: '4g' });
   const slowNet = computeAdaptiveSyncIntervals({ transportMode: 'p2p_host', isRelayMode: false, isActing: true, rttMs: 320, networkEffectiveType: '3g' });
   const relayNet = computeAdaptiveSyncIntervals({ transportMode: 'ws', isRelayMode: true, isActing: false, rttMs: 90 });
+  const saverNet = computeAdaptiveSyncIntervals({ transportMode: 'p2p_host', isRelayMode: false, isActing: true, rttMs: 30, networkEffectiveType: '4g', effectiveTier: 'saver' });
+  const throttledNet = computeAdaptiveSyncIntervals({ transportMode: 'ws', isRelayMode: false, isActing: true, rttMs: 30, networkEffectiveType: '4g', throttled: true });
   assert.ok(slowNet.playerInterval > fastNet.playerInterval);
   assert.ok(slowNet.worldInterval > fastNet.worldInterval);
   assert.ok(relayNet.playerInterval > fastNet.playerInterval);
+  assert.ok(saverNet.worldInterval > fastNet.worldInterval);
+  assert.ok(saverNet.vfxInterval > fastNet.vfxInterval);
+  assert.ok(throttledNet.worldInterval > fastNet.worldInterval);
+  assert.ok(throttledNet.vfxInterval > fastNet.vfxInterval);
 });
 
 test('GameEngine performance integration: resizeCanvas DPR/dimension clamping, saver budget, culling & render', async () => {
@@ -4633,7 +4905,7 @@ test('Cổ Thành Huyết Táng interactive Easter eggs (Tin, Bảo, and Combine
   assert.equal(doneTarget, null);
 });
 
-test('Dark Fantasy lore covers all 29 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
+test('Dark Fantasy lore covers all 30 heroes, all 9 bosses, and Citadel dossier summaries cleanly', async () => {
   const { Mi, hm } = await import('./gameData.js');
 
   assert.ok(CHRONICLE_CHAPTERS.length >= 3);
@@ -4642,7 +4914,7 @@ test('Dark Fantasy lore covers all 29 heroes, all 9 bosses, and Citadel dossier 
     assert.ok(ch.paragraphs.vi.length >= 2 && ch.paragraphs.en.length >= 2);
   }
 
-  assert.equal(Mi.length, 29);
+  assert.equal(Mi.length, 30);
   for (const hero of Mi) {
     const entry = HERO_CHRONICLES[hero.id];
     assert.ok(entry, `Missing HERO_CHRONICLES entry for ${hero.id}`);
@@ -8100,17 +8372,17 @@ test('Bách (Sát Thủ Lướt Phong Ấn): dash CC immunity, DR scaling, Wind 
   assert.equal(idleProt.damageReduction, 0);
   assert.equal(idleProt.msBonus, 0);
 
-  // Active dash / grace grants 50% DR, CC immunity, and +20% MS
+  // Active dash / grace grants 42% DR, CC immunity, and +18% MS
   const dashProt = computeBachDashProtection({ dashActive: true, dashGraceTimer: 0, ultActive: false });
   assert.equal(dashProt.ccImmune, true);
   assert.equal(dashProt.damageReduction, BACH_DASH_DR);
-  assert.equal(dashProt.msBonus, 0.2);
+  assert.equal(dashProt.msBonus, 0.18);
 
   const graceProt = computeBachDashProtection({ dashActive: false, dashGraceTimer: BACH_DASH_GRACE_SEC, ultActive: false });
   assert.equal(graceProt.ccImmune, true);
   assert.equal(graceProt.damageReduction, BACH_DASH_DR);
 
-  // C3 Flurry escalates to 65% DR and keeps CC immunity
+  // C3 Flurry escalates to 58% DR and keeps CC immunity
   const ultProt = computeBachDashProtection({ dashActive: false, dashGraceTimer: 0, ultActive: true });
   assert.equal(ultProt.ccImmune, true);
   assert.equal(ultProt.damageReduction, BACH_ULT_DR);
@@ -8121,15 +8393,15 @@ test('Bách (Sát Thủ Lướt Phong Ấn): dash CC immunity, DR scaling, Wind 
 
   // 3-stack Wind Mark burst & CD refund
   const burst = computeBachWindMarkBurst({ atk: 120 });
-  assert.equal(burst.burstDmg, Math.round(135 + 120 * 1.45));
-  assert.equal(burst.cdRefundSec, 0.6);
+  assert.equal(burst.burstDmg, Math.round(118 + 120 * 1.30));
+  assert.equal(burst.cdRefundSec, 0.5);
 
   // Sustain scaling on hit count and passive 3-mark detonation
   const singleHeal = computeBachHealOnHit({ maxHp: 1200, atk: 100, isPassiveProc: false, hitCount: 1 });
   const multiHeal = computeBachHealOnHit({ maxHp: 1200, atk: 100, isPassiveProc: false, hitCount: 3 });
   const procHeal = computeBachHealOnHit({ maxHp: 1200, atk: 100, isPassiveProc: true });
   assert.ok(multiHeal > singleHeal, 'Multi-hit dagger sustain must exceed single-hit sustain');
-  assert.equal(procHeal, Math.round(1200 * 0.055 + 100 * 0.42));
+  assert.equal(procHeal, Math.round(1200 * 0.045 + 100 * 0.34));
 });
 
 test('Thái (Đấu Sĩ Đấu Trường): Arena domain detection, stat amplification, CDR, and inside-Arena skill upgrades', async () => {
@@ -8173,14 +8445,25 @@ test('Thái (Đấu Sĩ Đấu Trường): Arena domain detection, stat amplific
 
   const c1Out = computeThaiSkillDamage({ skillKey: 'c1', atk: 120, ap: 60, insideArena: false, targetCurrentHp: 2000, isBoss: false });
   const c1In = computeThaiSkillDamage({ skillKey: 'c1', atk: 120, ap: 60, insideArena: true, targetCurrentHp: 2000, isBoss: false });
-  assert.ok(c1In > c1Out * 1.5, 'Thái C1 inside Arena must receive 1.55x amp + %HP bonus');
+  assert.ok(c1In > c1Out * 1.6, 'Thái C1 inside Arena must receive 1.65x amp + %HP bonus');
 
   const c2Out = computeThaiSkillDamage({ skillKey: 'c2', atk: 120, ap: 60, insideArena: false });
   const c2In = computeThaiSkillDamage({ skillKey: 'c2', atk: 120, ap: 60, insideArena: true });
-  assert.equal(c2In, Math.round(c2Out * 1.65));
+  assert.equal(c2In, Math.round(c2Out * 1.75));
 
   const c3Dmg = computeThaiSkillDamage({ skillKey: 'c3', atk: 120, ap: 60 });
-  assert.equal(c3Dmg, Math.round(240 + 120 * 2.15 + 60 * 1.25));
+  assert.equal(c3Dmg, Math.round(285 + 120 * 2.40 + 60 * 1.35));
+
+  // Thái Armor Sunder (Phá Giáp) ramp up to 5 stacks (+25% dmg taken)
+  assert.equal(THAI_SUNDER_MAX_STACKS, 5);
+  assert.equal(THAI_SUNDER_DURATION, 5.0);
+  assert.equal(THAI_SUNDER_VULN_PER_STACK, 0.05);
+  const sunder1 = computeThaiArmorSunder({ currentStacks: 0, addStacks: 2 });
+  assert.equal(sunder1.nextStacks, 2);
+  assert.equal(sunder1.vulnMult, 1.1);
+  const sunderCap = computeThaiArmorSunder({ currentStacks: 4, addStacks: 3 });
+  assert.equal(sunderCap.nextStacks, 5);
+  assert.equal(sunderCap.vulnMult, 1.25);
 });
 
 test('Khải (Xạ Thủ Bắn Tỉa): slow cadence, C1 beacon sustain, C2 FOV zoom-out + charge/range scaling, and pierce heal', async () => {
@@ -8556,7 +8839,7 @@ test('Full visual upgrade smoke test: all 28 circular heroes, 14 monster kinds, 
     createLinearGradient: () => ({ addColorStop() {} }),
   };
 
-  assert.equal(Mi.length, 29, 'Expected 29 heroes');
+  assert.equal(Mi.length, 30, 'Expected 30 heroes');
   for (const hero of Mi) {
     for (const isUlt of [false, true]) {
       for (const isMono of [false, true]) {
@@ -9368,8 +9651,8 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
     assert.equal(engine.ultimateSequences.length, 1, 'applyRemoteVfx should handle ult_seq');
     assert.ok(engine.impactBursts.some((b: any) => b.tier === 'finisher'), 'applyRemoteVfx should handle impact_tier');
 
-    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 29 heroes and render in color + monochrome
-    assert.equal(Mi.length, 29, 'Expected 29 heroes in roster');
+    // 5. Cast C1, C2, C3 (+ C4 for thien) across ALL 30 heroes and render in color + monochrome
+    assert.equal(Mi.length, 30, 'Expected 30 heroes in roster');
     for (const hero of Mi) {
       const heroEngine: any = new GameEngine({
         width: 1280,
@@ -9417,14 +9700,14 @@ test('GameEngine VFX pooling, performance tier caps, finisher bursts, remote VFX
     (globalThis as any).cancelAnimationFrame = prevCaf;
   }
 
-  assert.equal(shadowBlurWrites, 0, 'GameEngine VFX overhaul must have zero shadowBlur writes across all 28 heroes');
+  assert.equal(shadowBlurWrites, 0, 'GameEngine VFX overhaul must have zero shadowBlur writes across all 30 heroes');
 });
 
-test('PROJECT VFX REBIRTH: All 29 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
+test('PROJECT VFX REBIRTH: All 30 heroes bespoke drawUltimateSequence, drawHeroPassiveAura & drawEnemyStatusVfx execute cleanly with zero shadowBlur', async () => {
   const { Mi } = await import('./gameData.js');
   const wr: any = await import('./weaponRenderer.js');
 
-  assert.equal(Mi.length, 29);
+  assert.equal(Mi.length, 30);
   let shadowBlurWrites = 0;
   let drawCountsByHero: Record<string, number> = {};
   let activeOps = 0;
@@ -10807,6 +11090,7 @@ test('Bach, Thai, and Khair basic attack cadence mechanics calculate stacks, sho
     evaluateKhairPrecisionCadence,
     THAI_FERVOR_MAX_STACKS,
     THAI_FERVOR_DURATION,
+    THAI_FERVOR_TENACITY_BONUS,
   } = await import('./combatLogic');
 
   // Bach 3-step cadence and dash-empowered follow-up
@@ -10828,18 +11112,21 @@ test('Bach, Thai, and Khair basic attack cadence mechanics calculate stacks, sho
   assert.equal(bDash.bonusWindMarks, 2);
   assert.ok(bDash.galeDamage > b2.galeDamage);
 
-  // Thai Gladiator Fervor ramp & 3rd-hit full-stack shockwave
+  // Thai Gladiator Fervor ramp, >=3 stack Tenacity & 3rd-hit full-stack shockwave
   const t1 = computeThaiGladiatorFervor({ stacks: 0, hitCount: 1, insideArena: false, isThirdStep: false, maxHp: 1400, atk: 60 });
   assert.equal(t1.nextStacks, 1);
   assert.equal(t1.duration, THAI_FERVOR_DURATION);
+  assert.equal(t1.tenacityBonus, 0);
   assert.equal(t1.triggerShockwave, false);
 
-  const tArena = computeThaiGladiatorFervor({ stacks: 3, hitCount: 2, insideArena: true, isThirdStep: true, maxHp: 1400, atk: 60 });
+  const tArena = computeThaiGladiatorFervor({ stacks: 4, hitCount: 2, insideArena: true, isThirdStep: true, maxHp: 1400, atk: 60 });
   assert.equal(tArena.nextStacks, THAI_FERVOR_MAX_STACKS);
+  assert.equal(tArena.tenacityBonus, THAI_FERVOR_TENACITY_BONUS);
+  assert.equal(tArena.twinWaves, true);
   assert.equal(tArena.triggerShockwave, true);
   assert.ok(tArena.waveDamage > 90);
   assert.ok(tArena.shieldAmt > 0 && tArena.bonusHealAmt > 0);
-  assert.ok(tArena.atkMult > 1.15 && tArena.asBonus >= 0.24);
+  assert.ok(tArena.atkMult > 1.25 && tArena.asBonus >= 0.35);
 
   const tMiss = computeThaiGladiatorFervor({ stacks: 4, hitCount: 0, insideArena: false, isThirdStep: true, maxHp: 1400, atk: 60 });
   assert.equal(tMiss.nextStacks, 4);
@@ -10869,6 +11156,8 @@ test('Redesigned unique mechanics pure helpers (Bách clones, Thái wall slam & 
     THAI_WALL_SLAM_STUN_SEC,
     THAI_C1_SHOVE_DIST,
     THAI_C1_ARENA_SHOVE_DIST,
+    THAI_WALL_SLAM_CD_REFUND_RATIO,
+    THAI_C2_CRATER_DURATION,
     computeThaiWallSlamOutcome,
     checkThaiArenaBoundaryBounce,
     KHAIR_PRISM_REFRACT_RANGE,
@@ -10898,13 +11187,17 @@ test('Redesigned unique mechanics pure helpers (Bách clones, Thái wall slam & 
   assert.ok(bMirror.cloneImplosionDmg > bVolley.mirrorDmg);
 
   // 2. Thái
-  assert.equal(THAI_WALL_SLAM_STUN_SEC, 1.35);
+  assert.equal(THAI_WALL_SLAM_STUN_SEC, 1.45);
+  assert.equal(THAI_WALL_SLAM_CD_REFUND_RATIO, 0.40);
+  assert.equal(THAI_C2_CRATER_DURATION, 3.0);
   assert.ok(THAI_C1_ARENA_SHOVE_DIST > THAI_C1_SHOVE_DIST);
   const wsOut = computeThaiWallSlamOutcome({ atk: 70, ap: 30, targetMaxHp: 1000, insideArena: false });
   const wsIn = computeThaiWallSlamOutcome({ atk: 70, ap: 30, targetMaxHp: 1000, insideArena: true });
   assert.ok(wsIn.bonusDmg > wsOut.bonusDmg);
   assert.ok(wsIn.stunDur > wsOut.stunDur);
   assert.ok(wsIn.shieldAmt > wsOut.shieldAmt);
+  assert.ok(wsOut.quakeDmg > 0);
+  assert.equal(wsOut.c1RefundRatio, 0.40);
 
   const bInside = checkThaiArenaBoundaryBounce({ enemyX: 1050, enemyY: 1000, enemyRadius: 20, arenaX: 1000, arenaY: 1000, arenaRadius: 430 });
   assert.equal(bInside.bounced, false);
@@ -11018,7 +11311,7 @@ test('GameEngine integration: redesigned active mechanics for Bách, Thái, Kh�
     for (let k = 0; k < 20; k++) bach.updateBachThaiKhairSystems(0.08);
     assert.ok(bach.bachClones.length >= 2, 'Bách C3 finisher spawns 2 flanking Wind Clones');
 
-    // 2. THÁI: C1 shove & wall slam, C2 leap over range > 45px, C3 Colosseum barrier rebounds fleeing mobs
+    // 2. THÁI: C1 shove, wall slam (Sunder + Quake + C1 CD refund), C2 leap (CC immune + crater), C3 Colosseum barrier rebounds fleeing mobs
     const thai: any = newEngine();
     thai.startNewGame(Mi.find((h: any) => h.id === 'thai'));
     thai.player.x = thai.mapWidth - 95;
@@ -11027,9 +11320,12 @@ test('GameEngine integration: redesigned active mechanics for Bách, Thái, Kh�
     thai.player.cooldowns = [0, 0, 0];
     thai.castSkill(0, 0, thai.mapWidth, 600);
     assert.equal(thai.player.dashKind, 'thai_c1', 'Thái C1 starts shove dash');
+    const c1InitialCd = thai.player.cooldowns[0];
     for (let k = 0; k < 12 && !thai.player.thai_wallSlammed; k++) thai.update(0.03);
     assert.equal(thai.player.thai_wallSlammed, true, 'Thái C1 triggers Wall Slam at map edge');
     assert.ok(thai.enemies[0].stunTimer >= 1.2, 'Thái Wall Slam stuns shoved enemy');
+    assert.ok((thai.enemies[0].thai_sunderStacks || 0) >= 1, 'Thái Wall Slam applies Armor Sunder stacks');
+    assert.ok(thai.player.cooldowns[0] < c1InitialCd * 0.7, 'Thái Wall Slam refunds 40% C1 cooldown');
 
     thai.player.x = 700;
     thai.player.y = 700;
@@ -11038,9 +11334,12 @@ test('GameEngine integration: redesigned active mechanics for Bách, Thái, Kh�
     thai.castSkill(1, 0, 940, 700); // > 45px -> leap
     assert.equal(thai.player.dashKind, 'thai_c2_leap', 'Thái C2 target > 45px initiates leap');
     assert.equal(thai.player.dashIgnoreObstacles, true, 'Thái C2 leap ignores obstacles mid-air');
+    thai.applyPlayerCC('stun', 1.0);
+    assert.equal(thai.player.stunTimer || 0, 0, 'Thái C2 mid-air leap grants CC immunity');
     for (let k = 0; k < 12; k++) thai.update(0.03);
     assert.equal(thai.player.dashIgnoreObstacles, false, 'Thái C2 leap restores obstacle collision on landing');
     assert.ok(thai.player.x > 850, 'Thái C2 leaped to target zone');
+    assert.ok(thai.zones.some((z: any) => z.kind === 'thai_colosseum_crater'), 'Thái C2 spawns scorching Colosseum crater');
 
     thai.castSkill(2, 0, thai.player.x, thai.player.y); // C3 Colosseum Arena
     const arena = thai.thaiArenas[0];
@@ -11271,28 +11570,29 @@ test('Sa Ny (Nữ Pháp Sư Thôi Miên & Hộ Vệ Tình Thề): pure helpers, 
   const { GameEngine } = await import('./GameEngine.js');
 
   // 1. Constants & Pure Helpers
-  assert.equal(SANY_C1_DURATION, 6.75);
-  assert.equal(SANY_C2_SLOW_FACTOR, 0.9);
-  assert.equal(SANY_C3_DURATION, 10.5);
-  assert.equal(SANY_PASSIVE_SHIELD_DUR, 3.5);
-  assert.equal(SANY_PASSIVE_HEAL_RATIO, 0.5);
-  assert.equal(SANY_PASSIVE_CD, 32);
+  assert.equal(SANY_C1_DURATION, 4.6);
+  assert.equal(SANY_C2_SLOW_FACTOR, 0.65);
+  assert.equal(SANY_C3_DURATION, 7.5);
+  assert.equal(SANY_PASSIVE_SHIELD_DUR, 2.2);
+  assert.equal(SANY_PASSIVE_HEAL_RATIO, 0.34);
+  assert.equal(SANY_PASSIVE_CD, 42);
 
   const heal0 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 0 });
   const heal1 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 1 });
   const heal4 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 4 });
+  const heal5 = computeSanyC2HealPerSec({ maxHp: 1000, ap: 80, affectedCount: 5 });
   assert.equal(heal0, 0);
-  assert.ok(heal1 > 0 && heal4 > heal1 * 2, 'C2 heal/s must scale strongly with more affected targets');
+  assert.ok(heal1 > 0 && heal4 > heal1 * 1.7 && heal5 > heal1 * 2, 'C2 heal/s must scale with more affected targets under v21.8 scaling');
 
   const nonLethal = evaluateSanyPassiveSave({ currentHp: 500, incomingDamage: 200, maxHp: 1000, passiveCd: 0 });
   assert.equal(nonLethal.triggered, false);
 
   const lethalSave = evaluateSanyPassiveSave({ currentHp: 120, incomingDamage: 900, maxHp: 1000, passiveCd: 0 });
   assert.equal(lethalSave.triggered, true);
-  assert.equal(lethalSave.shieldDur, 3.5);
-  assert.equal(lethalSave.healAmt, 500);
-  assert.ok(lethalSave.totalInstantHeal > 500 && lethalSave.hotPerSec > 0);
-  assert.equal(lethalSave.nextCd, 32);
+  assert.equal(lethalSave.shieldDur, 2.2);
+  assert.equal(lethalSave.healAmt, 340);
+  assert.ok(lethalSave.totalInstantHeal > 340 && lethalSave.hotPerSec > 0);
+  assert.equal(lethalSave.nextCd, 42);
 
   const onCdSave = evaluateSanyPassiveSave({ currentHp: 120, incomingDamage: 900, maxHp: 1000, passiveCd: 15 });
   assert.equal(onCdSave.triggered, false);
@@ -11410,21 +11710,26 @@ test('Sa Ny (Nữ Pháp Sư Thôi Miên & Hộ Vệ Tình Thề): pure helpers, 
     engine.triggerBasicAttack(0);
     assert.ok(engine.projectiles.some((p: any) => p.kind === 'sany_charm_orb'), 'Sa Ny basic attack fires charm orb');
 
-    // C1 creates 6.75s hypnosis zone, locks Boss completely, and forces monsters to focus-attack the Boss
+    // C1 creates 4.6s hypnosis zone, locks Boss up to 2.6s max, and forces monsters to focus-attack the Boss
     engine.player.cooldowns = [0, 0, 0];
     engine.castSkill(0, 0, px + 230, py);
     assert.equal(engine.sanyHypnosisZones.length, 1);
-    assert.equal(engine.sanyHypnosisZones[0].duration || engine.sanyHypnosisZones[0].maxLife, 6.75);
+    assert.equal(engine.sanyHypnosisZones[0].duration || engine.sanyHypnosisZones[0].maxLife, 4.6);
     const bossHpBefore = boss.hp;
     const bossStartX = boss.x;
     for (let i = 0; i < 14; i++) engine.update(0.05);
-    assert.ok(boss.sany_hypnosisLockTimer > 0, 'Boss inside C1 hypnosis zone must be completely locked');
+    assert.ok(boss.sany_hypnosisLockTimer > 0, 'Boss inside C1 hypnosis zone is initially locked');
     assert.ok(Math.hypot(boss.x - bossStartX, boss.y - py) < 2, 'Locked Boss must not move or act');
     assert.ok(mobA.sany_hypnotizedTimer > 0 && mobB.sany_hypnotizedTimer > 0, 'Monsters in C1 zone are hypnotized');
     assert.equal(mobA.sany_hypnoBossId, boss.id, 'Monsters prioritize Boss when Boss is in C1 zone');
     assert.ok(boss.hp < bossHpBefore, 'Hypnotized monsters must focus-attack and damage the Boss');
 
-    // C2 creates 90% slow force field & heals scaling with enemy count
+    // Advance past the 2.6s bossLockBudget while C1 zone (4.6s) is still active -> Boss breaks free
+    for (let i = 0; i < 50; i++) engine.updateSanySystems(0.05);
+    assert.equal(engine.sanyHypnosisZones.length, 1, 'C1 zone still exists before 4.6s expires');
+    assert.equal(boss.sany_hypnosisLockTimer || 0, 0, 'Boss hypnosis lock must cap and release after 2.6s');
+
+    // C2 creates 65% slow force field & heals scaling with enemy count
     engine.enemies = [
       { ...mobA, id: 710, x: px + 80, y: py, sany_hypnotizedTimer: 0 },
       { ...mobB, id: 711, x: px - 80, y: py, sany_hypnotizedTimer: 0 },
@@ -11436,10 +11741,10 @@ test('Sa Ny (Nữ Pháp Sư Thôi Miên & Hộ Vệ Tình Thề): pure helpers, 
     engine.castSkill(1, 0, px, py);
     assert.equal(engine.sanyForceFields.length, 1);
     for (let i = 0; i < 12; i++) engine.update(0.05);
-    assert.ok(engine.enemies.every((e: any) => e.slowFactor >= 0.9 - 1e-6), 'C2 force field must slow affected targets by 90%');
+    assert.ok(engine.enemies.every((e: any) => e.slowFactor >= 0.65 - 1e-6), 'C2 force field must slow affected targets by 65%');
     assert.ok(engine.player.hp > hpBeforeC2, 'C2 force field must heal Sa Ny over time');
 
-    // C3 summons Dũng Yêu Sa Ny in C3 ultimate form for 10.5s, chasing/attacking nearest enemy then vanishing
+    // C3 summons Dũng Yêu Sa Ny in C3 ultimate form for 7.5s, chasing/attacking nearest enemy then vanishing
     const targetDummy: any = {
       id: 720, kind: 'brute', name: 'TargetDummy', radius: 22,
       x: px + 140, y: py, vx: 0, vy: 0, hp: 8000, maxHp: 8000, speed: 60, damage: 10,
@@ -11450,27 +11755,27 @@ test('Sa Ny (Nữ Pháp Sư Thôi Miên & Hộ Vệ Tình Thề): pure helpers, 
     engine.castSkill(2, 0, px + 100, py);
     const activeDung = engine.sanyDungSummons.find((s: any) => !s.shieldMode);
     assert.ok(activeDung, 'C3 must summon Dũng Yêu Sa Ny');
-    assert.equal(activeDung.maxLife, 10.5);
+    assert.equal(activeDung.maxLife, 7.5);
     const dummyHpBefore = targetDummy.hp;
     for (let i = 0; i < 18; i++) engine.update(0.05);
     assert.ok(targetDummy.hp < dummyHpBefore, 'Summoned Dũng must attack nearest enemy');
-    // Fast-forward past 10.5s -> Dũng vanishes
-    for (let i = 0; i < 200; i++) engine.updateSanySystems(0.05);
-    assert.equal(engine.sanyDungSummons.filter((s: any) => !s.shieldMode).length, 0, 'Dũng must vanish after 10.5s');
+    // Fast-forward past 7.5s -> Dũng vanishes
+    for (let i = 0; i < 160; i++) engine.updateSanySystems(0.05);
+    assert.equal(engine.sanyDungSummons.filter((s: any) => !s.shieldMode).length, 0, 'Dũng must vanish after 7.5s');
 
-    // Passive: lethal damage triggers Dũng guard for 3.5s, 100% damage block, +50% Max HP + bonus heal
+    // Passive: lethal damage triggers Dũng guard for 2.2s, 100% damage block, +34% Max HP + bonus heal
     engine.player.sany_passiveCd = 0;
     engine.player.sany_immuneTimer = 0;
     engine.player.hp = 100;
     engine.damagePlayer(99999);
     assert.ok(engine.player.hp > 0 && engine.gameState === 'PLAYING', 'Passive must prevent lethal hit');
-    assert.ok(engine.player.sany_immuneTimer >= 3.45, 'Passive must grant 3.5s 100% damage block');
-    assert.ok(engine.player.hp >= engine.player.maxHp * 0.5, 'Passive must restore at least 50% Max HP');
+    assert.ok(engine.player.sany_immuneTimer >= 2.15, 'Passive must grant 2.2s 100% damage block');
+    assert.ok(engine.player.hp >= engine.player.maxHp * 0.34, 'Passive must restore at least 34% Max HP');
     assert.ok(engine.sanyDungSummons.some((s: any) => s.shieldMode), 'Passive must summon Dũng to guard Sa Ny');
     assert.ok(engine.player.sany_passiveCd > 0, 'Passive enters cooldown');
     const hpProtected = engine.player.hp;
     engine.damagePlayer(5000);
-    assert.equal(engine.player.hp, hpProtected, 'Dũng blocks 100% incoming damage during 3.5s shield');
+    assert.equal(engine.player.hp, hpProtected, 'Dũng blocks 100% incoming damage during 2.2s shield');
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
@@ -11757,42 +12062,42 @@ test('GameEngine resets match coins & gear cleanly across matches and blocks sta
   }
 });
 
-test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive C1 splits, C2 +60% AS & 5-pierce dash, C3 per-target MaxHP bonus, and Canvas VFX safety', async () => {
+test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive C1 splits, C2 +42% AS & 3-pierce dash, C3 per-target MaxHP bonus, and Canvas VFX safety', async () => {
   // 1. Pure formula verification
-  assert.equal(NHAT_PASSIVE_MAX_BONUS, 0.4);
-  assert.equal(NHAT_C1_STUN_SEC, 0.8);
-  assert.equal(NHAT_C2_AS_BONUS, 0.6);
-  assert.equal(NHAT_C2_DURATION, 5.5);
-  assert.equal(NHAT_C2_PIERCE_TARGETS, 5);
-  assert.equal(NHAT_C3_DURATION, 12.0);
-  assert.equal(NHAT_C3_BASE_MAXHP_PCT, 0.04);
-  assert.equal(NHAT_C3_ATK_PER_PCT, 20);
+  assert.equal(NHAT_PASSIVE_MAX_BONUS, 0.28);
+  assert.equal(NHAT_C1_STUN_SEC, 0.55);
+  assert.equal(NHAT_C2_AS_BONUS, 0.42);
+  assert.equal(NHAT_C2_DURATION, 4.5);
+  assert.equal(NHAT_C2_PIERCE_TARGETS, 3);
+  assert.equal(NHAT_C3_DURATION, 9.0);
+  assert.equal(NHAT_C3_BASE_MAXHP_PCT, 0.025);
+  assert.equal(NHAT_C3_ATK_PER_PCT, 28);
 
-  // Passive distance scaling: 1.0x <=60px -> monotonic -> 1.4x >=460px
+  // Passive distance scaling: 1.0x <=60px -> monotonic -> 1.28x >=460px
   assert.equal(computeNhatDistanceDamageMult(0), 1);
   assert.equal(computeNhatDistanceDamageMult(NHAT_PASSIVE_MIN_DIST), 1);
   const midMult = computeNhatDistanceDamageMult((NHAT_PASSIVE_MIN_DIST + NHAT_PASSIVE_MAX_DIST) / 2);
-  assert.ok(Math.abs(midMult - 1.2) < 1e-6, `Expected 1.2x at midpoint, got ${midMult}`);
-  assert.equal(computeNhatDistanceDamageMult(NHAT_PASSIVE_MAX_DIST), 1.4);
-  assert.equal(computeNhatDistanceDamageMult(900), 1.4);
+  assert.ok(Math.abs(midMult - 1.14) < 1e-6, `Expected 1.14x at midpoint, got ${midMult}`);
+  assert.equal(computeNhatDistanceDamageMult(NHAT_PASSIVE_MAX_DIST), 1.28);
+  assert.equal(computeNhatDistanceDamageMult(900), 1.28);
 
   // C1 split angles form a 60° (PI/3) separation
   const [angA, angB] = computeNhatC1SplitAngles(0.5);
   assert.ok(Math.abs(Math.abs(angB - angA) - Math.PI / 3) < 1e-6, 'Split angles must differ by exactly 60° (PI/3)');
   assert.ok(Math.abs((angA + angB) / 2 - 0.5) < 1e-6, 'Split angles must be symmetric around base angle');
 
-  // C3 MaxHP bonus: 4% base + 1% per 20 ATK
-  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(0) - 0.04) < 1e-9);
-  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(19) - 0.04) < 1e-9);
-  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(20) - 0.05) < 1e-9);
-  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(60) - 0.07) < 1e-9);
-  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(100) - 0.09) < 1e-9);
+  // C3 MaxHP bonus: 2.5% base + 1% per 28 ATK
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(0) - 0.025) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(27) - 0.025) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(28) - 0.035) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(56) - 0.045) < 1e-9);
+  assert.ok(Math.abs(computeNhatC3BonusMaxHpRatio(84) - 0.055) < 1e-9);
 
-  // Different monster maxHp yields distinct per-target C3 bonus damage
-  const lowHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 500 }); // 7% of 500 = 35
-  const highHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 2000 }); // 7% of 2000 = 140
-  assert.equal(lowHpBonus, 35);
-  assert.equal(highHpBonus, 140);
+  // Different monster maxHp yields distinct per-target C3 bonus damage (atk=60 -> 4.5%)
+  const lowHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 500 }); // 4.5% of 500 = 23
+  const highHpBonus = computeNhatC3TargetBonusDamage({ atk: 60, targetMaxHp: 2000 }); // 4.5% of 2000 = 90
+  assert.equal(lowHpBonus, 23);
+  assert.equal(highHpBonus, 90);
   assert.ok(highHpBonus > lowHpBonus);
 
   // 2. Roster, Icons, Builds & Canvas strict draw check
@@ -11896,7 +12201,7 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
     const closeTaken = 5000 - closeEnemy.hp;
     const farTaken = 5000 - farEnemy.hp;
     assert.equal(closeTaken, 100, 'At <=60px distance bonus should be 0%');
-    assert.equal(farTaken, 140, 'At >=460px distance bonus must be +40%');
+    assert.equal(farTaken, 128, 'At >=460px distance bonus must be +28%');
 
     // 3B. C1 recursive 60-degree split + stun + termination when children hit nothing
     const firstMob: any = {
@@ -11939,7 +12244,7 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
     for (let i = 0; i < 60; i++) engine.update(0.04);
     assert.equal(engine.projectiles.filter((p: any) => p.kind === 'nhat_c1_javelin').length, 0, 'Javelins hitting no further enemies must expire cleanly');
 
-    // 3C. C2 dash blocked when rooted; when not rooted dashes, grants +60% AS for 5.5s, and empowers basic javelins with 5-target pierce
+    // 3C. C2 dash blocked when rooted; when not rooted dashes, grants +42% AS for 4.5s, and empowers basic javelins with 3-target pierce
     const baseInterval = engine.getEffectiveAttackInterval();
     engine.player.rootTimer = 1.0;
     engine.player.cooldowns = [0, 0, 0];
@@ -11950,18 +12255,18 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
     const preDashX = engine.player.x;
     engine.player.cooldowns = [0, 0, 0];
     engine.castSkill(1, 0, preDashX + 200, engine.player.y);
-    assert.equal(engine.player.nhat_c2BuffTimer, 5.5, 'C2 must grant 5.5s buff timer');
+    assert.equal(engine.player.nhat_c2BuffTimer, 4.5, 'C2 must grant 4.5s buff timer');
     assert.ok(engine.player.dashActive || engine.player.x > preDashX, 'C2 must trigger dash in aimed direction');
     const buffedInterval = engine.getEffectiveAttackInterval();
-    assert.ok(buffedInterval < baseInterval, 'C2 +60% attack speed must reduce attack interval');
-    assert.ok(Math.abs((baseInterval / buffedInterval) - 1.6) < 0.05, 'Attack speed multiplier should rise by +60%');
+    assert.ok(buffedInterval < baseInterval, 'C2 +42% attack speed must reduce attack interval');
+    assert.ok(Math.abs((baseInterval / buffedInterval) - 1.42) < 0.05, 'Attack speed multiplier should rise by +42%');
 
-    // 3D. C3 lasts 12s and deals distinct per-target MaxHP bonus damage even while C2 pierces multiple enemies
+    // 3D. C3 lasts 9s and deals distinct per-target MaxHP bonus damage even while C2 pierces multiple enemies
     engine.player.dashActive = false;
     engine.player.dashTimer = 0;
     engine.player.cooldowns = [0, 0, 0];
     engine.castSkill(2, 0, engine.player.x, engine.player.y);
-    assert.equal(engine.player.nhat_c3Timer, 12.0, 'C3 must last 12 seconds');
+    assert.equal(engine.player.nhat_c3Timer, 9.0, 'C3 must last 9 seconds');
 
     const atkNow = engine.getEffectiveDamage();
     const expectedRatio = computeNhatC3BonusMaxHpRatio(atkNow);
@@ -11982,7 +12287,7 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
     engine.triggerBasicAttack(0);
     const javelins = engine.projectiles.filter((p: any) => p.kind === 'nhat_javelin');
     assert.equal(javelins.length, 1);
-    assert.equal(javelins[0].pierceLeft, 5, 'C2 buff must give basic javelin 5-target pierce');
+    assert.equal(javelins[0].pierceLeft, 3, 'C2 buff must give basic javelin 3-target pierce');
     assert.equal(javelins[0].nhatUltActive, true, 'C3 active flag must be attached to basic javelin');
 
     // Step until the single javelin pierces through both mobLowMax and mobHighMax
@@ -11990,14 +12295,14 @@ test('Nhật (Xạ Thủ Ném Lao): pure math, distance passive, 60° recursive 
     const dmgLow = 500 - mobLowMax.hp;
     const dmgHigh = 4000 - mobHighMax.hp;
     assert.ok(dmgLow > 0 && dmgHigh > 0, 'Single C2-empowered javelin must pierce and hit both monsters');
-    assert.ok(dmgHigh > dmgLow + 100, `Higher MaxHP monster must take noticeably more C3 %MaxHP damage (low=${dmgLow}, high=${dmgHigh}, ratio=${expectedRatio})`);
+    assert.ok(dmgHigh > dmgLow + 60, `Higher MaxHP monster must take noticeably more C3 %MaxHP damage (low=${dmgLow}, high=${dmgHigh}, ratio=${expectedRatio})`);
 
-    // Fast-forward past 5.5s (C2 expires while C3 still active) then past 12s (C3 expires)
-    for (let i = 0; i < 120; i++) engine.update(0.05); // +6s -> C2 off, C3 ~6s left
-    assert.equal(engine.player.nhat_c2BuffTimer, 0, 'C2 buff must expire after 5.5s');
-    assert.ok(engine.player.nhat_c3Timer > 4.5, 'C3 12s buff must still be active after 6s');
-    for (let i = 0; i < 140; i++) engine.update(0.05); // +7s -> C3 expires
-    assert.equal(engine.player.nhat_c3Timer, 0, 'C3 buff must expire after 12s');
+    // Fast-forward past 4.5s (C2 expires while C3 still active) then past 9s (C3 expires)
+    for (let i = 0; i < 100; i++) engine.update(0.05); // +5s -> C2 off, C3 ~4s left
+    assert.equal(engine.player.nhat_c2BuffTimer, 0, 'C2 buff must expire after 4.5s');
+    assert.ok(engine.player.nhat_c3Timer > 2.5, 'C3 9s buff must still be active after 5s');
+    for (let i = 0; i < 100; i++) engine.update(0.05); // +5s -> C3 expires
+    assert.equal(engine.player.nhat_c3Timer, 0, 'C3 buff must expire after 9s');
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
@@ -12073,14 +12378,14 @@ test('Nhat upgraded healing helpers scale with missing HP, distance, skill state
   const c2CastHeal = computeNhatC2ActivateHeal({ playerHp: 400, playerMaxHp: 1000, atk: 100 });
   const c3CastHeal = computeNhatC3ActivateHeal({ playerHp: 400, playerMaxHp: 1000, atk: 100 });
   const c3Tick = computeNhatC3TickHeal({ playerMaxHp: 1000, atk: 100, dtSec: 0.5 });
-  assert.ok(c2CastHeal >= 300, `C2 instant heal should be substantial, got ${c2CastHeal}`);
+  assert.ok(c2CastHeal >= 200, `C2 instant heal should be meaningful, got ${c2CastHeal}`);
   assert.ok(c3CastHeal > c2CastHeal, `C3 instant heal (${c3CastHeal}) should exceed C2 (${c2CastHeal})`);
-  assert.ok(c3Tick >= 50, `C3 0.5s tick heal should be strong, got ${c3Tick}`);
+  assert.ok(c3Tick >= 25, `C3 0.5s tick heal should scale cleanly, got ${c3Tick}`);
 
   const mobKillHeal = computeNhatKillHeal({ playerMaxHp: 1000, isBoss: false });
   const bossKillHeal = computeNhatKillHeal({ playerMaxHp: 1000, isBoss: true });
-  assert.equal(mobKillHeal, 60);
-  assert.equal(bossKillHeal, 240);
+  assert.equal(mobKillHeal, 40);
+  assert.equal(bossKillHeal, 140);
 });
 
 test('resolvePerformanceProfile enforces tighter VFX budgets across tiers', () => {
@@ -12201,7 +12506,7 @@ test('Nhat has exclusive attack speed boost while Long Hoi, Duc Cong, Eo Hyen & 
   const duccongHero = Mi.find((h: any) => h.id === 'duccong');
 
   assert.ok(nhatHero && dungHero && longHero && eohyenHero && duccongHero);
-  assert.equal(nhatHero.stats.attackInterval, 0.36);
+  assert.equal(nhatHero.stats.attackInterval, 0.44);
   assert.ok(dungHero.stats.attackInterval >= 0.50, `Dung attackInterval should stay baseline, got ${dungHero.stats.attackInterval}`);
   assert.ok(longHero.stats.attackInterval >= 0.39, `Long Hoi attackInterval should stay baseline, got ${longHero.stats.attackInterval}`);
   assert.ok(eohyenHero.stats.attackInterval >= 0.48, `Eo Hyen attackInterval should stay baseline, got ${eohyenHero.stats.attackInterval}`);
@@ -12215,7 +12520,7 @@ test('Nhat has exclusive attack speed boost while Long Hoi, Duc Cong, Eo Hyen & 
 
 test('Pure helpers compute Long Hoi, Duc Cong, and Eo Hyen upgraded mechanics accurately', () => {
   // Long Hoi helpers
-  assert.equal(LONGHOI_FOXFIRE_MAX_PER_CAST, 2);
+  assert.equal(LONGHOI_FOXFIRE_MAX_PER_CAST, 3);
   const foxDmg = computeLongHoiFoxfireDamage({ effectiveDamage: 80, stacks: 5 });
   assert.ok(foxDmg > 40 && foxDmg < 100, `Expected moderate Foxfire damage, got ${foxDmg}`);
   const c2Blast = computeLongHoiC2BlastDamage({ effectiveDamage: 80 });
@@ -12307,8 +12612,18 @@ test('GameEngine executes Long Hoi, Duc Cong, and Eo Hyen mechanic upgrades clea
   };
 
   try {
-    // 1) Long Hoi: C2 grants 2 empowered shots + spawns 9-tails flame blast, Foxfire batch caps at 2 per cast
+    // 1) Long Hoi: 3rd basic fires blazing arrow (+28% dmg, +2 stacks); C2 grants 2 empowered shots + 9-tails blast, Foxfire caps at 3 per cast
     const longEng = makeEngine('longhoi');
+    longEng.player.critChance = 0;
+    longEng.player.attackTimer = 0; longEng.triggerBasicAttack(0);
+    const firstArrow = longEng.projectiles.at(-1);
+    longEng.player.attackTimer = 0; longEng.triggerBasicAttack(0);
+    longEng.player.attackTimer = 0; longEng.triggerBasicAttack(0);
+    const thirdArrow = longEng.projectiles.at(-1);
+    assert.equal(thirdArrow?.kind, 'longhoi_arrow');
+    assert.equal(thirdArrow?.burnStacksOnHit, 2, 'Long Hoi 3rd basic must apply +2 burn stacks');
+    assert.ok((thirdArrow?.damage || 0) > (firstArrow?.damage || 0), 'Long Hoi 3rd basic must deal +28% bonus arrow damage');
+
     const dummyEnemy = {
       id: 9001, kind: 'melee', x: longEng.player.x + 60, y: longEng.player.y,
       hp: 2000, maxHp: 2000, radius: 22, speed: 60, damage: 10, color: '#f00',
@@ -12323,6 +12638,7 @@ test('GameEngine executes Long Hoi, Duc Cong, and Eo Hyen mechanic upgrades clea
     assert.ok(longEng.slashes.some((s: any) => s.kind === 'longhoi_nine_tails_clone'), 'Long Hoi C2 must spawn 9-tails afterimage VFX');
 
     const foxfireBatch = { spawned: 0 };
+    longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
     longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
     longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
     longEng.applyLongHoiEmberHit(dummyEnemy, 5, 80, true, foxfireBatch);
@@ -12617,3 +12933,220 @@ test('HEROES 21-28 VISUAL OVERHAUL & NO-UNDERFOOT-CIRCLE POLICY: distinct silhou
 
   assert.deepEqual(violations, [], `Hero 21-28 VFX violations found: ${violations.join('; ')}`);
 });
+
+test('Liên Quân shop groups items left-to-right by ascending rarity with <= 3 cols and <= 40 rows per tier', async () => {
+  const { groupShopItemsByRarityColumns, SHOP_RARITY_ASC_ORDER } = await import('./combatLogic');
+  const { zr } = await import('./gameData');
+
+  const cols = groupShopItemsByRarityColumns(zr);
+  assert.deepEqual(
+    cols.map((c) => c.tierKey),
+    [...SHOP_RARITY_ASC_ORDER]
+  );
+
+  let totalGrouped = 0;
+  for (const col of cols) {
+    assert.ok(col.columnCount >= 1 && col.columnCount <= 3, `Expected 1-3 cols for ${col.tierKey}, got ${col.columnCount}`);
+    assert.ok(col.rowCount >= 1 && col.rowCount <= 40, `Expected 1-40 rows for ${col.tierKey}, got ${col.rowCount}`);
+    assert.equal(col.truncated, false, `Expected all existing ${col.tierKey} items to fit within 3x40`);
+    for (let i = 1; i < col.items.length; i++) {
+      assert.ok(col.items[i - 1].cost <= col.items[i].cost, `Expected ascending cost within ${col.tierKey}`);
+    }
+    totalGrouped += col.items.length;
+  }
+  assert.equal(totalGrouped, zr.length);
+
+  // Filtered 2-item tier uses 2 columns instead of 3, and huge tier caps at 120 items (3 cols x 40 rows)
+  const synthetic = [
+    { id: 'b1', tier: 'basic', cost: 400 },
+    { id: 'b2', tier: 'basic', cost: 250 },
+    ...Array.from({ length: 135 }, (_, idx) => ({ id: `m_${idx}`, tier: 'mythic', cost: 1000 + idx })),
+  ];
+  const synCols = groupShopItemsByRarityColumns(synthetic);
+  assert.equal(synCols[0].tierKey, 'basic');
+  assert.equal(synCols[0].columnCount, 2);
+  assert.equal(synCols[0].rowCount, 1);
+  assert.equal(synCols[0].items[0].id, 'b2');
+
+  assert.equal(synCols[1].tierKey, 'mythic');
+  assert.equal(synCols[1].columnCount, 3);
+  assert.equal(synCols[1].rowCount, 40);
+  assert.equal(synCols[1].items.length, 120);
+  assert.equal(synCols[1].truncated, true);
+});
+
+test('Game version 22.0, auto +0.1 version bump helper, and changelog metadata are valid', () => {
+  assert.equal(GAME_VERSION, '22.0');
+  assert.equal(GAME_TITLE, 'Arena Hero 22.0');
+  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_0');
+  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.0');
+  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.0');
+  assert.ok(AI_AUTO_VERSION_RULE.includes('+0.1'));
+
+  // Exact +0.1 bumps without floating point drift
+  assert.equal(bumpMinorVersion('22.0'), '22.1');
+  assert.equal(bumpMinorVersion('21.9'), '22.0');
+  assert.equal(bumpMinorVersion('21.8'), '21.9');
+  assert.equal(bumpMinorVersion('11.8'), '11.9');
+  assert.equal(bumpMinorVersion('0.9'), '1.0');
+
+  assert.ok(GAME_CHANGELOG.length >= 2);
+  assert.equal(GAME_CHANGELOG[0].version, GAME_VERSION);
+  assert.ok(GAME_CHANGELOG[0].title.includes(GAME_VERSION));
+  assert.ok(GAME_CHANGELOG[0].sections.length > 0);
+  assert.ok(GAME_CHANGELOG[0].sections.every((s) => s.items.length > 0));
+});
+
+test('Auto FPS keeps 60fps pacing without 45fps judder and preserves >=1.0x sharpness in fullscreen', async () => {
+  const lowEndMobile = detectDeviceHardwareTier({
+    userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel) AppleWebKit/537.36',
+    cores: 4,
+    memoryGb: 2,
+    devicePixelRatio: 2,
+    reducedMotion: false,
+  });
+  const desktop = detectDeviceHardwareTier({
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+    cores: 8,
+    memoryGb: 16,
+    devicePixelRatio: 1,
+    reducedMotion: false,
+  });
+
+  for (const adaptiveStep of [0, 1, 2, 3]) {
+    for (const qualityMode of ['auto', 'saver', 'balanced', 'high'] as const) {
+      const mobileProf = resolvePerformanceProfile({
+        qualityMode,
+        fpsCapMode: 'auto',
+        hardware: lowEndMobile,
+        adaptiveStep,
+        hidden: false,
+      });
+      const desktopProf = resolvePerformanceProfile({
+        qualityMode,
+        fpsCapMode: 'auto',
+        hardware: desktop,
+        adaptiveStep,
+        hidden: false,
+      });
+      assert.equal(mobileProf.targetFps, 60, `Expected 60fps auto pacing on mobile (${qualityMode}, step=${adaptiveStep})`);
+      assert.equal(desktopProf.targetFps, 60, `Expected 60fps auto pacing on desktop (${qualityMode}, step=${adaptiveStep})`);
+      assert.equal(mobileProf.renderScale, 1);
+      assert.equal(desktopProf.renderScale, 1);
+      assert.ok((mobileProf.minDpr ?? 0) >= 1);
+      assert.ok((desktopProf.minDpr ?? 0) >= 1);
+    }
+  }
+
+  // Explicit 30/45 caps remain honored when manually chosen
+  assert.equal(resolvePerformanceProfile({ qualityMode: 'saver', fpsCapMode: '30', hardware: desktop }).targetFps, 30);
+  assert.equal(resolvePerformanceProfile({ qualityMode: 'high', fpsCapMode: '45', hardware: desktop }).targetFps, 45);
+
+  // GameEngine never requests desynchronized:true and maintains >=1x backing resolution in landscape & fullscreen
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCancelRaf = (globalThis as any).cancelAnimationFrame;
+
+  const store = new Map<string, string>();
+  let contextOptionsUsed: any = null;
+  let fillRectCalls = 0;
+  let rafScheduled = 0;
+  const ctxStub: any = {
+    save() {},
+    restore() {},
+    translate() {},
+    rotate() {},
+    scale() {},
+    beginPath() {},
+    closePath() {},
+    moveTo() {},
+    lineTo() {},
+    quadraticCurveTo() {},
+    bezierCurveTo() {},
+    arc() {},
+    ellipse() {},
+    rect() {},
+    roundRect() {},
+    fillRect() { fillRectCalls++; },
+    strokeRect() {},
+    clearRect() {},
+    fill() {},
+    stroke() {},
+    clip() {},
+    setTransform() {},
+    setLineDash() {},
+    fillText() {},
+    strokeText() {},
+    measureText: (t: string) => ({ width: (t || '').length * 7 }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+
+  let curRect = { width: 844, height: 390, left: 0, top: 0 };
+  (globalThis as any).window = {
+    innerWidth: 844,
+    innerHeight: 390,
+    devicePixelRatio: 2,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).requestAnimationFrame = () => {
+    rafScheduled++;
+    return rafScheduled;
+  };
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const { Mi } = await import('./gameData.js');
+    const { GameEngine } = await import('./GameEngine.js');
+    const canvasStub: any = {
+      width: 0,
+      height: 0,
+      getBoundingClientRect: () => curRect,
+      getContext: (_type: string, opts?: any) => {
+        if (opts && contextOptionsUsed === null) contextOptionsUsed = opts;
+        return ctxStub;
+      },
+    };
+    const engine: any = new GameEngine(canvasStub);
+    assert.equal(contextOptionsUsed?.desynchronized, undefined, 'Canvas 2D context must not enable desynchronized:true');
+
+    // Simulate landscape match start even if uiModalCovering had been left true
+    engine.uiModalCovering = true;
+    fillRectCalls = 0;
+    engine.startNewGame(Mi[0]);
+    assert.equal(engine.uiModalCovering, false);
+    assert.ok(engine.animFrameId !== null, 'startNewGame must ensure rAF loop is running');
+    assert.ok(fillRectCalls > 0, 'startNewGame must paint initial landscape frame immediately');
+    assert.ok(canvasStub.width >= 844 && canvasStub.height >= 390);
+
+    // Simulate 1920x1080 and 2560x1440 fullscreen in saver mode -> must keep sharp >=1.0x CSS resolution
+    engine.applyPerformanceSettings({ qualityMode: 'saver', fpsCapMode: 'auto' });
+    curRect = { width: 1920, height: 1080, left: 0, top: 0 };
+    (globalThis as any).window.innerWidth = 1920;
+    (globalThis as any).window.innerHeight = 1080;
+    (globalThis as any).window.devicePixelRatio = 1.5;
+    engine.resizeCanvas();
+    assert.ok(engine.currentDpr >= 1, `Expected >=1.0 DPR at 1080p fullscreen saver, got ${engine.currentDpr}`);
+    assert.ok(canvasStub.width >= 1920 && canvasStub.height >= 1080);
+
+    curRect = { width: 2560, height: 1440, left: 0, top: 0 };
+    (globalThis as any).window.innerWidth = 2560;
+    (globalThis as any).window.innerHeight = 1440;
+    engine.resizeCanvas();
+    assert.ok(engine.currentDpr >= 1, `Expected >=1.0 DPR at 1440p fullscreen saver, got ${engine.currentDpr}`);
+    assert.ok(canvasStub.width >= 2560 && canvasStub.height >= 1440);
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCancelRaf;
+  }
+});
+
+

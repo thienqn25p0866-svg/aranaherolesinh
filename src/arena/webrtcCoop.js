@@ -189,6 +189,7 @@ export class P2PRoomHost {
     this.peers = new Map(); // peerId -> { pc, dc, fastDc, relayActive, state: 'pending'|'open'|'closed', playerId, joinedAcked, matchStartedAcked }
     this.pendingPeerCounter = 0;
     this.syncRetryTimer = null;
+    this._seenEnemyIdsScratch = new Set();
 
     const safeMapId =
       mapId === "blood_citadel" || mapId === "inferno_ash" || mapId === "frozen_tomb" || mapId === "grudge_forest" || mapId === "void_city"
@@ -829,7 +830,7 @@ export class P2PRoomHost {
     if (!msg || typeof msg.type !== "string") return;
 
     if (msg.type === "PING") {
-      this.sendToPlayer(playerId, { type: "PONG", ts: Date.now() });
+      this.sendToPlayer(playerId, { type: "PONG", pingTs: msg.pingTs, ts: Date.now() });
       return;
     }
 
@@ -1210,7 +1211,8 @@ export class P2PRoomHost {
         this.room.waveSpawned = Math.max(this.room.waveSpawned, msg.waveSpawned);
       }
       const syncedEnemies = [];
-      const seenIds = new Set();
+      const seenIds = this._seenEnemyIdsScratch;
+      seenIds.clear();
       if (Array.isArray(msg.enemies)) {
         for (const e of msg.enemies) {
           if (!e || typeof e.id !== "number") continue;
@@ -1251,9 +1253,14 @@ export class P2PRoomHost {
           serverEnemy.stunTimer = Number(e.stunTimer) || 0;
           serverEnemy.slowFactor = Number(e.slowFactor) || 0;
           serverEnemy.frozenTimer = Number(e.frozenTimer) || 0;
+          serverEnemy.rootTimer = Number(e.rootTimer) || 0;
+          serverEnemy.sealTimer = Number(e.sealTimer) || 0;
+          serverEnemy.knockupTimer = Number(e.knockupTimer) || 0;
+          serverEnemy.bossCcImmunityTimer = Number(e.bossCcImmunityTimer) || 0;
           serverEnemy.bao_marks = Number(e.bao_marks) || 0;
           serverEnemy.gau_quakeTimer = Number(e.gau_quakeTimer) || 0;
           serverEnemy.tin_hasMark = Boolean(e.tin_hasMark);
+          serverEnemy.duy_marks = Number(e.duy_marks) || 0;
           serverEnemy.burnCount = Number(e.burnCount) || 0;
 
           const includeMeta = msg.fullMeta !== false || !serverEnemy.metaSyncedOnce;
@@ -1267,24 +1274,29 @@ export class P2PRoomHost {
             facing: Math.round(serverEnemy.facing * 100) / 100,
             hp: serverEnemy.hp,
             maxHp: serverEnemy.maxHp,
-            phase: serverEnemy.phase,
-            castSkillIdx: serverEnemy.castSkillIdx,
-            castWindupTimer: serverEnemy.castWindupTimer,
-            stunTimer: serverEnemy.stunTimer,
-            slowFactor: serverEnemy.slowFactor,
-            frozenTimer: serverEnemy.frozenTimer,
-            bao_marks: serverEnemy.bao_marks,
-            gau_quakeTimer: serverEnemy.gau_quakeTimer,
-            tin_hasMark: serverEnemy.tin_hasMark,
-            burnCount: serverEnemy.burnCount,
           };
+          if (serverEnemy.phase && serverEnemy.phase !== 1) outEnemy.phase = serverEnemy.phase;
+          if (serverEnemy.castSkillIdx) outEnemy.castSkillIdx = serverEnemy.castSkillIdx;
+          if (serverEnemy.castWindupTimer) outEnemy.castWindupTimer = serverEnemy.castWindupTimer;
+          if (serverEnemy.stunTimer) outEnemy.stunTimer = serverEnemy.stunTimer;
+          if (serverEnemy.slowFactor) outEnemy.slowFactor = serverEnemy.slowFactor;
+          if (serverEnemy.frozenTimer) outEnemy.frozenTimer = serverEnemy.frozenTimer;
+          if (serverEnemy.rootTimer) outEnemy.rootTimer = serverEnemy.rootTimer;
+          if (serverEnemy.sealTimer) outEnemy.sealTimer = serverEnemy.sealTimer;
+          if (serverEnemy.knockupTimer) outEnemy.knockupTimer = serverEnemy.knockupTimer;
+          if (serverEnemy.bossCcImmunityTimer) outEnemy.bossCcImmunityTimer = serverEnemy.bossCcImmunityTimer;
+          if (serverEnemy.bao_marks) outEnemy.bao_marks = serverEnemy.bao_marks;
+          if (serverEnemy.gau_quakeTimer) outEnemy.gau_quakeTimer = serverEnemy.gau_quakeTimer;
+          if (serverEnemy.tin_hasMark) outEnemy.tin_hasMark = true;
+          if (serverEnemy.duy_marks) outEnemy.duy_marks = serverEnemy.duy_marks;
+          if (serverEnemy.burnCount) outEnemy.burnCount = serverEnemy.burnCount;
           if (includeMeta) {
             outEnemy.kind = serverEnemy.kind;
-            outEnemy.bossWave = serverEnemy.bossWave;
+            if (serverEnemy.bossWave) outEnemy.bossWave = serverEnemy.bossWave;
             outEnemy.name = serverEnemy.name;
             outEnemy.radius = serverEnemy.radius;
             outEnemy.color = serverEnemy.color;
-            outEnemy.accentColor = serverEnemy.accentColor;
+            if (serverEnemy.accentColor) outEnemy.accentColor = serverEnemy.accentColor;
             outEnemy.speed = serverEnemy.speed;
             outEnemy.damage = serverEnemy.damage;
             outEnemy.xpValue = serverEnemy.xpValue;
@@ -1301,21 +1313,20 @@ export class P2PRoomHost {
         }
       }
 
-      this.broadcastRoom(
-        {
-          type: "WORLD_SYNC",
-          wave: this.room.wave,
-          waveTotal: this.room.waveTotal,
-          waveSpawned: this.room.waveSpawned,
-          waveKilled: this.room.waveKilled,
-          fullList: Boolean(msg.fullList),
-          enemies: syncedEnemies,
-          bossWarnings: Array.isArray(msg.bossWarnings) ? msg.bossWarnings : [],
-          bossBeams: Array.isArray(msg.bossBeams) ? msg.bossBeams : [],
-          bossShockRings: Array.isArray(msg.bossShockRings) ? msg.bossShockRings : [],
-        },
-        playerId
-      );
+      const syncPacket = {
+        type: "WORLD_SYNC",
+        wave: this.room.wave,
+        waveTotal: this.room.waveTotal,
+        waveSpawned: this.room.waveSpawned,
+        waveKilled: this.room.waveKilled,
+        fullList: Boolean(msg.fullList),
+        enemies: syncedEnemies,
+      };
+      if (Array.isArray(msg.bossWarnings) && msg.bossWarnings.length > 0) syncPacket.bossWarnings = msg.bossWarnings;
+      if (Array.isArray(msg.bossBeams) && msg.bossBeams.length > 0) syncPacket.bossBeams = msg.bossBeams;
+      if (Array.isArray(msg.bossShockRings) && msg.bossShockRings.length > 0) syncPacket.bossShockRings = msg.bossShockRings;
+
+      this.broadcastRoom(syncPacket, playerId);
       return;
     }
 

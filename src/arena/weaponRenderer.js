@@ -1251,6 +1251,86 @@ export function drawUltimateSequence(ctx, seq, elapsedTime, isMono, enableAdditi
       break;
     }
 
+    case "tuan": {
+      // Lãnh Địa Nhị Giới — Octagonal Abyssal Rift Seal + 4 Diagonal Cold-Iron Chains + Twin Cyan Phase Cleaves
+      ctx.save();
+      ctx.scale(1, 0.78);
+      ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
+      ctx.lineWidth = 3.2;
+      drawUltPolygon(ctx, 0, 0, 8, Math.max(24, r * (0.72 + f * 0.28)), elapsedTime * 1.6);
+      ctx.stroke();
+      ctx.strokeStyle = isMono ? "#CBD5E1" : "#4338CA";
+      ctx.lineWidth = 2.2;
+      drawUltPolygon(ctx, 0, 0, 4, Math.max(18, r * (0.52 + f * 0.2)), -elapsedTime * 2.1);
+      ctx.stroke();
+      ctx.restore();
+      for (let ci = 0; ci < 4; ci++) {
+        let ca = baseAngle + (Math.PI * 0.25) + (Math.PI * 0.5) * ci + f * 0.35;
+        drawArticulatedChainArc(ctx, {
+          x1: Math.cos(ca) * r * 0.22,
+          y1: Math.sin(ca) * r * 0.18,
+          x2: Math.cos(ca) * r * 1.02,
+          y2: Math.sin(ca) * r * 0.82,
+          links: 8,
+          linkSize: 4.0,
+          primary: "#4338CA",
+          steel: "#38BDF8",
+          rim: "#E0F2FE",
+          isMono,
+        });
+      }
+      for (let ji = 0; ji < 2; ji++) {
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, angle: baseAngle + ji * Math.PI, radius: r * 0.94, spread: 1.75, dir: ji === 0 ? 1 : -1, progress: slashProg, style: "plasma_cyan", primary: ji === 0 ? "#38BDF8" : "#4338CA", highlight: "#E0F2FE", shadow: "#090D16", rim: "#93C5FD", tiltY: 0.8, isMono });
+      }
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: r * 0.28, height: r * 1.38, progress: f, phase: elapsedTime * 8.4, primary: "#38BDF8", highlight: "#E0F2FE", shadow: "#090D16", rim: "#4338CA", isMono });
+      break;
+    }
+
+    case "tuan": {
+      const stacks = clamp(p.tuan_passiveStacks ?? b.tuan_stacks ?? 0, 0, 12);
+      const passiveUsed = Boolean(p.tuan_passiveUsed ?? b.tuan_passiveUsed);
+      const inDim2 = (p.tuan_dim2Timer || 0) > 0 || (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_dim2 || b.tuan_c3);
+      const inC3 = (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_c3);
+      if (inC3) {
+        ctx.save();
+        ctx.rotate(-elapsedTime * 1.9);
+        ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
+        ctx.lineWidth = 2.6;
+        drawUltPolygon(ctx, 0, 0, 8, radius + 24, 0);
+        ctx.stroke();
+        ctx.restore();
+        for (let ci = 0; ci < 2; ci++) {
+          let ca = elapsedTime * 2.4 + ci * Math.PI;
+          drawArticulatedChainArc(ctx, {
+            x: 0,
+            y: 0,
+            radius: radius + 20,
+            startAngle: ca - 0.75,
+            endAngle: ca + 0.75,
+            links: 5,
+            linkSize: 3.1,
+            primary: "#4338CA",
+            steel: "#38BDF8",
+            rim: "#E0F2FE",
+            tiltY: 0.84,
+            isMono,
+          });
+        }
+      } else if (inDim2) {
+        drawTaperedArc(ctx, 0, 0, radius + 19, -elapsedTime * 2.8, -elapsedTime * 2.8 + Math.PI * 1.4, 3.6, "#38BDF8", "#E0F2FE", isMono);
+      }
+      if (stacks > 0 && !passiveUsed) {
+        const showCount = Math.min(stacks, 8);
+        for (let i = 0; i < showCount; i++) {
+          let a = elapsedTime * 1.85 + (Math.PI * 2 * i) / showCount;
+          let sx = Math.cos(a) * (radius + 14);
+          let sy = Math.sin(a) * (radius + 14) * 0.82;
+          drawUltDiamondShard(ctx, sx, sy, 6.2, 2.8, a + Math.PI * 0.5, isMono ? "#FFFFFF" : "#38BDF8", isMono ? "#0F172A" : "#4338CA");
+        }
+      }
+      break;
+    }
+
     default: {
       drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: r * 0.32, height: r * 1.32, progress: f, phase: elapsedTime * 8, primary: mainCol, highlight: "#FFFFFF", shadow: "#0F172A", rim: accentCol, isMono });
       drawStructuralExplosion(ctx, { x: 0, y: 0, radius: r * 0.82, progress: burstProg, element: "plasma", color: mainCol, isMono, seed: 47 });
@@ -1393,6 +1473,31 @@ export function drawCosmicSpatialTear(ctx, h, elapsedTime, isMono, enableAdditiv
     ctx.strokeStyle = isMono ? "#000000" : "#FFFFFF";
     ctx.lineWidth = 1.0;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // 8. Tuấn Nhị Giới Dimensional Tether & Freeze Lock
+  if ((enemy.tuan_c2FreezeTimer || 0) > 0 || enemy._inTuanDim2) {
+    ctx.save();
+    let ringR = Math.max(15, r + 9);
+    ctx.strokeStyle = isMono ? "#FFFFFF" : enemy._inTuanDim2 ? "#38BDF8" : "#93C5FD";
+    ctx.lineWidth = 2.1;
+    drawUltPolygon(ctx, 0, 0, 4, ringR, elapsedTime * 1.4);
+    ctx.stroke();
+    if (enemy._inTuanDim2 && enemy.kind !== "boss") {
+      drawArticulatedChainArc(ctx, {
+        x1: -ringR * 0.72,
+        y1: -ringR * 0.32,
+        x2: ringR * 0.72,
+        y2: ringR * 0.32,
+        links: 5,
+        linkSize: 2.8,
+        primary: "#4338CA",
+        steel: "#38BDF8",
+        rim: "#E0F2FE",
+        isMono,
+      });
+    }
     ctx.restore();
   }
 
@@ -4131,6 +4236,89 @@ function drawNhatJavelin(ctx, p, elapsedTime, state, isMono) {
   ctx.restore();
 }
 
+function drawTuanPhaseBlades(ctx, p, elapsedTime, state, isMono) {
+  let indigo = isMono ? "#94A3B8" : "#4338CA";
+  let cyan = isMono ? "#FFFFFF" : "#38BDF8";
+  let frost = isMono ? "#E2E8F0" : "#E0F2FE";
+  let dark = "#090D16";
+  let inDim2 = (p.tuan_dim2Timer || 0) > 0 || (p.tuan_c3Timer || 0) > 0;
+  let ambushReady = Boolean(p.tuan_c2AmbushReady);
+  let pendingPortal = Boolean(p.tuan_c1PendingCast2);
+  let swing = state.hasAtk ? Math.sin(Math.max(0, state.atkProg) * Math.PI) : 0;
+  let extend = inDim2 ? 6.5 : 0;
+
+  // Twin forearm-mounted Phase-Tonfa Katars (completely distinct from twin curved daggers/scimitars)
+  for (let side of [-1, 1]) {
+    let isMain = (side === 1 && state.parity >= 0) || (side === -1 && state.parity < 0);
+    let thrust = state.hasAtk ? (isMain ? swing * 12.5 : -swing * 3.5) : Math.sin(elapsedTime * 4.5 + side) * 1.1;
+    let rotSwing = state.hasAtk && isMain ? state.parity * (swing * 0.48 - 0.16) : side * 0.12;
+
+    ctx.save();
+    ctx.translate(6 + thrust, side * 12.5);
+    ctx.rotate(rotSwing);
+
+    // Sleek dark-obsidian gauntlet mount cuff
+    ctx.fillStyle = isMono ? "#1E293B" : "#111827";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : inDim2 ? cyan : indigo;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.rect(-7, -3.6, 13, 7.2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Split diamond phase blade projecting past knuckle + reverse tonfa spur
+    let bladeLen = (inDim2 ? 27 : 22) + extend * 0.5;
+    let bladeG = ctx.createLinearGradient(-10, -5, bladeLen, 5);
+    bladeG.addColorStop(0, dark);
+    bladeG.addColorStop(0.45, indigo);
+    bladeG.addColorStop(0.85, ambushReady && isMain ? frost : cyan);
+    bladeG.addColorStop(1, "#FFFFFF");
+    ctx.fillStyle = isMono ? "#FFFFFF" : bladeG;
+    ctx.strokeStyle = dark;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-11, 0);
+    ctx.lineTo(2, -4.4 * side);
+    ctx.lineTo(bladeLen, 0);
+    ctx.lineTo(5, 3.6 * side);
+    ctx.lineTo(9, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner hollow dimensional rift slot along the blade spine
+    ctx.strokeStyle = isMono ? "#0F172A" : frost;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(4, -0.6 * side);
+    ctx.lineTo(bladeLen * 0.78, 0);
+    ctx.stroke();
+
+    drawHandGrip(ctx, -1, 0, dark, cyan, 3.3, isMono);
+
+    // Trailing cold-iron micro chain tassel when inside 2nd dimension or empowered ambush
+    if (inDim2 || ambushReady) {
+      let whip = Math.sin(elapsedTime * 14 + side * 2) * 3.8;
+      ctx.strokeStyle = isMono ? "#CBD5E1" : cyan;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-11, 0);
+      ctx.quadraticCurveTo(-18, whip, -24, -whip * 0.6);
+      ctx.stroke();
+    }
+
+    // Left gauntlet holds suspended Portal Anchor crystal if awaiting 2nd C1 press
+    if (side === -1 && pendingPortal) {
+      drawFourPointStar(ctx, bladeLen * 0.55, -7, 6.2, 2.0, frost, cyan);
+    }
+    ctx.restore();
+  }
+
+  if (inDim2 || ambushReady || (state.hasAtk && state.atkProg < 0.65)) {
+    drawFourPointStar(ctx, 25 + extend * 0.4, state.parity >= 0 ? 11 : -11, ambushReady ? 8.6 : 6.4, 2.1, "#FFFFFF", cyan);
+  }
+}
+
 export function drawHeroWeapon(ctx, heroId, p = {}, elapsedTime = 0, isMono = false) {
   let atkDur = Math.max(0.06, p.weaponAttackDuration || 0.22);
   let hasAtk = p.attackAnimTimer > 0;
@@ -4181,7 +4369,8 @@ export function drawHeroWeapon(ctx, heroId, p = {}, elapsedTime = 0, isMono = fa
     hau: 1.54,
     lam: 1.50,
     sany: 1.52,
-    nhat: 1.54
+    nhat: 1.54,
+    tuan: 1.54
   };
   let sc = scaleMap[heroId] || 1.48;
   ctx.save();
@@ -4276,6 +4465,9 @@ export function drawHeroWeapon(ctx, heroId, p = {}, elapsedTime = 0, isMono = fa
       break;
     case "nhat":
       drawNhatJavelin(ctx, p, elapsedTime, state, isMono);
+      break;
+    case "tuan":
+      drawTuanPhaseBlades(ctx, p, elapsedTime, state, isMono);
       break;
     default:
       break;
@@ -9046,6 +9238,10 @@ export function drawHeroBody(ctx, opts) {
     nhatActive = false,
     nhatC2Active = false,
     nhatC3Active = false,
+    tuanDim2 = false,
+    tuanC3Active = false,
+    tuanPendingPortal = false,
+    tuanAmbushReady = false,
     attackAnimTimer = 0,
     weaponAttackDuration = 0.22,
     weaponSkillTimer = 0,
@@ -9092,6 +9288,8 @@ export function drawHeroBody(ctx, opts) {
       ctx.translate(0, Math.sin(elapsedTime * 4.2) * 1.6);
     } else if (heroId === "nhat" && (nhatC2Active || nhatC3Active || rawAtkProg > 0)) {
       ctx.scale(1.07, 0.94);
+    } else if (heroId === "tuan" && (tuanDim2 || tuanC3Active || rawAtkProg > 0)) {
+      ctx.scale(1.08, 0.93);
     }
   }
   if (hitWhite) {
@@ -10503,6 +10701,46 @@ export function drawHeroBody(ctx, opts) {
         });
       }
     }
+  } else if (heroId === "tuan") {
+    // Tuấn — Split Jagged Abyssal Rift Veil Mantle & Trailing Cold-Iron Shackle Ribbons
+    let dimShift = tuanDim2 || tuanC3Active;
+    ctx.fillStyle = isMono ? "#0F172A" : dimShift ? "#082F49" : "#1E1B4B";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : dimShift ? "#BAE6FD" : "#38BDF8";
+    ctx.lineWidth = 2.0;
+    for (let s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.26, s * radius * 0.24);
+      ctx.quadraticCurveTo(-radius * 1.25, s * radius * 0.92 + sway * 2.4, -radius * 1.88, s * radius * 0.42 + sway * 2.1);
+      ctx.lineTo(-radius * 1.22, s * radius * 0.14 + sway * 1.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Hanging cold-iron shoulder chain ends behind mantle
+    drawArticulatedChainArc(ctx, {
+      x1: -radius * 0.45,
+      y1: -radius * 0.62,
+      x2: -radius * 1.38,
+      y2: -radius * 0.78 + sway * 1.8,
+      links: 4,
+      linkSize: 2.8,
+      primary: "#4338CA",
+      steel: "#38BDF8",
+      rim: "#E0F2FE",
+      isMono,
+    });
+    drawArticulatedChainArc(ctx, {
+      x1: -radius * 0.45,
+      y1: radius * 0.62,
+      x2: -radius * 1.38,
+      y2: radius * 0.78 - sway * 1.8,
+      links: 4,
+      linkSize: 2.8,
+      primary: "#4338CA",
+      steel: "#38BDF8",
+      rim: "#E0F2FE",
+      isMono,
+    });
   }
 
   // 1. Clean circular hero body with multi-stop 3D sphere shading & specular rim
@@ -11288,6 +11526,31 @@ export function drawHeroBody(ctx, opts) {
       ctx.stroke();
     }
     drawFourPointStar(ctx, 0, 0, radius * (nBoost ? 0.41 : 0.36), radius * 0.14, "#FEF9C3", isMono ? "#FFFFFF" : nBoost ? "#EF4444" : "#F59E0B");
+  } else if (heroId === "tuan") {
+    // Tuấn — Octagonal Split Nhị Giới Core Seal & Fractured Cold-Cyan Rift Slit
+    let dimHot = tuanDim2 || tuanC3Active || tuanAmbushReady;
+    ctx.fillStyle = isMono ? "#0F172A" : "#090D16";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : dimHot ? "#BAE6FD" : "#38BDF8";
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      let a = (Math.PI / 4) * i + Math.PI / 8;
+      let px = Math.cos(a) * radius * 0.48;
+      let py = Math.sin(a) * radius * 0.48;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Vertical cold dimensional rift slash through seal center
+    ctx.fillStyle = isMono ? "#FFFFFF" : dimHot ? "#E0F2FE" : "#38BDF8";
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 0.44);
+    ctx.lineTo(radius * 0.16, 0);
+    ctx.lineTo(0, radius * 0.44);
+    ctx.lineTo(-radius * 0.16, 0);
+    ctx.closePath();
+    ctx.fill();
   } else {
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.38, 0, Math.PI * 2);
@@ -11626,6 +11889,44 @@ export function drawHeroBody(ctx, opts) {
       ctx.arc(radius * 0.62, s * radius * 0.21 - 0.3, 0.85, 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (heroId === "tuan") {
+    // Tuấn — Asymmetric Obsidian Rift-Mask + Piercing Single Glacial Cyan Eye + Horned Crest
+    let dimHot = tuanDim2 || tuanC3Active;
+    // Asymmetric swept obsidian cowl horn on left brow
+    ctx.fillStyle = isMono ? "#0F172A" : "#090D16";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(radius * 0.25, -radius * 0.72);
+    ctx.lineTo(-radius * 0.42, -radius * 1.18);
+    ctx.lineTo(-radius * 0.18, -radius * 0.66);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Right eye glowing glacial diamond visor slit
+    ctx.fillStyle = darkInk;
+    ctx.beginPath();
+    ctx.ellipse(radius * 0.56, radius * 0.22, 4.2, 2.1, -0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = isMono ? "#FFFFFF" : dimHot ? "#E0F2FE" : "#38BDF8";
+    ctx.beginPath();
+    ctx.ellipse(radius * 0.58, radius * 0.22, 2.8, 1.3, -0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.arc(radius * 0.61, radius * 0.22 - 0.2, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Covered left eye sealed with glowing indigo-cyan dimensional cross-scar
+    ctx.strokeStyle = isMono ? "#CBD5E1" : "#6366F1";
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(radius * 0.42, -radius * 0.36);
+    ctx.lineTo(radius * 0.68, -radius * 0.12);
+    ctx.moveTo(radius * 0.66, -radius * 0.34);
+    ctx.lineTo(radius * 0.44, -radius * 0.14);
+    ctx.stroke();
   } else if (heroId === "taidu") {
     // Cybernetic wraparound tactical HUD visor
     ctx.strokeStyle = isMono ? "#FFFFFF" : "#020617";
@@ -19727,22 +20028,26 @@ export function drawHeroPassiveAura(ctx, opts = {}) {
     }
 
     case "thai": {
-      // Gladiator fervor shards (1..5 stacks) & forged imperial war crescent (no floor mat!)
-      let fervor = clamp(p.thai_fervorStacks ?? 0, 0, 5);
+      // Gladiator fervor shards (1..6 stacks) & forged imperial war crescent (no floor mat!)
+      let fervor = clamp(p.thai_fervorStacks ?? 0, 0, 6);
+      let maxFervor = fervor >= 6;
       let count = Math.max(2, fervor);
-      drawTaperedArc(ctx, 0, 0, radius + 15, facing - 1.0, facing + 1.0, fervor >= 5 ? 6.6 : 5.2, "#EF4444", "#FDE047", isMono);
+      drawTaperedArc(ctx, 0, 0, radius + (maxFervor ? 18 : 15), facing - (maxFervor ? 1.2 : 1.0), facing + (maxFervor ? 1.2 : 1.0), maxFervor ? 7.4 : fervor >= 3 ? 6.0 : 5.0, "#EF4444", "#FDE047", isMono);
+      if (fervor >= 3) {
+        drawTaperedArc(ctx, 0, 0, radius + 12, facing + Math.PI - 0.75, facing + Math.PI + 0.75, maxFervor ? 4.4 : 3.2, "#F59E0B", "#FEF08A", isMono);
+      }
       for (let i = 0; i < count; i++) {
         let a = elapsedTime * (3.3 + fervor * 0.28) + (Math.PI * 2 * i) / count;
         drawFacetedShard(ctx, {
           x: Math.cos(a) * (radius + 16),
           y: Math.sin(a) * (radius + 16) * 0.78,
-          size: fervor >= 5 ? 5.4 : 4.4,
+          size: maxFervor ? 6.0 : fervor >= 4 ? 5.2 : 4.4,
           rot: a,
           shape: "plate",
           primary: i % 2 === 0 ? "#EF4444" : "#F59E0B",
           highlight: "#FEF08A",
           shadow: "#450A0A",
-          rim: "#FACC15",
+          rim: maxFervor ? "#FFFFFF" : "#FACC15",
           isMono,
         });
       }
@@ -20149,6 +20454,30 @@ export function drawEnemyStatusVfx(ctx, enemy, elapsedTime, isMono, enableAdditi
       ctx.beginPath();
       ctx.ellipse(0, ring * -4, Math.max(2, 9 - ring * 2.5), 3.2, Math.sin(elapsedTime * 5 + ring) * 0.3, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 7. Thái Armor Sunder (Phá Giáp Bá Chủ 1..5 stacks -> +5%..+25% damage taken)
+  if ((enemy.thai_sunderStacks || 0) > 0 && (enemy.thai_sunderTimer || 0) > 0) {
+    let sunderStacks = clamp(enemy.thai_sunderStacks || 0, 1, 5);
+    ctx.save();
+    drawTaperedArc(ctx, 0, 0, Math.max(15, r + 9), elapsedTime * 2.1, elapsedTime * 2.1 + 1.9, 3.8 + sunderStacks * 0.45, "#EF4444", "#FDE047", isMono);
+    ctx.translate(0, -r - 17);
+    for (let si = 0; si < sunderStacks; si++) {
+      let sx = (si - (sunderStacks - 1) * 0.5) * 8.2;
+      drawFacetedShard(ctx, {
+        x: sx,
+        y: 0,
+        size: sunderStacks >= 5 ? 4.6 : 3.8,
+        rot: 0,
+        shape: "plate",
+        primary: sunderStacks >= 5 ? "#EF4444" : "#F59E0B",
+        highlight: "#FEF08A",
+        shadow: "#450A0A",
+        rim: "#FDE047",
+        isMono,
+      });
     }
     ctx.restore();
   }

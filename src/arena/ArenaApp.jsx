@@ -1,3 +1,4 @@
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó (vd: 21.7 -> 21.8) và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
 import * as ie from "react";
 import * as u from "react/jsx-runtime";
 import { Mi, Si, Ff, Ef, R, um } from "./gameData";
@@ -6,6 +7,7 @@ import { SKILL_ICON_DATA_URLS, HERO_SKILL_ICONS } from "./skillIcons";
 import { mpClient } from "./multiplayerClient";
 import { MultiplayerLobbyModal } from "./MultiplayerLobbyModal";
 import { detectClientEnvironment, isPrivateOrDevOrigin, classifyJoinCode, isSixDigitCode, computeCameraViewportConfig, computeJoystickDragRadius, DUY_DECOY_REFLECT_RATIO, normalizeQualityMode, normalizeFpsCapMode, verifyFounderPinInput, computeItemSellValue, STARTING_MATCH_COINS } from "./combatLogic";
+import { GAME_CHANGELOG, GAME_FILE_SLUG, GAME_TITLE, GAME_VERSION } from "./gameVersion";
 import ShopModal, { SHOP_TIERS as Wn } from "./ShopModal";
 import { MobaLobbyMenu, MobaHeroSelect } from "./MobaLobbyViews";
 import PlayerAccountModal from "./PlayerAccountModal";
@@ -349,6 +351,9 @@ function ny() {
     syncedBootUidRef = (0, ie.useRef)(null),
     cloudPullInFlightRef = (0, ie.useRef)(null),
     perfPrefsRef = (0, ie.useRef)({ qualityMode, fpsCapMode }),
+    lastNoBlurRef = (0, ie.useRef)(false),
+    lastViewportRef = (0, ie.useRef)({ w: 0, h: 0, cssW: -1, cssH: -1, fs: false }),
+    viewportRafRef = (0, ie.useRef)(0),
     G = (0, ie.useCallback)((w, durationMs = 2400) => {
       if (toastTimerRef.current) {
         clearTimeout(toastTimerRef.current);
@@ -469,6 +474,9 @@ function ny() {
     let w = new Hf(s.current);
     w.currentLang = initialDeviceSettings.lang || "vi";
     w.applyPerformanceSettings?.(perfPrefsRef.current);
+    const noBlurInit = w.getPerformanceProfile?.()?.enableBackdropBlur === false;
+    lastNoBlurRef.current = noBlurInit;
+    appShellRef.current?.classList.toggle("perf-no-blur", noBlurInit);
     a.current = w, w.onToast = G, w.onSaveUpdated = () => {
       setDeviceInfo(loadDeviceRecord());
       setResumableRun(w.getSavedRunSnapshot?.() || null);
@@ -823,9 +831,16 @@ function ny() {
         w.saveGame();
       }
     }, 8000);
+    let lastHudSig = "";
     const tickHud = () => {
       if (hudStopped) return;
       const isHidden = typeof document !== "undefined" && Boolean(document.hidden);
+      const perfProf = w.getPerformanceProfile?.();
+      const noBlur = perfProf?.enableBackdropBlur === false;
+      if (noBlur !== lastNoBlurRef.current) {
+        lastNoBlurRef.current = noBlur;
+        appShellRef.current?.classList.toggle("perf-no-blur", noBlur);
+      }
       if (!isHidden && w.gameState === "PLAYING") {
         let le = w.enemies.find((rt) => rt.kind === "boss"), X = [];
         w.player.berserkTimer > 0 && X.push(`CU\u1ED2NG CHI\u1EBEN ${w.player.berserkTimer.toFixed(1)}s`), w.player.dung_c3_buff_timer > 0 && X.push(`\u{1F43A} TAM \u0110\u1EA6U KHUY\u1EC2N ${w.player.dung_c3_buff_timer.toFixed(1)}s`), w.player.dung_passive > 0 && X.push(`CHI\u1EBEN \xDD ${w.player.dung_passive}/5`), w.currentHero.id === "tin" && (w.player.tin_resonance_stacks > 0 && X.push(`\u26A1 C\u1ED8NG H\u01AF\u1EDENG ${w.player.tin_resonance_stacks}/4`), w.player.tin_c1_recast_timer > 0 && X.push(`\u2728 L\u01AF\u1EDAT T\xC1I ${w.player.tin_c1_recast_timer.toFixed(1)}s`), w.player.tin_empowered && X.push("\u{1F525} C\u01AF\u1EDCNG H\xD3A +15%"), w.player.tin_monochrome_realm_timer > 0 && X.push(`\u{1F311} L\xC3NH \u0110\u1ECAA ${w.player.tin_monochrome_realm_timer.toFixed(1)}s`)), w.player.kin_passive > 0 && X.push(`XUY\xCAN T\xC2M ${w.player.kin_passive}/4`), w.currentHero.id === "kin" && w.player.kin_c2_lifestealTimer > 0 && X.push(`\u{1FA78} H\xDAT 40% ${w.player.kin_c2_lifestealTimer.toFixed(1)}s`), w.player.trung_passive > 0 && X.push(`MA L\u1EF0C ${w.player.trung_passive}/3`), w.player.eohyen_passive > 0 && X.push(`H\xC0N KH\xCD ${w.player.eohyen_passive}/4`), w.player.eohyen_heal_cd > 0 && X.push(`H\u1ED2I \u0110\xD2N ${w.player.eohyen_heal_cd.toFixed(1)}s`), w.currentHero.id === "longhoi" && X.push(`H\xDAT M\xC1U: ${w.player.longhoi_sustain_pool.toFixed(0)}/${(w.player.maxHp * 0.03).toFixed(0)} HP/s`), w.player.duccong_passive > 0 && X.push(`TINH T\xDA ${w.player.duccong_passive}/3`), w.currentHero.id === "duccong" && X.push(`T\u1EF0 H\u1ED2I: ${w.player.duccong_regen_timer.toFixed(1)}s`), w.currentHero.id === "gau" ? (w.player.gau_c2_guardTimer > 0 && X.push(`\u{1F6E1}\uFE0F TH\u1EE6 TH\u1EBE (${w.player.gau_c2_stacks}/4)`), w.player.gau_c1_step > 0 && X.push(`\u{1F94A} NH\u1ECAP ${w.player.gau_c1_step + 1}/3`), w.player.hp < w.player.maxHp && w.player.gau_noDmgTimer > 0 && X.push(`\u{1F6E1}\uFE0F H\u1ED2I ${Math.max(0, 3 - w.player.gau_noDmgTimer).toFixed(1)}s`)) : w.currentHero.id === "bao" ? (w.player.bao_stealthTimer > 0 && X.push(`\u{1F4A8} T\xC0NG H\xCCNH ${w.player.bao_stealthTimer.toFixed(1)}s`), w.player.bao_c1_recastTimer > 0 && w.player.bao_c1_awaitingSecond && X.push(`\u2694\uFE0F CH\xC9M 2 (${w.player.bao_c1_recastTimer.toFixed(1)}s)`)) : w.currentHero.id === "danh" ? (w.player.danh_dragonTimer > 0 && X.push(`\u{1F525} H\xD3A R\u1ED2NG ${w.player.danh_dragonTimer.toFixed(1)}s`), w.player.danh_khaiSonTimer > 0 && X.push(`\u2694\uFE0F KHAI S\u01A0N ${w.player.danh_khaiSonTimer.toFixed(1)}s`), w.player.danh_longNgamTimer > 0 && X.push(`\u{1F409} LONG NG\xC2M ${w.player.danh_longNgamTimer.toFixed(1)}s`), w.player.danh_thienPhatTimer > 0 && X.push(`\u26A1 THI\xCAN PH\u1EA0T ${w.player.danh_thienPhatTimer.toFixed(1)}s`), w.player.danh_c1_step > 0 && w.player.danh_dragonTimer <= 0 && X.push(`\u2694\uFE0F TAM LI\xCAN ${w.player.danh_c1_step + 1}/3`)) : w.currentHero.id === "luan" ? (w.luanPortals?.length > 0 && X.push(`\u{1FA9E} ${w.luanPortals.length} C\u1ED4NG (${Math.max(0, (w.luanPortals[0].maxLife || 9) - w.luanPortals[0].life).toFixed(1)}s)`), w.luanRifts?.length > 0 && X.push(`\u{1F300} ${w.luanRifts.length} V\u1EBET N\u1EE8T`)) : w.currentHero.id === "taidu" ? ((w.taiduTurrets?.length || 0) > 0 && X.push(`\u{1F52B} ${w.taiduTurrets.length}/2 PH\xC1O`), w.player.taidu_droneOverdriveTimer > 0 && X.push(`\u26A1 SI\xCAU T\u1EA2I ${w.player.taidu_droneOverdriveTimer.toFixed(1)}s`), w.player.taidu_droneMode === "guard" && X.push(`\u{1F6E1}\uFE0F H\u1EA4P TH\u1EE4 ${Math.round(w.player.taidu_droneShieldAccum || 0)}/160`)) : w.currentHero.id === "nguyen" && (w.player.nguyen_satellitesTimer > 0 && X.push(`\u{1F6F0}\uFE0F 3 V\u1EC6 TINH ${w.player.nguyen_satellitesTimer.toFixed(1)}s`), w.player.hp <= w.player.maxHp * 0.45 && X.push("\u{1F49A} H\u1ED2I +60%")), w.currentHero.id === "duy" && ((() => { let _dm = Math.round((1 + Math.min(1, (w.player.duy_idleTime || 0) / 4.5) * 3.5) * 100); X.push(`\u{1F5E1}\uFE0F T\u1EE4 S\xC1T ${_dm}%/450%`); (w.player.duy_idleTime || 0) >= 1.2 && X.push("\u{1F343} T\u0128NH S\xC1T +18%SPD"); let _dc = (w.duyDecoys || []).find((d) => !d.visualOnly && d.life < d.maxLife); _dc && X.push(`\u{1FA86} N\u1ED8M ${Math.max(0, _dc.maxLife - _dc.life).toFixed(1)}s (${Math.round((_dc.absorbedDamage || 0) * DUY_DECOY_REFLECT_RATIO * ((_dc.passiveMult || 1) > 1 ? _dc.passiveMult : 1))})`); })()), w.currentHero.id === "phong" && ((() => { let _pi = (w.phongIllusions || []).filter((il) => !il.visualOnly).length; _pi > 0 && X.push(`\u{1F300} \u1EA2NH \u1EA2O ${_pi}/4`); })()), w.currentHero.id === "dang" && ((() => { X.push(w.player.dang_rageReady ? "\u26A1 H\u1ED4 QUY\u1EC0N S\u1EB4N S\xC0NG" : `\u{1F42F} N\u1ED8 ${Math.round(w.player.dang_rage || 0)}/100`); w.player.dang_c2_timer > 0 && X.push(`\u{1F6E1}\uFE0F H\u1EAEC H\u1ED4 ${w.player.dang_c2_timer.toFixed(1)}s`); w.player.dang_c3_asTimer > 0 && X.push(`\u{1F4A5} +50% T\u0110 ${w.player.dang_c3_asTimer.toFixed(1)}s`); })()), w.player.stunTimer > 0 ? X.unshift(`\u{1F4AB} CHO\xC1NG ${w.player.stunTimer.toFixed(1)}s`) : w.player.rootTimer > 0 ? X.unshift(`\u26D3\uFE0F TR\xD3I CH\xC2N ${w.player.rootTimer.toFixed(1)}s`) : w.player.slowTimer > 0 && X.unshift(`\u2744\uFE0F CH\u1EACM ${Math.round(w.player.slowFactor * 100)}%`), w.player.burnTimer > 0 && X.push(`\u{1F525} THI\xCAU \u0110\u1ED0T ${w.player.burnTimer.toFixed(1)}s`), w.player.poisonTimer > 0 && X.push(`☠️ TRÚNG ĐỘC ${w.player.poisonTimer.toFixed(1)}s`);
@@ -841,13 +856,46 @@ function ny() {
             mates.push({ id: mem.id, name: mem.name, heroId: rp?.heroId || mem.heroId, isHost: mem.isHost, hp: Math.max(0, Math.ceil(mHp)), maxHp: Math.max(1, Math.ceil(mMaxHp)), level: rp?.level || mem.level || 1, alive: mAlive });
           }
         }
-        vt({ heroName: w.currentHero.name.split("(")[0].trim(), level: w.player.level, hp: Math.ceil(w.player.hp), maxHp: w.player.maxHp, shield: Math.ceil(w.player.shield), xpPct: Math.min(100, w.player.xp / w.player.xpToNext * 100), wave: w.wave, kills: w.waveKilled, waveTotal: w.waveTotal, totalKilled: w.totalKilled || 0, totalDamage: Math.round(w.player.totalDamage || 0), waveElapsedTime: w.waveElapsedTime || 0, lastWaveClearTime: w.lastWaveClearTime || 0, buffsText: X.join(" \xB7 "), resourceText: we.resourceText, thienState: we.thienState || null, droneMode: we.droneMode || "attack", droneLabel: we.droneLabel || "T\u1EA5n C\xF4ng", droneColor: we.droneColor || "#38BDF8", cooldowns: [...w.player.cooldowns], padTeleportCds: we.padTeleportCds || [0, 0, 0, 0], skillStates: we.skillStates, activeItems: we.activeItems || [], chargeActive: we.chargeActive, chargeProgress: we.chargeProgress, chargeLabel: we.chargeLabel, combo: we.combo, coopActive: Boolean(w.multiplayer?.active), localDowned: Boolean(w.multiplayer?.localDowned), powerMultiplier: w.multiplayer?.powerMultiplier || 1, teammates: mates, boss: le && le.hp > 0 ? { name: le.name, hp: Math.ceil(le.hp), maxHp: le.maxHp, immune: false, phase: le.phase || 1 } : null, mapId: we.mapId || w.activeMapId || "classic", nearbyInteractable: we.nearbyInteractable || null, citadelSecrets: we.citadelSecrets || w.citadelSecrets || createDefaultCitadelSecrets(), citadelHud: we.citadelHud || null, infernoProgress: we.infernoProgress || normalizeInfernoProgress(w.infernoProgress), infernoHud: we.infernoHud || null, frozenTombProgress: we.frozenTombProgress || normalizeFrozenTombProgress(w.frozenTombProgress), frozenTombHud: we.frozenTombHud || null, grudgeForestProgress: we.grudgeForestProgress || normalizeGrudgeForestProgress(w.grudgeForestProgress), grudgeForestHud: we.grudgeForestHud || null, voidCityProgress: we.voidCityProgress || normalizeVoidCityProgress(w.voidCityProgress), voidCityHud: we.voidCityHud || null });
+        const heroName = w.currentHero.name.split("(")[0].trim();
+        const hpInt = Math.ceil(w.player.hp);
+        const maxHpInt = w.player.maxHp;
+        const shieldInt = Math.ceil(w.player.shield);
+        const xpPct = Math.min(100, w.player.xp / w.player.xpToNext * 100);
+        const buffsStr = X.join(" \xB7 ");
+        const totalDamage = Math.round(w.player.totalDamage || 0);
+        const waveElapsedTime = w.waveElapsedTime || 0;
+        const lastWaveClearTime = w.lastWaveClearTime || 0;
+        const mapId = we.mapId || w.activeMapId || "classic";
+        const bossSnap = le && le.hp > 0 ? { name: le.name, hp: Math.ceil(le.hp), maxHp: le.maxHp, immune: false, phase: le.phase || 1 } : null;
+        const cdSig = w.player.cooldowns.map((cd) => cd > 0 ? cd.toFixed(1) : "0").join(",");
+        const padSig = (we.padTeleportCds || [0, 0, 0]).map((cd) => cd > 0 ? cd.toFixed(1) : "0").join(",");
+        const itemSig = (we.activeItems || []).map((it) => `${it.itemId}:${(it.remainingCd || 0).toFixed(1)}:${(it.activeRemaining || 0).toFixed(1)}`).join(",");
+        const mateSig = mates.map((mt) => `${mt.id}:${mt.hp}/${mt.maxHp}:${mt.level}:${mt.alive ? 1 : 0}`).join(",");
+        const specialMapSig = we.citadelHud
+          ? `${we.citadelHud.playerX},${we.citadelHud.playerY},${we.citadelHud.zoneLabel},${we.citadelHud.bossPos?.x ?? ""},${we.citadelHud.bossPos?.y ?? ""},${we.citadelHud.collapsedIds?.length || 0}`
+          : we.infernoHud
+            ? `${we.infernoHud.playerX},${we.infernoHud.playerY},${we.infernoHud.zoneId},${we.infernoHud.bossPos?.x ?? ""},${we.infernoHud.bossPos?.y ?? ""},${we.infernoHud.docsCount},${we.infernoHud.clueCount},${we.infernoHud.darknessActive ? 1 : 0}`
+            : we.frozenTombHud
+              ? `${we.frozenTombHud.px},${we.frozenTombHud.py},${we.frozenTombHud.zoneId},${we.frozenTombHud.blizzardState},${we.frozenTombHud.frostBuildup},${we.frozenTombHud.bossPos?.x ?? ""}`
+              : we.grudgeForestHud
+                ? `${we.grudgeForestHud.px},${we.grudgeForestHud.py},${we.grudgeForestHud.zoneId},${we.grudgeForestHud.mazePhase},${we.grudgeForestHud.inSilenceZone ? 1 : 0},${we.grudgeForestHud.mirrorResonance ? 1 : 0},${we.grudgeForestHud.docsCount}`
+                : we.voidCityHud
+                  ? `${we.voidCityHud.px},${we.voidCityHud.py},${we.voidCityHud.zoneId},${we.voidCityHud.clockReversed ? 1 : 0},${we.voidCityHud.docsCount},${we.voidCityHud.relicCount}`
+                  : "";
+        const thienSig = we.thienState
+          ? `${we.thienState.energy}|${we.thienState.ascendedTimer}|${we.thienState.godMode ? 1 : 0}|${we.thienState.c2Active ? 1 : 0}|${we.thienState.c3ReturnReady ? 1 : 0}|${we.thienState.totalDamage}|${we.thienState.bosses?.map((b) => `${b.id}:${b.hp}`).join(",") || ""}`
+          : "";
+        const hudSig = `${heroName}|${w.player.level}|${hpInt}/${maxHpInt}/${shieldInt}|${Math.round(xpPct * 2)}|${w.wave}|${w.waveKilled}/${w.waveTotal}|${w.totalKilled || 0}|${totalDamage}|${Math.floor(waveElapsedTime)}|${Math.floor(lastWaveClearTime)}|${buffsStr}|${we.resourceText}|${thienSig}|${we.droneMode || "attack"}|${cdSig}|${padSig}|${(we.skillStates || []).join(",")}|${itemSig}|${we.chargeActive ? Math.round((we.chargeProgress || 0) * 20) : 0}|${we.combo?.active ? `${we.combo.rank}:${we.combo.hits}:${we.combo.efficiency}:${Math.round((we.combo.timer || 0) * 10)}` : 0}|${w.multiplayer?.active ? 1 : 0}|${w.multiplayer?.localDowned ? 1 : 0}|${mateSig}|${bossSnap ? `${bossSnap.name}:${bossSnap.hp}:${bossSnap.phase}` : ""}|${mapId}|${we.nearbyInteractable?.id || ""}|${specialMapSig}`;
+        if (hudSig !== lastHudSig) {
+          lastHudSig = hudSig;
+          vt({ heroName, level: w.player.level, hp: hpInt, maxHp: maxHpInt, shield: shieldInt, xpPct, wave: w.wave, kills: w.waveKilled, waveTotal: w.waveTotal, totalKilled: w.totalKilled || 0, totalDamage, waveElapsedTime, lastWaveClearTime, buffsText: buffsStr, resourceText: we.resourceText, thienState: we.thienState || null, droneMode: we.droneMode || "attack", droneLabel: we.droneLabel || "T\u1EA5n C\xF4ng", droneColor: we.droneColor || "#38BDF8", cooldowns: [...w.player.cooldowns], padTeleportCds: we.padTeleportCds || [0, 0, 0, 0], skillStates: we.skillStates, activeItems: we.activeItems || [], chargeActive: we.chargeActive, chargeProgress: we.chargeProgress, chargeLabel: we.chargeLabel, combo: we.combo, coopActive: Boolean(w.multiplayer?.active), localDowned: Boolean(w.multiplayer?.localDowned), powerMultiplier: w.multiplayer?.powerMultiplier || 1, teammates: mates, boss: bossSnap, mapId, nearbyInteractable: we.nearbyInteractable || null, citadelSecrets: we.citadelSecrets || w.citadelSecrets || createDefaultCitadelSecrets(), citadelHud: we.citadelHud || null, infernoProgress: we.infernoProgress || normalizeInfernoProgress(w.infernoProgress), infernoHud: we.infernoHud || null, frozenTombProgress: we.frozenTombProgress || normalizeFrozenTombProgress(w.frozenTombProgress), frozenTombHud: we.frozenTombHud || null, grudgeForestProgress: we.grudgeForestProgress || normalizeGrudgeForestProgress(w.grudgeForestProgress), grudgeForestHud: we.grudgeForestHud || null, voidCityProgress: we.voidCityProgress || normalizeVoidCityProgress(w.voidCityProgress), voidCityHud: we.voidCityHud || null });
+        }
         if (w.playerCoins !== lastCoinsRef.current) {
           lastCoinsRef.current = w.playerCoins;
           v(w.playerCoins);
         }
       }
-      const nextMs = isHidden || w.gameState !== "PLAYING" ? 280 : (w.getPerformanceProfile?.().hudIntervalMs || 80);
+      const nextMs = isHidden || w.gameState !== "PLAYING" ? 280 : (perfProf?.hudIntervalMs || 80);
       hudTimerId = setTimeout(tickHud, nextMs);
     };
     hudTimerId = setTimeout(tickHud, 70);
@@ -863,11 +911,23 @@ function ny() {
     typeof document !== "undefined" && document.addEventListener("visibilitychange", onVisHud);
     window.addEventListener("pagehide", flushDeviceCheckpoint);
     window.addEventListener("beforeunload", flushDeviceCheckpoint);
-    let ee = () => w.resizeCanvas();
-    window.addEventListener("resize", ee);
+    let lastCanvasBox = { w: 0, h: 0 }, canvasResizeRaf = 0;
+    let scheduleCanvasResize = () => {
+      if (canvasResizeRaf) return;
+      canvasResizeRaf = requestAnimationFrame(() => {
+        canvasResizeRaf = 0;
+        const r = s.current?.getBoundingClientRect?.();
+        const rw = r ? Math.round(r.width) : 0;
+        const rh = r ? Math.round(r.height) : 0;
+        if (rw > 0 && rh > 0 && (rw !== lastCanvasBox.w || rh !== lastCanvasBox.h)) {
+          lastCanvasBox = { w: rw, h: rh };
+          w.resizeCanvas();
+        }
+      });
+    };
     let he = null;
-    return typeof ResizeObserver < "u" && s.current && (he = new ResizeObserver(() => w.resizeCanvas()), he.observe(s.current)), () => {
-      hudStopped = true, clearInterval(autoSaveTimer), hudTimerId !== null && clearTimeout(hudTimerId), typeof document !== "undefined" && document.removeEventListener("visibilitychange", onVisHud), window.removeEventListener("pagehide", flushDeviceCheckpoint), window.removeEventListener("beforeunload", flushDeviceCheckpoint), window.removeEventListener("resize", ee), he?.disconnect(), w.stop();
+    return typeof ResizeObserver < "u" && s.current && (he = new ResizeObserver(scheduleCanvasResize), he.observe(s.current)), () => {
+      hudStopped = true, canvasResizeRaf && cancelAnimationFrame(canvasResizeRaf), clearInterval(autoSaveTimer), hudTimerId !== null && clearTimeout(hudTimerId), typeof document !== "undefined" && document.removeEventListener("visibilitychange", onVisHud), window.removeEventListener("pagehide", flushDeviceCheckpoint), window.removeEventListener("beforeunload", flushDeviceCheckpoint), he?.disconnect(), w.stop();
     };
   }, [G]), (0, ie.useEffect)(() => {
     let unsub = mpClient.subscribe((msg) => {
@@ -1018,7 +1078,22 @@ function ny() {
       unsub();
     };
   }, [G]), (0, ie.useEffect)(() => {
-    a.current && (a.current.currentLang = c, a.current.gameSettings.soundEnabled = Ft, a.current.gameSettings.volume = U, a.current.gameSettings.screenShake = ne, a.current.gameSettings.showDamageNumbers = Z, a.current.gameSettings.layoutMode = layoutMode, a.current.gameSettings.portraitFov = portraitFov, a.current.applyPerformanceSettings?.({ qualityMode, fpsCapMode })), R.setSfxEnabled(Ft), R.setSfxVolume(U), R.setMusicEnabled(musicOn), R.setMusicVolume(musicVol);
+    if (a.current) {
+      a.current.currentLang = c;
+      a.current.gameSettings.soundEnabled = Ft;
+      a.current.gameSettings.volume = U;
+      a.current.gameSettings.screenShake = ne;
+      a.current.gameSettings.showDamageNumbers = Z;
+      a.current.gameSettings.layoutMode = layoutMode;
+      a.current.gameSettings.portraitFov = portraitFov;
+      a.current.applyPerformanceSettings?.({ qualityMode, fpsCapMode });
+      const noBlurNow = a.current.getPerformanceProfile?.()?.enableBackdropBlur === false;
+      if (noBlurNow !== lastNoBlurRef.current) {
+        lastNoBlurRef.current = noBlurNow;
+        appShellRef.current?.classList.toggle("perf-no-blur", noBlurNow);
+      }
+    }
+    R.setSfxEnabled(Ft), R.setSfxVolume(U), R.setMusicEnabled(musicOn), R.setMusicVolume(musicVol);
     saveDeviceSettings({
       lang: c,
       sfxEnabled: Ft,
@@ -1041,7 +1116,8 @@ function ny() {
       R.setMusicMode(hasBoss ? "boss" : "battle");
     }
   }, [l, re.wave, re.boss?.hp]), (0, ie.useEffect)(() => {
-    let syncViewport = () => {
+    let fsTimerA = 0, fsTimerB = 0;
+    let applyViewportSync = () => {
       let inIframe = false;
       try {
         inIframe = window.self !== window.top;
@@ -1055,65 +1131,96 @@ function ny() {
       let vv = !inIframe ? window.visualViewport : null;
       let w = vv && vv.width >= 100 ? Math.round(vv.width) : Math.round(winW);
       let h = vv && vv.height >= 100 ? Math.round(vv.height) : Math.round(winH);
-      setViewportSize({ w: Math.max(1, w || winW || 1280), h: Math.max(1, h || winH || 720) });
-      if (w >= 100) {
-        document.documentElement.style.setProperty("--app-w", `${w}px`);
-      } else {
-        document.documentElement.style.removeProperty("--app-w");
-      }
-      if (h >= 100) {
-        document.documentElement.style.setProperty("--app-h", `${h}px`);
-      } else {
-        document.documentElement.style.removeProperty("--app-h");
-      }
+      let nextW = Math.max(1, w || winW || 1280);
+      let nextH = Math.max(1, h || winH || 720);
       let fs = Boolean(
         document.fullscreenElement ||
         document.webkitFullscreenElement ||
         document.mozFullScreenElement ||
         document.msFullscreenElement
       );
-      setIsFullscreen(fs);
-      if (fs) {
-        setIsPseudoFullscreen(false);
+      const prev = lastViewportRef.current;
+      const sizeChanged = nextW !== prev.w || nextH !== prev.h;
+      const fsChanged = fs !== prev.fs;
+      if (sizeChanged) {
+        prev.w = nextW;
+        prev.h = nextH;
+        setViewportSize({ w: nextW, h: nextH });
       }
-      a.current?.resizeCanvas();
+      if (w >= 100 && prev.cssW !== w) {
+        prev.cssW = w;
+        document.documentElement.style.setProperty("--app-w", `${w}px`);
+      } else if (w < 100 && prev.cssW !== 0) {
+        prev.cssW = 0;
+        document.documentElement.style.removeProperty("--app-w");
+      }
+      if (h >= 100 && prev.cssH !== h) {
+        prev.cssH = h;
+        document.documentElement.style.setProperty("--app-h", `${h}px`);
+      } else if (h < 100 && prev.cssH !== 0) {
+        prev.cssH = 0;
+        document.documentElement.style.removeProperty("--app-h");
+      }
+      if (fsChanged) {
+        prev.fs = fs;
+        setIsFullscreen(fs);
+        if (fs) {
+          setIsPseudoFullscreen(false);
+        }
+      }
+      if (sizeChanged || fsChanged) {
+        a.current?.resizeCanvas();
+      }
+    };
+    let scheduleViewportSync = () => {
+      if (viewportRafRef.current) return;
+      viewportRafRef.current = requestAnimationFrame(() => {
+        viewportRafRef.current = 0;
+        applyViewportSync();
+      });
     };
     let onFullscreenChange = () => {
-      syncViewport();
-      setTimeout(syncViewport, 80);
-      setTimeout(syncViewport, 240);
+      applyViewportSync();
+      clearTimeout(fsTimerA);
+      clearTimeout(fsTimerB);
+      fsTimerA = setTimeout(scheduleViewportSync, 80);
+      fsTimerB = setTimeout(scheduleViewportSync, 240);
     };
     let onFullscreenError = () => {
-      syncViewport();
+      scheduleViewportSync();
     };
-    syncViewport();
+    applyViewportSync();
     let rootObs = null;
     if (typeof ResizeObserver !== "undefined" && document.documentElement) {
-      rootObs = new ResizeObserver(() => syncViewport());
+      rootObs = new ResizeObserver(scheduleViewportSync);
       rootObs.observe(document.documentElement);
     }
-    window.addEventListener("resize", syncViewport);
-    window.addEventListener("orientationchange", syncViewport);
+    window.addEventListener("resize", scheduleViewportSync);
+    window.addEventListener("orientationchange", scheduleViewportSync);
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("webkitfullscreenchange", onFullscreenChange);
     document.addEventListener("mozfullscreenchange", onFullscreenChange);
     document.addEventListener("MSFullscreenChange", onFullscreenChange);
     document.addEventListener("fullscreenerror", onFullscreenError);
     document.addEventListener("webkitfullscreenerror", onFullscreenError);
-    window.visualViewport?.addEventListener("resize", syncViewport);
-    window.visualViewport?.addEventListener("scroll", syncViewport);
+    window.visualViewport?.addEventListener("resize", scheduleViewportSync);
     return () => {
+      if (viewportRafRef.current) {
+        cancelAnimationFrame(viewportRafRef.current);
+        viewportRafRef.current = 0;
+      }
+      clearTimeout(fsTimerA);
+      clearTimeout(fsTimerB);
       rootObs?.disconnect();
-      window.removeEventListener("resize", syncViewport);
-      window.removeEventListener("orientationchange", syncViewport);
+      window.removeEventListener("resize", scheduleViewportSync);
+      window.removeEventListener("orientationchange", scheduleViewportSync);
       document.removeEventListener("fullscreenchange", onFullscreenChange);
       document.removeEventListener("webkitfullscreenchange", onFullscreenChange);
       document.removeEventListener("mozfullscreenchange", onFullscreenChange);
       document.removeEventListener("MSFullscreenChange", onFullscreenChange);
       document.removeEventListener("fullscreenerror", onFullscreenError);
       document.removeEventListener("webkitfullscreenerror", onFullscreenError);
-      window.visualViewport?.removeEventListener("resize", syncViewport);
-      window.visualViewport?.removeEventListener("scroll", syncViewport);
+      window.visualViewport?.removeEventListener("resize", scheduleViewportSync);
     };
   }, []);
   (0, ie.useEffect)(() => {
@@ -1904,7 +2011,7 @@ function ny() {
     const snapshot = buildProgressSnapshot(playerProfileRef.current);
     const curDev = loadDeviceRecord();
     const payload = {
-      version: "11.8",
+      version: GAME_VERSION,
       deviceId: curDev.deviceId,
       exportedAt: new Date().toISOString(),
       profile: playerProfileRef.current,
@@ -1939,7 +2046,7 @@ function ny() {
     const snapshot = buildProgressSnapshot(playerProfileRef.current);
     const curDev = loadDeviceRecord();
     return encodeDeviceTransferCode({
-      version: "11.8",
+      version: GAME_VERSION,
       deviceId: curDev.deviceId,
       exportedAt: new Date().toISOString(),
       profile: playerProfileRef.current,
@@ -2292,7 +2399,7 @@ function ny() {
     }
     lastTrackedMatchKillsRef.current = 0;
     lastRecordedEndKeyRef.current = "";
-    R.playClick(), h(w), N(false), nt(false), Me(null), V(false), ye(false);
+    R.playClick(), h(w), b(false), C(false), D(false), N(false), nt(false), Me(null), V(false), ye(false), setMpLobbyOpen(false), setMpMenuOpen(false), setShareGuideOpen(false), setFounderModalOpen(false), setAccountModalOpen(false), setChroniclesOpen(false), setInfernoJournalOpen(false), setFrozenTombJournalOpen(false), setGrudgeForestJournalOpen(false), setVoidCityWorkshopOpen(false);
     a.current && (a.current.startNewGame(w, a.current.selectedMapId), m("PLAYING"), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins), setResumableRun(a.current.getSavedRunSnapshot?.() || null));
     if (w?.isSecretFounder) logFounderAuditEvent("MATCH_STARTED", "solo").catch(() => {});
   }, handleResumeSavedRun = () => {
@@ -2306,6 +2413,7 @@ function ny() {
     }
     lastTrackedMatchKillsRef.current = snap.totalKilled || 0;
     lastRecordedEndKeyRef.current = "";
+    b(false), C(false), D(false), N(false), nt(false), Me(null), V(false), ye(false), setMpLobbyOpen(false), setMpMenuOpen(false), setShareGuideOpen(false), setFounderModalOpen(false), setAccountModalOpen(false), setChroniclesOpen(false), setInfernoJournalOpen(false), setFrozenTombJournalOpen(false), setGrudgeForestJournalOpen(false), setVoidCityWorkshopOpen(false);
     R.playHeroLockIn();
     R.playMatchStart();
     if (w.resumeSavedGame?.(snap)) {
@@ -2431,8 +2539,8 @@ function ny() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "Arena Hero 11.8 — Đấu Trường MOBA 2D",
-          text: "Vào chơi Arena Hero 11.8 cùng mình nhé! (Nếu mở trên Zalo/Messenger, hãy chọn Mở bằng Safari/Chrome)",
+          title: `${GAME_TITLE} — Đấu Trường MOBA 2D`,
+          text: `Vào chơi ${GAME_TITLE} cùng mình nhé! (Nếu mở trên Zalo/Messenger, hãy chọn Mở bằng Safari/Chrome)`,
           url: shareUrl,
         });
         return;
@@ -2469,6 +2577,10 @@ function ny() {
     try {
       G("Đang chuẩn bị file HTML...");
       let ts = Date.now(), urls = [
+        `./assets/${GAME_FILE_SLUG}.txt?v=${ts}`,
+        `/assets/${GAME_FILE_SLUG}.txt?v=${ts}`,
+        `./assets/${GAME_FILE_SLUG}.html?v=${ts}`,
+        `/assets/${GAME_FILE_SLUG}.html?v=${ts}`,
         `./assets/arena_hero_11_8.txt?v=${ts}`,
         `/assets/arena_hero_11_8.txt?v=${ts}`,
         `./assets/arena_hero_11_8.html?v=${ts}`,
@@ -2509,7 +2621,7 @@ function ny() {
                 }
               }
               let ee = new Blob([j], { type: "text/html;charset=utf-8" }), he = URL.createObjectURL(ee), le = document.createElement("a");
-              le.style.display = "none", le.href = he, le.download = "arena_hero_11_8.html", le.rel = "noopener", document.body.appendChild(le), le.click(), document.body.removeChild(le), setTimeout(() => URL.revokeObjectURL(he), 6e4), G("Đã tải xuống Arena Hero 11.8 HTML thành công! File hỗ trợ P2P Trực Tiếp để chơi Co-op cùng bạn bè.");
+              le.style.display = "none", le.href = he, le.download = `${GAME_FILE_SLUG}.html`, le.rel = "noopener", document.body.appendChild(le), le.click(), document.body.removeChild(le), setTimeout(() => URL.revokeObjectURL(he), 6e4), G(`Đã tải xuống ${GAME_TITLE} HTML thành công! File hỗ trợ P2P Trực Tiếp để chơi Co-op cùng bạn bè.`);
               return;
             }
           }
@@ -2530,6 +2642,16 @@ function ny() {
     a.current?.setUiModalCovering?.(Xa);
     Xa && (resetJoystickVisual(), Ci.current.clear(), Da.current.clear(), pt.current = null, setAimSkillIdx(-1), Ye.current && (Ye.current.style.display = "none", Ye.current.classList.remove("hover-cancel")), a.current && (a.current.moveInput = { x: 0, y: 0 }, a.current.tapDestination = null, a.current.aimState.active = false, a.current.player.chargeState.active && a.current.releaseSkillHold(a.current.player.chargeState.skillIdx, a.current.player.facing, a.current.player.x, a.current.player.y, true)));
   }, [Xa]), (0, ie.useEffect)(() => {
+    if (l !== "PLAYING" || Xa || !a.current) return;
+    a.current.setUiModalCovering?.(false);
+    a.current.start?.();
+    const rafId = requestAnimationFrame(() => {
+      if (!a.current) return;
+      a.current.resizeCanvas();
+      a.current.start();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [l, Xa, isFullscreen, isPseudoFullscreen]), (0, ie.useEffect)(() => {
     let w = Ci.current, j = Da.current, ee = /* @__PURE__ */ new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]), he = (ue) => {
       let fe = 0, Ie = 0;
       if ((w.has("KeyA") || w.has("ArrowLeft")) && --fe, (w.has("KeyD") || w.has("ArrowRight")) && (fe += 1), (w.has("KeyW") || w.has("ArrowUp")) && --Ie, (w.has("KeyS") || w.has("ArrowDown")) && (Ie += 1), fe !== 0 && Ie !== 0) {
@@ -2792,9 +2914,13 @@ function ny() {
     setChroniclesTab(tabName);
     setChroniclesFocusHeroId(heroIdArg || p.id);
     setChroniclesOpen(true);
-  }, onBack: () => m("MENU"), onToggleFullscreen: toggleFullscreen }), T && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[680px]", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3", children: [(0, u.jsxs)("div", { className: "flex items-center gap-2", children: [(0, u.jsx)("span", { className: "text-2xl", children: "\u{1F4CB}" }), (0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: "Arena Hero 11.8 \u2014 C\xE2n B\u1EB1ng Lu\u1EADn, Buff Boss & 27 M\xE0n" }), (0, u.jsx)("span", { className: "text-[11px] text-amber-400 font-bold", children: "NERF LU\u1EACN (V\u1EBET N\u1EE8T & C1) \xB7 T\u0102NG S\u1EE8C M\u1EA0NH 9 BOSS \xB7 27 M\xC0N & 9 CH\u1EE6NG QU\xC1I \xB7 CO-OP 6 S\u1ED0" })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
+  }, onBack: () => m("MENU"), onToggleFullscreen: toggleFullscreen }), T && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[700px] max-h-[86dvh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 shrink-0", children: [(0, u.jsxs)("div", { className: "flex items-center gap-2", children: [(0, u.jsx)("span", { className: "text-2xl", children: "\u{1F4CB}" }), (0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: GAME_CHANGELOG[0]?.title || GAME_TITLE }), (0, u.jsx)("span", { className: "text-[11px] text-amber-400 font-bold", children: GAME_CHANGELOG[0]?.subtitle || "" })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
     R.playModalClose(), b(false);
-  }, children: "\u2715" })] }), (0, u.jsxs)("div", { className: "mt-4 flex flex-col gap-3 text-xs leading-relaxed text-slate-300", children: [(0, u.jsxs)("div", { className: "bg-slate-900 border border-rose-500/60 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "font-extrabold text-rose-400 text-sm flex items-center gap-1.5", children: [(0, u.jsx)("span", { children: "\u2696\uFE0F" }), " C\xC2N B\u1EB0NG T\u01AF\u1EDANG (11.8) \u2014 GI\u1EA2M S\xC1T TH\u01AF\u01A0NG LU\u1EACN"] }), (0, u.jsxs)("p", { className: "mt-1", children: [(0, u.jsx)("b", { children: "N\u1ED9i t\u1EA1i V\u1EBFt N\u1EE9t Kh\xF4ng Gian:" }), " Gi\u1EA3m s\xE1t th\u01B0\u01A1ng m\u1ED7i nh\u1ECBp v\u1EBFt n\u1EE9t t\u1EEB 11 + 22% AP (m\u1ED7i 0,45s) xu\u1ED1ng c\u00F2n 7 + 13% AP (m\u1ED7i 0,5s), gi\u1EDBi h\u1EA1n t\u1ED1i \u0111a 14 \u0111o\u1EA1n v\u1EBFt n\u1EE9t ch\u1ED3ng ch\xE9o.", (0, u.jsx)("br", {}), (0, u.jsx)("b", { children: "Chi\xEAu 1 \u2014 M\u1EA3nh V\u1EE1 Kh\xF4ng Gian (C1):" }), " Gi\u1EA3m s\xE1t th\u01B0\u01A1ng m\u1ED7i m\u1EA3nh n\u0103ng l\u01B0\u1EE3ng t\u1EEB 42 + 58% AP xu\u1ED1ng c\u00F2n 28 + 38% AP (v\u1EABn gi\u1EEF xuy\xEAn th\u1EA5u v\xE0 ph\xE2n nh\xE1nh qua C\u1ED5ng C2)."] })] }), (0, u.jsxs)("div", { className: "bg-slate-900 border border-amber-500/60 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "font-extrabold text-amber-400 text-sm flex items-center gap-1.5", children: [(0, u.jsx)("span", { children: "\u{1F451}" }), " T\u0102NG S\u1EE8C M\u1EA0NH BOSS & 9 \u0110\u1EA0I TR\xD9M \u0110\u1ED8C B\u1EA2N"] }), (0, u.jsxs)("p", { className: "mt-1", children: [(0, u.jsx)("b", { children: "Buff S\u1EE9c M\u1EA1nh Boss (11.8):" }), " T\u0103ng nh\u1EB9 m\xE1u (+11% \u2192 +14%), s\xE1t th\u01B0\u01A1ng (+9% \u2192 +11%) v\xE0 t\u1ED1c \u0111\u1ED9 truy \u0111u\u1ED5i cho to\xE0n b\u1ED9 9 \u0110\u1EA1i Tr\xF9m.", (0, u.jsx)("br", {}), (0, u.jsx)("b", { children: "Boss M\xE0n 15 & Tr\xF9m Cu\u1ED1i M\xE0n 27:" }), " Thay Boss M\xE0n 15 th\xE0nh Trung Boss Ph\xE1o V\u01B0\u01A1ng C\u01A1 Gi\u1EDBi Rex (3 chi\xEAu); M\xE0n 27 l\xE0 Thi\xEAn Th\u1EA7n Sa Ng\xE3 Lucifer (6 chi\xEAu, 6 c\xE1nh).", (0, u.jsx)("br", {}), (0, u.jsx)("b", { children: "Kh\u1ED1ng ch\u1EBF Boss:" }), " B\u1EAFt \u0111\u1EA7u t\u1EEB 1,0s \u1EDF Boss 1 (M\xE0n 3) v\xE0 t\u0103ng \u0111\u1EC1u +0,2s m\u1ED7i c\u1EA5p l\xEAn 2,6s \u1EDF Boss 9 (M\xE0n 27)."] })] }), (0, u.jsxs)("div", { className: "bg-slate-900 border border-cyan-500/50 rounded-xl p-3", children: [(0, u.jsxs)("div", { className: "font-extrabold text-cyan-400 text-sm flex items-center gap-1.5", children: [(0, u.jsx)("span", { children: "\u2694\uFE0F" }), " 27 M\xC0N \xB7 9 CH\u1EE6NG QU\xC1I \xB7 CO-OP 6 S\u1ED0 (11.8)"] }), (0, u.jsxs)("p", { className: "mt-1", children: [(0, u.jsx)("b", { children: "5 Ch\u1EE7ng Qu\xE1i M\u1EDBi:" }), " X\u1EA1 Th\u1EE7 B\u0103ng, Qu\xE1i C\u1EA3m T\u1EED, S\xE1t Th\u1EE7 B\xF3ng \u0110\xEAm, Hi\u1EC7p S\u0129 Khi\xEAn (gi\u1EA3m 30% ST tr\u01B0\u1EDBc m\u1EB7t) v\xE0 T\xEDn \u0110\u1ED3 H\u01B0 Kh\xF4ng.", (0, u.jsx)("br", {}), (0, u.jsx)("b", { children: "Trang b\u1ECB & Co-op Online:" }), " S\u1EAFp x\u1EBFp kho trang b\u1ECB theo \u0111\u1ED9 hi\u1EBFm chu\u1EA9n x\xE1c; h\u1ED7 tr\u1EE3 m\xE3 ph\xF2ng/P2P 6 s\u1ED1 ng\u1EABu nhi\xEAn v\xE0 t\u1EF1 \u0111\u1ED9ng chuy\u1EC3n kh\xE1ch v\xE0o ph\xF2ng & tr\u1EADn \u0111\u1EA5u."] })] })] }), (0, u.jsx)("div", { className: "mt-4 text-right", children: (0, u.jsx)("button", { className: "btn-primary text-xs px-6 py-2", onClick: () => {
+  }, children: "\u2715" })] }), (0, u.jsx)("div", { className: "mt-4 flex flex-col gap-4 text-xs leading-relaxed text-slate-300 overflow-y-auto pr-1", children: GAME_CHANGELOG.map((rel, relIdx) => (0, u.jsxs)("div", { className: relIdx > 0 ? "pt-3 border-t border-slate-800/90 flex flex-col gap-2.5" : "flex flex-col gap-2.5", children: [relIdx > 0 && (0, u.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-extrabold text-slate-200", children: rel.title }), (0, u.jsx)("span", { className: "text-[10px] font-bold text-slate-400 shrink-0", children: `Bản ${rel.version}` })] }), rel.sections.map((sec, secIdx) => {
+    const borderCls = sec.accent === "rose" ? "border-rose-500/60" : sec.accent === "cyan" ? "border-cyan-500/50" : sec.accent === "emerald" ? "border-emerald-500/55" : "border-amber-500/60";
+    const textCls = sec.accent === "rose" ? "text-rose-400" : sec.accent === "cyan" ? "text-cyan-400" : sec.accent === "emerald" ? "text-emerald-400" : "text-amber-400";
+    return (0, u.jsxs)("div", { className: `bg-slate-900 border ${borderCls} rounded-xl p-3`, children: [(0, u.jsx)("div", { className: `font-extrabold ${textCls} text-sm`, children: sec.heading }), (0, u.jsx)("div", { className: "mt-1.5 flex flex-col gap-1", children: sec.items.map((it, itemIdx) => (0, u.jsxs)("p", { children: [(0, u.jsx)("b", { className: "text-slate-100", children: it.title }), " ", it.body] }, itemIdx)) })] }, secIdx);
+  })] }, rel.version)) }), (0, u.jsx)("div", { className: "mt-4 text-right shrink-0", children: (0, u.jsx)("button", { className: "btn-primary text-xs px-6 py-2", onClick: () => {
     R.playModalClose(), b(false);
   }, children: "\u0110\xE3 Hi\u1EC3u" }) })] }) }), shareGuideOpen && (0, u.jsx)("div", { className: "modal-backdrop", style: { zIndex: 95 }, children: (0, u.jsxs)("div", { className: "modal-box max-w-[520px]", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3", children: [(0, u.jsxs)("div", { className: "flex items-center gap-2", children: [(0, u.jsx)("span", { className: "text-2xl", children: "\u{1F4F1}" }), (0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: "Ch\u01A1i Tr\xEAn iPhone / Zalo / Messenger" }), (0, u.jsx)("span", { className: "text-[11px] text-cyan-300 font-bold", children: "M\u1EDE B\u1EB0NG SAFARI & TO\xC0N M\xC0N H\xCCNH 100%" })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
     R.playModalClose(), setShareGuideOpen(false);

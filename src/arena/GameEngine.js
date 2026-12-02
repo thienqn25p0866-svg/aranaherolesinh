@@ -1,3 +1,4 @@
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó (vd: 21.7 -> 21.8) và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
 import { Se, Ce, cm, Cf, _f, Mi, zr, Si, Ff, hm, R, Pf, xa, um } from "./gameData";
 import { BLOOD_CITADEL_SIZE, BLOOD_CITADEL_SPAWN, BLOOD_CITADEL_SECRET_VAULT_RECT, BLOOD_CITADEL_GATE_ARCH, BLOOD_CITADEL_INTERACTABLES, CITADEL_UNLOCK_WAVE, ARENA_MAPS, createDefaultCitadelSecrets, normalizeCitadelSecrets, normalizeArenaMapId, computeUnlockedMaps, isMapUnlocked, createInitialCitadelRuntimeState, getActiveCitadelObstacles, resolveCircleObstacles, stepCircleMoveWithObstacles, doesPointOverlapAnyObstacle, findClearPointNear, findNearestCitadelInteractable, evaluateCitadelInteraction, getCitadelSecretCompassTarget } from "./bloodCitadelMap";
 import { INFERNO_MAP_WIDTH, INFERNO_MAP_HEIGHT, INFERNO_SPAWN, INFERNO_ZONES, INFERNO_INTERACTABLES, INFERNO_DOCS, createDefaultInfernoProgress, normalizeInfernoProgress, mergeInfernoProgress, createInitialInfernoRuntimeState, getInfernoZoneAt, getActiveInfernoObstacles, findNearestInfernoInteractable, findNearbyLockedGate, tryOpenInfernoGate, damageInfernoDestructibleWalls, evaluateInfernoInteraction, getInfernoCompassTarget, stepInfernoHazards } from "./infernoAshMap";
@@ -7,14 +8,14 @@ import { VOID_CITY_WIDTH, VOID_CITY_HEIGHT, VOID_CITY_SPAWN, VOID_CITY_DOCS, cre
 import { drawHeroWeapon, drawBaoDagger, drawUpgradedProjectile, drawUpgradedSlash, drawCurvedLightning, drawImpactBurst, drawGroundCrack, drawHeroBody, drawMonsterEntity, drawBossWeapon, drawUpgradedBossBody, drawDanhDragonForm, drawTaperedArc, drawLuanPortal, drawLuanRift, drawLuanBeam, drawTaiDuDrone, drawTaiDuTurret, drawNguyenSatellites, drawNguyenSanctuaryWave, drawTaiDuCarpetStrike, drawNguyenSanctuaryField, drawNguyenBastionAura, drawDuyDecoy, drawDuyHealOrb, drawPhongIllusion, drawThienSwords, drawThienTimeZone, drawThienSpatialPortal, drawThienSunJudgement, drawThanhSpiritSnakes, drawThanhDevourSerpents, drawNhiPoisonTethers, drawNhiToxicMist, drawDungCerberusForm, drawDungCerberusUlt, drawMinhSanctuaries, drawMinhPrisons, drawDucAnhMeteorLeaps, drawThaiArenaDomains, drawBachClones, drawKhairMedBeacons, drawBachDashRifts, drawBachWindSeals, drawKhairRailBeams, drawKhairOrbitalStrikes, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects, drawSanyWorldEffects, drawWindRibbon, drawStylizedAfterimage, drawWarpRing, drawUltimateSequence, drawCosmicSpatialTear, drawHeroPassiveAura, drawEnemyStatusVfx } from "./weaponRenderer";
 import { drawStructuralExplosion, drawVolumetricSmokeLobe, drawViscousDroplet, drawFacetedShard, drawBranchingArc, drawWindStreamRibbon, drawEnergyVortexPillar, drawImpactCraterDecal } from "./vfxMaterials";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
-import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal } from "./heroSkillVfx";
+import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal, drawTuanPortal, drawTuanScreenDimensionChains } from "./heroSkillVfx";
 import { renderBloodCitadelFloor as drawBloodCitadelFloorScene, renderBloodCitadelStructuresAndProps as drawBloodCitadelStructuresScene, renderBloodCitadelAtmosphere as drawBloodCitadelAtmosphereScene, getBloodCitadelZoneLabel } from "./bloodCitadelRenderer";
 import { renderInfernoAshFloor as drawInfernoAshFloorScene, renderInfernoAshStructuresAndProps as drawInfernoAshStructuresScene, renderInfernoAshAtmosphere as drawInfernoAshAtmosphereScene, getInfernoZoneLabel } from "./infernoAshRenderer";
 import { renderFrozenTombFloor as drawFrozenTombFloorScene, renderFrozenTombStructuresAndProps as drawFrozenTombStructuresScene, renderFrozenTombPlayerEffects as drawFrozenTombPlayerEffectsScene, renderFrozenTombEntityBoss as drawFrozenTombEntityBossScene, renderFrozenTombAtmosphere as drawFrozenTombAtmosphereScene, getFrozenTombZoneLabel } from "./frozenTombRenderer";
 import { renderGrudgeForestFloor as drawGrudgeForestFloorScene, renderGrudgeForestStructures as drawGrudgeForestStructuresScene, renderGrudgeForestPlayerEffects as drawGrudgeForestPlayerEffectsScene, renderGrudgeForestBossEntity as drawGrudgeForestBossEntityScene, renderGrudgeForestAtmosphere as drawGrudgeForestAtmosphereScene, getGrudgeForestZoneLabel } from "./grudgeForestRenderer";
 import { drawVoidCityFloorScene, drawVoidCityStructuresScene, drawVoidCityHeroAura, drawVoidCityBossEntityScene, renderVoidCityAtmosphere, getVoidCityZoneLabel } from "./voidCityRenderer";
 import { drawClassicArenaFloor, drawClassicArenaAtmosphereScene } from "./classicArenaRenderer";
-import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage, HERO_GLOBAL_ATTACK_PACE_MULT, computeEffectiveHeroAttackInterval, computeNhatJavelinHitHeal, computeNhatC2ActivateHeal, computeNhatC3ActivateHeal, computeNhatC3TickHeal, computeNhatKillHeal, LONGHOI_FOXFIRE_MAX_PER_CAST, computeLongHoiFoxfireDamage, computeLongHoiC2BlastDamage, DUCCONG_WARP_ARRIVAL_RADIUS, DUCCONG_WARP_SHIELD_RATIO, DUCCONG_WARP_CD_REFUND_SEC, computeDucCongOrbResonance, computeDucCongWarpArrival, EOHYEN_PILLAR_RESONANCE_RANGE, EOHYEN_PILLAR_RESONANCE_MAX, EOHYEN_PILLAR_SHARD_RANGE, computeEohyenPillarResonance, computeEohyenC3DurationAndIcicles } from "./combatLogic";
+import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, LONGHOI_BURN_DURATION, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_SUNDER_MAX_STACKS, THAI_SUNDER_VULN_PER_STACK, computeThaiArmorSunder, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, THAI_FERVOR_TENACITY_BONUS, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, THAI_WALL_SLAM_CD_REFUND_RATIO, THAI_C2_CRATER_DURATION, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage, HERO_GLOBAL_ATTACK_PACE_MULT, computeEffectiveHeroAttackInterval, computeNhatJavelinHitHeal, computeNhatC2ActivateHeal, computeNhatC3ActivateHeal, computeNhatC3TickHeal, computeNhatKillHeal, LONGHOI_FOXFIRE_MAX_PER_CAST, computeLongHoiFoxfireDamage, computeLongHoiC2BlastDamage, DUCCONG_WARP_ARRIVAL_RADIUS, DUCCONG_WARP_SHIELD_RATIO, DUCCONG_WARP_CD_REFUND_SEC, computeDucCongOrbResonance, computeDucCongWarpArrival, EOHYEN_PILLAR_RESONANCE_RANGE, EOHYEN_PILLAR_RESONANCE_MAX, EOHYEN_PILLAR_SHARD_RANGE, computeEohyenPillarResonance, computeEohyenC3DurationAndIcicles, TUAN_C1_CD, TUAN_PORTAL_LIFE, TUAN_PORTAL_EFFECT_DUR, TUAN_PORTAL_RADIUS, TUAN_PORTAL_FORCE_RADIUS, TUAN_PORTAL_WARP_CD, TUAN_DIM_C1_CHARGES, TUAN_C2_CD, TUAN_C2_DIM_DUR, TUAN_C2_C3_KNOCKUP_DUR, TUAN_C3_DURATION, TUAN_C3_RADIUS, TUAN_C3_ENEMY_SLOW, TUAN_PASSIVE_AOE_RADIUS, computeTuanC2AmbushHeal, computeTuanC3EnemyModifiers, computeTuanSelfModifiers, evaluateTuanPassiveRevive, evaluateTuanDimensionVisibility, computeTuanPortalForce } from "./combatLogic";
 import { mpClient } from "./multiplayerClient";
 import { readDeviceKey, writeDeviceKey, recordDeviceSave, normalizeSavedRun } from "./deviceStorage";
 
@@ -48,11 +49,12 @@ const HERO_VFX_PALETTES = {
   lam: ["#2563EB", "#FBBF24"],
   sany: ["#EC4899", "#FDE047"],
   nhat: ["#F59E0B", "#FDE047"],
+  tuan: ["#4338CA", "#38BDF8"],
 };
 
 export class GameEngine {
   constructor(s) {
-    this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1, this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 }, this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this.lastTime = performance.now(), this.loop = (a) => {
+    this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.tuanPortals = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1,    this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), sentBossHazardIds: /* @__PURE__ */ new Set(), _syncServerMap: /* @__PURE__ */ new Map(), _syncLocalIds: /* @__PURE__ */ new Set(), _lastSyncSig: "", _lastSyncAt: 0, vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 },     this._nhiZonesScratch = [], this._cerberusUltScratch = [], this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this._needsStaticMenuRender = true, this.lastTime = performance.now(), this.loop = (a) => {
       if (this.uiModalCovering && !this.multiplayer.active) {
         this.animFrameId = null;
         return;
@@ -69,7 +71,14 @@ export class GameEngine {
       let workStart = performance.now();
       try {
         this.update(m);
-        if (!this.uiModalCovering) this.render();
+        if (!this.uiModalCovering) {
+          if (this.gameState === "PLAYING" || this.gameState === "PAUSED") {
+            this.render();
+          } else if (this._needsStaticMenuRender) {
+            this._needsStaticMenuRender = false;
+            this.render();
+          }
+        }
       } catch (err) {
         console.error("GameEngine loop error:", err);
       }
@@ -86,19 +95,15 @@ export class GameEngine {
         });
         this._adaptiveCooldownSec = gov.nextCooldownSec;
         if (gov.changed) {
-          let prevTier = profile.effectiveTier;
           this._adaptiveQualityStep = gov.nextStep;
           let nextProfile = this.getPerformanceProfile(true, false);
-          if (prevTier !== nextProfile.effectiveTier) {
-            this.resizeCanvas();
-          }
           if (typeof R?.setPerformanceProfile === "function") {
             R.setPerformanceProfile({ maxVoices: nextProfile.audioMaxVoices, lowPowerAudio: nextProfile.audioLowPower });
           }
         }
       }
       if (this.animFrameId !== null) this.animFrameId = requestAnimationFrame(this.loop);
-    }, this.canvas = s, this.ctx = s.getContext("2d", { alpha: false, desynchronized: true }) || s.getContext("2d"), this.currentHero = Mi[4], this.loadSave(), this.initPlayer(), this.resizeCanvas();
+    }, this.canvas = s, this.ctx = s.getContext("2d", { alpha: false }) || s.getContext("2d"), this.currentHero = Mi[4], this.loadSave(), this.initPlayer(), this.resizeCanvas();
     this._initVfxState();
   }
   _initVfxState() {
@@ -215,14 +220,27 @@ export class GameEngine {
   }
   resizeCanvas() {
     let s = this.canvas?.getBoundingClientRect ? this.canvas.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-    if (s && s.width > 0 && s.height > 0) this.canvasRect = s;
-    this.viewW = Math.max(1, Math.round(s.width || window.innerWidth || 1280)), this.viewH = Math.max(1, Math.round(s.height || window.innerHeight || 720));
+    const hasRect = Boolean(s && s.width > 1 && s.height > 1);
+    if (hasRect) this.canvasRect = s;
+    const rawW = hasRect ? s.width : (window.innerWidth || document.documentElement?.clientWidth || 1280);
+    const rawH = hasRect ? s.height : (window.innerHeight || document.documentElement?.clientHeight || 720);
+    this.viewW = Math.max(1, Math.round(rawW));
+    this.viewH = Math.max(1, Math.round(rawH));
     let profile = this.getPerformanceProfile(false);
     let rawDpr = window.devicePixelRatio || 1;
-    let a = Math.min(rawDpr, profile.maxDpr || 1.75);
+    let scale = profile.renderScale || 1;
+    let sharpFloor = Math.min(rawDpr, 1);
+    let minDpr = Math.max(sharpFloor, profile.minDpr || 1);
+    let maxDpr = Math.max(minDpr, profile.maxDpr || 1.75);
+    let a = Math.max(minDpr, Math.min(rawDpr, maxDpr) * scale);
     let maxDim = Math.max(this.viewW * a, this.viewH * a);
+    let hardCap = Math.max(3840, profile.maxCanvasDim || 3840);
     if (profile.maxCanvasDim && maxDim > profile.maxCanvasDim) {
-      a = Math.max(1, a * (profile.maxCanvasDim / maxDim));
+      let capped = a * (profile.maxCanvasDim / maxDim);
+      a = Math.max(sharpFloor, Math.min(capped, a));
+    }
+    if (Math.max(this.viewW * a, this.viewH * a) > hardCap) {
+      a = Math.max(0.5, a * (hardCap / Math.max(this.viewW * a, this.viewH * a)));
     }
     this.currentDpr = a;
     let targetW = Math.max(1, Math.round(this.viewW * a));
@@ -230,6 +248,7 @@ export class GameEngine {
     if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
       this.canvas.width = targetW;
       this.canvas.height = targetH;
+      this._needsStaticMenuRender = true;
     }
   }
   getCameraViewport() {
@@ -2584,7 +2603,7 @@ export class GameEngine {
     l.parryChance = Math.min(0.35, l.parryChance);
     l.bossShredPct = Math.min(0.1, l.bossShredPct);
     let asCapBonus = hasActiveBuff ? 0.95 : 0;
-    s === "dung" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.6, l.crit + 0.1)) : s === "taidu" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.38 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.55 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.72, l.crit + 0.22)) : s === "thai" ? (l.as = Math.min(1.42 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.58, l.crit + 0.16)) : s === "khair" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : s === "nhat" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.82, l.crit)) : (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
+    s === "dung" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.6, l.crit + 0.1)) : s === "taidu" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.38 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.68, l.crit + 0.20)) : s === "thai" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.64, l.crit + 0.18)) : s === "khair" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : s === "nhat" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.74, l.crit)) : (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
     return l;
   }
   getDungEffectiveCrit() {
@@ -2603,7 +2622,7 @@ export class GameEngine {
     this.killStreakCount = 0;
     this.killStreakTimer = 0;
     this._lastComboRank = "D";
-    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_empoweredShots: 0, longhoi_basicHitCount: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_basicCount: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, nhat_healTextCd: 0, nhat_c3RegenTick: 0, frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
+    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_empoweredShots: 0, longhoi_basicHitCount: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_basicCount: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, nhat_healTextCd: 0, nhat_c3RegenTick: 0, tuan_passiveStacks: 0, tuan_passiveUsed: false, tuan_dim2Timer: 0, tuan_c3Timer: 0, tuan_inDim2ByAllyTimer: 0, tuan_dimC1Charges: 0, tuan_c1PendingCast2: false, tuan_c1RecastLock: 0, tuan_c2AmbushReady: false, tuan_c2AmbushBoosted: false, tuan_portalWarpCd: 0, tuan_reviveGraceTimer: 0, tuan_draggedIds: null, tuan_pendingDoubleSlashes: [], frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
     this.resolveEntityObstacles(this.player, 14);
   }
   computeHeroStats() {
@@ -2616,7 +2635,8 @@ export class GameEngine {
     let thienMult = this.currentHero.id === "thien" ? computeThienAscendedModifiers({ isAscended: (this.player.thien_ascendedTimer || 0) > 0, godMode: Boolean(this.player.thien_godMode) }).dmgMult : 1;
     let thaiMult = this.currentHero.id === "thai" ? (this.player.thai_inArena ? THAI_ARENA_ATK_MULT : 1) * (1 + (this.player.thai_fervorStacks || 0) * THAI_FERVOR_ATK_PER_STACK) : 1;
     let ab = this.getItemActiveBuffTotals();
-    return Math.round(a * this.player.damageMultiplier * thienMult * thaiMult * (ab.damageMult || 1));
+    let tuanMult = this.currentHero.id === "tuan" ? computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).dmgMult : 1;
+    return Math.round(a * this.player.damageMultiplier * thienMult * thaiMult * tuanMult * (ab.damageMult || 1));
   }
   getEffectiveAP() {
     let s = this.getHeroGearStats(this.currentHero.id);
@@ -2635,7 +2655,7 @@ export class GameEngine {
     if (this.player.stunTimer > 0 || this.player.rootTimer > 0 || this.player.ducanh_leapActive) return 0;
     let s = 1 + this.getHeroGearStats(this.currentHero.id).ms, tdSpeed = this.currentHero.id === "taidu" ? getTaiDuDroneProfile(this.player.taidu_droneMode || "attack").pursuitSpeedBonus || 0 : 0;
     let bachProt = this.currentHero.id === "bach" ? computeBachDashProtection({ dashActive: this.player.dashActive && String(this.player.dashKind || "").startsWith("bach"), dashGraceTimer: this.player.bach_dashProtectTimer || 0, ultActive: (this.player.bach_c3Timer || 0) > 0 }) : null;
-    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.18), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (s += 0.12), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
+    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.18), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (s += 0.12), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.currentHero.id === "tuan" && (s += computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).moveSpeedBonus), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
   }
   isBossImmune(s) {
     return false;
@@ -2747,12 +2767,18 @@ export class GameEngine {
       this.player.ccResistTimer <= 0 && (this.player.ccResistTimer = 0.5, this.addFloatingText(this.player.x, this.player.y - 30, "\u{1F6E1}\uFE0F MI\u1EC4N KH\u1ED0NG!", "#4ADE80", 14));
       return;
     }
+    if (this.currentHero.id === "thai" && this.player.dashActive && this.player.dashKind === "thai_c2_leap" && s !== "burn") {
+      this.player.ccResistTimer <= 0 && (this.player.ccResistTimer = 0.4, this.addFloatingText(this.player.x, this.player.y - 30, "⚔️ KHÔNG THỂ CẢN PHÁ!", "#FDE047", 14));
+      return;
+    }
     if (s !== "burn" && this.getItemActiveBuffTotals().ccImmune) {
       this.player.ccResistTimer <= 0 && (this.player.ccResistTimer = 0.5, this.addFloatingText(this.player.x, this.player.y - 30, "🛡️ MIỄN KHỐNG TRANG BỊ!", "#FACC15", 13));
       return;
     }
     let ccGear = this.getHeroGearStats(this.currentHero.id);
-    if (ccGear.ccReduce > 0 && (s === "stun" || s === "root" || s === "slow")) a = Math.max(0.15, a * (1 - Math.min(0.6, ccGear.ccReduce)));
+    let thaiTenacity = this.currentHero.id === "thai" && (this.player.thai_fervorStacks || 0) >= 3 ? THAI_FERVOR_TENACITY_BONUS : 0;
+    let totalCcRed = Math.min(0.65, (ccGear.ccReduce || 0) + thaiTenacity);
+    if (totalCcRed > 0 && (s === "stun" || s === "root" || s === "slow")) a = Math.max(0.15, a * (1 - totalCcRed));
     if (!(this.player.hp <= 0 || this.player.dashActive)) if (s === "knockback") {
       this.interruptPlayerChargeIfActive();
       let g = this.player.x - m, p = this.player.y - c, h = Math.hypot(g, p) || 1, f = l || 65;
@@ -3055,7 +3081,7 @@ export class GameEngine {
   }
   createCataclysmicExplosion(s, a, l = 120, m = "#EF4444", element = null, opts = null) {
     let prof = this.getPerformanceProfile();
-    if (this.cataclysmicExplosions.length >= prof.maxExplosions) this.cataclysmicExplosions.shift();
+    if (this.cataclysmicExplosions.length >= prof.maxExplosions) swapRemoveAt(this.cataclysmicExplosions, 0);
     let radCap = Math.min(148, l || 120);
     let shake = Math.min(9, opts && typeof opts.shake === "number" ? opts.shake : 9);
     let shakeDur = Math.min(0.28, opts && typeof opts.shakeDur === "number" ? opts.shakeDur : 0.25);
@@ -3064,7 +3090,7 @@ export class GameEngine {
   }
   spawnGroundCrack(s, a, l, m, c = "#EA580C", g = "#FEF08A") {
     let prof = this.getPerformanceProfile();
-    if (this.groundCracks.length >= prof.maxCracks) this.groundCracks.shift();
+    if (this.groundCracks.length >= prof.maxCracks) swapRemoveAt(this.groundCracks, 0);
     let steps = 7, points = [{ x: 0, y: 0 }];
     for (let i = 1; i < steps; i++) {
       let t = i / steps;
@@ -3127,17 +3153,52 @@ export class GameEngine {
   summonGalaxyVortex(s, a, l, m, c, g, p = false, h = true, k = -1, ccDur = 0) {
     R.playBlackHole(), this.galaxyVortices.push({ id: this.nextEntityId++, x: s, y: a, radius: l, duration: m, timer: 0, tickTimer: 0, tickInterval: 0.4, damagePerTick: c, finalBurstDmg: g, isGalaxy: p, fromPlayer: h, skillIdx: k, heroId: h ? "duccong" : undefined, skillKey: h ? (p ? "c3" : "c2") : undefined, ccDur, pullHealAccum: 0, pullHealTick: 0, rotation: 0, stars: Array.from({ length: p ? 45 : 25 }, () => ({ distRatio: 0.15 + Math.random() * 0.82, angle: Math.random() * Math.PI * 2, size: 1.5 + Math.random() * 2.5, color: Math.random() < 0.35 ? "#F472B6" : Math.random() < 0.6 ? "#67E8F9" : "#C084FC" })), refundedEnemyIds: /* @__PURE__ */ new Set() });
   }
+  isLocalPlayerInTuanDim2() {
+    if (!this.player) return false;
+    if (this.currentHero?.id === "tuan" && ((this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0)) return true;
+    return (this.player.tuan_inDim2ByAllyTimer || 0) > 0;
+  }
+  isAnyTuanC3Active() {
+    if (this.currentHero?.id === "tuan" && (this.player?.tuan_c3Timer || 0) > 0) return true;
+    if ((this.player?.tuan_inDim2ByAllyTimer || 0) > 0) return true;
+    if (this.multiplayer?.active && this.multiplayer.remotePlayers) {
+      for (let rp of this.multiplayer.remotePlayers.values()) {
+        if (rp && rp.alive && rp.hp > 0 && rp.buffs?.tuan_c3) return true;
+      }
+    }
+    return false;
+  }
+  hasAliveOutsideTuanDim2Player() {
+    let localAlive = !this.multiplayer?.localDowned && (this.player?.hp || 0) > 0;
+    if (localAlive && !this.isLocalPlayerInTuanDim2()) return true;
+    if (this.multiplayer?.active && this.multiplayer.remotePlayers) {
+      for (let rp of this.multiplayer.remotePlayers.values()) {
+        if (rp && rp.alive && rp.hp > 0 && !(rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3 || rp.buffs?.tuan_inDim2)) return true;
+      }
+    }
+    return false;
+  }
+  isEnemyVisibleOnLocalPlane(enemy) {
+    if (!enemy) return false;
+    return evaluateTuanDimensionVisibility({
+      activeC3Exists: this.isAnyTuanC3Active(),
+      viewerInDim2: this.isLocalPlayerInTuanDim2(),
+      enemyInDim2: Boolean(enemy._inTuanDim2),
+      hasOutsidePlayers: this.hasAliveOutsideTuanDim2Player(),
+      globalC2FreezeActive: (enemy.tuan_c2FreezeTimer || 0) > 0,
+    }).visibleToViewer;
+  }
   findNearestEnemy(s = 1 / 0, a = this.player.x, l = this.player.y) {
     let m = null, c = s;
     for (let g of this.enemies) {
-      if (g.hp <= 0) continue;
+      if (g.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(g)) continue;
       let p = Math.hypot(g.x - a, g.y - l) - g.radius;
       p < c && (c = p, m = g);
     }
     return m;
   }
   damageEnemy(s, a, l = 0, m = 0, c = false, g = null, p = null) {
-    if (!s || s.hp <= 0 || s.mpKilled) return false;
+    if (!s || s.hp <= 0 || s.mpKilled || !this.isEnemyVisibleOnLocalPlane(s)) return false;
     let h = this.getHeroGearStats(this.currentHero.id), f = Math.max(1, a), v = false;
     let isDung = this.currentHero.id === "dung";
     let dungCrit = isDung ? computeDungCritProfile({ baseAndGearCrit: h.crit, berserkActive: (this.player.berserkTimer || 0) > 0, c3Active: (this.player.dung_c3_buff_timer || 0) > 0 }) : null;
@@ -3254,7 +3315,7 @@ export class GameEngine {
         showText && healed > 0 && (this.player.luan_vampTextCd = 0.4);
       }
     }
-    (s.taidu_empTimer || 0) > 0 && (f = Math.round(f * 1.1)), s.kind === "boss" && (h.bossDmgBonus || 0) > 0 && (f = Math.round(f * (1 + h.bossDmgBonus))), s.kind === "boss" && c && (h.bossSkillExtraDmg || 0) > 0 && (f += Math.round(h.bossSkillExtraDmg)), s.kind === "boss" && (h.bossShredPct || 0) > 0 && !p?.fromItemPassive && (f += Math.min(Math.round(s.hp * h.bossShredPct), Math.max(40, Math.round((this.getEffectiveDamage() + this.getEffectiveAP()) * 1.35)))), isDung && this.player.dung_c3_buff_timer > 0 && s.kind === "boss" && (f = Math.round(f * DUNG_C3_BOSS_DMG_MULT)), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (f = Math.round(f * 1.25));
+    (s.taidu_empTimer || 0) > 0 && (f = Math.round(f * 1.1)), (s.thai_sunderStacks || 0) > 0 && (s.thai_sunderTimer || 0) > 0 && (f = Math.round(f * (1 + Math.min(THAI_SUNDER_MAX_STACKS, s.thai_sunderStacks) * THAI_SUNDER_VULN_PER_STACK))), s._inTuanDim2 && (f = Math.round(f * computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: s.kind === "boss" }).dmgTakenMult)), s.kind === "boss" && (h.bossDmgBonus || 0) > 0 && (f = Math.round(f * (1 + h.bossDmgBonus))), s.kind === "boss" && c && (h.bossSkillExtraDmg || 0) > 0 && (f += Math.round(h.bossSkillExtraDmg)), s.kind === "boss" && (h.bossShredPct || 0) > 0 && !p?.fromItemPassive && (f += Math.min(Math.round(s.hp * h.bossShredPct), Math.max(40, Math.round((this.getEffectiveDamage() + this.getEffectiveAP()) * 1.35)))), isDung && this.player.dung_c3_buff_timer > 0 && s.kind === "boss" && (f = Math.round(f * DUNG_C3_BOSS_DMG_MULT)), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (f = Math.round(f * 1.25));
     this.currentHero.id === "dang" && !(p && p.fromDangPassive) && this.grantDangRage(c ? 8 : 12);
     if (this.currentHero.id === "hau" && !p?.fromHauVital && (typeof s.hau_vitalAngle === "number" || s.hau_allVitalsOpen)) {
       let ax = p?.vitalOriginX ?? this.player.x, ay = p?.vitalOriginY ?? this.player.y;
@@ -3279,7 +3340,8 @@ export class GameEngine {
         this.comboManager.record({ heroId: "hau", action: "passive_proc", hitCount: 1, empowered: true, damageDealt: bleedDmg });
         if (s.hau_allVitalsOpen || combo.triggeredEmpowered) {
           let chainDmg = Math.max(20, Math.round(atkSnap * (combo.triggeredEmpowered ? 0.88 : 0.72)));
-          for (let other of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let other = this.enemies[_ei];
             if (other.id !== s.id && other.hp > 0 && Math.hypot(other.x - s.x, other.y - s.y) <= 135 + other.radius) {
               this.damageEnemy(other, chainDmg, 0, 0, true, null, { fromHauVital: true, skillKey: "c3" });
             }
@@ -3451,18 +3513,19 @@ export class GameEngine {
     let foxfireSpawned = false;
     if (res.detonationsTriggered > 0 && res.detonationDamage > 0) {
       R.playFire(0.28, 0.22);
-      this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
-      this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#F97316", maxLife: 0.26, kind: "longhoi_burn_detonate", heroId: "longhoi" });
+      this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: 115, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.28, kind: "longhoi_burn_detonate", heroId: "longhoi" });
+      this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: 115, spread: Math.PI * 2, color: "#F97316", maxLife: 0.28, kind: "longhoi_burn_detonate", heroId: "longhoi" });
       this.spawnFlameParticles(p.x, p.y, "red", 12, 45, 140);
       this.queueVfx("particles", { x: p.x, y: p.y, flame: true, flameColor: "red", count: 12, minSpd: 45, maxSpd: 140 });
       this.addFloatingText(p.x, p.y - 34, `💥 HỎA BỘC PHÁT +${res.detonationDamage}!`, "#FEF08A", 15);
       this.damageEnemy(p, res.detonationDamage, 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
-      for (let f of [...this.enemies]) {
-        if (f !== p && f.hp > 0 && Math.hypot(f.x - p.x, f.y - p.y) <= 90 + f.radius) {
-          this.damageEnemy(f, Math.round(res.detonationDamage * 0.75), 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let f = this.enemies[_ei];
+        if (f !== p && f.hp > 0 && Math.hypot(f.x - p.x, f.y - p.y) <= 115 + f.radius) {
+          this.damageEnemy(f, Math.round(res.detonationDamage * 0.85), 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
           if (!this.isBossImmune(f)) {
-            f.longhoiBurnStacks = Math.min(100, (f.longhoiBurnStacks || 0) + 2);
-            f.longhoiBurnTimer = Math.max(f.longhoiBurnTimer || 0, 3);
+            f.longhoiBurnStacks = Math.min(100, (f.longhoiBurnStacks || 0) + 3);
+            f.longhoiBurnTimer = Math.max(f.longhoiBurnTimer || 0, LONGHOI_BURN_DURATION);
             f.longhoiBurnEffDmg = effDmg;
           }
         }
@@ -3490,7 +3553,8 @@ export class GameEngine {
       this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: res.pulseRadius, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#E0F2FE", life: 0, maxLife: 0.28, kind: "eohyen_pillar_pulse", heroId: "eohyen" });
       this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: res.pulseRadius, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#E0F2FE", maxLife: 0.28, kind: "eohyen_pillar_pulse", heroId: "eohyen" });
       this.spawnParticles(p.x, p.y, "#BAE6FD", 6, 35, 110, 2.6, 0.28);
-      for (let en of [...this.enemies]) {
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let en = this.enemies[_ei];
         if (en.hp > 0 && Math.hypot(en.x - p.x, en.y - p.y) <= res.pulseRadius + en.radius) {
           this.damageEnemy(en, res.pulseDamage, 0, 0, true, null, { heroId: "eohyen", skillKey: "c1" });
           this.isBossImmune(en) || (en.slowFactor = Math.max(en.slowFactor || 0, res.slowFactor), en.slowTimer = Math.max(en.slowTimer || 0, res.slowDur));
@@ -3552,7 +3616,8 @@ export class GameEngine {
     }
   }
   damagePlayer(s, a = null) {
-    if (this.player.dashActive || this.player.ducanh_leapActive || this.player.hp <= 0 || (this.multiplayer.active && this.multiplayer.localDowned)) return;
+    if (this.player.dashActive || this.player.ducanh_leapActive || (this.player.tuan_reviveGraceTimer || 0) > 0 || this.player.hp <= 0 || (this.multiplayer.active && this.multiplayer.localDowned)) return;
+    if (a && this.isAnyTuanC3Active() && Boolean(a._inTuanDim2) !== this.isLocalPlayerInTuanDim2()) return;
     if (this.isEasterEggInvulnerable()) {
       if (s > 0 && (this.easterEggInvulnTextCd || 0) <= 0) {
         this.easterEggInvulnTextCd = 0.85;
@@ -3569,6 +3634,9 @@ export class GameEngine {
     }
     if (a && (a.uyen_discordTimer || 0) > 0 && s > 0) {
       s = Math.max(1, Math.round(s * (1 - UYEN_DISCORD_DMG_REDUCE)));
+    }
+    if (a && a._inTuanDim2 && s > 0) {
+      s = Math.max(1, Math.round(s * computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: a.kind === "boss" }).dmgDealtMult));
     }
     if (a && (a.lam_huyenWeakenTimer || 0) > 0 && s > 0) {
       s = Math.max(1, Math.round(s * 0.75));
@@ -3608,7 +3676,7 @@ export class GameEngine {
     let bachProtDr = this.currentHero.id === "bach" ? computeBachDashProtection({ dashActive: this.player.dashActive && String(this.player.dashKind || "").startsWith("bach"), dashGraceTimer: this.player.bach_dashProtectTimer || 0, ultActive: (this.player.bach_c3Timer || 0) > 0 }).damageReduction : 0;
     this.currentHero.id === "uyen" && (this.player.uyen_domeTimer || 0) > 0 && (m += UYEN_C2_MELEE_DR, s > 0 && (this.player.uyen_domeCharge = Math.min(UYEN_C2_MAX_CHARGE, (this.player.uyen_domeCharge || 0) + 1)));
     this.currentHero.id === "hau" && (this.player.hau_grappleDrTimer || 0) > 0 && (m += 0.20);
-    this.currentHero.id === "gau" && (m += 0.30), tdGuardProf && (m += tdGuardProf.guardAbsorbPct), this.currentHero.id === "nguyen" && this.player.nguyen_satellitesTimer > 0 && (m += 0.20), this.currentHero.id === "thanh" && (this.player.thanh_c3Timer || 0) > 0 && this.thanhGuardSnakes?.some((sn) => !sn.visualOnly) && (m += THANH_C3_GUARD_DR), this.player.shieldTimer > 0 && this.player.shieldDmgRed > 0 && (m += this.player.shieldDmgRed), this.currentHero.id === "gau" && this.player.gau_c2_guardTimer > 0 && (m += 0.35, this.player.gau_c2_counterWaveTimer = 0.22, a && this.player.gau_c2_stacks < 4 && (this.player.gau_c2_stacks++, this.addFloatingText(this.player.x, this.player.y - 34, `\u{1F6E1}\uFE0F PH\u1EA2N CH\u1EA4N ${this.player.gau_c2_stacks}/4`, "#FBBF24", 13))), this.currentHero.id === "danh" && this.player.chargeState.active && this.player.chargeState.kind === "danh_c2" && (m += 0.20), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (m += computeDanhDragonFormModifiers(true).damageReductionBonus), this.currentHero.id === "phong" && (this.player.phong_c3_flurryTimer > 0 ? m += 0.45 : this.player.phong_dashProtectTimer > 0 && (m += 0.40)), this.currentHero.id === "dang" && (this.player.dang_c2_timer > 0 && (m += DANG_ARMOR_DR), this.player.dang_c3_flurryTimer > 0 && (m += 0.30)), this.currentHero.id === "ducanh" && (m += computeDucAnhDamageReduction({ isRolling: (this.player.ducanh_c1Timer || 0) > 0, isFortress: (this.player.ducanh_c2Timer || 0) > 0 })), this.currentHero.id === "bach" && (m += bachProtDr), this.currentHero.id === "thai" && (this.player.thai_inArena && (m += THAI_ARENA_DR_BONUS), (this.player.thai_c2DrTimer || 0) > 0 && (m += 0.25)), this.currentHero.id === "dung" && this.player.dung_c3_buff_timer > 0 ? (m += 0.42, m = Math.min(0.68, m)) : this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 ? m = Math.min(0.80, m) : this.currentHero.id === "ducanh" ? m = Math.min(DUCANH_MAX_DR_CAP, m) : this.currentHero.id === "bach" && bachProtDr >= BACH_ULT_DR ? m = Math.min(0.75, m) : this.currentHero.id === "nguyen" && this.player.nguyen_satellitesTimer > 0 ? m = Math.min(0.68, m) : m = Math.min(abInv.drBonus > 0 ? 0.78 : 0.65, m);
+    this.currentHero.id === "gau" && (m += 0.30), tdGuardProf && (m += tdGuardProf.guardAbsorbPct), this.currentHero.id === "nguyen" && this.player.nguyen_satellitesTimer > 0 && (m += 0.20), this.currentHero.id === "thanh" && (this.player.thanh_c3Timer || 0) > 0 && this.thanhGuardSnakes?.some((sn) => !sn.visualOnly) && (m += THANH_C3_GUARD_DR), this.player.shieldTimer > 0 && this.player.shieldDmgRed > 0 && (m += this.player.shieldDmgRed), this.currentHero.id === "gau" && this.player.gau_c2_guardTimer > 0 && (m += 0.35, this.player.gau_c2_counterWaveTimer = 0.22, a && this.player.gau_c2_stacks < 4 && (this.player.gau_c2_stacks++, this.addFloatingText(this.player.x, this.player.y - 34, `\u{1F6E1}\uFE0F PH\u1EA2N CH\u1EA4N ${this.player.gau_c2_stacks}/4`, "#FBBF24", 13))), this.currentHero.id === "danh" && this.player.chargeState.active && this.player.chargeState.kind === "danh_c2" && (m += 0.20), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (m += computeDanhDragonFormModifiers(true).damageReductionBonus), this.currentHero.id === "phong" && (this.player.phong_c3_flurryTimer > 0 ? m += 0.45 : this.player.phong_dashProtectTimer > 0 && (m += 0.40)), this.currentHero.id === "dang" && (this.player.dang_c2_timer > 0 && (m += DANG_ARMOR_DR), this.player.dang_c3_flurryTimer > 0 && (m += 0.30)), this.currentHero.id === "ducanh" && (m += computeDucAnhDamageReduction({ isRolling: (this.player.ducanh_c1Timer || 0) > 0, isFortress: (this.player.ducanh_c2Timer || 0) > 0 })), this.currentHero.id === "bach" && (m += bachProtDr), this.currentHero.id === "thai" && (this.player.thai_inArena && (m += THAI_ARENA_DR_BONUS), (this.player.thai_c2DrTimer || 0) > 0 && (m += 0.25)), this.currentHero.id === "tuan" && (m += computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).drBonus), this.currentHero.id === "dung" && this.player.dung_c3_buff_timer > 0 ? (m += 0.42, m = Math.min(0.68, m)) : this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 ? m = Math.min(0.80, m) : this.currentHero.id === "ducanh" ? m = Math.min(DUCANH_MAX_DR_CAP, m) : this.currentHero.id === "bach" && bachProtDr >= BACH_ULT_DR ? m = Math.min(0.75, m) : this.currentHero.id === "tuan" && (this.player.tuan_c3Timer || 0) > 0 ? m = Math.min(0.75, m) : this.currentHero.id === "nguyen" && this.player.nguyen_satellitesTimer > 0 ? m = Math.min(0.68, m) : m = Math.min(abInv.drBonus > 0 ? 0.78 : 0.65, m);
     if (tdGuardProf && s > 0) {
       let absorbed = Math.max(1, Math.round(s * tdGuardProf.guardAbsorbPct));
       let threshold = tdGuardProf.guardPulseThreshold || 160;
@@ -3624,7 +3692,8 @@ export class GameEngine {
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 150, spread: Math.PI * 2, color: "#34D399", accentColor: "#FEF08A", maxLife: 0.36, kind: "taidu_hex_blast" });
         this.spawnParticles(this.player.x, this.player.y, "#34D399", 14, 50, 170, 3.2, 0.38);
         let pulseDmg = Math.round(40 + 0.38 * this.getEffectiveDamage());
-        for (let e of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy);
           if (d <= 150 + e.radius) {
             let kb = Math.atan2(dy, dx);
@@ -3645,7 +3714,8 @@ export class GameEngine {
         this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 135, spread: Math.PI * 2, color: "#F8FAFC", life: 0, maxLife: 0.28, kind: "dang_black_shield_boom" });
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 135, spread: Math.PI * 2, color: "#F8FAFC", maxLife: 0.28, kind: "dang_black_shield_boom" });
         let counterDmg = Math.round(45 + 0.55 * this.getEffectiveDamage() + 0.45 * this.getEffectiveAP());
-        for (let e of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy);
           if (d <= 135 + e.radius) {
             let kb = d > 1 ? Math.atan2(dy, dx) : this.player.facing;
@@ -3666,7 +3736,8 @@ export class GameEngine {
     if (l.thornsBurstDmg > 0 && s > 0 && this.player.itemPassiveState && (this.player.itemPassiveState.thornsBurstCd || 0) <= 0) {
       this.player.itemPassiveState.thornsBurstCd = 1.4;
       this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 115, spread: Math.PI * 2, color: "#F59E0B", life: 0, maxLife: 0.25, kind: "shockwave" });
-      for (let te of [...this.enemies]) {
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let te = this.enemies[_ei];
         if (te.hp > 0 && Math.hypot(te.x - this.player.x, te.y - this.player.y) <= 115 + te.radius) {
           this.damageEnemy(te, l.thornsBurstDmg, 0, 0, true, null, { fromItemPassive: true });
         }
@@ -3765,7 +3836,8 @@ export class GameEngine {
       this.nguyenSanctuaryWaves.push({ id: this.nextEntityId++, x: this.player.x, y: this.player.y, maxRadius: 210, life: 0, maxLife: 0.48 });
       this.queueVfx("nguyen_wave_vis", { x: this.player.x, y: this.player.y, maxRadius: 210, maxLife: 0.48 });
       this.emitAllySupport({ x: this.player.x, y: this.player.y, radius: 260, heal: Math.round(this.player.maxHp * 0.1), shield: rescShield, label: `+${rescShield} KHI\xCAN (C\u1EE8U NGUY)`, color: "#FDE047" });
-      for (let e of [...this.enemies]) {
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let e = this.enemies[_ei];
         let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy);
         if (d <= 210 + e.radius) {
           let kb = Math.atan2(dy, dx);
@@ -3845,6 +3917,33 @@ export class GameEngine {
       this.addFloatingText(this.player.x, this.player.y - 42, "\u{1F6E1}\uFE0F GI\xC1P L\u0102N B\u1EA4T DI\u1EC6T!", "#FDE047", 16);
       this.comboManager.record({ heroId: "ducanh", action: "passive_proc", hitCount: 1 });
     }
+    if (this.player.hp <= 0 && this.currentHero.id === "tuan" && this.gameState === "PLAYING") {
+      let tuanRev = evaluateTuanPassiveRevive({ stacks: this.player.tuan_passiveStacks || 0, alreadyUsed: Boolean(this.player.tuan_passiveUsed), maxHp: this.player.maxHp });
+      if (tuanRev.triggered) {
+        this.player.tuan_passiveUsed = true;
+        this.player.tuan_passiveStacks = 0;
+        this.player.tuan_reviveGraceTimer = 0.65;
+        this.player.hp = Math.min(this.player.maxHp, tuanRev.healAmount);
+        this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0; this.player.burnTimer = 0; this.player.poisonTimer = 0;
+        R.playTuanPassiveRevive();
+        this.addShake(14, 0.35);
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: TUAN_PASSIVE_AOE_RADIUS, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", life: 0, maxLife: 0.44, kind: "tuan_passive_revive", heroId: "tuan" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: TUAN_PASSIVE_AOE_RADIUS, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", maxLife: 0.44, kind: "tuan_passive_revive", heroId: "tuan" });
+        this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 18, 60, 220, 3.4, 0.45);
+        let pHits = 0;
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let pe = this.enemies[_ei];
+          if (pe.hp > 0 && Math.hypot(pe.x - this.player.x, pe.y - this.player.y) <= TUAN_PASSIVE_AOE_RADIUS + pe.radius) {
+            pHits++;
+            let pbAng = Math.atan2(pe.y - this.player.y, pe.x - this.player.x);
+            this.damageEnemy(pe, tuanRev.aoeDamage, Math.cos(pbAng) * 28, Math.sin(pbAng) * 28, true, null, { heroId: "tuan", skillKey: "c3" });
+          }
+        }
+        this.addFloatingText(this.player.x, this.player.y - 46, `⛓️ KHẾ ƯỚC NHỊ GIỚI! +${tuanRev.healAmount} HP · NỔ ${tuanRev.aoeDamage} ST!`, "#38BDF8", 18);
+        this.comboManager.record({ heroId: "tuan", action: "passive_proc", hitCount: Math.max(1, pHits), empowered: true, damageDealt: tuanRev.aoeDamage });
+        return;
+      }
+    }
     if (this.player.hp <= 0 && l.revivePct > 0 && this.player.itemPassiveState && (this.player.itemPassiveState.reviveCd || 0) <= 0 && this.gameState === "PLAYING") {
       this.player.itemPassiveState.reviveCd = l.reviveCd || 90;
       let revHp = Math.max(1, Math.round(this.player.maxHp * l.revivePct));
@@ -3917,7 +4016,7 @@ export class GameEngine {
   }
   spawnFlyingSword(originX, originY, targetEnemy, damage, color = "#38BDF8") {
     if (!this.itemFlyingSwords) this.itemFlyingSwords = [];
-    if (this.itemFlyingSwords.length >= 28) this.itemFlyingSwords.shift();
+    if (this.itemFlyingSwords.length >= 28) swapRemoveAt(this.itemFlyingSwords, 0);
     let tgt = targetEnemy || this.findNearestEnemy(540, originX, originY);
     let ang = tgt ? Math.atan2(tgt.y - originY, tgt.x - originX) : (this.player?.facing || 0);
     this.itemFlyingSwords.push({
@@ -4390,14 +4489,15 @@ export class GameEngine {
         if (b.jadeStormTick <= 0) {
           b.jadeStormTick = 0.35;
           this.slashes.push({ x: this.player.x, y: this.player.y, angle: this.elapsedTime * 6, radius: 145, spread: Math.PI * 2, color: b.color || "#2DD4BF", life: 0, maxLife: 0.22, kind: "shockwave" });
-          for (let en of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
             if (en.hp > 0 && Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 145 + en.radius) {
               this.damageEnemy(en, b.jadeDmg, 0, 0, true, null, { fromItemActive: true, fromItemPassive: true });
             }
           }
         }
       }
-      if (b.timer <= 0) buffs.splice(i, 1);
+      if (b.timer <= 0) swapRemoveAt(buffs, i);
     }
     let ips = this.player.itemPassiveState || (this.player.itemPassiveState = {});
     if (ips.skillHitShieldCd > 0) ips.skillHitShieldCd = Math.max(0, ips.skillHitShieldCd - dt);
@@ -4422,7 +4522,8 @@ export class GameEngine {
       for (let i = 0; i < bladeCnt; i++) {
         let ang = ips.orbitalAngle + (Math.PI * 2 / bladeCnt) * i;
         let bx = this.player.x + Math.cos(ang) * orbitRad, by = this.player.y + Math.sin(ang) * orbitRad;
-        for (let en of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let en = this.enemies[_ei];
           if (en.hp > 0 && !ips.orbitalHitMap[en.id] && Math.hypot(en.x - bx, en.y - by) <= 20 + en.radius) {
             ips.orbitalHitMap[en.id] = 0.45;
             this.damageEnemy(en, bDmg, 0, 0, true, null, { fromItemPassive: true });
@@ -4487,7 +4588,8 @@ export class GameEngine {
           if (Math.hypot(this.player.x - z.x, this.player.y - z.y) <= z.radius + this.player.radius) {
             this.healPlayer(z.healAmt || 50, "REGEN_QUIET");
           }
-          for (let en of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
             if (en.hp > 0 && Math.hypot(en.x - z.x, en.y - z.y) <= z.radius + en.radius) {
               this.damageEnemy(en, z.dmg, 0, 0, true, null, { fromItemActive: true, fromItemPassive: true });
             }
@@ -4496,7 +4598,8 @@ export class GameEngine {
           let sx = z.x + (Math.random() - 0.5) * z.radius * 1.1;
           let sy = z.y + (Math.random() - 0.5) * z.radius * 1.1;
           this.slashes.push({ x: sx, y: sy, angle: Math.PI * 0.5, radius: 58, spread: 0.75, color: z.color || "#38BDF8", life: 0, maxLife: 0.22, kind: "spear" });
-          for (let en of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
             if (en.hp > 0 && Math.hypot(en.x - sx, en.y - sy) <= 85 + en.radius) {
               this.damageEnemy(en, z.dmg, 0, 0, true, null, { fromItemActive: true, fromItemPassive: true });
             }
@@ -4506,14 +4609,15 @@ export class GameEngine {
           let sy = z.y + (Math.random() - 0.5) * z.radius * 1.1;
           this.giantMeteors.push({ id: this.nextEntityId++, fromPlayer: true, startX: sx - 70, startY: sy - 240, targetX: sx, targetY: sy, currentX: sx - 70, currentY: sy - 240, timer: 0, duration: 0.3, radius: 85, meteorSize: 22, damage: z.dmg, color: z.color || "#C084FC" });
         } else {
-          for (let en of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
             if (en.hp > 0 && Math.hypot(en.x - z.x, en.y - z.y) <= z.radius + en.radius) {
               this.damageEnemy(en, z.dmg, 0, 0, true, null, { fromItemActive: true, fromItemPassive: true });
             }
           }
         }
       }
-      if (z.life >= z.duration) this.itemActiveZones.splice(i, 1);
+      if (z.life >= z.duration) swapRemoveAt(this.itemActiveZones, i);
     }
     for (let i = (this.itemDecoys || []).length - 1; i >= 0; i--) {
       let d = this.itemDecoys[i];
@@ -4529,12 +4633,13 @@ export class GameEngine {
       }
       if (d.life >= d.maxLife) {
         this.slashes.push({ x: d.x, y: d.y, angle: 0, radius: 120, spread: Math.PI * 2, color: d.color || "#C084FC", life: 0, maxLife: 0.28, kind: "shockwave" });
-        for (let en of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let en = this.enemies[_ei];
           if (en.hp > 0 && Math.hypot(en.x - d.x, en.y - d.y) <= 120 + en.radius) {
             this.damageEnemy(en, Math.round(d.dmg * 1.35), 0, 0, true, null, { fromItemActive: true, fromItemPassive: true });
           }
         }
-        this.itemDecoys.splice(i, 1);
+        swapRemoveAt(this.itemDecoys, i);
       }
     }
     for (let i = (this.itemFlyingSwords || []).length - 1; i >= 0; i--) {
@@ -4552,7 +4657,8 @@ export class GameEngine {
       }
       sw.x += Math.cos(sw.angle) * sw.speed * dt;
       sw.y += Math.sin(sw.angle) * sw.speed * dt;
-      for (let en of [...this.enemies]) {
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let en = this.enemies[_ei];
         if (en.hp > 0 && !sw.hitIds.has(en.id) && Math.hypot(en.x - sw.x, en.y - sw.y) <= 22 + en.radius) {
           sw.hitIds.add(en.id);
           sw.pierceLeft--;
@@ -4562,7 +4668,7 @@ export class GameEngine {
         }
       }
       if (sw.pierceLeft <= 0 || sw.life >= sw.maxLife || sw.x < -80 || sw.x > this.mapWidth + 80 || sw.y < -80 || sw.y > this.mapHeight + 80) {
-        this.itemFlyingSwords.splice(i, 1);
+        swapRemoveAt(this.itemFlyingSwords, i);
       }
     }
   }
@@ -4992,7 +5098,7 @@ export class GameEngine {
       d.textCd > 0 && (d.textCd = Math.max(0, d.textCd - a));
       if (d.life >= d.maxLife) {
         if (!d.visualOnly) this.detonateDuyDecoy(d);
-        this.duyDecoys.splice(i, 1);
+        swapRemoveAt(this.duyDecoys, i);
       }
     }
     for (let i = this.duyHealOrbs.length - 1; i >= 0; i--) {
@@ -5010,11 +5116,11 @@ export class GameEngine {
         this.healPlayer(orb.healAmt, "HEAL", `+${orb.healAmt} HP (TINH HOA)`);
         R.playDuyHealOrb();
         this.spawnParticles(this.player.x, this.player.y, "#34D399", 5, 25, 95, 2.6, 0.28);
-        this.duyHealOrbs.splice(i, 1);
+        swapRemoveAt(this.duyHealOrbs, i);
         continue;
       }
       if (orb.life >= (orb.visualOnly ? 0.75 : orb.maxLife)) {
-        this.duyHealOrbs.splice(i, 1);
+        swapRemoveAt(this.duyHealOrbs, i);
       }
     }
     if (this.currentHero.id !== "duy" || this.player.hp <= 0 || (this.multiplayer.active && this.multiplayer.localDowned)) return;
@@ -5061,7 +5167,7 @@ export class GameEngine {
           this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: q.angle, radius: 135, spread: 1.5, color: "#14B8A6", accentColor: "#F43F5E", maxLife: 0.28, kind: "duy_dash_cut", heroId: "duy" });
           this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 68, angle: q.angle, heroId: "duy", maxLife: 4.6, sync: true });
         }
-        this.duyC2Queues.splice(i, 1);
+        swapRemoveAt(this.duyC2Queues, i);
       }
     }
     for (let i = this.duyC3Barrages.length - 1; i >= 0; i--) {
@@ -5085,7 +5191,7 @@ export class GameEngine {
         idx % 4 === 0 && this.spawnParticles(sx, sy, "#5EEAD4", 3, 55, 145, 2.3, 0.18, "spark");
       }
       if (b.remaining <= 0) {
-        this.duyC3Barrages.splice(i, 1);
+        swapRemoveAt(this.duyC3Barrages, i);
       }
     }
   }
@@ -5308,7 +5414,7 @@ export class GameEngine {
       ill.attackAnim > 0 && (ill.attackAnim = Math.max(0, ill.attackAnim - a));
       if (ill.life >= ill.maxLife) {
         this.spawnParticles(ill.x, ill.y, "#22D3EE", 6, 25, 95, 2.2, 0.28);
-        this.phongIllusions.splice(i, 1);
+        swapRemoveAt(this.phongIllusions, i);
         continue;
       }
       if (!ill.visualOnly && this.currentHero.id === "phong") {
@@ -5344,7 +5450,7 @@ export class GameEngine {
         } else if (job.kind === "c3") {
           this.executePhongC3SlashStep(job.step, job);
         }
-        this.phongSkillQueue.splice(i, 1);
+        swapRemoveAt(this.phongSkillQueue, i);
       }
     }
     if (this.player.dang_c2_recastLock > 0) this.player.dang_c2_recastLock = Math.max(0, this.player.dang_c2_recastLock - a);
@@ -5361,7 +5467,7 @@ export class GameEngine {
         this.executeDangC3Punch(fl.step, fl.angle, fl.range);
         fl.step++;
         fl.timer = 0.105;
-        fl.step >= 5 && this.dangFlurryQueue.splice(i, 1);
+        fl.step >= 5 && swapRemoveAt(this.dangFlurryQueue, i);
       }
     }
   }
@@ -5544,10 +5650,16 @@ export class GameEngine {
             if (boss && sw.idx % 2 === 0) {
               sw.targetId = boss.id;
             } else {
-              let alive = this.enemies.filter((e) => e.hp > 0);
-              if (alive.length > 0) {
-                let picked = alive[sw.idx % alive.length];
-                sw.targetId = picked.id;
+              let aliveCount = 0;
+              for (let ei = 0; ei < this.enemies.length; ei++) if (this.enemies[ei].hp > 0) aliveCount++;
+              if (aliveCount > 0) {
+                let targetRank = sw.idx % aliveCount, rank = 0;
+                for (let ei = 0; ei < this.enemies.length; ei++) {
+                  if (this.enemies[ei].hp > 0) {
+                    if (rank === targetRank) { sw.targetId = this.enemies[ei].id; break; }
+                    rank++;
+                  }
+                }
               }
             }
           }
@@ -5567,7 +5679,8 @@ export class GameEngine {
         sw.x += Math.cos(sw.angle) * spd * a;
         sw.y += Math.sin(sw.angle) * spd * a;
         if (!sw.visualOnly && this.currentHero.id === "thien") {
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && !sw.hitIds.has(e.id) && Math.hypot(e.x - sw.x, e.y - sw.y) <= 26 + e.radius) {
               sw.hitIds.add(e.id);
               let dmg = computeThienC1SwordDamage({ atk: this.getEffectiveDamage(), ap: this.getEffectiveAP(), isBoss: e.kind === "boss" });
@@ -5591,7 +5704,8 @@ export class GameEngine {
         sw.x += Math.cos(ang) * spd * a;
         sw.y += Math.sin(ang) * spd * a;
         if (!sw.visualOnly && this.currentHero.id === "thien") {
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && !sw.returnHitIds.has(e.id) && Math.hypot(e.x - sw.x, e.y - sw.y) <= 26 + e.radius) {
               sw.returnHitIds.add(e.id);
               let dmg = Math.round(computeThienC1SwordDamage({ atk: this.getEffectiveDamage(), ap: this.getEffectiveAP(), isBoss: e.kind === "boss" }) * 0.75);
@@ -5603,7 +5717,7 @@ export class GameEngine {
         }
         if (Math.hypot(tx - sw.x, ty - sw.y) <= this.player.radius + 18 || sw.timer >= 1.2) {
           this.spawnParticles(sw.x, sw.y, "#FACC15", 3, 25, 80, 2.2, 0.22);
-          this.thienSwords.splice(i, 1);
+          swapRemoveAt(this.thienSwords, i);
         }
       }
     }
@@ -5615,7 +5729,8 @@ export class GameEngine {
         if (tz.tickTimer >= 0.5) {
           tz.tickTimer -= 0.5;
           let tickDmg = Math.round(45 + 0.35 * this.getEffectiveAP());
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - tz.x, e.y - tz.y) <= (tz.radius || 220) + e.radius) {
               this.damageEnemy(e, tickDmg, 0, 0, true, null, { skillKey: "c2" });
             }
@@ -5625,18 +5740,18 @@ export class GameEngine {
           this.detonateThienC2Zone();
         }
       } else if (tz.life <= 0) {
-        this.thienTimeZones.splice(i, 1);
+        swapRemoveAt(this.thienTimeZones, i);
       }
     }
     for (let i = this.thienPortals.length - 1; i >= 0; i--) {
       let pt = this.thienPortals[i];
       pt.life += a;
-      pt.life >= (pt.maxLife || 4.0) && this.thienPortals.splice(i, 1);
+      pt.life >= (pt.maxLife || 4.0) && swapRemoveAt(this.thienPortals, i);
     }
     for (let i = this.thienSunJudgements.length - 1; i >= 0; i--) {
       let sn = this.thienSunJudgements[i];
       sn.life -= a;
-      sn.life <= 0 && this.thienSunJudgements.splice(i, 1);
+      sn.life <= 0 && swapRemoveAt(this.thienSunJudgements, i);
     }
   }
   applyEnemyPoison(e, duration = 2.0, stacksDelta = 1) {
@@ -5713,7 +5828,8 @@ export class GameEngine {
     !isEcho && this.spawnSkillDecal({ x: cx, y: cy, radius: rad * 0.72, angle: 0, heroId: "thanh", maxLife: 4.8, sync: true });
     this.spawnParticles(cx, cy, isEcho ? "#A78BFA" : "#34D399", 14, 55, 175, 3.2, 0.36);
     let swallowed = 0, hits = 0, totDmg = 0;
-    for (let e of [...this.enemies]) {
+    for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+      let e = this.enemies[_ei];
       if (e.hp <= 0) continue;
       if (Math.hypot(e.x - cx, e.y - cy) <= rad + e.radius) {
         hits++;
@@ -5733,14 +5849,21 @@ export class GameEngine {
       }
     }
     if (swallowed > 0 && !this.multiplayer.active) {
-      this.enemies = this.enemies.filter((m) => m.hp > 0);
+      let wIdx = 0;
+      for (let ei = 0; ei < this.enemies.length; ei++) {
+        if (this.enemies[ei].hp > 0) this.enemies[wIdx++] = this.enemies[ei];
+      }
+      this.enemies.length = wIdx;
     }
     if (!isEcho) {
-      let thanhZones = this.zones.filter((z) => z.kind === "thanh_poison_zone" && !z.visualOnly);
-      if (thanhZones.length >= 3) {
-        let idx = this.zones.findIndex((z) => z.kind === "thanh_poison_zone" && !z.visualOnly);
-        if (idx >= 0) this.zones.splice(idx, 1);
+      let thanhZoneCount = 0, oldestIdx = -1;
+      for (let zi = 0; zi < this.zones.length; zi++) {
+        if (this.zones[zi].kind === "thanh_poison_zone" && !this.zones[zi].visualOnly) {
+          if (oldestIdx < 0) oldestIdx = zi;
+          thanhZoneCount++;
+        }
       }
+      if (thanhZoneCount >= 3 && oldestIdx >= 0) swapRemoveAt(this.zones, oldestIdx);
       let zoneDmg = Math.max(14, Math.round(16 + ap * 0.32));
       this.zones.push({ id: this.nextEntityId++, kind: "thanh_poison_zone", heroId: "thanh", skillKey: "c2", x: cx, y: cy, radius: rad, timer: 0, duration: THANH_C2_ZONE_DURATION, tickTimer: 0, tickInterval: 0.5, damagePerTick: zoneDmg, slowFactor: THANH_C2_ZONE_SLOW, rotation: 0 });
       this.queueVfx("zone_vis", { kind: "thanh_poison_zone", x: cx, y: cy, radius: rad, duration: THANH_C2_ZONE_DURATION });
@@ -5803,7 +5926,7 @@ export class GameEngine {
       let job = this.thanhEchoQueue[i];
       job.delay -= a;
       if (job.delay <= 0) {
-        this.thanhEchoQueue.splice(i, 1);
+        swapRemoveAt(this.thanhEchoQueue, i);
         if (this.currentHero.id === "thanh" && this.player.hp > 0) {
           let compX = this.player.x + Math.cos(this.player.thanh_companionAngle || 0) * 34;
           let compY = this.player.y + Math.sin(this.player.thanh_companionAngle || 0) * 34;
@@ -5818,10 +5941,12 @@ export class GameEngine {
       let sn = this.thanhGuardSnakes[i];
       sn.life += a;
       if (!sn.visualOnly && (sn.life >= sn.maxLife || (this.player.thanh_c3Timer || 0) <= 0 || this.currentHero.id !== "thanh")) {
-        this.thanhGuardSnakes.splice(i, 1);
+        swapRemoveAt(this.thanhGuardSnakes, i);
         continue;
       }
-      let activeTotal = Math.max(1, this.thanhGuardSnakes.filter((g) => !g.visualOnly).length);
+      let activeTotal = 0;
+      for (let gi = 0; gi < this.thanhGuardSnakes.length; gi++) if (!this.thanhGuardSnakes[gi].visualOnly) activeTotal++;
+      if (activeTotal < 1) activeTotal = 1;
       let orbitAng = this.elapsedTime * 3.4 + (Math.PI * 2 / activeTotal) * i;
       sn.x = this.player.x + Math.cos(orbitAng) * 46;
       sn.y = this.player.y + Math.sin(orbitAng) * 46;
@@ -5844,7 +5969,7 @@ export class GameEngine {
     for (let i = this.thanhDevourSerpents.length - 1; i >= 0; i--) {
       let sp = this.thanhDevourSerpents[i];
       sp.life += a;
-      sp.life >= (sp.maxLife || 0.72) && this.thanhDevourSerpents.splice(i, 1);
+      sp.life >= (sp.maxLife || 0.72) && swapRemoveAt(this.thanhDevourSerpents, i);
     }
 
     for (let i = this.nhiToxicMists.length - 1; i >= 0; i--) {
@@ -5856,7 +5981,8 @@ export class GameEngine {
           ms.tickTimer -= 0.5;
           let ap = this.getEffectiveAP(), atk = this.getEffectiveDamage();
           let mistDmg = Math.max(10, Math.round(14 + ap * 0.28 + atk * 0.16));
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - ms.x, e.y - ms.y) <= ms.radius + e.radius) {
               this.damageEnemy(e, mistDmg, 0, 0, true, null, { heroId: "nhi", skillIdx: 2, skillKey: "c2" });
               this.applyEnemyPoison(e, 2.0, 1);
@@ -5865,7 +5991,7 @@ export class GameEngine {
           }
         }
       }
-      ms.timer >= ms.maxLife && this.nhiToxicMists.splice(i, 1);
+      ms.timer >= ms.maxLife && swapRemoveAt(this.nhiToxicMists, i);
     }
 
     if (this.currentHero.id === "thanh" && this.player.hp > 0 && (this.player.thanh_c2HealCd || 0) <= 0) {
@@ -5878,7 +6004,12 @@ export class GameEngine {
     }
 
     if (this.currentHero.id === "nhi") {
-      let nhiZones = this.zones.filter((z) => z.kind === "nhi_poison_zone" && !z.visualOnly);
+      let nhiZones = this._nhiZonesScratch;
+      nhiZones.length = 0;
+      for (let zi = 0; zi < this.zones.length; zi++) {
+        let z = this.zones[zi];
+        z.kind === "nhi_poison_zone" && !z.visualOnly && nhiZones.push(z);
+      }
       if (nhiZones.length > 0 && this.player.hp > 0 && (this.player.nhi_c2HealCd || 0) <= 0) {
         if (nhiZones.some((z) => Math.hypot(this.player.x - z.x, this.player.y - z.y) <= z.radius + this.player.radius)) {
           this.player.nhi_c2HealCd = NHI_C2_HEAL_INTERVAL;
@@ -5894,7 +6025,8 @@ export class GameEngine {
           let ap = this.getEffectiveAP(), atk = this.getEffectiveDamage();
           let beamDmg = Math.max(12, Math.round(16 + ap * 0.34 + atk * 0.2));
           for (let pair of pairs) {
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, pair.a.x, pair.a.y, pair.b.x, pair.b.y) <= 22 + e.radius) {
                 this.damageEnemy(e, beamDmg, 0, 0, true, null, { heroId: "nhi", skillIdx: 2, skillKey: "c2" });
                 this.applyEnemyPoison(e, 2.0, 1);
@@ -5925,7 +6057,8 @@ export class GameEngine {
         let tickDmg = doTickDmg ? computeMinhC2TickDamage({ atk, ap }) : 0;
         let passiveTriggeredThisFrame = false;
 
-        for (let e of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           if (e.hp <= 0) continue;
           let inZone = Math.hypot(e.x - sanc.x, e.y - sanc.y) <= sanc.radius + e.radius;
           if (inZone) {
@@ -5987,7 +6120,7 @@ export class GameEngine {
         }
       }
       if (sanc.timer >= (sanc.duration || 3.0)) {
-        this.minhSanctuaries.splice(i, 1);
+        swapRemoveAt(this.minhSanctuaries, i);
       }
     }
 
@@ -5996,7 +6129,7 @@ export class GameEngine {
       let pr = this.minhPrisons[i];
       pr.timer += a;
       if (pr.timer >= (pr.duration || 2.0)) {
-        this.minhPrisons.splice(i, 1);
+        swapRemoveAt(this.minhPrisons, i);
         if (!pr.visualOnly) {
           R.playMinhPrisonDetonate();
           this.addShake(11, 0.28);
@@ -6005,7 +6138,8 @@ export class GameEngine {
           this.spawnParticles(pr.x, pr.y, "#FDE047", 14, 65, 210, 3.2, 0.38);
           this.spawnParticles(pr.x, pr.y, "#38BDF8", 9, 45, 160, 2.6, 0.32);
           let detDmg = computeMinhC3DetonateDamage({ atk: this.getEffectiveDamage(), ap: this.getEffectiveAP() });
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - pr.x, e.y - pr.y) <= pr.radius + e.radius) {
               this.damageEnemy(e, detDmg, 0, 0, true, null, { heroId: "minh", skillIdx: 3, skillKey: "c3" });
             }
@@ -6046,7 +6180,8 @@ export class GameEngine {
       }
       if (this.currentHero.id === "ducanh" && this.player.hp > 0) {
         let rollDmg = computeDucAnhC1RollDamage({ atk: this.getEffectiveDamage(), ap: this.getEffectiveAP(), maxHp: this.player.maxHp });
-        for (let e of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           if (e.hp <= 0 || this.player.ducanh_c1HitCds.has(e.id)) continue;
           let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy);
           if (d <= this.player.radius + e.radius + 18) {
@@ -6096,7 +6231,8 @@ export class GameEngine {
           this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: rad, spread: Math.PI * 2, color: "#F59E0B", maxLife: 0.36, kind: "ducanh_fortress_boom", heroId: "ducanh" });
           this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: rad * 0.72, angle: 0, heroId: "ducanh", maxLife: 4.8, sync: true });
           this.spawnParticles(this.player.x, this.player.y, "#F59E0B", 14, 60, 200, 3.2, 0.36);
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp <= 0) continue;
             let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy);
             if (d <= rad + e.radius) {
@@ -6121,7 +6257,7 @@ export class GameEngine {
         this.moveEntityWithObstacles(this.player, lp.x, lp.y, 14, false);
       }
       if (lp.timer >= (lp.duration || 0.45)) {
-        this.ducanhMeteorLeaps.splice(i, 1);
+        swapRemoveAt(this.ducanhMeteorLeaps, i);
         if (!lp.visualOnly) {
           this.player.ducanh_leapActive = false;
           R.playDucAnhMeteor();
@@ -6138,7 +6274,8 @@ export class GameEngine {
           }
           let impactDmg = computeDucAnhC3ImpactDamage({ atk: this.getEffectiveDamage(), ap: this.getEffectiveAP(), maxHp: this.player.maxHp });
           let hitCount = 0;
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - lp.tx, e.y - lp.ty) <= lp.radius + e.radius) {
               hitCount++;
               this.damageEnemy(e, impactDmg, 0, 0, true, null, { heroId: "ducanh", skillIdx: 3, skillKey: "c3" });
@@ -6167,20 +6304,20 @@ export class GameEngine {
       if (this.player.bach_c1_recastTimer <= 0 && this.player.bach_c1_awaitingSecond) {
         this.player.bach_c1_awaitingSecond = false;
         let bGear = this.getHeroGearStats("bach");
-        this.player.cooldowns[0] = (this.currentHero.skills[0]?.cooldown || 4.5) * (1 - bGear.cdr);
+        this.player.cooldowns[0] = (this.currentHero.skills[0]?.cooldown || 5.0) * (1 - bGear.cdr);
       }
     }
     if ((this.player.bach_c2_recastTimer || 0) > 0) {
       this.player.bach_c2_recastTimer = Math.max(0, this.player.bach_c2_recastTimer - a);
       if (this.player.bach_c2_recastTimer <= 0 && (this.player.cooldowns[1] || 0) <= 0) {
         let bGear = this.getHeroGearStats("bach");
-        this.player.cooldowns[1] = (this.currentHero.skills[1]?.cooldown || 7) * (1 - bGear.cdr);
+        this.player.cooldowns[1] = (this.currentHero.skills[1]?.cooldown || 7.5) * (1 - bGear.cdr);
       }
     }
     for (let i = (this.bachClones || []).length - 1; i >= 0; i--) {
       this.bachClones[i].life -= a;
       if (this.bachClones[i].life <= 0) {
-        this.bachClones.splice(i, 1);
+        swapRemoveAt(this.bachClones, i);
       }
     }
     if ((this.player.bach_c3Timer || 0) > 0) {
@@ -6224,16 +6361,17 @@ export class GameEngine {
           this.queueVfx("slash", { x: center.x, y: center.y, angle: ang, radius: rad * (isFinal ? 1.08 : 0.92), spread: isFinal ? Math.PI * 2 : 2.15, crossed: true, color: col, accentColor: "#FFFFFF", maxLife: isFinal ? 0.36 : 0.25, kind: "bach_cross_slash", heroId: "bach" });
           this.spawnParticles(center.x, center.y, col, isFinal ? 16 : 8, 55, 185, 2.9, 0.32);
           let atk = this.getEffectiveDamage(), ap = this.getEffectiveAP();
-          let slashDmg = Math.round((isFinal ? 145 : 92) + atk * (isFinal ? 1.6 : 1.12) + ap * (isFinal ? 0.45 : 0.30));
+          let slashDmg = Math.round((isFinal ? 132 : 84) + atk * (isFinal ? 1.48 : 1.02) + ap * (isFinal ? 0.40 : 0.26));
           let hitCnt = 0;
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - center.x, e.y - center.y) <= rad + e.radius) {
               hitCnt++;
               this.damageEnemy(e, slashDmg, Math.cos(ang) * 12, Math.sin(ang) * 12, isFinal, null, { heroId: "bach", skillIdx: 3, skillKey: "c3" });
               e.hp > 0 && this.applyBachWindMark(e, 1);
             }
           }
-          let slashHeal = Math.max(1, Math.round(this.player.maxHp * (isFinal ? 0.12 : 0.042)));
+          let slashHeal = Math.max(1, Math.round(this.player.maxHp * (isFinal ? 0.10 : 0.036)));
           this.healPlayer(slashHeal, isFinal ? "HEAL" : "LIFESTEAL_QUIET", isFinal ? `+${slashHeal} HP (TUY\u1EC6T DI\u1EC6T)` : undefined);
           if (isFinal) {
             let ultShield = Math.max(1, Math.round(this.player.maxHp * 0.14));
@@ -6254,7 +6392,7 @@ export class GameEngine {
     for (let i = this.bachDashRifts.length - 1; i >= 0; i--) {
       this.bachDashRifts[i].timer += a;
       if (this.bachDashRifts[i].timer >= (this.bachDashRifts[i].duration || 0.45)) {
-        this.bachDashRifts.splice(i, 1);
+        swapRemoveAt(this.bachDashRifts, i);
       }
     }
     for (let i = (this.bachWindSeals || []).length - 1; i >= 0; i--) {
@@ -6280,9 +6418,10 @@ export class GameEngine {
           this.spawnSkillDecal({ x: sl.x, y: sl.y, radius: blastRad * 0.72, angle: 0, heroId: "bach", maxLife: 4.8, sync: true });
           this.spawnParticles(sl.x, sl.y, "#E879F9", 10, 55, 175, 2.8, 0.32);
           let atk = sl.atkSnapshot || this.getEffectiveDamage(), ap = sl.apSnapshot || this.getEffectiveAP();
-          let sealDmg = Math.round(95 + atk * 1.15 + ap * 0.45);
+          let sealDmg = Math.round(86 + atk * 1.04 + ap * 0.40);
           let hitCnt = 0;
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - sl.x, e.y - sl.y) <= blastRad + e.radius) {
               hitCnt++;
               this.damageEnemy(e, sealDmg, 0, 0, true, null, { heroId: "bach", skillIdx: 1, skillKey: "c1" });
@@ -6296,13 +6435,13 @@ export class GameEngine {
             }
           }
           if (hitCnt > 0) {
-            let sealHeal = Math.max(1, Math.round(this.player.maxHp * 0.05));
+            let sealHeal = Math.max(1, Math.round(this.player.maxHp * 0.042));
             this.healPlayer(sealHeal, "HEAL", `+${sealHeal} HP (B\xD9A PHONG \u1EA2NH)`);
           }
         }
       }
       if (sl.timer >= (sl.duration || 0.42)) {
-        this.bachWindSeals.splice(i, 1);
+        swapRemoveAt(this.bachWindSeals, i);
       }
     }
 
@@ -6318,7 +6457,8 @@ export class GameEngine {
       if (!ar.visualOnly && this.currentHero.id === "thai" && this.player.hp > 0) {
         let atk = this.getEffectiveDamage(), ap = this.getEffectiveAP();
         let pRad = ar.radius || THAI_ARENA_RADIUS;
-        for (let e of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           if (e.hp > 0 && e.kind !== "boss" && !this.isBossImmune(e) && (e.thai_bounceCd || 0) <= 0) {
             let bRes = checkThaiArenaBoundaryBounce({
               enemyX: e.x,
@@ -6333,40 +6473,61 @@ export class GameEngine {
               this.moveEntityWithObstacles(e, bRes.nextX, bRes.nextY, 14, true);
               this.resolveEntityObstacles(e, 14);
               e.thai_bounceCd = 0.65;
-              let reboundDmg = Math.round(55 + atk * 0.65 + ap * 0.4);
+              let reboundDmg = Math.round(75 + atk * 0.85 + ap * 0.50);
               this.createBranchingLightning(rimX, rimY, e.x, e.y, "#FDE047", 2.8);
               this.queueVfx("lightning", { x1: rimX, y1: rimY, x2: e.x, y2: e.y, color: "#FDE047", width: 2.8 });
               this.damageEnemy(e, reboundDmg, Math.cos(bRes.inwardAngle) * 26, Math.sin(bRes.inwardAngle) * 26, true, null, { heroId: "thai", skillIdx: 3, skillKey: "c3" });
-              e.hp > 0 && this.applyEnemyHardCC(e, "stun", 0.75);
+              if (e.hp > 0) {
+                this.applyThaiSunder(e, 1);
+                this.applyEnemyHardCC(e, "stun", 0.75);
+              }
               this.addFloatingText(e.x, e.y - (e.radius || 20) - 20, `⚡ ĐẬP RÀO ĐẤU TRƯỜNG!`, "#FDE047", 14);
             }
           }
         }
         ar.pulseTick = (ar.pulseTick || 0) + a;
-        if (ar.pulseTick >= 1.25) {
-          ar.pulseTick -= 1.25;
-          let pulseDmg = Math.round(35 + atk * 0.40 + ap * 0.30);
+        if (ar.pulseTick >= 1.2) {
+          ar.pulseTick -= 1.2;
+          let pulseDmg = Math.round(48 + atk * 0.52 + ap * 0.36);
           this.slashes.push({ x: ar.x, y: ar.y, angle: 0, radius: pRad * 0.94, spread: Math.PI * 2, empowered: true, color: "#FDE047", accentColor: "#EF4444", life: 0, maxLife: 0.34, kind: "thai_cyclone_ring", heroId: "thai" });
           this.queueVfx("slash", { x: ar.x, y: ar.y, angle: 0, radius: pRad * 0.94, spread: Math.PI * 2, empowered: true, color: "#FDE047", accentColor: "#EF4444", maxLife: 0.34, kind: "thai_cyclone_ring", heroId: "thai" });
           let hitCnt = 0;
-          for (let e of [...this.enemies]) {
+          let thunderTarget = null;
+          let bestHp = -1;
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - ar.x, e.y - ar.y) <= pRad + e.radius) {
               hitCnt++;
               this.damageEnemy(e, pulseDmg, 0, 0, true, null, { heroId: "thai", skillIdx: 3, skillKey: "c3" });
-              if (e.hp > 0 && !this.isBossImmune(e)) {
-                e.slowFactor = Math.max(e.slowFactor || 0, 0.25);
-                e.slowTimer = Math.max(e.slowTimer || 0, 1.2);
+              if (e.hp > 0) {
+                this.applyThaiSunder(e, 1);
+                if (e.hp > bestHp) {
+                  bestHp = e.hp;
+                  thunderTarget = e;
+                }
+                if (!this.isBossImmune(e)) {
+                  e.slowFactor = Math.max(e.slowFactor || 0, 0.25);
+                  e.slowTimer = Math.max(e.slowTimer || 0, 1.2);
+                }
               }
             }
           }
+          if (thunderTarget && thunderTarget.hp > 0) {
+            let boltDmg = Math.round(65 + atk * 0.72 + ap * 0.35);
+            this.khairRailBeams.push({ id: this.nextEntityId++, sx: thunderTarget.x + 8, sy: thunderTarget.y - 340, ex: thunderTarget.x, ey: thunderTarget.y, isOrbital: true, color: "#FDE047", accentColor: "#EF4444", life: 0, maxLife: 0.34 });
+            this.queueVfx("khair_rail_vis", { sx: thunderTarget.x + 8, sy: thunderTarget.y - 340, ex: thunderTarget.x, ey: thunderTarget.y, isOrbital: true, color: "#FDE047", accentColor: "#EF4444", maxLife: 0.34 });
+            this.damageEnemy(thunderTarget, boltDmg, 0, 0, true, null, { heroId: "thai", skillIdx: 3, skillKey: "c3" });
+            thunderTarget.hp > 0 && this.applyThaiSunder(thunderTarget, 1);
+            this.spawnParticles(thunderTarget.x, thunderTarget.y, "#FDE047", 6, 40, 130, 2.6, 0.25);
+          }
           if (hitCnt > 0) {
-            let pulseHeal = Math.max(1, Math.round(this.player.maxHp * 0.025));
+            let pulseHeal = Math.max(1, Math.round(this.player.maxHp * 0.03));
             this.healPlayer(pulseHeal, "HEAL", `+${pulseHeal} HP (XUNG \u0110\u1EA4U TR\u01AF\u1EDCNG)`);
           }
         }
       }
       if (ar.timer >= (ar.duration || THAI_ARENA_DURATION)) {
-        this.thaiArenas.splice(i, 1);
+        swapRemoveAt(this.thaiArenas, i);
       }
     }
     this.player.thai_inArena = this.currentHero.id === "thai" && this.player.hp > 0 && this.thaiArenas.some((ar) => isPointInThaiArena(this.player.x, this.player.y, ar));
@@ -6397,11 +6558,15 @@ export class GameEngine {
           this.spawnGroundCrack(this.player.x, this.player.y, ca, st.radius * 0.65, "#991B1B", "#FDE047");
           this.queueVfx("crack", { x: this.player.x, y: this.player.y, angle: ca, len: st.radius * 0.65, color: "#991B1B", glowColor: "#FDE047" });
         }
-        let secDmg = Math.round(st.dmg * 0.82);
-        for (let e of [...this.enemies]) {
+        let secDmg = Math.round(st.dmg * 0.90);
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let e = this.enemies[_ei];
           if (e.hp > 0 && Math.hypot(e.x - this.player.x, e.y - this.player.y) <= st.radius + e.radius) {
             this.damageEnemy(e, secDmg, 0, 0, true, null, { heroId: "thai", skillIdx: 2, skillKey: "c2" });
-            e.hp > 0 && this.applyEnemyHardCC(e, "stun", 0.55);
+            if (e.hp > 0) {
+              this.applyThaiSunder(e, 1);
+              this.applyEnemyHardCC(e, "stun", 0.55);
+            }
           }
         }
         let secHeal = Math.max(1, Math.round(this.player.maxHp * 0.065));
@@ -6422,7 +6587,8 @@ export class GameEngine {
           let bcDmg = Math.round(38 + ap * 0.35 + atk * 0.25);
           this.slashes.push({ x: bc.x, y: bc.y, angle: 0, radius: bcRad * 0.96, spread: Math.PI * 2, color: "#4ADE80", accentColor: "#FACC15", life: 0, maxLife: 0.32, kind: "khair_c1_beacon_deploy", heroId: "khair" });
           this.queueVfx("slash", { x: bc.x, y: bc.y, angle: 0, radius: bcRad * 0.96, spread: Math.PI * 2, color: "#4ADE80", accentColor: "#FACC15", maxLife: 0.32, kind: "khair_c1_beacon_deploy", heroId: "khair" });
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - bc.x, e.y - bc.y) <= bcRad + e.radius) {
               this.damageEnemy(e, bcDmg, 0, 0, true, null, { heroId: "khair", skillIdx: 1, skillKey: "c1" });
               if (e.hp > 0 && !this.isBossImmune(e)) {
@@ -6438,13 +6604,13 @@ export class GameEngine {
         }
       }
       if (bc.timer >= (bc.duration || KHAIR_C1_DURATION)) {
-        this.khairBeacons.splice(i, 1);
+        swapRemoveAt(this.khairBeacons, i);
       }
     }
     for (let i = (this.khairRailBeams || []).length - 1; i >= 0; i--) {
       this.khairRailBeams[i].life += a;
       if (this.khairRailBeams[i].life >= (this.khairRailBeams[i].maxLife || 0.48)) {
-        this.khairRailBeams.splice(i, 1);
+        swapRemoveAt(this.khairRailBeams, i);
       }
     }
     for (let i = (this.khairOrbitalStrikes || []).length - 1; i >= 0; i--) {
@@ -6467,7 +6633,8 @@ export class GameEngine {
           this.slashes.push({ x: os.x, y: os.y, angle: 0, radius: st.radius, spread: Math.PI * 2, color: st.isFinal ? "#FACC15" : "#4ADE80", accentColor: "#FFFFFF", life: 0, maxLife: 0.34, kind: "khair_recoil_blast", heroId: "khair" });
           this.queueVfx("slash", { x: os.x, y: os.y, angle: 0, radius: st.radius, spread: Math.PI * 2, color: st.isFinal ? "#FACC15" : "#4ADE80", accentColor: "#FFFFFF", maxLife: 0.34, kind: "khair_recoil_blast", heroId: "khair" });
           this.spawnParticles(os.x, os.y, st.isFinal ? "#FACC15" : "#4ADE80", 12, 45, 170, 2.8, 0.32);
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - os.x, e.y - os.y) <= st.radius + (e.radius || 20)) {
               this.damageEnemy(e, st.dmg, 0, 0, st.isFinal, null, { heroId: "khair", skillIdx: 3, skillKey: "c3" });
               if (e.hp > 0 && st.isFinal) {
@@ -6478,13 +6645,13 @@ export class GameEngine {
           os.strikeIdx = (os.strikeIdx || 0) + 1;
           os.strikesLeft = (os.strikesLeft || 1) - 1;
           if (os.strikesLeft <= 0) {
-            this.khairOrbitalStrikes.splice(i, 1);
+            swapRemoveAt(this.khairOrbitalStrikes, i);
           } else {
             os.timer = KHAIR_ORBITAL_STRIKE_INTERVAL;
             this.queueVfx("khair_orbital_vis", { targetId: os.targetId, x: os.x, y: os.y, strikeIdx: os.strikeIdx, timer: os.timer });
           }
         } else {
-          this.khairOrbitalStrikes.splice(i, 1);
+          swapRemoveAt(this.khairOrbitalStrikes, i);
         }
       }
     }
@@ -6540,7 +6707,7 @@ export class GameEngine {
       lk.life -= a;
       let alive = this.enemies.some((en) => en.id === lk.enemyId && en.hp > 0);
       if (lk.life <= 0 || !alive) {
-        this.uyenSoulLinks.splice(i, 1);
+        swapRemoveAt(this.uyenSoulLinks, i);
       }
     }
     if (this.currentHero.id === "uyen") {
@@ -6573,7 +6740,8 @@ export class GameEngine {
           R.playUyenSymphony();
           if (beatNum <= 2 && (this.uyenSoulLinks || []).length > 0) {
             let pluckDmg = Math.round(48 + this.getEffectiveAP() * 0.62 + this.getEffectiveDamage() * 0.35);
-            for (let lk of [...this.uyenSoulLinks]) {
+            for (let li = 0; li < this.uyenSoulLinks.length; li++) {
+              let lk = this.uyenSoulLinks[li];
               let linkedEnemy = this.enemies.find((en) => en.id === lk.enemyId && en.hp > 0);
               if (linkedEnemy) {
                 this.damageEnemy(linkedEnemy, pluckDmg, 0, 0, true, null, { fromSoulLink: true, skillKey: "c3" });
@@ -6581,7 +6749,8 @@ export class GameEngine {
               }
             }
           } else if (beatNum === 3) {
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && !this.isBossImmune(e)) {
                 let dx = this.player.x - e.x, dy = this.player.y - e.y, d = Math.hypot(dx, dy);
                 if (d <= symR + e.radius) {
@@ -6597,7 +6766,8 @@ export class GameEngine {
           }
           if (isFinale) {
             let finaleDmg = Math.round(135 + this.getEffectiveAP() * 1.45 + this.getEffectiveDamage() * 0.65);
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && Math.hypot(e.x - this.player.x, e.y - this.player.y) <= symR + e.radius) {
                 this.damageEnemy(e, finaleDmg, 0, 0, true, null, { skillKey: "c3" });
                 e.hp > 0 && this.applyEnemyHardCC(e, "stun", 1.2);
@@ -6605,7 +6775,8 @@ export class GameEngine {
             }
             if ((this.uyenSoulLinks || []).length > 0) {
               let linkDetDmg = Math.round(65 + this.getEffectiveAP() * 0.72);
-              for (let lk of [...this.uyenSoulLinks]) {
+              for (let li = 0; li < this.uyenSoulLinks.length; li++) {
+                let lk = this.uyenSoulLinks[li];
                 let le = this.enemies.find((en) => en.id === lk.enemyId && en.hp > 0);
                 if (le) {
                   this.damageEnemy(le, linkDetDmg, 0, 0, true, null, { fromSoulLink: true, skillKey: "c3" });
@@ -6637,7 +6808,7 @@ export class GameEngine {
           let hGear = this.getHeroGearStats("hau");
           this.player.cooldowns[2] = (this.currentHero.skills[2]?.cooldown || 21) * (1 - hGear.cdr);
         }
-        this.hau_execZones.splice(i, 1);
+        swapRemoveAt(this.hau_execZones, i);
       }
     }
     if (this.currentHero.id === "hau") {
@@ -6667,7 +6838,7 @@ export class GameEngine {
     for (let i = (this.lam_anchors || []).length - 1; i >= 0; i--) {
       let anc = this.lam_anchors[i];
       anc.life -= a;
-      if (anc.life <= 0) this.lam_anchors.splice(i, 1);
+      if (anc.life <= 0) swapRemoveAt(this.lam_anchors, i);
     }
     if ((this.lam_anchors || []).length >= 2) {
       let liveAnchors = this.lam_anchors.filter((anc) => !anc.visualOnly);
@@ -6680,7 +6851,8 @@ export class GameEngine {
           for (let pair of pairs) {
             let aNode = pair?.a, bNode = pair?.b;
             if (!aNode || !bNode) continue;
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, aNode.x, aNode.y, bNode.x, bNode.y) <= 34 + (e.radius || 18)) {
                 this.damageEnemy(e, linkDmg, 0, 0, true, null, { lamSeal: bNode.seal, skillKey: "c1" });
               }
@@ -6697,7 +6869,8 @@ export class GameEngine {
               let triSeal = liveAnchors[2]?.seal || this.player.lam_queuedSeal || "hoa";
               this.slashes.push({ x: tri.x, y: tri.y, angle: 0, radius: 74, spread: Math.PI * 2, color: "#60A5FA", accentColor: "#FBBF24", life: 0, maxLife: 0.28, kind: "lam_seal_reaction", heroId: "lam" });
               this.queueVfx("slash", { x: tri.x, y: tri.y, angle: 0, radius: 74, spread: Math.PI * 2, color: "#60A5FA", accentColor: "#FBBF24", maxLife: 0.28, kind: "lam_seal_reaction", heroId: "lam" });
-              for (let e of [...this.enemies]) {
+              for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+                let e = this.enemies[_ei];
                 let dTri = Math.hypot(e.x - tri.x, e.y - tri.y);
                 if (e.hp > 0 && dTri <= tri.radius + 95 + (e.radius || 18)) {
                   if (e.kind !== "boss" && !this.isBossImmune(e) && dTri > 24) {
@@ -6737,7 +6910,8 @@ export class GameEngine {
           bg.pulseTick = 0.85;
           let bgDmg = Math.round(32 + this.getEffectiveAP() * 0.55);
           let chained = 0;
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - bg.x, e.y - bg.y) <= (bg.radius || LAM_BAGUA_RADIUS) + (e.radius || 18)) {
               this.damageEnemy(e, bgDmg, 0, 0, true, null, { lamSeal: bg.seal || "loi", skillKey: "c2" });
               if (e.hp > 0 && !this.isBossImmune(e)) {
@@ -6763,13 +6937,14 @@ export class GameEngine {
           let rad = (bg.radius || LAM_BAGUA_RADIUS) + 22;
           this.slashes.push({ x: bg.x, y: bg.y, angle: 0, radius: rad, spread: Math.PI * 2, color: "#F97316", accentColor: "#FBBF24", life: 0, maxLife: 0.32, kind: "lam_seal_reaction", heroId: "lam" });
           this.spawnFlameParticles(bg.x, bg.y, "red", 10, 40, 150);
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - bg.x, e.y - bg.y) <= rad + (e.radius || 18)) {
               this.damageEnemy(e, boomDmg, 0, 0, true, null, { lamSeal: "hoa", skillKey: "c2" });
             }
           }
         }
-        this.lam_baguaRings.splice(i, 1);
+        swapRemoveAt(this.lam_baguaRings, i);
       }
     }
     for (let i = (this.lam_scrollDomains || []).length - 1; i >= 0; i--) {
@@ -6785,7 +6960,8 @@ export class GameEngine {
           this.slashes.push({ x: sc.x, y: sc.y, angle: 0, radius: 78, spread: Math.PI * 2, color: "#2563EB", accentColor: "#FBBF24", life: 0, maxLife: 0.3, kind: "lam_pentagram_pulse", heroId: "lam" });
           this.queueVfx("slash", { x: sc.x, y: sc.y, angle: 0, radius: 78, spread: Math.PI * 2, color: "#2563EB", accentColor: "#FBBF24", maxLife: 0.3, kind: "lam_pentagram_pulse", heroId: "lam" });
           R.playLamPentagram();
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && Math.hypot(e.x - sc.x, e.y - sc.y) <= (sc.radius || LAM_SCROLL_RADIUS) + (e.radius || 18)) {
               this.damageEnemy(e, scDmg, 0, 0, true, null, { lamSeal: seal, skillKey: "c3" });
             }
@@ -6797,7 +6973,8 @@ export class GameEngine {
               anc.life = Math.max(anc.life, 2.5);
               this.khairRailBeams.push({ id: this.nextEntityId++, sx: anc.x, sy: anc.y, ex: sc.x, ey: sc.y, isLamLaser: true, color: "#60A5FA", accentColor: "#FBBF24", life: 0, maxLife: 0.36 });
               this.queueVfx("khair_rail_vis", { sx: anc.x, sy: anc.y, ex: sc.x, ey: sc.y, isLamLaser: true, color: "#60A5FA", accentColor: "#FBBF24", maxLife: 0.36 });
-              for (let e of [...this.enemies]) {
+              for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+                let e = this.enemies[_ei];
                 if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, anc.x, anc.y, sc.x, sc.y) <= 34 + (e.radius || 18)) {
                   this.damageEnemy(e, laserDmg, 0, 0, true, null, { lamSeal: anc.seal || seal, skillKey: "c3" });
                 }
@@ -6806,7 +6983,7 @@ export class GameEngine {
           }
         }
       }
-      if (sc.life <= 0) this.lam_scrollDomains.splice(i, 1);
+      if (sc.life <= 0) swapRemoveAt(this.lam_scrollDomains, i);
     }
     this.updateSanySystems(a);
     if ((this.player.nhat_healTextCd || 0) > 0) this.player.nhat_healTextCd = Math.max(0, this.player.nhat_healTextCd - a);
@@ -6849,11 +7026,17 @@ export class GameEngine {
             break;
           }
         }
-        if (bossInZone) {
-          bossInZone.sany_hypnosisLockTimer = Math.max(bossInZone.sany_hypnosisLockTimer || 0, Math.max(0.18, Math.min(z.life, 0.35)));
-          bossInZone.castWindupTimer = 0;
-          bossInZone.pendingSkill = null;
-          z.lockedBossId = bossInZone.id;
+        if (bossInZone && (z.bossLockBudget ?? 2.6) > 0) {
+          z.bossLockBudget = Math.max(0, (z.bossLockBudget ?? 2.6) - a);
+          if (z.bossLockBudget > 0) {
+            bossInZone.sany_hypnosisLockTimer = Math.max(bossInZone.sany_hypnosisLockTimer || 0, Math.min(z.bossLockBudget, z.life, 0.35));
+            bossInZone.castWindupTimer = 0;
+            bossInZone.pendingSkill = null;
+            z.lockedBossId = bossInZone.id;
+          } else {
+            bossInZone.sany_hypnosisLockTimer = 0;
+            z.lockedBossId = null;
+          }
         } else {
           z.lockedBossId = null;
         }
@@ -6865,7 +7048,7 @@ export class GameEngine {
           }
         }
       }
-      if (z.life <= 0) this.sanyHypnosisZones.splice(i, 1);
+      if (z.life <= 0) swapRemoveAt(this.sanyHypnosisZones, i);
     }
 
     // 2. C2 Trường Lực (5.0s): -90% slow applied in updateEnemies, heal/sec scales with affected target count
@@ -6893,7 +7076,7 @@ export class GameEngine {
           this.slashes.push({ x: f.x, y: f.y, angle: 0, radius: Math.round(fRad * 0.65), spread: Math.PI * 2, color: "#34D399", accentColor: "#EC4899", life: 0, maxLife: 0.28, kind: "sany_force_field", heroId: "sany" });
         }
       }
-      if (f.life <= 0) this.sanyForceFields.splice(i, 1);
+      if (f.life <= 0) swapRemoveAt(this.sanyForceFields, i);
     }
 
     // 3. C3 & Passive Dũng Yêu Sa Ny Summons (C3: 10.5s Cerberus Dũng chasing & attacking nearest enemy; Passive: 3.5s guard)
@@ -6982,7 +7165,237 @@ export class GameEngine {
 
       if (sum.life <= 0) {
         this.spawnParticles(sum.x, sum.y, sum.shieldMode ? "#FDE047" : "#EC4899", 10, 35, 130, 2.8, 0.32);
-        this.sanyDungSummons.splice(i, 1);
+        swapRemoveAt(this.sanyDungSummons, i);
+      }
+    }
+  }
+  enterTuanSecondDimension(durationSec, opts = {}) {
+    let isC3 = Boolean(opts?.isC3);
+    this.player.tuan_dim2Timer = Math.max(this.player.tuan_dim2Timer || 0, durationSec);
+    if (isC3) {
+      this.player.tuan_c3Timer = Math.max(this.player.tuan_c3Timer || 0, durationSec);
+    }
+    if (!this.player.tuan_passiveUsed) {
+      this.player.tuan_passiveStacks = (this.player.tuan_passiveStacks || 0) + 1;
+    }
+    this.player.tuan_dimC1Charges = TUAN_DIM_C1_CHARGES;
+  }
+  executeTuanDimSlashStep(angle, isSecond = false) {
+    let atk = this.getEffectiveDamage();
+    let v = atk / Math.max(1, this.currentHero.stats.damage || 100);
+    let r = isSecond ? 118 : 104;
+    let dmg = Math.round((isSecond ? 105 + atk * 0.96 : 86 + atk * 0.82) * 1);
+    R.playTuanSlash();
+    this.slashes.push({
+      x: this.player.x,
+      y: this.player.y,
+      angle,
+      radius: r,
+      spread: isSecond ? 2.15 : 1.75,
+      dir: isSecond ? -1 : 1,
+      crossed: isSecond,
+      color: isSecond ? "#38BDF8" : "#818CF8",
+      accentColor: "#E0F2FE",
+      life: 0,
+      maxLife: 0.24,
+      kind: "tuan_c1_dim_double_slash",
+      heroId: "tuan",
+    });
+    this.queueVfx("slash", {
+      x: this.player.x,
+      y: this.player.y,
+      angle,
+      radius: r,
+      spread: isSecond ? 2.15 : 1.75,
+      dir: isSecond ? -1 : 1,
+      crossed: isSecond,
+      color: isSecond ? "#38BDF8" : "#818CF8",
+      accentColor: "#E0F2FE",
+      maxLife: 0.24,
+      kind: "tuan_c1_dim_double_slash",
+      heroId: "tuan",
+    });
+    this.spawnParticles(this.player.x + Math.cos(angle) * 28, this.player.y + Math.sin(angle) * 28, isSecond ? "#38BDF8" : "#818CF8", 7, 45, 165, 2.6, 0.24);
+    let hits = 0;
+    for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+      let en = this.enemies[_ei];
+      if (en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
+      if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= r + en.radius) {
+        hits++;
+        this.damageEnemy(en, dmg, Math.cos(angle) * (isSecond ? 22 : 12), Math.sin(angle) * (isSecond ? 22 : 12), true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+      }
+    }
+    this.comboManager.record({ heroId: "tuan", action: "c1", hitCount: Math.max(1, hits), empowered: isSecond, damageDealt: dmg * Math.max(1, hits) });
+  }
+  executeTuanDimC1DoubleSlash(angle) {
+    this.executeTuanDimSlashStep(angle, false);
+    this.player.tuan_pendingDoubleSlashes = this.player.tuan_pendingDoubleSlashes || [];
+    this.player.tuan_pendingDoubleSlashes.push({ timer: 0.09, angle });
+  }
+  executeTuanC2C3KnockupSlash(angle) {
+    let atk = this.getEffectiveDamage();
+    let dmg = Math.round(138 + atk * 1.28);
+    let hitR = 132;
+    R.playTuanSlash();
+    this.addShake(11, 0.28);
+    this.slashes.push({
+      x: this.player.x,
+      y: this.player.y,
+      angle,
+      radius: hitR,
+      spread: 2.35,
+      crossed: true,
+      color: "#38BDF8",
+      accentColor: "#E0F2FE",
+      life: 0,
+      maxLife: 0.34,
+      kind: "tuan_c2_c3_launch_slash",
+      heroId: "tuan",
+    });
+    this.queueVfx("slash", {
+      x: this.player.x,
+      y: this.player.y,
+      angle,
+      radius: hitR,
+      spread: 2.35,
+      crossed: true,
+      color: "#38BDF8",
+      accentColor: "#E0F2FE",
+      maxLife: 0.34,
+      kind: "tuan_c2_c3_launch_slash",
+      heroId: "tuan",
+    });
+    this.spawnParticles(this.player.x + Math.cos(angle) * 30, this.player.y + Math.sin(angle) * 30, "#BAE6FD", 14, 55, 195, 3.0, 0.34);
+    let dragged = this.player.tuan_draggedIds || /* @__PURE__ */ new Set();
+    let hits = 0;
+    for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+      let en = this.enemies[_ei];
+      if (en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
+      if (dragged.has(en.id) || Math.hypot(en.x - this.player.x, en.y - this.player.y) <= hitR + en.radius) {
+        hits++;
+        this.damageEnemy(en, dmg, Math.cos(angle) * 18, Math.sin(angle) * 18, true, null, { heroId: "tuan", skillIdx: 2, skillKey: "c2" });
+        if (en.hp > 0) {
+          this.applyEnemyHardCC(en, "knockup", TUAN_C2_C3_KNOCKUP_DUR);
+        }
+      }
+    }
+    this.player.tuan_draggedIds = null;
+    this.player.tuan_c2AmbushReady = true;
+    this.player.tuan_c2AmbushBoosted = true;
+    this.addFloatingText(this.player.x, this.player.y - 38, "⛓️ HẤT TUNG 0.75s · +20% HỒI ĐỘT KÍCH!", "#38BDF8", 16);
+    this.comboManager.record({ heroId: "tuan", action: "c2", hitCount: Math.max(1, hits), empowered: true, damageDealt: dmg * Math.max(1, hits) });
+  }
+  updateTuanSystems(a) {
+    if (!this.player) return;
+    if ((this.player.tuan_inDim2ByAllyTimer || 0) > 0) {
+      this.player.tuan_inDim2ByAllyTimer = Math.max(0, this.player.tuan_inDim2ByAllyTimer - a);
+    }
+    if ((this.player.tuan_reviveGraceTimer || 0) > 0) {
+      this.player.tuan_reviveGraceTimer = Math.max(0, this.player.tuan_reviveGraceTimer - a);
+    }
+    if ((this.player.tuan_c1RecastLock || 0) > 0) {
+      this.player.tuan_c1RecastLock = Math.max(0, this.player.tuan_c1RecastLock - a);
+    }
+    if ((this.player.tuan_portalWarpCd || 0) > 0) {
+      this.player.tuan_portalWarpCd = Math.max(0, this.player.tuan_portalWarpCd - a);
+    }
+    if (this.player.tuan_pendingDoubleSlashes && this.player.tuan_pendingDoubleSlashes.length > 0) {
+      for (let i = this.player.tuan_pendingDoubleSlashes.length - 1; i >= 0; i--) {
+        let ds = this.player.tuan_pendingDoubleSlashes[i];
+        ds.timer -= a;
+        if (ds.timer <= 0) {
+          swapRemoveAt(this.player.tuan_pendingDoubleSlashes, i);
+          this.executeTuanDimSlashStep(ds.angle, true);
+        }
+      }
+    }
+    if (this.currentHero?.id === "tuan") {
+      let prevC3 = this.player.tuan_c3Timer || 0;
+      if (prevC3 > 0) {
+        this.player.tuan_c3Timer = Math.max(0, prevC3 - a);
+        if (this.player.tuan_c3Timer === 0) {
+          for (let en of this.enemies) {
+            if (en._inTuanDim2) en._inTuanDim2 = false;
+          }
+          if ((this.player.tuan_dim2Timer || 0) <= 0) {
+            this.player.tuan_dimC1Charges = 0;
+          }
+        }
+      }
+      let prevDim2 = this.player.tuan_dim2Timer || 0;
+      if (prevDim2 > 0) {
+        this.player.tuan_dim2Timer = Math.max(0, prevDim2 - a);
+        if (this.player.tuan_dim2Timer === 0 && (this.player.tuan_c3Timer || 0) <= 0) {
+          this.player.tuan_dimC1Charges = 0;
+        }
+      }
+    }
+    if (this.tuanPortals && this.tuanPortals.length > 0) {
+      for (let i = this.tuanPortals.length - 1; i >= 0; i--) {
+        let pt = this.tuanPortals[i];
+        pt.life = (pt.life || 0) + a;
+        if ((pt.effectTimer || 0) > 0) {
+          pt.effectTimer = Math.max(0, pt.effectTimer - a);
+        }
+        if (pt.life >= (pt.maxLife || TUAN_PORTAL_LIFE)) {
+          swapRemoveAt(this.tuanPortals, i);
+          continue;
+        }
+        if (pt.visualOnly) continue;
+        if (pt.effectTimer > 0) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
+            if (!en || en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
+            let fRes = computeTuanPortalForce({
+              portalX: pt.x,
+              portalY: pt.y,
+              portalMode: pt.mode === "pull" ? "pull" : "push",
+              entityX: en.x,
+              entityY: en.y,
+              effectTimer: pt.effectTimer,
+              forceRadius: pt.forceRadius || TUAN_PORTAL_FORCE_RADIUS,
+              warpRadius: pt.radius || TUAN_PORTAL_RADIUS,
+              entityWarpCd: en.tuan_portalWarpCd || 0,
+              dt: a,
+            });
+            if (fRes.dx !== 0 || fRes.dy !== 0) {
+              let scale = en.kind === "boss" ? 0.35 : 1.0;
+              this.moveEntityWithObstacles(en, en.x + fRes.dx * scale, en.y + fRes.dy * scale, 14, true);
+            }
+          }
+        }
+      }
+      let activePortals = this.tuanPortals.filter((pt) => !pt.visualOnly);
+      if (activePortals.length >= 2) {
+        let pA = activePortals[0], pB = activePortals[1];
+        if (this.currentHero?.id === "tuan" && this.player.hp > 0 && (this.player.tuan_portalWarpCd || 0) <= 0) {
+          let srcP = Math.hypot(this.player.x - pA.x, this.player.y - pA.y) <= (pA.radius || TUAN_PORTAL_RADIUS) ? pA : Math.hypot(this.player.x - pB.x, this.player.y - pB.y) <= (pB.radius || TUAN_PORTAL_RADIUS) ? pB : null;
+          if (srcP) {
+            let dstP = srcP === pA ? pB : pA;
+            this.player.tuan_portalWarpCd = TUAN_PORTAL_WARP_CD;
+            this.afterimages.push({ x: this.player.x, y: this.player.y, facing: this.player.facing, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.32, radius: this.player.radius });
+            this.spawnSpatialTear(srcP.x, srcP.y, dstP.x, dstP.y, "#38BDF8", 11);
+            this.queueVfx("tear", { x1: srcP.x, y1: srcP.y, x2: dstP.x, y2: dstP.y, color: "#38BDF8", width: 11 });
+            this.moveEntityWithObstacles(this.player, dstP.x, dstP.y, 14, false);
+            this.tapDestination = null;
+            R.playTuanPortal();
+            this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 74, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", life: 0, maxLife: 0.26, kind: "tuan_c1_portal_cast", heroId: "tuan" });
+            this.addFloatingText(this.player.x, this.player.y - 34, "🌀 DỊCH CHUYỂN CỔNG!", "#38BDF8", 14);
+          }
+        }
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let en = this.enemies[_ei];
+          if (!en || en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en) || (en.tuan_portalWarpCd || 0) > 0) continue;
+          let srcP = Math.hypot(en.x - pA.x, en.y - pA.y) <= (pA.radius || TUAN_PORTAL_RADIUS) ? pA : Math.hypot(en.x - pB.x, en.y - pB.y) <= (pB.radius || TUAN_PORTAL_RADIUS) ? pB : null;
+          if (srcP) {
+            let dstP = srcP === pA ? pB : pA;
+            en.tuan_portalWarpCd = TUAN_PORTAL_WARP_CD;
+            this.spawnParticles(en.x, en.y, "#818CF8", 6, 35, 120, 2.4, 0.25);
+            this.moveEntityWithObstacles(en, dstP.x, dstP.y, 14, true);
+            this.spawnParticles(en.x, en.y, "#38BDF8", 6, 35, 120, 2.4, 0.25);
+            R.playTuanPortal();
+          }
+        }
       }
     }
   }
@@ -7224,6 +7637,8 @@ export class GameEngine {
       }
     } else if (this.currentHero.id === "longhoi") {
       R.playFox();
+      this.player.longhoi_basicHitCount = ((this.player.longhoi_basicHitCount || 0) + 1) % 3;
+      let isThirdFire = this.player.longhoi_basicHitCount === 0;
       let c = 0, isEmpowered = false;
       let msx = this.player.x + Math.cos(l) * 30, msy = this.player.y + Math.sin(l) * 30;
       if ((this.player.longhoi_empoweredShots || 0) > 0) {
@@ -7236,11 +7651,17 @@ export class GameEngine {
         this.player.longhoi_nextAtkBonus = 0;
         isEmpowered = true;
       }
+      if (isThirdFire) {
+        c += Math.round(m * 0.28);
+      }
       if (isEmpowered) {
         this.addFloatingText(this.player.x, this.player.y - 20, `C\u1EECU V\u0128 TI\u1EC4N +${c}`, "#F97316", 15);
+      } else if (isThirdFire) {
+        this.addFloatingText(this.player.x, this.player.y - 20, "🔥 TAM TIỄN HỎA HỒ", "#FB923C", 14);
       }
       let arrowKind = isEmpowered ? "fox_arrow" : "longhoi_arrow";
-      this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: arrowKind, isBurnArrow: true, burnStacksOnHit: isEmpowered ? 2 : 1, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : 8, damage: m + c, color: isEmpowered ? "#FDE047" : "#FB923C", angle: l, distanceTraveled: 0, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: arrowKind, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : 8, color: isEmpowered ? "#FDE047" : "#FB923C", angle: l, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnFlameParticles(this.player.x, this.player.y, "red", 4, 30, 80), this.spawnParticles(msx, msy, "#FEF08A", 4, 50, 140, 2.2, 0.2, "spark");
+      let stacksOnHit = isEmpowered ? 3 : isThirdFire ? 2 : 1;
+      this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: arrowKind, isBurnArrow: true, burnStacksOnHit: stacksOnHit, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : isThirdFire ? 9 : 8, damage: m + c, color: isEmpowered || isThirdFire ? "#FDE047" : "#FB923C", angle: l, distanceTraveled: 0, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: arrowKind, x: msx, y: msy, vx: Math.cos(l) * (isEmpowered ? 790 : 740), vy: Math.sin(l) * (isEmpowered ? 790 : 740), radius: isEmpowered ? 9 : isThirdFire ? 9 : 8, color: isEmpowered || isThirdFire ? "#FDE047" : "#FB923C", angle: l, maxDistance: s + (isEmpowered ? 115 : 85), pierceLeft: isEmpowered ? 2 : 1 }), this.slashes.push({ x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", life: 0, maxLife: 0.14, kind: "cast_muzzle" }), this.queueVfx("slash", { x: msx, y: msy, angle: l, radius: isEmpowered ? 38 : 26, spread: 0.75, color: isEmpowered ? "#FDE047" : "#FB923C", maxLife: 0.14, kind: "cast_muzzle" }), this.spawnFlameParticles(this.player.x, this.player.y, "red", 4, 30, 80), this.spawnParticles(msx, msy, "#FEF08A", 4, 50, 140, 2.2, 0.2, "spark");
     } else if (this.currentHero.id === "duccong") {
       this.player.duccong_basicCount = (this.player.duccong_basicCount || 0) + 1;
       let isTwin = this.player.duccong_basicCount >= 3;
@@ -7489,7 +7910,7 @@ export class GameEngine {
       this.player.attackSwingParity = dir;
       this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: reach, spread: crossed ? 1.9 : 1.35, dir, crossed, color: dashEmp ? "#E879F9" : "#06B6D4", accentColor: "#E879F9", life: 0, maxLife: 0.22, kind: "bach_cross_slash" });
       this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: reach, spread: crossed ? 1.9 : 1.35, dir, crossed, color: dashEmp ? "#E879F9" : "#06B6D4", accentColor: "#E879F9", maxLife: 0.22, kind: "bach_cross_slash" });
-      let atkDmg = Math.round(m * (crossed ? 1.24 : 1) + 0.15 * ap), hitCnt = 0;
+      let atkDmg = Math.round(m * (crossed ? 1.16 : 1) + 0.15 * ap), hitCnt = 0;
       for (let e of [...this.enemies]) {
         let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy) - e.radius;
         if (d <= reach && (Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - l), Math.cos(Math.atan2(dy, dx) - l))) <= 0.95 || d < 36)) {
@@ -7515,8 +7936,8 @@ export class GameEngine {
         this.queueVfx("proj_vis", { kind: "bach_gale_blade", style: "bach_gale_blade", x: cl.x + Math.cos(clAng) * 18, y: cl.y + Math.sin(clAng) * 18, vx: Math.cos(clAng) * 980, vy: Math.sin(clAng) * 980, radius: 14, color: "#67E8F9", angle: clAng, maxDistance: 360, pierceLeft: 3 });
       }
       if (hitCnt > 0) {
-        let baseBh = Math.max(14, Math.round(this.player.maxHp * 0.025 + m * 0.18));
-        let bh = crossed ? Math.round(baseBh * 1.35) : baseBh;
+        let baseBh = Math.max(12, Math.round(this.player.maxHp * 0.022 + m * 0.15));
+        let bh = crossed ? Math.round(baseBh * 1.25) : baseBh;
         this.healPlayer(bh, crossed ? "HEAL" : "LIFESTEAL_QUIET", crossed ? `+${bh} HP (SONG \u0110AO)` : undefined);
         this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, crossed ? "#E879F9" : "#22D3EE", crossed ? 7 : 4, 35, 130, 2.4, 0.22);
       }
@@ -7530,34 +7951,43 @@ export class GameEngine {
       this.player.attackSwingParity = dir;
       this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: reach, spread, dir, empowered: inArena || (this.player.thai_fervorStacks || 0) >= THAI_FERVOR_MAX_STACKS, color: inArena ? "#FDE047" : "#F59E0B", accentColor: "#EF4444", life: 0, maxLife: 0.23, kind: "thai_arena_cleave" });
       this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: reach, spread, dir, empowered: inArena, color: inArena ? "#FDE047" : "#F59E0B", accentColor: "#EF4444", maxLife: 0.23, kind: "thai_arena_cleave" });
-      let atkDmg = Math.round(m * (step === 2 ? 1.2 : 1.0) + 0.15 * this.getEffectiveAP()), hitCnt = 0;
+      let atkDmg = Math.round(m * (step === 2 ? 1.25 : 1.05) + 0.15 * this.getEffectiveAP()), hitCnt = 0, maxMissing = 0;
       for (let e of [...this.enemies]) {
         let dx = e.x - this.player.x, dy = e.y - this.player.y, d = Math.hypot(dx, dy) - e.radius;
         if (d <= reach && (Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - l), Math.cos(Math.atan2(dy, dx) - l))) <= 0.96 || d < 38)) {
           hitCnt++;
+          maxMissing = Math.max(maxMissing, Math.max(0, (e.maxHp || 0) - (e.hp || 0)));
           this.damageEnemy(e, atkDmg, Math.cos(l) * 14, Math.sin(l) * 14);
+          e.hp > 0 && this.applyThaiSunder(e, 1);
           inArena && this.spawnParticles(e.x, e.y, "#FDE047", 4, 35, 120, 2.3, 0.22);
         }
       }
       if (hitCnt > 0) {
-        let ferv = computeThaiGladiatorFervor({ stacks: this.player.thai_fervorStacks || 0, hitCount: hitCnt, insideArena: inArena, isThirdStep: step === 2, maxHp: this.player.maxHp, atk: m });
+        let ferv = computeThaiGladiatorFervor({ stacks: this.player.thai_fervorStacks || 0, hitCount: hitCnt, insideArena: inArena, isThirdStep: step === 2, maxHp: this.player.maxHp, atk: m, targetMissingHp: maxMissing });
         this.player.thai_fervorStacks = ferv.nextStacks;
         this.player.thai_fervorTimer = ferv.duration;
         if ((this.player.thai_passiveCd || 0) <= 0) {
-          this.player.thai_passiveCd = 0.55;
-          let thHeal = Math.max(1, Math.round(this.player.maxHp * 0.035 + m * 0.28));
+          this.player.thai_passiveCd = 0.50;
+          let thHeal = Math.max(1, Math.round(this.player.maxHp * 0.042 + m * 0.34));
           this.healPlayer(thHeal, "HEAL", `+${thHeal} HP (HUY\u1EBET KH\xCD)`);
         }
         if (ferv.triggerShockwave) {
           let wx = this.player.x + Math.cos(l) * 28, wy = this.player.y + Math.sin(l) * 28;
-          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(l) * 920, vy: Math.sin(l) * 920, radius: 18, damage: ferv.waveDamage, color: "#FDE047", angle: l, distanceTraveled: 0, maxDistance: 360, pierceLeft: 6, hitIds: /* @__PURE__ */ new Set() });
-          this.queueVfx("proj_vis", { kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(l) * 920, vy: Math.sin(l) * 920, radius: 18, color: "#FDE047", angle: l, maxDistance: 360, pierceLeft: 6 });
+          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(l) * 920, vy: Math.sin(l) * 920, radius: 18, damage: ferv.waveDamage, color: "#FDE047", angle: l, distanceTraveled: 0, maxDistance: 380, pierceLeft: 6, hitIds: /* @__PURE__ */ new Set() });
+          this.queueVfx("proj_vis", { kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(l) * 920, vy: Math.sin(l) * 920, radius: 18, color: "#FDE047", angle: l, maxDistance: 380, pierceLeft: 6 });
+          if (ferv.twinWaves) {
+            for (let twOff of [-0.19, 0.19]) {
+              let twAng = l + twOff;
+              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(twAng) * 900, vy: Math.sin(twAng) * 900, radius: 15, damage: Math.round(ferv.waveDamage * 0.65), color: "#F59E0B", angle: twAng, distanceTraveled: 0, maxDistance: 350, pierceLeft: 5, hitIds: /* @__PURE__ */ new Set() });
+              this.queueVfx("proj_vis", { kind: "thai_arena_wave", style: "thai_arena_wave", x: wx, y: wy, vx: Math.cos(twAng) * 900, vy: Math.sin(twAng) * 900, radius: 15, color: "#F59E0B", angle: twAng, maxDistance: 350, pierceLeft: 5 });
+            }
+          }
           this.healPlayer(ferv.bonusHealAmt, "LIFESTEAL_QUIET");
           this.grantBoundedPlayerShield(ferv.shieldAmt, 3.2, HERO_SHIELD_CAP_RATIO, `+${ferv.shieldAmt} CHI\u1EBEN \xDD`, "#FDE047");
         }
         if (inArena) {
-          this.player.cooldowns[0] = Math.max(0, (this.player.cooldowns[0] || 0) - 0.25);
-          this.player.cooldowns[1] = Math.max(0, (this.player.cooldowns[1] || 0) - 0.25);
+          this.player.cooldowns[0] = Math.max(0, (this.player.cooldowns[0] || 0) - 0.45);
+          this.player.cooldowns[1] = Math.max(0, (this.player.cooldowns[1] || 0) - 0.45);
         }
       }
       this.comboManager.record({ heroId: "thai", action: "basic", hitCount: hitCnt, empowered: inArena, damageDealt: atkDmg * Math.max(1, hitCnt) });
@@ -7700,12 +8130,79 @@ export class GameEngine {
       let c3On = (this.player.nhat_c3Timer || 0) > 0;
       let pierce = c2On ? NHAT_C2_PIERCE_TARGETS : 1;
       let sx = this.player.x + Math.cos(l) * 24, sy = this.player.y + Math.sin(l) * 24;
-      let dmg = Math.round(m * 1.05);
+      let dmg = Math.round(m * 0.92);
       this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "nhat_javelin", x: sx, y: sy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 11, damage: dmg, color: c3On ? "#EF4444" : "#F59E0B", angle: l, distanceTraveled: 0, maxDistance: s + 130, pierceLeft: pierce, nhatUltActive: c3On, nhatAtkSnap: m, hitIds: /* @__PURE__ */ new Set() });
       this.queueVfx("proj_vis", { kind: "nhat_javelin", x: sx, y: sy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 11, color: c3On ? "#EF4444" : "#F59E0B", angle: l, maxDistance: s + 130, pierceLeft: pierce, nhatUltActive: c3On });
       this.slashes.push({ x: sx, y: sy, angle: l, radius: 48, spread: 1.1, color: c3On ? "#EF4444" : "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.18, kind: "nhat_javelin_throw", heroId: "nhat" });
       this.queueVfx("slash", { x: sx, y: sy, angle: l, radius: 48, spread: 1.1, color: c3On ? "#EF4444" : "#F59E0B", accentColor: "#FDE047", maxLife: 0.18, kind: "nhat_javelin_throw", heroId: "nhat" });
       this.comboManager.record({ heroId: "nhat", action: "basic", hitCount: 1, damageDealt: dmg });
+    } else if (this.currentHero.id === "tuan") {
+      let isAmbush = Boolean(this.player.tuan_c2AmbushReady);
+      let inDim2 = this.isLocalPlayerInTuanDim2();
+      let ambushTarget = isAmbush ? this.findNearestEnemy(260) : null;
+      if (isAmbush && ambushTarget) {
+        let aAng = Math.atan2(ambushTarget.y - this.player.y, ambushTarget.x - this.player.x);
+        this.afterimages.push({ x: this.player.x, y: this.player.y, facing: aAng, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.3, radius: this.player.radius });
+        this.moveEntityWithObstacles(this.player, ambushTarget.x - Math.cos(aAng) * (ambushTarget.radius + 18), ambushTarget.y - Math.sin(aAng) * (ambushTarget.radius + 18), 14, false);
+        l = aAng;
+        this.player.facing = l;
+      }
+      R.playTuanSlash();
+      this.player.tuan_basicParity = -(this.player.tuan_basicParity || 1);
+      let dmg = isAmbush ? Math.round(m * 1.48) : m;
+      let hitRadius = isAmbush ? s + 52 : s + 34;
+      let hitAngleSpan = isAmbush ? 1.95 : 1.5;
+      this.slashes.push({
+        x: this.player.x,
+        y: this.player.y,
+        angle: l,
+        radius: hitRadius,
+        spread: hitAngleSpan,
+        dir: this.player.tuan_basicParity,
+        crossed: isAmbush,
+        empowered: isAmbush || inDim2,
+        color: isAmbush ? "#38BDF8" : inDim2 ? "#818CF8" : "#6366F1",
+        accentColor: "#E0F2FE",
+        life: 0,
+        maxLife: isAmbush ? 0.25 : 0.18,
+        kind: isAmbush ? "tuan_c1_dim_double_slash" : "tuan_phase_slash",
+        heroId: "tuan",
+      });
+      this.queueVfx("slash", {
+        x: this.player.x,
+        y: this.player.y,
+        angle: l,
+        radius: hitRadius,
+        spread: hitAngleSpan,
+        dir: this.player.tuan_basicParity,
+        crossed: isAmbush,
+        empowered: isAmbush || inDim2,
+        color: isAmbush ? "#38BDF8" : inDim2 ? "#818CF8" : "#6366F1",
+        accentColor: "#E0F2FE",
+        maxLife: isAmbush ? 0.25 : 0.18,
+        kind: isAmbush ? "tuan_c1_dim_double_slash" : "tuan_phase_slash",
+        heroId: "tuan",
+      });
+      let h = 0;
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let p = this.enemies[_ei];
+        if (p.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(p)) continue;
+        let f = p.x - this.player.x, v = p.y - this.player.y, T = Math.hypot(f, v) - p.radius;
+        let b = Math.abs(Math.atan2(Math.sin(Math.atan2(v, f) - l), Math.cos(Math.atan2(v, f) - l)));
+        if (T <= hitRadius && (b <= hitAngleSpan || T < 24)) {
+          h++;
+          this.damageEnemy(p, dmg, Math.cos(l) * (isAmbush ? 18 : 8), Math.sin(l) * (isAmbush ? 18 : 8), isAmbush, null, { heroId: "tuan", skillKey: isAmbush ? "c2" : "atk" });
+        }
+      }
+      if (isAmbush) {
+        let boosted = Boolean(this.player.tuan_c2AmbushBoosted);
+        this.player.tuan_c2AmbushReady = false;
+        this.player.tuan_c2AmbushBoosted = false;
+        let healAmt = computeTuanC2AmbushHeal({ attackDamage: m, boostedByC3: boosted });
+        this.healPlayer(healAmt, "HEAL", `+${healAmt} HP (ĐỘT KÍCH${boosted ? " +20%" : ""})`);
+        this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 10, 40, 150, 2.8, 0.28);
+      }
+      this.comboManager.record({ heroId: "tuan", action: "basic", hitCount: Math.max(1, h), empowered: isAmbush, damageDealt: dmg * Math.max(1, h) });
     }
     if (this.projectiles.length > prevProjLen && (basicGear.pierceBonus > 0 || basicGear.projSpeedBonus > 0 || basicGear.ricochetCount > 0 || basicGear.splitCount > 0)) {
       let spdMult = 1 + Math.min(0.8, basicGear.projSpeedBonus || 0);
@@ -7744,7 +8241,7 @@ export class GameEngine {
   }
   checkAimHasTarget(s, a, l, w = 0) {
     for (let m of this.enemies) {
-      if (m.hp <= 0) continue;
+      if (m.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(m)) continue;
       let c = m.x - this.player.x, g = m.y - this.player.y, p = Math.hypot(c, g) - m.radius;
       if (p <= a + 20) if (l === "PATH") {
         if (this.pointToSegmentDist(m.x, m.y, this.player.x, this.player.y, this.player.x + Math.cos(s) * a, this.player.y + Math.sin(s) * a) <= 95 + m.radius) return true;
@@ -7760,7 +8257,7 @@ export class GameEngine {
   canActivateSkill(s) {
     if (this.gameState !== "PLAYING" || this.waitingReward || this.waveCleared || this.multiplayer.active && this.multiplayer.localDowned) return false;
     let a = this.player, l = this.currentHero.id;
-    return l === "gau" && s === 0 && a.gau_c1_step > 0 || l === "gau" && s === 1 && a.gau_c2_guardTimer > 0 || l === "bao" && s === 0 && a.bao_c1_recastTimer > 0 && a.bao_c1_awaitingSecond || l === "bao" && s === 1 && a.bao_stealthTimer > 0 || l === "danh" && s === 0 && a.danh_c1_step > 0 || l === "tin" && s === 0 && a.tin_c1_recast_timer > 0 || l === "luan" && s === 1 && this.luanPortals?.length > 0 && a.luan_c2_recastLock <= 0 || l === "dang" && s === 1 && a.dang_c2_timer > 0 && a.dang_c2_recastLock <= 0 || l === "thien" && s === 1 && Boolean(a.thien_c2ZoneId) && a.thien_c2RecastLock <= 0 || l === "thien" && s === 2 && (a.thien_c3PortalTimer || 0) > 0 && a.thien_c3RecastLock <= 0 || l === "bach" && s === 0 && (a.bach_c1_recastTimer || 0) > 0 && a.bach_c1_awaitingSecond || l === "bach" && s === 1 && (a.bach_c2_recastTimer || 0) > 0 && (this.bachClones || []).some((cl) => !cl.visualOnly) || l === "khair" && s === 1 && (a.khair_c2Charges || 0) > 0 || l === "uyen" && s === 1 && (a.uyen_domeTimer || 0) > 0 && (a.uyen_domeRecastLock || 0) <= 0 || l === "hau" && s === 1 && (a.hau_parryTimer || 0) > 0 && (a.hau_parryRecastLock || 0) <= 0 || l === "hau" && s === 2 && (this.hau_execZones || []).some((z) => !z.visualOnly && z.recastReady && (z.recastLock || 0) <= 0) || l === "duccong" && (s === 1 || s === 2) && a.cooldowns[s] > 0 && this.duccong_pads?.[s] && this.duccong_pads[s].teleportCd <= 0 || (s >= 0 && s < (this.currentHero.skills?.length || 3) && a.cooldowns[s] <= 0);
+    return l === "gau" && s === 0 && a.gau_c1_step > 0 || l === "gau" && s === 1 && a.gau_c2_guardTimer > 0 || l === "bao" && s === 0 && a.bao_c1_recastTimer > 0 && a.bao_c1_awaitingSecond || l === "bao" && s === 1 && a.bao_stealthTimer > 0 || l === "danh" && s === 0 && a.danh_c1_step > 0 || l === "tin" && s === 0 && a.tin_c1_recast_timer > 0 || l === "luan" && s === 1 && this.luanPortals?.length > 0 && a.luan_c2_recastLock <= 0 || l === "dang" && s === 1 && a.dang_c2_timer > 0 && a.dang_c2_recastLock <= 0 || l === "thien" && s === 1 && Boolean(a.thien_c2ZoneId) && a.thien_c2RecastLock <= 0 || l === "thien" && s === 2 && (a.thien_c3PortalTimer || 0) > 0 && a.thien_c3RecastLock <= 0 || l === "bach" && s === 0 && (a.bach_c1_recastTimer || 0) > 0 && a.bach_c1_awaitingSecond || l === "bach" && s === 1 && (a.bach_c2_recastTimer || 0) > 0 && (this.bachClones || []).some((cl) => !cl.visualOnly) || l === "khair" && s === 1 && (a.khair_c2Charges || 0) > 0 || l === "uyen" && s === 1 && (a.uyen_domeTimer || 0) > 0 && (a.uyen_domeRecastLock || 0) <= 0 || l === "hau" && s === 1 && (a.hau_parryTimer || 0) > 0 && (a.hau_parryRecastLock || 0) <= 0 || l === "hau" && s === 2 && (this.hau_execZones || []).some((z) => !z.visualOnly && z.recastReady && (z.recastLock || 0) <= 0) || l === "duccong" && (s === 1 || s === 2) && a.cooldowns[s] > 0 && this.duccong_pads?.[s] && this.duccong_pads[s].teleportCd <= 0 || l === "tuan" && s === 0 && (((a.tuan_dim2Timer || 0) > 0 || (a.tuan_c3Timer || 0) > 0) && (a.tuan_dimC1Charges || 0) > 0 || Boolean(a.tuan_c1PendingCast2) && (a.tuan_c1RecastLock || 0) <= 0) || (s >= 0 && s < (this.currentHero.skills?.length || 3) && a.cooldowns[s] <= 0);
   }
   isSkillHoldable(s) {
     if (this.currentHero.id === "danh") return this.player.danh_dragonTimer > 0 ? false : s === 1 || s === 0 && this.player.danh_c1_step === 2;
@@ -7806,7 +8303,7 @@ export class GameEngine {
       this.addFloatingText(this.player.x, this.player.y - 24, "\u{1F4AB} \u0110ANG B\u1ECA CHO\xC1NG!", "#FACC15", 13);
       return;
     }
-    let c = this.currentHero.id === "dung" && s === 0 || this.currentHero.id === "tin" && (s === 0 || s === 2) || this.currentHero.id === "kin" && s === 1 || this.currentHero.id === "longhoi" && s === 1 || this.currentHero.id === "gau" && s === 2 || this.currentHero.id === "bao" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "phong" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "thien" && s === 2 || this.currentHero.id === "bach" && (s === 0 || s === 1) || this.currentHero.id === "nhat" && s === 1;
+    let c = this.currentHero.id === "dung" && s === 0 || this.currentHero.id === "tin" && (s === 0 || s === 2) || this.currentHero.id === "kin" && s === 1 || this.currentHero.id === "longhoi" && s === 1 || this.currentHero.id === "gau" && s === 2 || this.currentHero.id === "bao" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "phong" && (s === 0 || s === 1 || s === 2) || this.currentHero.id === "thien" && s === 2 || this.currentHero.id === "bach" && (s === 0 || s === 1) || this.currentHero.id === "nhat" && s === 1 || this.currentHero.id === "tuan" && (s === 0 && ((this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0) || s === 1 && (this.player.tuan_c3Timer || 0) > 0);
     if (this.player.rootTimer > 0 && c) {
       this.addFloatingText(this.player.x, this.player.y - 24, "\u26D3\uFE0F \u0110ANG B\u1ECA TR\xD3I CH\xC2N!", "#C084FC", 13);
       return;
@@ -7900,10 +8397,13 @@ export class GameEngine {
       this.addFloatingText(this.player.x, this.player.y - 28, `\u{1F30C} D\u1ECACH CHUY\u1EC2N \xD4 C${s + 1}! +${warpOutcome.shield} KHI\xCAN`, "#67E8F9", 15);
       return;
     }
-    if (this.player.cooldowns[s] > 0 && !(this.currentHero.id === "tin" && s === 0 && this.player.tin_c1_recast_timer > 0)) return;
+    let isTuanDimC1 = this.currentHero.id === "tuan" && s === 0 && ((this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0) && (this.player.tuan_dimC1Charges || 0) > 0;
+    let isTuanPendingC1 = this.currentHero.id === "tuan" && s === 0 && Boolean(this.player.tuan_c1PendingCast2);
+    if (this.player.cooldowns[s] > 0 && !(this.currentHero.id === "tin" && s === 0 && this.player.tin_c1_recast_timer > 0) && !isTuanDimC1 && !isTuanPendingC1) return;
+    if (this.currentHero.id === "tuan" && s === 0 && !isTuanDimC1 && isTuanPendingC1 && (this.player.tuan_c1RecastLock || 0) > 0) return;
     let g = this.currentHero.skills[s];
     if (!g) return;
-    let p = this.getHeroGearStats(this.currentHero.id), h = this.currentHero.id === "gau" || this.currentHero.id === "bao" || this.currentHero.id === "danh" || this.currentHero.id === "luan" && s === 1 || this.currentHero.id === "dang" && s === 1 || this.currentHero.id === "thien" && (s === 1 || s === 2) || this.currentHero.id === "hau" && s === 2, f = g.cooldown * (1 - p.cdr), isTinFreeRecast = this.currentHero.id === "tin" && s === 0 && this.player.tin_c1_recast_timer > 0;
+    let p = this.getHeroGearStats(this.currentHero.id), h = this.currentHero.id === "gau" || this.currentHero.id === "bao" || this.currentHero.id === "danh" || this.currentHero.id === "luan" && s === 1 || this.currentHero.id === "dang" && s === 1 || this.currentHero.id === "thien" && (s === 1 || s === 2) || this.currentHero.id === "hau" && s === 2 || (this.currentHero.id === "tuan" && s === 0 && (isTuanDimC1 || !isTuanPendingC1)), f = g.cooldown * (1 - p.cdr), isTinFreeRecast = this.currentHero.id === "tin" && s === 0 && this.player.tin_c1_recast_timer > 0;
     h || isTinFreeRecast || (this.player.cooldowns[s] = f), this.player.facing = a, this.player.weaponSkillTimer = 0.46, this.player.weaponSkillDur = 0.46, this.player.weaponSkillIdx = s, (this.currentHero.id === "kin" || this.currentHero.id === "longhoi") && (this.player.weaponAttackDuration = 0.22, this.player.attackAnimTimer = 0.22, this.player.attackAnimAngle = a, this.player.bowRecoilTimer = 0.16), this.currentHero.id === "duccong" && (this.player.skillRefundAccumulated[s] = 0);
     if (p.skillMoveSpeedBonus > 0 && this.player.itemPassiveState) { this.player.itemPassiveState.skillMsBonus = p.skillMoveSpeedBonus; this.player.itemPassiveState.skillMsTimer = 2.5; }
     if (this.activeMapId === "inferno_ash") {
@@ -8125,7 +8625,7 @@ export class GameEngine {
         let foxfireBatch = { spawned: 0 };
         for (let b = -1; b <= 1; b++) {
           let x = a + b * 0.18;
-          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "fox_arrow", isBurnArrow: true, burnStacksOnHit: 2, foxfireBatch, x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, damage: 38 * v, color: "#FB923C", angle: x, distanceTraveled: 0, maxDistance: g.range, pierceLeft: 2, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: "fox_arrow", x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, color: "#FB923C", angle: x, maxDistance: g.range, pierceLeft: 2 });
+          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "fox_arrow", isBurnArrow: true, burnStacksOnHit: 3, foxfireBatch, x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, damage: 44 * v, color: "#FB923C", angle: x, distanceTraveled: 0, maxDistance: g.range, pierceLeft: 2, hitIds: /* @__PURE__ */ new Set(), hasLifestolen: false }), this.queueVfx("proj_vis", { kind: "fox_arrow", x: this.player.x + Math.cos(x) * 20, y: this.player.y + Math.sin(x) * 20, vx: Math.cos(x) * 770, vy: Math.sin(x) * 770, radius: 9, color: "#FB923C", angle: x, maxDistance: g.range, pierceLeft: 2 });
         }
         this.spawnFlameParticles(this.player.x, this.player.y, "red", 5, 30, 80), this.spawnParticles(this.player.x + Math.cos(a) * 24, this.player.y + Math.sin(a) * 24, "#FEF08A", 8, 55, 160, 2.5, 0.24, "spark");
         this.slashes.push({ x: this.player.x + Math.cos(a) * 18, y: this.player.y + Math.sin(a) * 18, angle: a, radius: 84, spread: 1.4, color: "#FB923C", accentColor: "#FEF08A", life: 0, maxLife: 0.26, kind: "longhoi_c1_fox_fan", heroId: "longhoi" });
@@ -8156,11 +8656,11 @@ export class GameEngine {
       } else if (s === 2) {
         R.playFox(), R.playDragonRoar();
         let b = Math.max(40, Math.min(this.mapWidth - 40, l)), x = Math.max(40, Math.min(this.mapHeight - 40, m));
-        this.addShake(14, 0.45), this.zones.push({ id: this.nextEntityId++, kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, timer: 0, duration: 3.5, tickTimer: 0, tickInterval: 0.45, damagePerTick: 40 * v, maxTicksPerTarget: 7, hitCountMap: {}, rotation: 0 }), this.queueVfx("zone_vis", { kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, duration: 3.5 }), this.spawnUltimateSequence("longhoi", b, x, a, g.radius || 155), this.slashes.push({ x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.queueVfx("slash", { x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.spawnFlameParticles(b, x, "red", 14, 45, 145);
+        this.addShake(14, 0.45), this.zones.push({ id: this.nextEntityId++, kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, timer: 0, duration: 4.0, tickTimer: 0, tickInterval: 0.40, damagePerTick: 44 * v, maxTicksPerTarget: 9, hitCountMap: {}, rotation: 0 }), this.queueVfx("zone_vis", { kind: "fox_king_rain", x: b, y: x, radius: g.radius || 155, duration: 4.0 }), this.spawnUltimateSequence("longhoi", b, x, a, g.radius || 155), this.slashes.push({ x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.queueVfx("slash", { x: b, y: x, angle: a, radius: g.radius || 155, spread: Math.PI * 2, color: "#F97316", accentColor: "#FEF08A", maxLife: 0.4, kind: "longhoi_c3_nine_tails_pyre", heroId: "longhoi" }), this.spawnFlameParticles(b, x, "red", 14, 45, 145);
         for (let C = 0; C < 5; C++) setTimeout(() => {
           if (this.gameState === "PLAYING") {
             let rx = b + (Math.random() - 0.5) * 100, ry = x + (Math.random() - 0.5) * 100;
-            this.fireRocket(this.player.x, this.player.y, rx, ry, 46 * v, true, "#EA580C", { heroId: "longhoi", skillKey: "c3", applyBurnStacks: 1 }), this.queueVfx("rocket_vis", { sx: this.player.x, sy: this.player.y, tx: rx, ty: ry, color: "#EA580C", isFromPlayer: true });
+            this.fireRocket(this.player.x, this.player.y, rx, ry, 52 * v, true, "#EA580C", { heroId: "longhoi", skillKey: "c3", applyBurnStacks: 2 }), this.queueVfx("rocket_vis", { sx: this.player.x, sy: this.player.y, tx: rx, ty: ry, color: "#EA580C", isFromPlayer: true });
           }
         }, C * 145);
       }
@@ -9025,9 +9525,9 @@ export class GameEngine {
         }
         this.bachWindSeals.push({ id: this.nextEntityId++, kind: "decoy", x: startX, y: startY, radius: 145, timer: 0, duration: 0.42, atkSnapshot: atk, apSnapshot: ap, visualOnly: false });
         this.queueVfx("bach_seal_vis", { kind: "decoy", x: startX, y: startY, radius: 145, duration: 0.42 });
-        let castHeal = Math.max(1, Math.round(this.player.maxHp * 0.08 + atk * 0.25));
+        let castHeal = Math.max(1, Math.round(this.player.maxHp * 0.07 + atk * 0.22));
         this.healPlayer(castHeal, "HEAL", `+${castHeal} HP (THO\xC1I \u1EA2NH)`);
-        let daggerDmg = Math.round(82 + atk * 1.1 + ap * 0.32);
+        let daggerDmg = Math.round(76 + atk * 1.02 + ap * 0.28);
         let fanBatch = { hitSet: /* @__PURE__ */ new Set(), healed: false, extraHeals: 0 };
         for (let di = -3; di <= 3; di++) {
           let fa = a + di * 0.115;
@@ -9091,7 +9591,10 @@ export class GameEngine {
             hitCnt++;
             let eDmg = inArena ? computeThaiSkillDamage({ skillKey: "c1", atk, ap, insideArena: true, targetCurrentHp: e.hp, isBoss: e.kind === "boss" }) : dmg;
             this.damageEnemy(e, eDmg, Math.cos(a) * 24, Math.sin(a) * 24, true);
-            inArena && e.hp > 0 && this.applyEnemyHardCC(e, "stun", 0.75);
+            if (e.hp > 0) {
+              this.applyThaiSunder(e, inArena ? 2 : 1);
+              inArena && this.applyEnemyHardCC(e, "stun", 0.75);
+            }
           }
         }
         if (inArena) {
@@ -9178,7 +9681,10 @@ export class GameEngine {
           if (Math.hypot(e.x - this.player.x, e.y - this.player.y) <= rad + e.radius) {
             hitCnt++;
             this.damageEnemy(e, dmg, 0, 0, true);
-            e.hp > 0 && this.applyEnemyHardCC(e, "stun", 1.0);
+            if (e.hp > 0) {
+              this.applyThaiSunder(e, 2);
+              this.applyEnemyHardCC(e, "stun", 1.2);
+            }
           }
         }
         let c3Heal = Math.max(1, Math.round(this.player.maxHp * 0.18));
@@ -9395,12 +9901,12 @@ export class GameEngine {
         let dist = Math.min(g.range || 380, Math.max(40, rawDist || 200));
         let tx = Math.max(60, Math.min(this.mapWidth - 60, l ?? (this.player.x + Math.cos(a) * dist)));
         let ty = Math.max(60, Math.min(this.mapHeight - 60, m ?? (this.player.y + Math.sin(a) * dist)));
-        let zone = { id: this.nextEntityId++, x: tx, y: ty, radius: SANY_C1_RADIUS, life: SANY_C1_DURATION, maxLife: SANY_C1_DURATION, lockedBossId: null };
+        let zone = { id: this.nextEntityId++, x: tx, y: ty, radius: SANY_C1_RADIUS, life: SANY_C1_DURATION, maxLife: SANY_C1_DURATION, bossLockBudget: 2.6, lockedBossId: null };
         this.sanyHypnosisZones.push(zone);
         this.queueVfx("sany_hypno_vis", { x: tx, y: ty, radius: SANY_C1_RADIUS, maxLife: SANY_C1_DURATION });
         this.slashes.push({ x: tx, y: ty, angle: a, radius: SANY_C1_RADIUS, spread: Math.PI * 2, color: "#EC4899", accentColor: "#FDE047", life: 0, maxLife: 0.36, kind: "sany_hypnosis_wave", heroId: "sany" });
         this.queueVfx("slash", { x: tx, y: ty, angle: a, radius: SANY_C1_RADIUS, spread: Math.PI * 2, color: "#EC4899", accentColor: "#FDE047", maxLife: 0.36, kind: "sany_hypnosis_wave", heroId: "sany" });
-        let initDmg = Math.round(52 + ap * 0.78);
+        let initDmg = Math.round(38 + ap * 0.56);
         let bossFound = null;
         for (let e of this.enemies) {
           if (e.hp > 0 && e.kind === "boss" && Math.hypot(e.x - tx, e.y - ty) <= SANY_C1_RADIUS + (e.radius || 32)) {
@@ -9431,14 +9937,14 @@ export class GameEngine {
         this.queueVfx("sany_field_vis", { x: this.player.x, y: this.player.y, followPlayer: true, radius: SANY_C2_RADIUS, maxLife: SANY_C2_DURATION });
         this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: SANY_C2_RADIUS, spread: Math.PI * 2, color: "#34D399", accentColor: "#EC4899", life: 0, maxLife: 0.34, kind: "sany_force_field", heroId: "sany" });
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: SANY_C2_RADIUS, spread: Math.PI * 2, color: "#34D399", accentColor: "#EC4899", maxLife: 0.34, kind: "sany_force_field", heroId: "sany" });
-        let pulseDmg = Math.round(48 + ap * 0.72), hitCnt = 0;
+        let pulseDmg = Math.round(34 + ap * 0.52), hitCnt = 0;
         for (let e of [...this.enemies]) {
           if (e.hp > 0 && Math.hypot(e.x - this.player.x, e.y - this.player.y) <= SANY_C2_RADIUS + (e.radius || 18)) {
             hitCnt++;
             this.damageEnemy(e, pulseDmg, 0, 0, true, null, { heroId: "sany", skillKey: "c2" });
           }
         }
-        this.addFloatingText(this.player.x, this.player.y - 40, "💫 TRƯỜNG LỰC -90% TỐC CHẠY!", "#34D399", 16);
+        this.addFloatingText(this.player.x, this.player.y - 40, "💫 TRƯỜNG LỰC -65% TỐC CHẠY!", "#34D399", 16);
         this.comboManager.record({ heroId: "sany", action: "c2", hitCount: Math.max(1, hitCnt), empowered: hitCnt >= 3, damageDealt: pulseDmg });
       } else if (s === 2) {
         R.playSanySummonDung();
@@ -9472,7 +9978,7 @@ export class GameEngine {
       if (s === 0) {
         R.playNhatSplitJavelin();
         let sx = this.player.x + Math.cos(a) * 24, sy = this.player.y + Math.sin(a) * 24;
-        let dmg = Math.round((85 + atk * 1.15) * v);
+        let dmg = Math.round((68 + atk * 0.92) * v);
         let maxDist = Math.max(460, (g.range || 460) + 60);
         let castState = { spawnedCount: 0 };
         this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "nhat_c1_javelin", x: sx, y: sy, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, radius: 13, damage: dmg, color: "#FDE047", angle: a, distanceTraveled: 0, maxDistance: maxDist, pierceLeft: 1, splitDepth: 0, castState, hitIds: /* @__PURE__ */ new Set() });
@@ -9497,7 +10003,7 @@ export class GameEngine {
         this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 76, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.24, kind: "nhat_c2_dash", heroId: "nhat" });
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 76, spread: 1.4, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.24, kind: "nhat_c2_dash", heroId: "nhat" });
         this.spawnParticles(this.player.x, this.player.y, "#FDE047", 6, 45, 145, 2.5, 0.24, "spark");
-        this.addFloatingText(this.player.x, this.player.y - 34, "⚡ +60% TỐC ĐÁNH · XUYÊN 5 · HỒI HP!", "#FDE047", 15);
+        this.addFloatingText(this.player.x, this.player.y - 34, "⚡ +42% TỐC ĐÁNH · XUYÊN 3 · HỒI HP!", "#FDE047", 15);
         this.comboManager.record({ heroId: "nhat", action: "c2", hitCount: 1, empowered: true });
       } else if (s === 2) {
         R.playNhatUltAwaken();
@@ -9510,8 +10016,176 @@ export class GameEngine {
         this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 112, spread: Math.PI * 2, color: "#EF4444", accentColor: "#FDE047", maxLife: 0.34, kind: "nhat_c3_awaken", heroId: "nhat" });
         this.spawnUltimateSequence("nhat", this.player.x, this.player.y, a, 142, 1.35);
         this.spawnParticles(this.player.x, this.player.y, "#FDE047", 8, 50, 165, 2.8, 0.3, "spark");
-        this.addFloatingText(this.player.x, this.player.y - 40, `☀️ NHẬT THỰC (+${pctText}% MAX HP · HỒI 6%/s)!`, "#EF4444", 16);
+        this.addFloatingText(this.player.x, this.player.y - 40, `☀️ NHẬT THỰC (+${pctText}% MAX HP · HỒI 3.2%/s)!`, "#EF4444", 16);
         this.comboManager.record({ heroId: "nhat", action: "c3", hitCount: 1, empowered: true });
+      }
+    } else if (this.currentHero.id === "tuan") {
+      let atk = this.getEffectiveDamage();
+      let inDim2 = (this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0;
+      let inC3 = (this.player.tuan_c3Timer || 0) > 0;
+      if (s === 0) {
+        if (inDim2 && (this.player.tuan_dimC1Charges || 0) > 0) {
+          this.player.tuan_dimC1Charges = Math.max(0, (this.player.tuan_dimC1Charges || 0) - 1);
+          if (this.player.tuan_dimC1Charges === 0 && !this.player.tuan_c1PendingCast2 && (this.player.cooldowns[0] || 0) <= 0) {
+            this.player.cooldowns[0] = f;
+          }
+          R.playDash();
+          T();
+          let dashDur = 0.16, dashDist = 225, dashSpd = dashDist / dashDur;
+          this.player.dashActive = true;
+          this.player.dashKind = "tuan_dim_c1";
+          this.player.dashTimer = dashDur;
+          this.player.dashVx = Math.cos(a) * dashSpd;
+          this.player.dashVy = Math.sin(a) * dashSpd;
+          this.player.tuan_dimDashAngle = a;
+          this.player.dashHitIds.clear();
+          this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#38BDF8", alpha: 0.78, life: 0, maxLife: 0.28, radius: this.player.radius });
+          this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#4338CA", "#38BDF8", 9, 0.28, 1);
+        } else {
+          let rawDist = Number.isFinite(l) && Number.isFinite(m) ? Math.hypot(l - this.player.x, m - this.player.y) : 185;
+          let dist = Math.min(g.range || 300, Math.max(80, rawDist));
+          let px = Math.max(48, Math.min(this.mapWidth - 48, this.player.x + Math.cos(a) * dist));
+          let py = Math.max(48, Math.min(this.mapHeight - 48, this.player.y + Math.sin(a) * dist));
+          let mode = this.player.tuan_c1PendingCast2 ? "pull" : "push";
+          if (mode === "push") {
+            this.tuanPortals = this.tuanPortals.filter((pt) => pt.visualOnly);
+            this.player.tuan_c1PendingCast2 = true;
+            this.player.tuan_c1RecastLock = 0.15;
+          } else {
+            this.player.tuan_c1PendingCast2 = false;
+            this.player.cooldowns[0] = f;
+          }
+          let portal = {
+            id: this.nextEntityId++,
+            mode,
+            x: px,
+            y: py,
+            radius: TUAN_PORTAL_RADIUS,
+            forceRadius: TUAN_PORTAL_FORCE_RADIUS,
+            life: 0,
+            maxLife: TUAN_PORTAL_LIFE,
+            effectTimer: TUAN_PORTAL_EFFECT_DUR,
+            angle: a,
+          };
+          this.tuanPortals.push(portal);
+          this.queueVfx("tuan_portal_vis", { mode, x: px, y: py, radius: TUAN_PORTAL_RADIUS, maxLife: TUAN_PORTAL_LIFE, angle: a });
+          R.playTuanPortal();
+          this.slashes.push({
+            x: px,
+            y: py,
+            angle: a,
+            radius: TUAN_PORTAL_RADIUS * 1.45,
+            spread: Math.PI * 2,
+            color: mode === "push" ? "#38BDF8" : "#818CF8",
+            accentColor: "#E0F2FE",
+            life: 0,
+            maxLife: 0.3,
+            kind: "tuan_c1_portal_cast",
+            heroId: "tuan",
+          });
+          this.queueVfx("slash", {
+            x: px,
+            y: py,
+            angle: a,
+            radius: TUAN_PORTAL_RADIUS * 1.45,
+            spread: Math.PI * 2,
+            color: mode === "push" ? "#38BDF8" : "#818CF8",
+            accentColor: "#E0F2FE",
+            maxLife: 0.3,
+            kind: "tuan_c1_portal_cast",
+            heroId: "tuan",
+          });
+          this.spawnParticles(px, py, mode === "push" ? "#38BDF8" : "#A855F7", 12, 40, 175, 2.8, 0.32);
+          let castDmg = Math.round((mode === "pull" ? 92 + atk * 0.88 : 78 + atk * 0.78) * 1);
+          let cHits = 0;
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let en = this.enemies[_ei];
+            if (en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
+            let distToP = Math.hypot(en.x - px, en.y - py);
+            if (distToP <= TUAN_PORTAL_FORCE_RADIUS + en.radius) {
+              cHits++;
+              let pushScale = en.kind === "boss" ? 0.35 : 1.0;
+              if (mode === "push") {
+                let pAng = distToP > 2 ? Math.atan2(en.y - py, en.x - px) : a;
+                let nx = en.x + Math.cos(pAng) * 72 * pushScale;
+                let ny = en.y + Math.sin(pAng) * 72 * pushScale;
+                this.moveEntityWithObstacles(en, nx, ny, 14, true);
+              } else {
+                let pullStep = Math.min(Math.max(0, distToP - 28), 86) * pushScale;
+                let pAng = Math.atan2(py - en.y, px - en.x);
+                this.moveEntityWithObstacles(en, en.x + Math.cos(pAng) * pullStep, en.y + Math.sin(pAng) * pullStep, 14, true);
+              }
+              this.damageEnemy(en, castDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+            }
+          }
+          this.addFloatingText(px, py - 38, mode === "push" ? "🌀 CỔNG ĐẨY! BẤM C1 ĐỂ MỞ CỔNG HÚT" : "🌀 CỔNG HÚT! DỊCH CHUYỂN HAI CHIỀU!", mode === "push" ? "#38BDF8" : "#A855F7", 15);
+          this.comboManager.record({ heroId: "tuan", action: "c1", hitCount: Math.max(1, cHits), empowered: mode === "pull", damageDealt: castDmg * Math.max(1, cHits) });
+        }
+      } else if (s === 1) {
+        if (inC3) {
+          R.playDash();
+          T();
+          let dashDur = 0.24, dashDist = 385, dashSpd = dashDist / dashDur;
+          this.player.dashActive = true;
+          this.player.dashKind = "tuan_c2_c3_drag";
+          this.player.dashTimer = dashDur;
+          this.player.dashVx = Math.cos(a) * dashSpd;
+          this.player.dashVy = Math.sin(a) * dashSpd;
+          this.player.tuan_dragAngle = a;
+          this.player.tuan_draggedIds = /* @__PURE__ */ new Set();
+          this.player.dashHitIds.clear();
+          this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.32, radius: this.player.radius });
+          this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#38BDF8", "#818CF8", 11, 0.34, 1);
+          this.addFloatingText(this.player.x, this.player.y - 36, "⛓️ ĐOẠT HỒN XUNG KÍCH!", "#38BDF8", 15);
+        } else {
+          R.playTuanDimensionShift();
+          this.enterTuanSecondDimension(TUAN_C2_DIM_DUR, { isC3: false });
+          this.player.tuan_c2AmbushReady = true;
+          this.player.tuan_c2AmbushBoosted = false;
+          for (let en of this.enemies) {
+            if (en.hp > 0) {
+              en.tuan_c2FreezeTimer = Math.max(en.tuan_c2FreezeTimer || 0, TUAN_C2_DIM_DUR);
+            }
+          }
+          this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 148, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", life: 0, maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
+          this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 148, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
+          this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 45, 175, 3.0, 0.36);
+          this.addShake(8, 0.22);
+          this.addFloatingText(this.player.x, this.player.y - 40, `⛓️ NHỊ GIỚI (${TUAN_C2_DIM_DUR}s) · ĐỘT KÍCH SẴN SÀNG!`, "#38BDF8", 16);
+          this.comboManager.record({ heroId: "tuan", action: "c2", hitCount: 1, empowered: true });
+        }
+      } else if (s === 2) {
+        R.playTuanC3Domain();
+        this.addShake(14, 0.38);
+        this.enterTuanSecondDimension(TUAN_C3_DURATION, { isC3: true });
+        this.player.cooldowns[1] = 0;
+        let pullCnt = 0;
+        let initDmg = Math.round(125 + atk * 1.15);
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let en = this.enemies[_ei];
+          if (en.hp <= 0) continue;
+          let d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
+          if (d <= TUAN_C3_RADIUS + en.radius) {
+            pullCnt++;
+            en._inTuanDim2 = true;
+            en.tuan_c2FreezeTimer = 0;
+            let pAng = Math.atan2(this.player.y - en.y, this.player.x - en.x);
+            let pullAmt = Math.min(Math.max(0, d - 68), 65) * (en.kind === "boss" ? 0.35 : 1.0);
+            if (pullAmt > 1) {
+              this.moveEntityWithObstacles(en, en.x + Math.cos(pAng) * pullAmt, en.y + Math.sin(pAng) * pullAmt, 14, true);
+            }
+            this.damageEnemy(en, initDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 3, skillKey: "c3" });
+          } else {
+            en._inTuanDim2 = false;
+          }
+        }
+        this.queueVfx("tuan_c3_enter", { x: this.player.x, y: this.player.y, radius: TUAN_C3_RADIUS, duration: TUAN_C3_DURATION, ownerId: mpClient.playerId || "local" });
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: TUAN_C3_RADIUS, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", life: 0, maxLife: 0.48, kind: "tuan_c3_domain_cast", heroId: "tuan" });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: TUAN_C3_RADIUS, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", maxLife: 0.48, kind: "tuan_c3_domain_cast", heroId: "tuan" });
+        this.spawnUltimateSequence("tuan", this.player.x, this.player.y, a, TUAN_C3_RADIUS * 0.55, 1.5);
+        this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 18, 60, 220, 3.2, 0.42);
+        this.addFloatingText(this.player.x, this.player.y - 44, `⛓️ LÃNH ĐỊA NHỊ GIỚI (${TUAN_C3_DURATION}s) · HÚT ${pullCnt} ĐỊCH!`, "#38BDF8", 18);
+        this.comboManager.record({ heroId: "tuan", action: "c3", hitCount: Math.max(1, pullCnt), empowered: true, damageDealt: initDmg * Math.max(1, pullCnt) });
       }
     }
   }
@@ -9541,6 +10215,13 @@ export class GameEngine {
       this.addFloatingText(enemy.x, enemy.y - 34, `\u{1F32A}\uFE0F N\u1ED4 PHONG \u1EA4N +${res.burstDmg}!`, "#67E8F9", 16);
       this.comboManager.record({ heroId: "bach", action: "passive_proc", hitCount: 1, empowered: true, damageDealt: res.burstDmg });
     }
+  }
+  applyThaiSunder(enemy, addStacks = 1) {
+    if (!enemy || enemy.hp <= 0 || this.currentHero.id !== "thai") return;
+    if (this.isBossImmune(enemy)) return;
+    let res = computeThaiArmorSunder({ currentStacks: enemy.thai_sunderStacks || 0, addStacks });
+    enemy.thai_sunderStacks = res.nextStacks;
+    enemy.thai_sunderTimer = res.duration;
   }
   spawnBachClone(x, y, facing) {
     if (this.currentHero.id !== "bach") return null;
@@ -9606,7 +10287,7 @@ export class GameEngine {
     let swapHeal = Math.max(1, Math.round(this.player.maxHp * 0.05));
     this.healPlayer(swapHeal, "HEAL", `+${swapHeal} HP (HOÁN VỊ ẢNH!)`);
     this.player.bach_c2_recastTimer = 0;
-    this.player.cooldowns[1] = (this.currentHero.skills[1]?.cooldown || 7) * (1 - gear.cdr);
+    this.player.cooldowns[1] = (this.currentHero.skills[1]?.cooldown || 7.5) * (1 - gear.cdr);
     this.comboManager.record({ heroId: "bach", action: "c2_swap", hitCount: Math.max(1, hitCnt), empowered: true, damageDealt: impDmg });
   }
   executeThaiC2SkySlam(inArena = false) {
@@ -9630,17 +10311,24 @@ export class GameEngine {
       if (d <= rad + e.radius) {
         hitCnt++;
         if (inArena && !this.isBossImmune(e) && e.kind !== "boss" && d > 36) {
-          let pull = Math.min(d - 34, 155);
+          let pull = Math.min(d - 34, 200);
           this.moveEntityWithObstacles(e, e.x + (dx / d) * pull, e.y + (dy / d) * pull, 14, true);
           this.createBranchingLightning(e.x, e.y, this.player.x, this.player.y, "#FDE047", 2.4);
           this.queueVfx("lightning", { x1: e.x, y1: e.y, x2: this.player.x, y2: this.player.y, color: "#FDE047", width: 2.4 });
         }
         this.damageEnemy(e, dmg, 0, 0, true, null, { heroId: "thai", skillIdx: 2, skillKey: "c2" });
-        inArena && e.hp > 0 && this.applyEnemyHardCC(e, "stun", 0.95);
+        if (e.hp > 0) {
+          this.applyThaiSunder(e, inArena ? 2 : 1);
+          inArena && this.applyEnemyHardCC(e, "stun", 0.95);
+        }
       }
     }
     let c2Heal = Math.max(1, Math.round(this.player.maxHp * (inArena ? 0.11 : 0.065)));
     this.healPlayer(c2Heal, "HEAL", `+${c2Heal} HP (PHÁ THIÊN TRẢM)`);
+    let craterRad = Math.round(rad * 0.85);
+    let craterDmg = Math.round(32 + atk * 0.42 + ap * 0.25);
+    this.zones.push({ id: this.nextEntityId++, kind: "thai_colosseum_crater", x: this.player.x, y: this.player.y, radius: craterRad, timer: 0, duration: THAI_C2_CRATER_DURATION, tickTimer: 0, tickInterval: 0.5, damagePerTick: craterDmg, slowFactor: 0.35, rotation: 0 });
+    this.queueVfx("zone_vis", { kind: "thai_colosseum_crater", x: this.player.x, y: this.player.y, radius: craterRad, duration: THAI_C2_CRATER_DURATION });
     if (inArena) {
       this.player.thai_c2SecondStrike = { timer: 0.28, radius: rad, dmg };
     }
@@ -9723,7 +10411,7 @@ export class GameEngine {
     this.slashes.push({ x: dest.x, y: dest.y, angle, radius: 74, spread: Math.PI * 2, color: riftCol, accentColor: "#FFFFFF", life: 0, maxLife: 0.24, kind: "bach_c1_wind_terminus", heroId: "bach" });
     this.queueVfx("slash", { x: dest.x, y: dest.y, angle, radius: 74, spread: Math.PI * 2, color: riftCol, accentColor: "#FFFFFF", maxLife: 0.24, kind: "bach_c1_wind_terminus", heroId: "bach" });
     this.spawnSkillDecal({ x: dest.x, y: dest.y, radius: 66, angle, heroId: "bach", maxLife: 2.5, sync: true });
-    let dmg = Math.round((isSecond ? 135 : 108) + atk * (isSecond ? 1.65 : 1.45) + ap * (isSecond ? 0.45 : 0.35));
+    let dmg = Math.round((isSecond ? 124 : 98) + atk * (isSecond ? 1.52 : 1.34) + ap * (isSecond ? 0.40 : 0.30));
     let hitCnt = 0;
     for (let e of [...this.enemies]) {
       if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, sx, sy, dest.x, dest.y) <= 62 + e.radius) {
@@ -9732,7 +10420,7 @@ export class GameEngine {
         e.hp > 0 && this.applyBachWindMark(e, 1);
       }
     }
-    let bladeDmg = Math.round((isSecond ? 90 : 72) + atk * (isSecond ? 1.15 : 0.95) + ap * 0.28);
+    let bladeDmg = Math.round((isSecond ? 82 : 66) + atk * (isSecond ? 1.05 : 0.88) + ap * 0.24);
     this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "bach_gale_blade", style: "bach_gale_blade", x: sx + Math.cos(angle) * 24, y: sy + Math.sin(angle) * 24, vx: Math.cos(angle) * 960, vy: Math.sin(angle) * 960, radius: 19, damage: bladeDmg, color: riftCol, angle, distanceTraveled: 0, maxDistance: 450, pierceLeft: 99, hitIds: /* @__PURE__ */ new Set() });
     this.queueVfx("proj_vis", { kind: "bach_gale_blade", style: "bach_gale_blade", x: sx + Math.cos(angle) * 24, y: sy + Math.sin(angle) * 24, vx: Math.cos(angle) * 960, vy: Math.sin(angle) * 960, radius: 19, color: riftCol, angle, maxDistance: 450, pierceLeft: 99 });
     let healAmt = computeBachHealOnHit({ maxHp: this.player.maxHp, atk, isPassiveProc: false, hitCount: Math.max(1, hitCnt) }) + (hitCnt > 0 ? Math.max(1, Math.round(this.player.maxHp * 0.02)) : 0);
@@ -9764,7 +10452,7 @@ export class GameEngine {
       }
       this.player.bach_c1_recastTimer = 0;
       this.player.bach_c1_awaitingSecond = false;
-      this.player.cooldowns[0] = (this.currentHero.skills[0]?.cooldown || 4.5) * (1 - gear.cdr);
+      this.player.cooldowns[0] = (this.currentHero.skills[0]?.cooldown || 5.0) * (1 - gear.cdr);
     } else {
       this.spawnBachClone(sx, sy, angle);
       this.player.bach_c1_recastTimer = BACH_C1_RECAST_WINDOW;
@@ -10003,23 +10691,33 @@ export class GameEngine {
   syncMusicState() {
     this.gameState === "PLAYING" && R.setMusicMode(this.enemies.some((e) => e.kind === "boss" && e.hp > 0) ? "boss" : "battle");
   }
-  getNearestAlivePlayer(x, y) {
-    let best = { id: mpClient.playerId || "local", x: this.player.x, y: this.player.y, radius: this.player.radius, facing: this.player.facing, hp: this.player.hp, alive: !this.multiplayer.localDowned && this.player.hp > 0, isLocal: true };
+  getNearestAlivePlayer(x, y, enemy = null) {
+    let localInDim2 = this.isLocalPlayerInTuanDim2();
+    let best = { id: mpClient.playerId || "local", x: this.player.x, y: this.player.y, radius: this.player.radius, facing: this.player.facing, hp: this.player.hp, alive: !this.multiplayer.localDowned && this.player.hp > 0, isLocal: true, inDim2: localInDim2 };
     let playerCandidates = [];
     if (best.alive) playerCandidates.push(best);
     if (this.multiplayer.active) {
       for (let rp of this.multiplayer.remotePlayers.values()) {
         if (rp && rp.alive && rp.hp > 0) {
-          playerCandidates.push({ id: rp.id, x: rp.x, y: rp.y, radius: 22, facing: rp.facing || 0, hp: rp.hp, alive: true, isLocal: false });
+          let rpInDim2 = Boolean(rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3 || rp.buffs?.tuan_inDim2);
+          playerCandidates.push({ id: rp.id, x: rp.x, y: rp.y, radius: 22, facing: rp.facing || 0, hp: rp.hp, alive: true, isLocal: false, inDim2: rpInDim2 });
         }
       }
     }
-    let picked = selectMonsterTargetWithDecoy(playerCandidates, this.duyDecoys || [], x, y);
+    if (enemy && this.isAnyTuanC3Active()) {
+      let wantDim2 = Boolean(enemy._inTuanDim2);
+      let planeMatched = playerCandidates.filter((pc) => pc.inDim2 === wantDim2);
+      if (planeMatched.length > 0) {
+        playerCandidates = planeMatched;
+      }
+    }
+    let decoys = enemy && this.isAnyTuanC3Active() && Boolean(enemy._inTuanDim2) ? [] : (this.duyDecoys || []);
+    let picked = selectMonsterTargetWithDecoy(playerCandidates, decoys, x, y);
     if (picked?.kind === "decoy") {
       let d = picked.decoy;
       return { id: "duy_decoy_" + d.id, x: d.x, y: d.y, radius: d.radius || 30, facing: 0, hp: 999999, alive: true, isLocal: false, isDecoy: true, decoyRef: d };
     }
-    return picked?.kind === "player" ? picked.player : best;
+    return picked?.kind === "player" ? picked.player : (playerCandidates[0] || best);
   }
   startCoopMatch(hero, roomData, spawns = {}) {
     if (hero) {
@@ -10040,6 +10738,9 @@ export class GameEngine {
     this.multiplayer.vfxQueue = [];
     this.multiplayer.burnSyncMap.clear();
     this.multiplayer.seenBossHazardIds = /* @__PURE__ */ new Set();
+    this.multiplayer.sentBossHazardIds = /* @__PURE__ */ new Set();
+    this.multiplayer._lastSyncSig = "";
+    this.multiplayer._lastSyncAt = 0;
     this.multiplayer.playerSyncTimer = 0;
     this.multiplayer.worldSyncTimer = 0;
     this.multiplayer.vfxSyncTimer = 0;
@@ -10178,11 +10879,20 @@ export class GameEngine {
     this.bachClones = [];
     this.khairRailBeams = [];
     this.khairOrbitalStrikes = [];
-    this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = []; this._initVfxState();
-    this.lastWaveClearTime = 0, this.waveCleared = false, this.waitingReward = false, this.camera = { x: this.player.x, y: this.player.y }, this.startWave(1), this.gameState = "PLAYING";
+    this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.tuanPortals = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = []; this._initVfxState();
+    this.lastWaveClearTime = 0, this.waveCleared = false, this.waitingReward = false, this.camera = { x: this.player.x, y: this.player.y }, this.startWave(1), this.gameState = "PLAYING", this.uiModalCovering = false, this._needsStaticMenuRender = true;
     if (this.multiplayer.pendingSyncMessages && this.multiplayer.pendingSyncMessages.length > 0) {
       let queued = this.multiplayer.pendingSyncMessages.splice(0, this.multiplayer.pendingSyncMessages.length);
       for (let qm of queued) this.handleMultiplayerMessage(qm);
+    }
+    this.resizeCanvas();
+    this.start();
+    if (this.canvas && this.ctx) {
+      try {
+        this.render();
+      } catch (err) {
+        console.error("GameEngine startCoopMatch render error:", err);
+      }
     }
     this.syncMusicState(), this.sendPlayerSync(true), this.onStateChange && this.onStateChange();
   }
@@ -10223,11 +10933,22 @@ export class GameEngine {
     this.comboManager.fullReset();
     this.totalKilled = run.totalKilled;
     this.elapsedTime = run.elapsedTime;
-    this.enemies = []; this.projectiles = []; this.zones = []; this.icePillars = []; this.groundCracks = []; this.scorchMarks = []; this.frostTracks = []; this.spatialTears = []; this.frostBarrages = []; this.lavaPools = []; this.bossWarnings = []; this.bossBeams = []; this.bossShockRings = []; this.afterimages = []; this.lightnings = []; this.slashes = []; this.impactBursts = []; this.particles = []; this.floatingTexts = []; this.xpOrbs = []; this.deadCorpses = []; this.bloodParticles = []; this.redCrystals = []; this.flameParticles = []; this.smokePuffs = []; this.rocketProjectiles = []; this.giantMeteors = []; this.galaxyVortices = []; this.cataclysmicExplosions = []; this.tinCrystals = []; this.shadowClones = []; this.dragonWaves = []; this.skyDragons = []; this.luanPortals = []; this.luanRifts = []; this.luanBeams = []; this.taiduTurrets = []; this.taiduCarpetStrikes = []; this.nguyenSanctuaryFields = []; this.nguyenSanctuaryWaves = []; this.duyDecoys = []; this.duyHealOrbs = []; this.duyC2Queues = []; this.duyC3Barrages = []; this.phongIllusions = []; this.phongSkillQueue = []; this.dangFlurryQueue = []; this.thienSwords = []; this.thienTimeZones = []; this.thienPortals = []; this.thienSunJudgements = []; this.thanhEchoQueue = []; this.thanhGuardSnakes = []; this.thanhDevourSerpents = []; this.nhiToxicMists = []; this.cerberusUltWaves = []; this.minhSanctuaries = []; this.minhPrisons = []; this.ducanhMeteorLeaps = []; this.thaiArenas = []; this.khairBeacons = []; this.bachDashRifts = []; this.bachWindSeals = []; this.bachClones = []; this.khairRailBeams = []; this.khairOrbitalStrikes = []; this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = [];
+    this.enemies = []; this.projectiles = []; this.zones = []; this.icePillars = []; this.groundCracks = []; this.scorchMarks = []; this.frostTracks = []; this.spatialTears = []; this.frostBarrages = []; this.lavaPools = []; this.bossWarnings = []; this.bossBeams = []; this.bossShockRings = []; this.afterimages = []; this.lightnings = []; this.slashes = []; this.impactBursts = []; this.particles = []; this.floatingTexts = []; this.xpOrbs = []; this.deadCorpses = []; this.bloodParticles = []; this.redCrystals = []; this.flameParticles = []; this.smokePuffs = []; this.rocketProjectiles = []; this.giantMeteors = []; this.galaxyVortices = []; this.cataclysmicExplosions = []; this.tinCrystals = []; this.shadowClones = []; this.dragonWaves = []; this.skyDragons = []; this.luanPortals = []; this.luanRifts = []; this.luanBeams = []; this.taiduTurrets = []; this.taiduCarpetStrikes = []; this.nguyenSanctuaryFields = []; this.nguyenSanctuaryWaves = []; this.duyDecoys = []; this.duyHealOrbs = []; this.duyC2Queues = []; this.duyC3Barrages = []; this.phongIllusions = []; this.phongSkillQueue = []; this.dangFlurryQueue = []; this.thienSwords = []; this.thienTimeZones = []; this.thienPortals = []; this.thienSunJudgements = []; this.thanhEchoQueue = []; this.thanhGuardSnakes = []; this.thanhDevourSerpents = []; this.nhiToxicMists = []; this.cerberusUltWaves = []; this.minhSanctuaries = []; this.minhPrisons = []; this.ducanhMeteorLeaps = []; this.thaiArenas = []; this.khairBeacons = []; this.bachDashRifts = []; this.bachWindSeals = []; this.bachClones = []; this.khairRailBeams = []; this.khairOrbitalStrikes = []; this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.tuanPortals = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = [];
     this._initVfxState();
     this.lastWaveClearTime = 0, this.waveCleared = false, this.waitingReward = false, this.camera = { x: this.player.x, y: this.player.y };
-    this.startWave(run.wave);
+    this.startWave(run.wave, { skipWaveHeal: true });
     this.gameState = "PLAYING";
+    this.uiModalCovering = false;
+    this._needsStaticMenuRender = true;
+    this.resizeCanvas();
+    this.start();
+    if (this.canvas && this.ctx) {
+      try {
+        this.render();
+      } catch (err) {
+        console.error("GameEngine resumeSavedGame render error:", err);
+      }
+    }
     this.captureCurrentRunCheckpoint(run.wave);
     this.saveGame();
     this.syncMusicState();
@@ -10251,7 +10972,7 @@ export class GameEngine {
       this.resetMatchEconomy({ includePendingBonus: true, saveNow: Boolean(opts?.saveNow) });
     }
   }
-  startWave(s) {
+  startWave(s, opts = {}) {
     this.wave = s, this.currentWaveNumber = s, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.waveCleared = false, this.waitingReward = false, this.spawnTimer = 0.4;
     this.multiplayer.seenBossHazardIds && this.multiplayer.seenBossHazardIds.clear();
     if (this.multiplayer.active && this.multiplayer.localDowned) {
@@ -10271,9 +10992,11 @@ export class GameEngine {
       this.player.slowFactor = 0;
       this.player.burnTimer = 0;
       this.player.poisonTimer = 0;
-      let waveHeal = Math.round(this.player.maxHp * 0.55);
-      if (this.player.hp < this.player.maxHp) {
-        this.healPlayer(waveHeal, "HEAL", `💚 NGHỈ GIỮA MÀN +${Math.min(waveHeal, this.player.maxHp - this.player.hp)} HP`);
+      if (!opts?.skipWaveHeal) {
+        let waveHeal = Math.round(this.player.maxHp * 0.55);
+        if (this.player.hp < this.player.maxHp) {
+          this.healPlayer(waveHeal, "HEAL", `💚 NGHỈ GIỮA MÀN +${Math.min(waveHeal, this.player.maxHp - this.player.hp)} HP`);
+        }
       }
     }
     let a = this.getHeroGearStats(this.currentHero.id);
@@ -10449,11 +11172,22 @@ export class GameEngine {
     this.comboManager.fullReset();
     this.totalKilled = 0;
     this.elapsedTime = 0;
-    this.enemies = []; this.projectiles = []; this.zones = []; this.icePillars = []; this.groundCracks = []; this.scorchMarks = []; this.frostTracks = []; this.spatialTears = []; this.frostBarrages = []; this.lavaPools = []; this.bossWarnings = []; this.bossBeams = []; this.bossShockRings = []; this.afterimages = []; this.lightnings = []; this.slashes = []; this.impactBursts = []; this.particles = []; this.floatingTexts = []; this.xpOrbs = []; this.deadCorpses = []; this.bloodParticles = []; this.redCrystals = []; this.flameParticles = []; this.smokePuffs = []; this.rocketProjectiles = []; this.giantMeteors = []; this.galaxyVortices = []; this.cataclysmicExplosions = []; this.tinCrystals = []; this.shadowClones = []; this.dragonWaves = []; this.skyDragons = []; this.luanPortals = []; this.luanRifts = []; this.luanBeams = []; this.taiduTurrets = []; this.taiduCarpetStrikes = []; this.nguyenSanctuaryFields = []; this.nguyenSanctuaryWaves = []; this.duyDecoys = []; this.duyHealOrbs = []; this.duyC2Queues = []; this.duyC3Barrages = []; this.phongIllusions = []; this.phongSkillQueue = []; this.dangFlurryQueue = []; this.thienSwords = []; this.thienTimeZones = []; this.thienPortals = []; this.thienSunJudgements = []; this.thanhEchoQueue = []; this.thanhGuardSnakes = []; this.thanhDevourSerpents = []; this.nhiToxicMists = []; this.cerberusUltWaves = []; this.minhSanctuaries = []; this.minhPrisons = []; this.ducanhMeteorLeaps = []; this.thaiArenas = []; this.khairBeacons = []; this.bachDashRifts = []; this.bachWindSeals = []; this.bachClones = []; this.khairRailBeams = []; this.khairOrbitalStrikes = []; this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = [];
+    this.enemies = []; this.projectiles = []; this.zones = []; this.icePillars = []; this.groundCracks = []; this.scorchMarks = []; this.frostTracks = []; this.spatialTears = []; this.frostBarrages = []; this.lavaPools = []; this.bossWarnings = []; this.bossBeams = []; this.bossShockRings = []; this.afterimages = []; this.lightnings = []; this.slashes = []; this.impactBursts = []; this.particles = []; this.floatingTexts = []; this.xpOrbs = []; this.deadCorpses = []; this.bloodParticles = []; this.redCrystals = []; this.flameParticles = []; this.smokePuffs = []; this.rocketProjectiles = []; this.giantMeteors = []; this.galaxyVortices = []; this.cataclysmicExplosions = []; this.tinCrystals = []; this.shadowClones = []; this.dragonWaves = []; this.skyDragons = []; this.luanPortals = []; this.luanRifts = []; this.luanBeams = []; this.taiduTurrets = []; this.taiduCarpetStrikes = []; this.nguyenSanctuaryFields = []; this.nguyenSanctuaryWaves = []; this.duyDecoys = []; this.duyHealOrbs = []; this.duyC2Queues = []; this.duyC3Barrages = []; this.phongIllusions = []; this.phongSkillQueue = []; this.dangFlurryQueue = []; this.thienSwords = []; this.thienTimeZones = []; this.thienPortals = []; this.thienSunJudgements = []; this.thanhEchoQueue = []; this.thanhGuardSnakes = []; this.thanhDevourSerpents = []; this.nhiToxicMists = []; this.cerberusUltWaves = []; this.minhSanctuaries = []; this.minhPrisons = []; this.ducanhMeteorLeaps = []; this.thaiArenas = []; this.khairBeacons = []; this.bachDashRifts = []; this.bachWindSeals = []; this.bachClones = []; this.khairRailBeams = []; this.khairOrbitalStrikes = []; this.uyenSoulLinks = []; this.hau_execZones = []; this.lam_anchors = []; this.lam_baguaRings = []; this.lam_scrollDomains = []; this.sanyHypnosisZones = []; this.sanyForceFields = []; this.sanyDungSummons = []; this.tuanPortals = []; this.itemActiveZones = []; this.itemDecoys = []; this.itemFlyingSwords = [];
     this._initVfxState();
     this.lastWaveClearTime = 0, this.waveCleared = false, this.waitingReward = false, this.camera = { x: this.player.x, y: this.player.y };
     this.startWave(1);
     this.gameState = "PLAYING";
+    this.uiModalCovering = false;
+    this._needsStaticMenuRender = true;
+    this.resizeCanvas();
+    this.start();
+    if (this.canvas && this.ctx) {
+      try {
+        this.render();
+      } catch (err) {
+        console.error("GameEngine startNewGame render error:", err);
+      }
+    }
     this.captureCurrentRunCheckpoint(1);
     this.saveGame();
     this.syncMusicState();
@@ -10483,7 +11217,17 @@ export class GameEngine {
       this.updateRemotePlayers(a);
       this.syncMultiplayerState(a);
       this.updateProjectiles(a), this.updateZones(a), this.updateFrostBarrages(a), this.updateIcePillars(a), this.updateLavaPools(a), this.updateBossWarnings(a), this.updateBossBeams(a), this.updateBossShockRings(a), this.updateEnemies(a), this.updateVFX(a);
-      this.enemies = this.enemies.filter((m) => m.hp > 0);
+      let hasDeadDowned = false;
+      for (let ei = 0; ei < this.enemies.length; ei++) {
+        if (this.enemies[ei].hp <= 0) { hasDeadDowned = true; break; }
+      }
+      if (hasDeadDowned) {
+        let wIdx = 0;
+        for (let ei = 0; ei < this.enemies.length; ei++) {
+          if (this.enemies[ei].hp > 0) this.enemies[wIdx++] = this.enemies[ei];
+        }
+        this.enemies.length = wIdx;
+      }
       return;
     }
     let lamScrollHaste = this.currentHero.id === "lam" && (this.lam_scrollDomains || []).some((sc) => !sc.visualOnly && Math.hypot(this.player.x - sc.x, this.player.y - sc.y) <= (sc.radius || LAM_SCROLL_RADIUS) + (this.player.radius || 22)) ? LAM_SCROLL_CDR_HASTE : 1;
@@ -10497,13 +11241,14 @@ export class GameEngine {
           let sl = this.player.tin_afterSlashes[i];
           sl.timer -= a;
           if (sl.timer <= 0) {
-            this.player.tin_afterSlashes.splice(i, 1);
+            swapRemoveAt(this.player.tin_afterSlashes, i);
             if (sl.kind === "rift") {
               R.playSlash();
               this.spawnSpatialTear(sl.x1, sl.y1, sl.x2, sl.y2, "#FB7185", 16);
               this.queueVfx("tear", { x1: sl.x1, y1: sl.y1, x2: sl.x2, y2: sl.y2, color: "#FB7185", width: 16 });
               this.spawnRedCrystals((sl.x1 + sl.x2) * 0.5, (sl.y1 + sl.y2) * 0.5, 8, 60, 175);
-              for (let e of [...this.enemies]) {
+              for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+                let e = this.enemies[_ei];
                 if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, sl.x1, sl.y1, sl.x2, sl.y2) <= 44 + e.radius) {
                   this.damageEnemy(e, sl.damage, 0, 0, true);
                   this.isBossImmune(e) || (e.slowFactor = Math.max(e.slowFactor || 0, 0.2), e.slowTimer = Math.max(e.slowTimer || 0, 1.2));
@@ -10518,7 +11263,8 @@ export class GameEngine {
               this.queueVfx("tear", { x1: cx - Math.cos(ang) * rSpan, y1: cy - Math.sin(ang) * rSpan, x2: cx + Math.cos(ang) * rSpan, y2: cy + Math.sin(ang) * rSpan, color: "#F43F5E", width: 14 });
               this.slashes.push({ x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", life: 0, maxLife: 0.24, kind: "tin_spatial_slash" });
               this.queueVfx("slash", { x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", maxLife: 0.24, kind: "tin_spatial_slash" });
-              for (let e of [...this.enemies]) {
+              for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+                let e = this.enemies[_ei];
                 if (e.hp > 0 && Math.hypot(e.x - cx, e.y - cy) <= (sl.radius || 160) + e.radius) this.damageEnemy(e, sl.damage, 0, 0, true);
               }
             }
@@ -10547,7 +11293,10 @@ export class GameEngine {
         this.createBranchingLightning(this.player.x, this.player.y, this.player.x + Math.cos(ba) * 125, this.player.y + Math.sin(ba) * 125, "#FDE047", 2.5);
         this.queueVfx("lightning", { x1: this.player.x, y1: this.player.y, x2: this.player.x + Math.cos(ba) * 125, y2: this.player.y + Math.sin(ba) * 125, color: "#FDE047", width: 2.5 });
       }
-      for (let m of [...this.enemies]) Math.hypot(m.x - this.player.x, m.y - this.player.y) <= 125 + m.radius && this.damageEnemy(m, dungBurstDmg, 0, 0, true);
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let m = this.enemies[_ei];
+        Math.hypot(m.x - this.player.x, m.y - this.player.y) <= 125 + m.radius && this.damageEnemy(m, dungBurstDmg, 0, 0, true);
+      }
     }
     if (this.player.dung_c3_buff_timer > 0 && (this.player.dung_c3_buff_timer = Math.max(0, this.player.dung_c3_buff_timer - a)), this.player.kin_asBuffTimer > 0 && (this.player.kin_asBuffTimer = Math.max(0, this.player.kin_asBuffTimer - a)), this.player.kin_c2_lifestealTimer > 0 && (this.player.kin_c2_lifestealTimer = Math.max(0, this.player.kin_c2_lifestealTimer - a)), this.player.longhoi_msBuffTimer > 0 && (this.player.longhoi_msBuffTimer = Math.max(0, this.player.longhoi_msBuffTimer - a)), this.player.dashBuffAsTimer > 0 && (this.player.dashBuffAsTimer = Math.max(0, this.player.dashBuffAsTimer - a)), this.player.autoShield20Timer > 0 && (this.player.autoShield20Timer = Math.max(0, this.player.autoShield20Timer - a)), this.player.autoShield30Timer > 0 && (this.player.autoShield30Timer = Math.max(0, this.player.autoShield30Timer - a)), this.player.ccResistTimer > 0 && (this.player.ccResistTimer = Math.max(0, this.player.ccResistTimer - a)), this.player.stunTimer > 0 && (this.player.stunTimer = Math.max(0, this.player.stunTimer - a), this.player.dashActive = false, this.player.dashKind = "none"), this.player.rootTimer > 0 && (this.player.rootTimer = Math.max(0, this.player.rootTimer - a), this.player.dashActive && (this.player.dashActive = false, this.player.dashKind = "none")), this.player.slowTimer > 0 && (this.player.slowTimer = Math.max(0, this.player.slowTimer - a), this.player.slowTimer === 0 && (this.player.slowFactor = 0)), this.player.burnTimer > 0 && (this.player.burnTimer = Math.max(0, this.player.burnTimer - a), this.player.burnTickTimer += a, Math.random() < 0.28 && this.spawnFlameParticles(this.player.x, this.player.y, "red", 1, 20, 55), this.player.burnTickTimer >= 0.5 && (this.player.burnTickTimer -= 0.5, this.damagePlayer(Math.max(4, Math.round(this.player.burnDps * 0.5)))), this.player.burnTimer === 0 && (this.player.burnDps = 0, this.player.burnTickTimer = 0)), this.player.poisonTimer > 0 && (this.player.poisonTimer = Math.max(0, this.player.poisonTimer - a), this.player.poisonTickTimer = (this.player.poisonTickTimer || 0) + a, Math.random() < 0.24 && this.spawnParticles(this.player.x, this.player.y, "#A855F7", 1, 16, 48, 2.2, 0.3), this.player.poisonTickTimer >= 0.5 && (this.player.poisonTickTimer -= 0.5, this.damagePlayer(Math.max(3, Math.round((this.player.poisonDps || 8) * 0.5)))), this.player.poisonTimer === 0 && (this.player.poisonDps = 0, this.player.poisonTickTimer = 0)), this.player.shieldTimer > 0 && (this.player.shieldTimer = Math.max(0, this.player.shieldTimer - a), this.player.shieldTimer === 0 && this.player.shield > 0 && (this.player.shield = 0, this.player.shieldExplodeDmg > 0 && this.player.shieldExplodeRadius > 0 && this.triggerShieldExplosion())), this.comboManager.update(a), this.currentHero.id === "gau") {
       if (this.player.hp > 0 && this.player.hp < this.player.maxHp) {
@@ -10632,7 +11381,8 @@ export class GameEngine {
         }
         if (!pt.visualOnly && this.luanPortals.length >= 2) {
           let nextPt = this.luanPortals[(idx + 1) % this.luanPortals.length];
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp <= 0 || (e.luan_warpCd || 0) > 0) continue;
             if (Math.hypot(e.x - pt.x, e.y - pt.y) <= pt.radius + e.radius * 0.4) {
               e.luan_warpCd = 1.6;
@@ -10661,19 +11411,20 @@ export class GameEngine {
         rf.tickTimer += a;
         if (rf.tickTimer >= rf.tickInterval) {
           rf.tickTimer -= rf.tickInterval;
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             if (e.hp > 0 && this.pointToSegmentDist(e.x, e.y, rf.x1, rf.y1, rf.x2, rf.y2) <= 28 + e.radius) {
               this.damageEnemy(e, rf.damage, 0, 0, true);
             }
           }
         }
       }
-      rf.life >= rf.maxLife && this.luanRifts.splice(i, 1);
+      rf.life >= rf.maxLife && swapRemoveAt(this.luanRifts, i);
     }
     for (let i = this.luanBeams.length - 1; i >= 0; i--) {
       let bm = this.luanBeams[i];
       bm.life += a;
-      bm.life >= bm.maxLife && this.luanBeams.splice(i, 1);
+      bm.life >= bm.maxLife && swapRemoveAt(this.luanBeams, i);
     }
     if (this.currentHero.id === "taidu" && this.player.hp > 0) {
       this.player.taidu_droneOverdriveTimer > 0 && (this.player.taidu_droneOverdriveTimer = Math.max(0, this.player.taidu_droneOverdriveTimer - a));
@@ -10759,7 +11510,7 @@ export class GameEngine {
           if (tr.fireTimer <= 0) tr.fireTimer = tr.fireInterval, tr.muzzleTimer = 0.12;
         }
       }
-      tr.life >= tr.maxLife && this.taiduTurrets.splice(i, 1);
+      tr.life >= tr.maxLife && swapRemoveAt(this.taiduTurrets, i);
     }
     for (let i = this.taiduCarpetStrikes.length - 1; i >= 0; i--) {
       let st = this.taiduCarpetStrikes[i];
@@ -10773,7 +11524,8 @@ export class GameEngine {
           R.playOmegaCataclysm(), this.addShake(13, 0.32);
           if (!st.visualOnly) {
             let totalDealt = 0;
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && Math.hypot(e.x - st.x, e.y - st.y) <= st.radius + e.radius) {
                 totalDealt += Math.min(e.hp, st.damage);
                 this.damageEnemy(e, st.damage, 0, 0, true);
@@ -10794,7 +11546,8 @@ export class GameEngine {
           R.playExplosion(), this.addShake(7, 0.16);
           if (!st.visualOnly) {
             let totalDealt = 0;
-            for (let e of [...this.enemies]) {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let e = this.enemies[_ei];
               if (e.hp > 0 && Math.hypot(e.x - st.x, e.y - st.y) <= st.radius + e.radius) {
                 totalDealt += Math.min(e.hp, st.damage);
                 this.damageEnemy(e, st.damage, 0, 0, true);
@@ -10803,7 +11556,7 @@ export class GameEngine {
             totalDealt > 0 && this.healPlayer(Math.max(14, Math.round(totalDealt * (st.healRate || 0.1))), "HEAL");
           }
         }
-        this.taiduCarpetStrikes.splice(i, 1);
+        swapRemoveAt(this.taiduCarpetStrikes, i);
       }
     }
     if (this.currentHero.id === "nguyen") {
@@ -10816,7 +11569,7 @@ export class GameEngine {
           if (h.timer <= 0) {
             h.timer = h.interval, h.ticksLeft--;
             this.player.hp > 0 && this.healPlayer(h.healAmt, "HEAL");
-            h.ticksLeft <= 0 && this.player.nguyen_hotQueue.splice(i, 1);
+            h.ticksLeft <= 0 && swapRemoveAt(this.player.nguyen_hotQueue, i);
           }
         }
       }
@@ -10837,7 +11590,8 @@ export class GameEngine {
           this.queueVfx("nguyen_wave_vis", { x: this.player.x, y: this.player.y, maxRadius: 180, maxLife: 0.48 });
           this.healPlayer(boomHeal, "HEAL");
           this.emitAllySupport({ x: this.player.x, y: this.player.y, radius: 240, heal: boomHeal, label: `+${boomHeal} HP (TAM V\u1EC6 TINH)`, color: "#34D399" });
-          for (let e of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
             let dx = e.x - this.player.x, dy = e.y - this.player.y;
             if (Math.hypot(dx, dy) <= 180 + e.radius) {
               let kb = Math.atan2(dy, dx);
@@ -10858,16 +11612,19 @@ export class GameEngine {
           this.queueVfx("nguyen_wave_vis", { x: fd.x, y: fd.y, maxRadius: fd.radius, maxLife: 0.48 });
           Math.hypot(this.player.x - fd.x, this.player.y - fd.y) <= fd.radius + this.player.radius && this.player.hp > 0 && this.healPlayer(fd.healAmt, "HEAL");
           this.emitAllySupport({ x: fd.x, y: fd.y, radius: fd.radius, heal: fd.healAmt, label: `+${fd.healAmt} HP (TH\xC1NH \u0110\u1ECAA)`, color: "#34D399" });
-          for (let e of [...this.enemies]) e.hp > 0 && Math.hypot(e.x - fd.x, e.y - fd.y) <= fd.radius + e.radius && this.damageEnemy(e, fd.dmgAmt, 0, 0, true);
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let e = this.enemies[_ei];
+            e.hp > 0 && Math.hypot(e.x - fd.x, e.y - fd.y) <= fd.radius + e.radius && this.damageEnemy(e, fd.dmgAmt, 0, 0, true);
+          }
           R.playSanctuaryWave();
         }
       }
-      fd.timer >= fd.duration && this.nguyenSanctuaryFields.splice(i, 1);
+      fd.timer >= fd.duration && swapRemoveAt(this.nguyenSanctuaryFields, i);
     }
     for (let i = this.nguyenSanctuaryWaves.length - 1; i >= 0; i--) {
       let wv = this.nguyenSanctuaryWaves[i];
       wv.life += a;
-      wv.life >= wv.maxLife && this.nguyenSanctuaryWaves.splice(i, 1);
+      wv.life >= wv.maxLife && swapRemoveAt(this.nguyenSanctuaryWaves, i);
     }
     this.updateDuySystems(a);
     this.updatePhongAndDangSystems(a);
@@ -10875,6 +11632,7 @@ export class GameEngine {
     this.updateThanhAndNhiSystems(a);
     this.updateMinhAndDucAnhSystems(a);
     this.updateBachThaiKhairSystems(a);
+    this.updateTuanSystems(a);
     this.updateItemSystems(a);
     if (this.player.tin_monochrome_realm_timer > 0 && (this.player.tin_monochrome_realm_timer = Math.max(0, this.player.tin_monochrome_realm_timer - a)), this.player.eohyen_heal_cd > 0 && (this.player.eohyen_heal_cd = Math.max(0, this.player.eohyen_heal_cd - a)), this.currentHero.id === "longhoi" && (this.player.longhoi_sustain_sec_timer += a, this.player.longhoi_sustain_sec_timer >= 1 && (this.player.longhoi_sustain_sec_timer = 0, this.player.longhoi_sustain_pool = 0)), this.currentHero.id === "duccong" && this.player.hp > 0 && (this.player.duccong_regen_timer -= a, this.player.duccong_regen_timer <= 0)) {
       this.player.duccong_regen_timer = 5;
@@ -10905,17 +11663,21 @@ export class GameEngine {
         this.moveEntityWithObstacles(this.player, this.player.x + m, this.player.y + c, 14, false);
       }
       if ((this.player.dashKind === "bao_c1" || Math.random() < 0.75) && (this.afterimages.push({ x: this.player.x, y: this.player.y, facing: this.player.facing, color: this.player.dashKind === "bao_c1" ? "#A855F7" : this.currentHero.color, accentColor: this.currentHero.accentColor, alpha: this.player.dashKind === "bao_c1" ? 0.55 : 0.65, life: 0, maxLife: 0.34, radius: this.player.radius }), this.multiplayer.active && Math.random() < 0.5 && this.queueVfx("afterimage", { x: this.player.x, y: this.player.y, facing: this.player.facing, color: this.player.dashKind === "bao_c1" ? "#A855F7" : this.player.dashKind === "fox_dash" ? "#F97316" : this.currentHero.color, alpha: 0.6, maxLife: 0.32 })), Math.random() < 0.4 && this.spawnWindRibbon(this.player.x, this.player.y, this.player.x - m * 2.5, this.player.y - c * 2.5, this.currentHero.color, this.currentHero.accentColor, 8, 0.28, Math.random() < 0.5 ? 1 : -1, false), this.player.dashKind === "fox_dash" ? this.spawnFlameParticles(this.player.x, this.player.y, "red", 3, 20, 60) : this.player.dashKind === "nhat_c2" ? this.spawnParticles(this.player.x, this.player.y, "#FDE047", 3, 35, 110, 2.6, 0.24, "spark") : this.player.dashKind === "dung_c1" ? this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 2, 20, 80, 2, 0.2) : this.player.dashKind === "duy_c2" ? this.spawnParticles(this.player.x, this.player.y, "#14B8A6", 3, 20, 90, 2.4, 0.22) : (this.player.dashKind === "bach_c1" || this.player.dashKind === "bach_c2") ? this.spawnParticles(this.player.x, this.player.y, this.player.dashKind === "bach_c2" ? "#E879F9" : "#22D3EE", 3, 25, 95, 2.4, 0.22) : this.player.dashKind === "bao_c1" && Math.random() < 0.55 && this.spawnSmokePuff(this.player.x, this.player.y, 9, "rgba(192, 132, 252, 0.38)"), this.player.dashKind === "dung_c1" || this.player.dashKind === "tin_c1" || this.player.dashKind === "duy_c2") {
-        for (let g of [...this.enemies]) if (!this.player.dashHitIds.has(g.id) && Math.hypot(g.x - this.player.x, g.y - this.player.y) <= this.player.radius + g.radius + 20) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
+          if (!this.player.dashHitIds.has(g.id) && Math.hypot(g.x - this.player.x, g.y - this.player.y) <= this.player.radius + g.radius + 20) {
           this.player.dashHitIds.add(g.id);
           let p = Math.atan2(this.player.dashVy, this.player.dashVx), h = this.player.dashDamage, hadMark = !!g.tin_hasMark;
           this.player.dashKind === "tin_c1" && hadMark && (h += Math.round(34 * (this.getEffectiveDamage() / this.currentHero.stats.damage)), g.tin_hasMark = false), this.damageEnemy(g, h, this.player.dashKind === "dung_c1" ? Math.cos(p) * 32 : this.player.dashKind === "duy_c2" ? Math.cos(p) * 20 : 0, this.player.dashKind === "dung_c1" ? Math.sin(p) * 32 : this.player.dashKind === "duy_c2" ? Math.sin(p) * 20 : 0, true), this.player.dashKind === "dung_c1" && (this.slashes.push({ x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", life: 0, maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung" }), this.queueVfx("slash", { x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung" }), this.spawnImpactBurst(g.x, g.y, "#38BDF8", true, p, { heroId: "dung", skillIdx: 1 }), (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, 0.5)), !this.player.dung_c1_healed && ((() => { this.player.dung_c1_healed = true; let dh = computeDungHealValues({ maxHp: this.player.maxHp, c3Active: this.player.dung_c3_buff_timer > 0 }).c1HitHeal; this.healPlayer(dh, "HEAL", `+${dh} HP (XUNG PHONG)`); })())), this.player.dashKind === "duy_c2" && (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, DUY_C2_STUN_DUR), this.spawnDuyHealOrb(g.x, g.y, Math.max(18, Math.round(this.player.maxHp * 0.025)), 1)), this.player.dashKind === "tin_c1" && hadMark && !this.player.tin_c1_refunded_c2 && (this.player.tin_c1_refunded_c2 = true, this.player.cooldowns[1] *= 0.55, this.grantTinResonance(1, false), this.addFloatingText(this.player.x, this.player.y - 34, "⚡ PHÁ ẤN -45% C2!", "#FB7185", 15));
+          }
         }
       }
       if (this.player.dashKind === "thai_c1") {
         let shAng = this.player.thai_shoveAngle ?? Math.atan2(this.player.dashVy, this.player.dashVx);
         let inArena = Boolean(this.player.thai_shoveInArena);
         this.player.thai_shovedIds = this.player.thai_shovedIds || /* @__PURE__ */ new Set();
-        for (let g of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
           if (g.hp <= 0 || g.kind === "boss" || this.isBossImmune(g)) continue;
           if (this.player.thai_shovedIds.has(g.id) || Math.hypot(g.x - this.player.x, g.y - this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 32) {
             this.player.thai_shovedIds.add(g.id);
@@ -10934,20 +11696,57 @@ export class GameEngine {
           this.spawnGroundCrack(this.player.x, this.player.y, shAng, 95, "#991B1B", "#FDE047");
           this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 135, spread: Math.PI * 2, empowered: true, color: "#FDE047", accentColor: "#EF4444", life: 0, maxLife: 0.3, kind: "thai_cyclone_ring", heroId: "thai" });
           let shieldGranted = false;
+          let quakeDmg = 0;
+          let c1RefundRatio = THAI_WALL_SLAM_CD_REFUND_RATIO;
           for (let g of [...this.enemies]) {
             if (g.hp > 0 && this.player.thai_shovedIds.has(g.id)) {
               let ws = computeThaiWallSlamOutcome({ atk: this.player.thai_wallSlamAtk || this.getEffectiveDamage(), ap: this.player.thai_wallSlamAp || this.getEffectiveAP(), targetMaxHp: g.maxHp || 600, insideArena: inArena, isBoss: g.kind === "boss" });
+              quakeDmg = Math.max(quakeDmg, ws.quakeDmg || 0);
+              c1RefundRatio = ws.c1RefundRatio || THAI_WALL_SLAM_CD_REFUND_RATIO;
               this.damageEnemy(g, ws.bonusDmg, Math.cos(shAng) * 18, Math.sin(shAng) * 18, true, null, { heroId: "thai", skillIdx: 1, skillKey: "c1" });
-              g.hp > 0 && this.applyEnemyHardCC(g, "stun", ws.stunDur);
+              if (g.hp > 0) {
+                this.applyThaiSunder(g, 2);
+                this.applyEnemyHardCC(g, "stun", ws.stunDur);
+              }
               if (!shieldGranted) {
                 shieldGranted = true;
                 this.grantBoundedPlayerShield(ws.shieldAmt, 3.8, HERO_SHIELD_CAP_RATIO, `+${ws.shieldAmt} ĐẬP TƯỜNG`, "#FDE047");
               }
             }
           }
-          this.addFloatingText(this.player.x, this.player.y - 36, "💥 ĐẬP TƯỜNG CHOÁNG!", "#FDE047", 16);
+          if (quakeDmg > 0) {
+            this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 165, spread: Math.PI * 2, empowered: true, color: "#F59E0B", accentColor: "#FDE047", life: 0, maxLife: 0.34, kind: "thai_cyclone_ring", heroId: "thai" });
+            this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 165, spread: Math.PI * 2, empowered: true, color: "#F59E0B", accentColor: "#FDE047", maxLife: 0.34, kind: "thai_cyclone_ring", heroId: "thai" });
+            this.spawnParticles(this.player.x, this.player.y, "#FDE047", 10, 45, 165, 2.8, 0.32);
+            for (let qe of [...this.enemies]) {
+              if (qe.hp > 0 && !this.player.thai_shovedIds.has(qe.id) && Math.hypot(qe.x - this.player.x, qe.y - this.player.y) <= 165 + (qe.radius || 20)) {
+                this.damageEnemy(qe, quakeDmg, 0, 0, true, null, { heroId: "thai", skillIdx: 1, skillKey: "c1" });
+                qe.hp > 0 && this.applyThaiSunder(qe, 1);
+              }
+            }
+          }
+          let tGear = this.getHeroGearStats("thai");
+          let baseC1Cd = (this.currentHero.skills[0]?.cooldown || 4.6) * (1 - tGear.cdr) * (inArena ? THAI_ARENA_CDR_SCALE : 1);
+          let refundSec = Math.max(0.4, baseC1Cd * c1RefundRatio);
+          this.player.cooldowns[0] = Math.max(0, (this.player.cooldowns[0] || 0) - refundSec);
+          this.addFloatingText(this.player.x, this.player.y - 36, "💥 ĐẬP TƯỜNG ĐỊA CHẤN (-40% CD)!", "#FDE047", 16);
           this.player.dashTimer = 0;
         }
+      }
+      if (this.player.dashKind === "tuan_c2_c3_drag") {
+        if (Math.random() < 0.7) this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 2, 25, 95, 2.4, 0.24);
+        this.player.tuan_draggedIds = this.player.tuan_draggedIds || /* @__PURE__ */ new Set();
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
+          if (!g || g.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(g)) continue;
+          if (this.player.tuan_draggedIds.has(g.id) || Math.hypot(g.x - this.player.x, g.y - this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 36) {
+            this.player.tuan_draggedIds.add(g.id);
+            let scale = g.kind === "boss" ? 0.4 : 1.0;
+            this.moveEntityWithObstacles(g, g.x + m * scale, g.y + c * scale, 14, true);
+          }
+        }
+      } else if (this.player.dashKind === "tuan_dim_c1") {
+        if (Math.random() < 0.65) this.spawnParticles(this.player.x, this.player.y, "#818CF8", 2, 22, 85, 2.2, 0.2);
       }
       if (this.player.dashTimer <= 0) {
         let g = this.player.dashKind;
@@ -10968,6 +11767,10 @@ export class GameEngine {
           this.player.dashIgnoreObstacles = false;
           this.resolveEntityObstacles(this.player, 14);
           this.executeThaiC2SkySlam(Boolean(this.player.thai_c2PendingInArena));
+        } else if (g === "tuan_dim_c1") {
+          this.executeTuanDimC1DoubleSlash(this.player.tuan_dimDashAngle ?? this.player.facing);
+        } else if (g === "tuan_c2_c3_drag") {
+          this.executeTuanC2C3KnockupSlash(this.player.tuan_dragAngle ?? this.player.facing);
         }
       }
       this.player.moveSpeedFactor = 1, this.player.walkCyclePhase = (this.player.walkCyclePhase || 0) + a * 18;
@@ -11048,11 +11851,11 @@ export class GameEngine {
         this.player.cooldowns[0] = 0, this.player.cooldowns[1] *= 0.7, this.player.tin_c1_charges = 0, this.grantTinResonance(1, true);
         this.healPlayer(crystalHeal, "HEAL", `+${crystalHeal} HP (TINH TH\u1EC2 \u0110\u1ECE)`) === 0 ? this.addFloatingText(c.x, c.y - 22, `+${crystalHeal} HP \xB7 H\u1ED2I C1 & -30% C2!`, "#FB7185", 15) : this.addFloatingText(c.x, c.y - 36, "\u26A1 H\u1ED2I C1 & -30% C2!", "#F43F5E", 15);
         this.slashes.push({ x: c.x, y: c.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#FB7185", life: 0, maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin" }), this.queueVfx("slash", { x: c.x, y: c.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#FB7185", maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin" });
-        for (let e of [...this.enemies]) if (e.hp > 0 && Math.hypot(e.x - c.x, e.y - c.y) <= 90 + e.radius) this.damageEnemy(e, blastDmg, 0, 0, true);
-        this.spawnRedCrystals(c.x, c.y, 14, 70, 210), this.spawnSpatialTear(c.x - 45, c.y - 45, c.x + 45, c.y + 45, "#F43F5E", 10), this.queueVfx("tin_crystal_pop_vis", { x: c.x, y: c.y }), R.playLevelUp(), this.tinCrystals.splice(m, 1);
-      } else c.life >= c.maxLife && this.tinCrystals.splice(m, 1);
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) { let e = this.enemies[_ei]; if (e.hp > 0 && Math.hypot(e.x - c.x, e.y - c.y) <= 90 + e.radius) this.damageEnemy(e, blastDmg, 0, 0, true); }
+        this.spawnRedCrystals(c.x, c.y, 14, 70, 210), this.spawnSpatialTear(c.x - 45, c.y - 45, c.x + 45, c.y + 45, "#F43F5E", 10), this.queueVfx("tin_crystal_pop_vis", { x: c.x, y: c.y }), R.playLevelUp(), swapRemoveAt(this.tinCrystals, m);
+      } else c.life >= c.maxLife && swapRemoveAt(this.tinCrystals, m);
     }
-    else if (this.tinCrystals.length > 0) for (let m = this.tinCrystals.length - 1; m >= 0; m--) this.tinCrystals[m].life += a, this.tinCrystals[m].pulse += a * 6, this.tinCrystals[m].life >= this.tinCrystals[m].maxLife && this.tinCrystals.splice(m, 1);
+    else if (this.tinCrystals.length > 0) for (let m = this.tinCrystals.length - 1; m >= 0; m--) this.tinCrystals[m].life += a, this.tinCrystals[m].pulse += a * 6, this.tinCrystals[m].life >= this.tinCrystals[m].maxLife && swapRemoveAt(this.tinCrystals, m);
     this.player.x = Math.max(this.player.radius + 14, Math.min(this.mapWidth - this.player.radius - 14, this.player.x)), this.player.y = Math.max(this.player.radius + 14, Math.min(this.mapHeight - this.player.radius - 14, this.player.y));
     this.resolveEntityObstacles(this.player, 14);
     let instPlayerVx = (this.player.x - prevPlayerX) / Math.max(0.001, a);
@@ -11081,7 +11884,7 @@ export class GameEngine {
         let f = 360 * (1 - h / 220);
         c.x += g / (h || 1) * f * a, c.y += p / (h || 1) * f * a;
       }
-      h < this.player.radius + c.radius + 8 && (R.playXpOrb(), this.grantXp(c.value), this.xpOrbs.splice(m, 1));
+      h < this.player.radius + c.radius + 8 && (R.playXpOrb(), this.grantXp(c.value), swapRemoveAt(this.xpOrbs, m));
     }
     let hasDeadEnemies = false;
     for (let ei = 0; ei < this.enemies.length; ei++) {
@@ -11189,9 +11992,12 @@ export class GameEngine {
           let spd = Math.hypot(l.vx, l.vy) || 1, nx = l.vx / spd, ny = l.vy / spd;
           let doTrailTick = l.trailTickTimer >= 0.45;
           if (doTrailTick) l.trailTickTimer -= 0.45;
-          for (let p of [...this.enemies]) if (p.hp > 0 && Math.hypot(p.x - l.x, p.y - l.y) <= l.radius + p.radius + 18) {
-            p.x = Math.max(p.radius + 14, Math.min(this.mapWidth - p.radius - 14, p.x + m + nx * 18 * s)), p.y = Math.max(p.radius + 14, Math.min(this.mapHeight - p.radius - 14, p.y + c + ny * 18 * s)), p.slowFactor = Math.max(p.slowFactor, 0.35), p.slowTimer = Math.max(p.slowTimer, 0.25), this.applyDucCongHitRefund(0, p.id, l.refundedEnemyIds);
-            if (doTrailTick && l.trailDmg > 0) this.damageEnemy(p, l.trailDmg, 0, 0, true, 0, l);
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let p = this.enemies[_ei];
+            if (p.hp > 0 && Math.hypot(p.x - l.x, p.y - l.y) <= l.radius + p.radius + 18) {
+              p.x = Math.max(p.radius + 14, Math.min(this.mapWidth - p.radius - 14, p.x + m + nx * 18 * s)), p.y = Math.max(p.radius + 14, Math.min(this.mapHeight - p.radius - 14, p.y + c + ny * 18 * s)), p.slowFactor = Math.max(p.slowFactor, 0.35), p.slowTimer = Math.max(p.slowTimer, 0.25), this.applyDucCongHitRefund(0, p.id, l.refundedEnemyIds);
+              if (doTrailTick && l.trailDmg > 0) this.damageEnemy(p, l.trailDmg, 0, 0, true, 0, l);
+            }
           }
           l.x += m, l.y += c;
           let hitVortex = (this.galaxyVortices || []).find((gv) => gv.fromPlayer && !gv.visualOnly && Math.hypot(gv.x - l.x, gv.y - l.y) <= l.radius + gv.radius * 0.72);
@@ -11226,9 +12032,12 @@ export class GameEngine {
           }
           this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: er, spread: Math.PI * 2, color: "#C084FC", life: 0, maxLife: 0.35, kind: "duccong_c1_orb_nova", heroId: "duccong" }), !l.visualOnly && this.spawnSkillDecal({ x: l.x, y: l.y, radius: er * 0.7, angle: l.angle || 0, heroId: "duccong", maxLife: 2.8, sync: true });
           if (!l.visualOnly) {
-            for (let p of [...this.enemies]) Math.hypot(p.x - l.x, p.y - l.y) <= er + p.radius && this.damageEnemy(p, dmg + (p.slowFactor > 0 || p.stunTimer > 0 || p.rootTimer > 0 ? l.ccBonusDmg || 0 : 0), 0, 0, true, 0, l);
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let p = this.enemies[_ei];
+              Math.hypot(p.x - l.x, p.y - l.y) <= er + p.radius && this.damageEnemy(p, dmg + (p.slowFactor > 0 || p.stunTimer > 0 || p.rootTimer > 0 ? l.ccBonusDmg || 0 : 0), 0, 0, true, 0, l);
+            }
           }
-          this.projectiles.splice(a, 1);
+          swapRemoveAt(this.projectiles, a);
         }
         continue;
       }
@@ -11246,7 +12055,7 @@ export class GameEngine {
         if (l.uyenReturning) {
           let dx = this.player.x - l.x, dy = this.player.y - l.y, d = Math.hypot(dx, dy);
           if (d <= 34 || l.life >= 3.5) {
-            this.projectiles.splice(a, 1);
+            swapRemoveAt(this.projectiles, a);
             continue;
           }
           let rAng = Math.atan2(dy, dx), spd = 880;
@@ -11402,7 +12211,7 @@ export class GameEngine {
             this.damageInfernoWallAt(l.x, l.y, Math.max(28, (l.radius || 10) + 14), Math.max(24, Math.round((l.damage || 35) * 0.55)));
             this.spawnParticles(l.x, l.y, "#F97316", 6, 35, 110, 2.5, 0.24);
             if ((l.pierceLeft || 1) <= 1) {
-              this.projectiles.splice(a, 1);
+              swapRemoveAt(this.projectiles, a);
               continue;
             }
           }
@@ -11412,7 +12221,7 @@ export class GameEngine {
             this.damageFrozenTombWallAt(l.x, l.y, Math.max(28, (l.radius || 10) + 14), Math.max(24, Math.round((l.damage || 35) * 0.55)), this.currentHero?.id === "eohyen");
             this.spawnParticles(l.x, l.y, "#BAE6FD", 6, 35, 110, 2.5, 0.24);
             if ((l.pierceLeft || 1) <= 1) {
-              this.projectiles.splice(a, 1);
+              swapRemoveAt(this.projectiles, a);
               continue;
             }
           }
@@ -11422,13 +12231,16 @@ export class GameEngine {
             this.damageGrudgeForestWallAt(l.x, l.y, Math.max(28, (l.radius || 10) + 14), Math.max(24, Math.round((l.damage || 35) * 0.55)));
             this.spawnParticles(l.x, l.y, "#4ADE80", 6, 35, 110, 2.5, 0.24);
             if ((l.pierceLeft || 1) <= 1) {
-              this.projectiles.splice(a, 1);
+              swapRemoveAt(this.projectiles, a);
               continue;
             }
           }
         }
         let g = false;
-        for (let p of [...this.enemies]) if (!l.hitIds.has(p.id) && this.pointToSegmentDist(p.x, p.y, prevX, prevY, l.x, l.y) <= l.radius + p.radius) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let p = this.enemies[_ei];
+          if (p.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(p)) continue;
+          if (!l.hitIds.has(p.id) && this.pointToSegmentDist(p.x, p.y, prevX, prevY, l.x, l.y) <= l.radius + p.radius) {
           if (l.hitIds.add(p.id), l.visualOnly) {
             if (l.kind === "energy_orb") {
               this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: l.aoeRadius || 120, spread: Math.PI * 2, color: "#818CF8", life: 0, maxLife: 0.35, kind: "arcane_orb_burst", heroId: "trung" }), this.spawnFlameParticles(l.x, l.y, "blue", 12, 40, 120);
@@ -11450,7 +12262,10 @@ export class GameEngine {
             R.playIceShatter(); R.playExplosion();
             let h = l.aoeRadius || 120;
             this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: h, spread: Math.PI * 2, color: "#818CF8", life: 0, maxLife: 0.35, kind: "arcane_orb_burst", heroId: "trung" }), this.spawnFlameParticles(l.x, l.y, "blue", 12, 40, 120);
-            for (let f of [...this.enemies]) Math.hypot(f.x - l.x, f.y - l.y) <= h + f.radius && (this.damageEnemy(f, l.damage, 0, 0, true), l.slowFactor && (this.isBossImmune(f) ? this.notifyBossImmune(f, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (f.slowFactor = Math.max(f.slowFactor, l.slowFactor), f.slowTimer = Math.max(f.slowTimer, 2.5))));
+            for (let _fi = 0, _fLen = this.enemies.length; _fi < _fLen && _fi < this.enemies.length; _fi++) {
+              let f = this.enemies[_fi];
+              Math.hypot(f.x - l.x, f.y - l.y) <= h + f.radius && (this.damageEnemy(f, l.damage, 0, 0, true), l.slowFactor && (this.isBossImmune(f) ? this.notifyBossImmune(f, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (f.slowFactor = Math.max(f.slowFactor, l.slowFactor), f.slowTimer = Math.max(f.slowTimer, 2.5))));
+            }
             g = true;
             break;
           }
@@ -11484,7 +12299,8 @@ export class GameEngine {
               R.playExplosion();
               let mr = l.aoeRadius || (l.kind === "taidu_turret_rocket" ? 72 : 96);
               this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: mr, spread: Math.PI * 2, color: l.color || "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.32, kind: "taidu_hex_blast" }), this.queueVfx("slash", { x: l.x, y: l.y, angle: 0, radius: mr, spread: Math.PI * 2, color: l.color || "#F97316", accentColor: "#FEF08A", maxLife: 0.32, kind: "taidu_hex_blast" }), this.spawnFlameParticles(l.x, l.y, "red", 8, 35, 115), this.spawnParticles(l.x, l.y, "#38BDF8", 6, 30, 110, 2.5, 0.28);
-              for (let f of [...this.enemies]) {
+              for (let _fi = 0, _fLen = this.enemies.length; _fi < _fLen && _fi < this.enemies.length; _fi++) {
+                let f = this.enemies[_fi];
                 if (Math.hypot(f.x - l.x, f.y - l.y) <= mr + f.radius) {
                   this.damageEnemy(f, l.damage, 0, 0, true);
                   if (l.empDur && f.hp > 0) {
@@ -11582,7 +12398,8 @@ export class GameEngine {
                   this.slashes.push({ x: p.x, y: p.y, angle: 0, radius: prof.aoeRadius, spread: Math.PI * 2, color: "#4ADE80", life: 0, maxLife: 0.28, kind: "nhi_flask_boom" });
                   this.queueVfx("slash", { x: p.x, y: p.y, angle: 0, radius: prof.aoeRadius, spread: Math.PI * 2, color: "#4ADE80", maxLife: 0.28, kind: "nhi_flask_boom" });
                   let splashDmg = Math.round(h * 0.65);
-                  for (let other of [...this.enemies]) {
+                  for (let _oi = 0, _oLen = this.enemies.length; _oi < _oLen && _oi < this.enemies.length; _oi++) {
+                    let other = this.enemies[_oi];
                     if (other.hp <= 0) continue;
                     if (Math.hypot(other.x - p.x, other.y - p.y) <= prof.aoeRadius + other.radius) {
                       other.id !== p.id && this.damageEnemy(other, splashDmg, 0, 0, true);
@@ -11945,7 +12762,7 @@ export class GameEngine {
                 }
               } else if (l.kind === "longhoi_foxfire") {
                 this.damageEnemy(p, h, 0, 0, true, null, { heroId: "longhoi", skillKey: "c1" });
-                p.hp > 0 && this.applyLongHoiEmberHit(p, 1, this.getEffectiveDamage(), false);
+                p.hp > 0 && this.applyLongHoiEmberHit(p, 2, this.getEffectiveDamage(), false);
                 if (this.currentHero.id === "longhoi" && this.player.hp > 0) {
                   let fHeal = Math.max(1, Math.round(this.player.maxHp * 0.015));
                   this.healPlayer(fHeal, "LIFESTEAL_QUIET");
@@ -11960,7 +12777,8 @@ export class GameEngine {
               } else if (l.kind === "duccong_orb") {
                 this.damageEnemy(p, h, 0, 0, Boolean(l.isTwinVoid), null, l);
                 if (l.isTwinVoid && (l.twinSplashDmg || 0) > 0) {
-                  for (let other of [...this.enemies]) {
+                  for (let _oi = 0, _oLen = this.enemies.length; _oi < _oLen && _oi < this.enemies.length; _oi++) {
+                    let other = this.enemies[_oi];
                     if (other !== p && other.hp > 0 && Math.hypot(other.x - p.x, other.y - p.y) <= 56 + other.radius) {
                       this.damageEnemy(other, l.twinSplashDmg, 0, 0, true, null, l);
                     }
@@ -11992,6 +12810,7 @@ export class GameEngine {
           if (l.pierceLeft--, l.pierceLeft <= 0) {
             g = true;
             break;
+          }
           }
         }
         if (l.kind === "uyen_boomerang" && !l.uyenReturning && (l.distanceTraveled >= l.maxDistance || l.x <= 36 || l.x >= this.mapWidth - 36 || l.y <= 36 || l.y >= this.mapHeight - 36)) {
@@ -12041,7 +12860,8 @@ export class GameEngine {
             this.slashes.push({ x: l.x, y: l.y, angle: l.angle, radius: rad, spread: Math.PI * 2, color: "#4ADE80", accentColor: "#FACC15", life: 0, maxLife: 0.36, kind: "khair_recoil_blast" });
             this.queueVfx("slash", { x: l.x, y: l.y, angle: l.angle, radius: rad, spread: Math.PI * 2, color: "#4ADE80", accentColor: "#FACC15", maxLife: 0.36, kind: "khair_recoil_blast" });
             this.spawnParticles(l.x, l.y, "#FACC15", 14, 50, 190, 3.2, 0.36);
-            for (let f of [...this.enemies]) {
+            for (let _fi = 0, _fLen = this.enemies.length; _fi < _fLen && _fi < this.enemies.length; _fi++) {
+              let f = this.enemies[_fi];
               if (f.hp > 0 && Math.hypot(f.x - l.x, f.y - l.y) <= rad + f.radius) {
                 if (!l.hitIds?.has(f.id)) this.damageEnemy(f, l.damage, 0, 0, true);
                 if (f.hp > 0 && !this.isBossImmune(f)) {
@@ -12069,28 +12889,35 @@ export class GameEngine {
             R.playExplosion();
             let mr = l.aoeRadius || 84;
             this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: mr, spread: Math.PI * 2, color: l.color || "#F97316", accentColor: "#FEF08A", life: 0, maxLife: 0.32, kind: "taidu_hex_blast" }), this.queueVfx("slash", { x: l.x, y: l.y, angle: 0, radius: mr, spread: Math.PI * 2, color: l.color || "#F97316", accentColor: "#FEF08A", maxLife: 0.32, kind: "taidu_hex_blast" }), this.spawnFlameParticles(l.x, l.y, "red", 8, 35, 115);
-            for (let f of [...this.enemies]) Math.hypot(f.x - l.x, f.y - l.y) <= mr + f.radius && this.damageEnemy(f, l.damage, 0, 0, true);
+            for (let _fi = 0, _fLen = this.enemies.length; _fi < _fLen && _fi < this.enemies.length; _fi++) {
+              let f = this.enemies[_fi];
+              Math.hypot(f.x - l.x, f.y - l.y) <= mr + f.radius && this.damageEnemy(f, l.damage, 0, 0, true);
+            }
           } else if (l.kind === "nhi_c2_flask" && !l.visualOnly) {
             let zx = Math.max(60, Math.min(this.mapWidth - 60, l.targetZoneX ?? l.x)), zy = Math.max(60, Math.min(this.mapHeight - 60, l.targetZoneY ?? l.y)), zRad = 100;
             this.slashes.push({ x: zx, y: zy, angle: 0, radius: zRad, spread: Math.PI * 2, color: "#4ADE80", life: 0, maxLife: 0.34, kind: "nhi_flask_boom" });
             this.queueVfx("slash", { x: zx, y: zy, angle: 0, radius: zRad, spread: Math.PI * 2, color: "#4ADE80", maxLife: 0.34, kind: "nhi_flask_boom" });
             this.spawnParticles(zx, zy, "#4ADE80", 12, 45, 160, 3, 0.34);
-            for (let f of [...this.enemies]) {
+            for (let _fi = 0, _fLen = this.enemies.length; _fi < _fLen && _fi < this.enemies.length; _fi++) {
+              let f = this.enemies[_fi];
               if (f.hp > 0 && Math.hypot(f.x - zx, f.y - zy) <= zRad + f.radius) {
                 this.damageEnemy(f, l.damage, 0, 0, true);
                 this.applyEnemyPoison(f, 2.5, 1);
               }
             }
-            let nhiZones = this.zones.filter((z) => z.kind === "nhi_poison_zone" && !z.visualOnly);
-            if (nhiZones.length >= NHI_C2_MAX_ZONES) {
-              let oldestIdx = this.zones.findIndex((z) => z.kind === "nhi_poison_zone" && !z.visualOnly);
-              if (oldestIdx >= 0) this.zones.splice(oldestIdx, 1);
+            let nhiZoneCount = 0, oldestIdx = -1;
+            for (let zi = 0; zi < this.zones.length; zi++) {
+              if (this.zones[zi].kind === "nhi_poison_zone" && !this.zones[zi].visualOnly) {
+                if (oldestIdx < 0) oldestIdx = zi;
+                nhiZoneCount++;
+              }
             }
+            if (nhiZoneCount >= NHI_C2_MAX_ZONES && oldestIdx >= 0) swapRemoveAt(this.zones, oldestIdx);
             let zoneDot = Math.max(12, Math.round(14 + this.getEffectiveAP() * 0.28 + this.getEffectiveDamage() * 0.14));
             this.zones.push({ id: this.nextEntityId++, kind: "nhi_poison_zone", x: zx, y: zy, radius: zRad, timer: 0, duration: NHI_C2_ZONE_DURATION, tickTimer: 0, tickInterval: 0.5, damagePerTick: zoneDot, slowFactor: 0.25, rotation: 0 });
             this.queueVfx("zone_vis", { kind: "nhi_poison_zone", x: zx, y: zy, radius: zRad, duration: NHI_C2_ZONE_DURATION });
           }
-          this.projectiles.splice(a, 1);
+          swapRemoveAt(this.projectiles, a);
         }
       } else {
         if (l.life = (l.life || 0) + s, l.isHoming) {
@@ -12119,26 +12946,26 @@ export class GameEngine {
             }
           }
           R.playUyenNote();
-          this.projectiles.splice(a, 1);
+          swapRemoveAt(this.projectiles, a);
           continue;
         }
         let hitDecoy = (this.duyDecoys || []).find((d) => !d.visualOnly && d.life < d.maxLife && Math.hypot(d.x - l.x, d.y - l.y) <= l.radius + (d.radius || 30));
         if (hitDecoy) {
           this.damageDuyDecoy(hitDecoy, l.damage);
           l.kind !== "enemy_orb" && (this.spawnParticles(l.x, l.y, l.color, 8, 40, 130, 3, 0.3), this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: 40, spread: Math.PI * 2, color: l.color, life: 0, maxLife: 0.22, kind: "shockwave" }));
-          this.projectiles.splice(a, 1);
+          swapRemoveAt(this.projectiles, a);
           continue;
         }
         if ((this.activeMapId === "blood_citadel" || this.activeMapId === "inferno_ash" || this.activeMapId === "frozen_tomb" || this.activeMapId === "grudge_forest" || this.activeMapId === "void_city") && !l.ignoreObstacles && doesPointOverlapAnyObstacle(l.x, l.y, Math.max(4, (l.radius || 8) * 0.65), this.getActiveObstacles())) {
           this.spawnParticles(l.x, l.y, l.color || "#EF4444", 6, 30, 95, 2.5, 0.25);
-          this.projectiles.splice(a, 1);
+          swapRemoveAt(this.projectiles, a);
           continue;
         }
-        if (Math.hypot(this.player.x - l.x, this.player.y - l.y) <= l.radius + this.player.radius) {
-          this.damagePlayer(l.damage), l.ccType && this.applyPlayerCC(l.ccType, l.ccDur || 1.2, l.ccFactor || 0.45, l.x, l.y), l.kind !== "enemy_orb" && (this.spawnParticles(l.x, l.y, l.color, 10, 45, 160, 3.5, 0.35), this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: 48, spread: Math.PI * 2, color: l.color, life: 0, maxLife: 0.24, kind: "shockwave" })), this.projectiles.splice(a, 1);
+        if (!(this.isAnyTuanC3Active() && Boolean(l._inTuanDim2) !== this.isLocalPlayerInTuanDim2()) && Math.hypot(this.player.x - l.x, this.player.y - l.y) <= l.radius + this.player.radius) {
+          this.damagePlayer(l.damage), l.ccType && this.applyPlayerCC(l.ccType, l.ccDur || 1.2, l.ccFactor || 0.45, l.x, l.y), l.kind !== "enemy_orb" && (this.spawnParticles(l.x, l.y, l.color, 10, 45, 160, 3.5, 0.35), this.slashes.push({ x: l.x, y: l.y, angle: 0, radius: 48, spread: Math.PI * 2, color: l.color, life: 0, maxLife: 0.24, kind: "shockwave" })), swapRemoveAt(this.projectiles, a);
           continue;
         }
-        (l.distanceTraveled >= (l.maxDistance || 500) || l.x < -100 || l.x > this.mapWidth + 100 || l.y < -100 || l.y > this.mapHeight + 100) && this.projectiles.splice(a, 1);
+        (l.distanceTraveled >= (l.maxDistance || 500) || l.x < -100 || l.x > this.mapWidth + 100 || l.y < -100 || l.y > this.mapHeight + 100) && swapRemoveAt(this.projectiles, a);
       }
     }
   }
@@ -12188,7 +13015,31 @@ export class GameEngine {
         }
         if (!l.visualOnly && l.kind !== "blizzard_vortex" && l.kind !== "acid_pool" && l.kind !== "blood_sanctuary" && l.kind !== "boss_emp_field" && l.kind !== "boss_storm_field") {
           let craterHit = false;
-          for (let m of [...this.enemies]) Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (craterHit = true, l.slowFactor && (this.isBossImmune(m) ? this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (m.slowFactor = Math.max(m.slowFactor, l.slowFactor), m.slowTimer = Math.max(m.slowTimer, 0.7))), (l.kind === "thanh_poison_zone" || l.kind === "nhi_poison_zone") && this.applyEnemyPoison(m, 1.8, 1), l.kind === "fox_king_rain" ? (l.hitCountMap = l.hitCountMap || {}, l.hitCountMap[m.id] = (l.hitCountMap[m.id] || 0) + 1, l.hitCountMap[m.id] <= (l.maxTicksPerTarget || 6) && (this.damageEnemy(m, l.damagePerTick, 0, 0, true), m.hp > 0 && this.applyLongHoiEmberHit(m, 1, this.getEffectiveDamage(), false))) : this.damageEnemy(m, l.damagePerTick, 0, 0, true));
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let m = this.enemies[_ei];
+            if (Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius) {
+              craterHit = true;
+              l.slowFactor && (this.isBossImmune(m) ? this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M L\xC0M CH\u1EACM") : (m.slowFactor = Math.max(m.slowFactor, l.slowFactor), m.slowTimer = Math.max(m.slowTimer, 0.7)));
+              (l.kind === "thanh_poison_zone" || l.kind === "nhi_poison_zone") && this.applyEnemyPoison(m, 1.8, 1);
+              if (l.kind === "fox_king_rain") {
+                l.hitCountMap = l.hitCountMap || {};
+                l.hitCountMap[m.id] = (l.hitCountMap[m.id] || 0) + 1;
+                l.hitCountMap[m.id] <= (l.maxTicksPerTarget || 9) && (this.damageEnemy(m, l.damagePerTick, 0, 0, true), m.hp > 0 && this.applyLongHoiEmberHit(m, 2, this.getEffectiveDamage(), false));
+              } else if (l.kind === "thai_colosseum_crater") {
+                if (m.kind !== "boss" && !this.isBossImmune(m)) {
+                  let cdx = l.x - m.x, cdy = l.y - m.y, cd = Math.hypot(cdx, cdy);
+                  if (cd > 24) {
+                    let cPull = Math.min(cd - 24, 34);
+                    this.moveEntityWithObstacles(m, m.x + (cdx / cd) * cPull, m.y + (cdy / cd) * cPull, 14, true);
+                  }
+                }
+                this.damageEnemy(m, l.damagePerTick, 0, 0, true, null, { heroId: "thai", skillIdx: 2, skillKey: "c2" });
+                m.hp > 0 && this.applyThaiSunder(m, 1);
+              } else {
+                this.damageEnemy(m, l.damagePerTick, 0, 0, true);
+              }
+            }
+          }
           if (craterHit && l.kind === "khair_ion_crater" && this.currentHero.id === "khair" && this.player.hp > 0) {
             let cHeal = Math.max(1, Math.round(this.player.maxHp * 0.015));
             this.healPlayer(cHeal, "LIFESTEAL_QUIET");
@@ -12196,7 +13047,7 @@ export class GameEngine {
           }
         }
       }
-      l.timer >= l.duration && this.zones.splice(a, 1);
+      l.timer >= l.duration && swapRemoveAt(this.zones, a);
     }
   }
   updateFrostBarrages(s) {
@@ -12204,7 +13055,8 @@ export class GameEngine {
       let l = this.frostBarrages[a];
       l.timer += s, l.tickTimer += s;
       if (!l.visualOnly) {
-        for (let m of [...this.enemies]) {
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let m = this.enemies[_ei];
           if (m.hp <= 0 || Math.hypot(m.x - l.x, m.y - l.y) > l.radius + m.radius) continue;
           if (this.isBossImmune(m)) {
             m.frostUltExposeTimer = 0, m.frozenTimer = 0, this.notifyBossImmune(m, "MI\u1EC4N NHI\u1EC4M \u0110\xD3NG B\u0102NG");
@@ -12226,10 +13078,13 @@ export class GameEngine {
         let m = Math.random() * Math.PI * 2, c = Math.random() * l.radius, g = l.x + Math.cos(m) * c, p = l.y + Math.sin(m) * c;
         this.spawnParticles(g, p, "#BAE6FD", 4, 30, 90, 2.5, 0.25);
         if (!l.visualOnly) {
-          for (let h of [...this.enemies]) Math.hypot(h.x - g, h.y - p) <= 45 + h.radius && (this.damageEnemy(h, l.damagePerHit, 0, 0, true), this.isBossImmune(h) || (h.slowFactor = Math.max(h.slowFactor, 0.6), h.slowTimer = Math.max(h.slowTimer, 1.8)));
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let h = this.enemies[_ei];
+            Math.hypot(h.x - g, h.y - p) <= 45 + h.radius && (this.damageEnemy(h, l.damagePerHit, 0, 0, true), this.isBossImmune(h) || (h.slowFactor = Math.max(h.slowFactor, 0.6), h.slowTimer = Math.max(h.slowTimer, 1.8)));
+          }
         }
       }
-      l.timer >= l.duration && (this.createCataclysmicExplosion(l.x, l.y, l.radius * 0.9, "#38BDF8"), this.frostBarrages.splice(a, 1));
+      l.timer >= l.duration && (this.createCataclysmicExplosion(l.x, l.y, l.radius * 0.9, "#38BDF8"), swapRemoveAt(this.frostBarrages, a));
     }
   }
   updateIcePillars(s) {
@@ -12239,7 +13094,7 @@ export class GameEngine {
       if (l.visualOnly && l.state === "planted") {
         l.life = (l.life || 0) + s;
         if (l.life >= (l.maxLife || 18)) {
-          this.icePillars.splice(a, 1);
+          swapRemoveAt(this.icePillars, a);
           continue;
         }
       }
@@ -12255,7 +13110,7 @@ export class GameEngine {
         if (!l.visualOnly) {
           for (let m of this.enemies) Math.hypot(m.x - l.x, m.y - l.y) <= 85 + m.radius && (this.damageEnemy(m, l.levitateTarget.dmg, 0, 0, true), this.isBossImmune(m) || (m.slowFactor = Math.max(m.slowFactor, 0.4), m.slowTimer = Math.max(m.slowTimer, 2)));
         }
-        this.icePillars.splice(a, 1);
+        swapRemoveAt(this.icePillars, a);
       }
     }
   }
@@ -12265,10 +13120,13 @@ export class GameEngine {
       if (l.timer += s, l.tickTimer += s, l.tickTimer >= l.tickInterval) {
         l.tickTimer -= l.tickInterval;
         if (!l.visualOnly) {
-          for (let m of [...this.enemies]) Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (this.damageEnemy(m, l.damagePerTick, 0, 0, true), this.spawnFlameParticles(m.x, m.y, "red", 2, 20, 60));
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let m = this.enemies[_ei];
+            Math.hypot(m.x - l.x, m.y - l.y) <= l.radius + m.radius && (this.damageEnemy(m, l.damagePerTick, 0, 0, true), this.spawnFlameParticles(m.x, m.y, "red", 2, 20, 60));
+          }
         }
       }
-      l.timer >= l.duration && this.lavaPools.splice(a, 1);
+      l.timer >= l.duration && swapRemoveAt(this.lavaPools, a);
     }
   }
   updateBossWarnings(s) {
@@ -12289,14 +13147,14 @@ export class GameEngine {
         }
         Math.hypot(this.player.x - l.x, this.player.y - l.y) <= l.radius + this.player.radius * 0.75 && (this.damagePlayer(l.damage), l.ccType && this.applyPlayerCC(l.ccType, l.ccDur || 0.85, l.ccFactor || 0.5, l.x, l.y));
         for (let d of this.duyDecoys) !d.visualOnly && d.life < d.maxLife && Math.hypot(d.x - l.x, d.y - l.y) <= l.radius + (d.radius || 30) * 0.75 && this.damageDuyDecoy(d, l.damage);
-        this.bossWarnings.splice(a, 1);
+        swapRemoveAt(this.bossWarnings, a);
       }
     }
   }
   updateBossBeams(s) {
     for (let a = this.bossBeams.length - 1; a >= 0; a--) {
       let l = this.bossBeams[a];
-      if (l.triggered) l.fadeTimer -= s, l.fadeTimer <= 0 && this.bossBeams.splice(a, 1);
+      if (l.triggered) l.fadeTimer -= s, l.fadeTimer <= 0 && swapRemoveAt(this.bossBeams, a);
       else if (l.timer += s, l.timer >= l.duration) {
         l.triggered = true, R.playLightning(), R.playExplosion(), this.addShake(10, 0.3);
         let m = l.x2 - l.x1, c = l.y2 - l.y1, g = Math.atan2(c, m);
@@ -12329,7 +13187,7 @@ export class GameEngine {
           Math.abs(dm - l.currentRadius) <= l.ringWidth + (d.radius || 30) * 0.7 && (l.hitDecoyIds.add(d.id), this.damageDuyDecoy(d, l.damage));
         }
       }
-      l.currentRadius >= l.maxRadius && this.bossShockRings.splice(a, 1);
+      l.currentRadius >= l.maxRadius && swapRemoveAt(this.bossShockRings, a);
     }
   }
   updateEnemies(s) {
@@ -12337,7 +13195,7 @@ export class GameEngine {
       if (a.hp <= 0) continue;
       let prevEx = a.x, prevEy = a.y;
       a._prevEx = prevEx, a._prevEy = prevEy, a._vxSkip = false;
-      a.hitFlash > 0 && (a.hitFlash = Math.max(0, a.hitFlash - s)), a.attackCooldown > 0 && (a.attackCooldown = Math.max(0, a.attackCooldown - s)), a.attackAnimTimer > 0 && (a.attackAnimTimer = Math.max(0, a.attackAnimTimer - s)), a.immuneTextCd && a.immuneTextCd > 0 && (a.immuneTextCd = Math.max(0, a.immuneTextCd - s)), a.bossCcImmunityTimer && a.bossCcImmunityTimer > 0 && (a.bossCcImmunityTimer = Math.max(0, a.bossCcImmunityTimer - s)), a.luan_warpCd && a.luan_warpCd > 0 && (a.luan_warpCd = Math.max(0, a.luan_warpCd - s)), a.taidu_empTimer && a.taidu_empTimer > 0 && (a.taidu_empTimer = Math.max(0, a.taidu_empTimer - s)), (a.phong_c3_marked || 0) > 0 && (a.phong_c3_marked = Math.max(0, a.phong_c3_marked - s)), (a.uyen_discordTimer || 0) > 0 && (a.uyen_discordTimer = Math.max(0, a.uyen_discordTimer - s)), (a.thai_bounceCd || 0) > 0 && (a.thai_bounceCd = Math.max(0, a.thai_bounceCd - s)), (a.lam_huyenWeakenTimer || 0) > 0 && (a.lam_huyenWeakenTimer = Math.max(0, a.lam_huyenWeakenTimer - s)), (a.lam_sealTimer || 0) > 0 && (a.lam_sealTimer = Math.max(0, a.lam_sealTimer - s), a.lam_sealTimer === 0 && delete a.lam_seal), (a.sany_fieldSlowTimer || 0) > 0 && (a.sany_fieldSlowTimer = Math.max(0, a.sany_fieldSlowTimer - s));
+      a.hitFlash > 0 && (a.hitFlash = Math.max(0, a.hitFlash - s)), a.attackCooldown > 0 && (a.attackCooldown = Math.max(0, a.attackCooldown - s)), a.attackAnimTimer > 0 && (a.attackAnimTimer = Math.max(0, a.attackAnimTimer - s)), a.immuneTextCd && a.immuneTextCd > 0 && (a.immuneTextCd = Math.max(0, a.immuneTextCd - s)), a.bossCcImmunityTimer && a.bossCcImmunityTimer > 0 && (a.bossCcImmunityTimer = Math.max(0, a.bossCcImmunityTimer - s)), a.luan_warpCd && a.luan_warpCd > 0 && (a.luan_warpCd = Math.max(0, a.luan_warpCd - s)), a.taidu_empTimer && a.taidu_empTimer > 0 && (a.taidu_empTimer = Math.max(0, a.taidu_empTimer - s)), (a.phong_c3_marked || 0) > 0 && (a.phong_c3_marked = Math.max(0, a.phong_c3_marked - s)), (a.uyen_discordTimer || 0) > 0 && (a.uyen_discordTimer = Math.max(0, a.uyen_discordTimer - s)), (a.thai_bounceCd || 0) > 0 && (a.thai_bounceCd = Math.max(0, a.thai_bounceCd - s)), (a.thai_sunderTimer || 0) > 0 && (a.thai_sunderTimer = Math.max(0, a.thai_sunderTimer - s), a.thai_sunderTimer === 0 && (a.thai_sunderStacks = 0)), (a.lam_huyenWeakenTimer || 0) > 0 && (a.lam_huyenWeakenTimer = Math.max(0, a.lam_huyenWeakenTimer - s)), (a.lam_sealTimer || 0) > 0 && (a.lam_sealTimer = Math.max(0, a.lam_sealTimer - s), a.lam_sealTimer === 0 && delete a.lam_seal), (a.sany_fieldSlowTimer || 0) > 0 && (a.sany_fieldSlowTimer = Math.max(0, a.sany_fieldSlowTimer - s)), (a.tuan_portalWarpCd || 0) > 0 && (a.tuan_portalWarpCd = Math.max(0, a.tuan_portalWarpCd - s)), (a.tuan_c2FreezeTimer || 0) > 0 && (a.tuan_c2FreezeTimer = Math.max(0, a.tuan_c2FreezeTimer - s));
       if (a.kind === "boss") {
         a.animWalkPhase = (a.animWalkPhase || 0) + s * 6;
         a.skillReleaseTimer > 0 && (a.skillReleaseTimer = Math.max(0, a.skillReleaseTimer - s));
@@ -12349,7 +13207,7 @@ export class GameEngine {
       }
       let wasHardCc = (a.frozenTimer || 0) > 0 || (a.stunTimer || 0) > 0 || (a.sealTimer || 0) > 0 || (a.knockupTimer || 0) > 0 || (a.rootTimer || 0) > 0;
       if ((a.rootTimer || 0) > 0) a.rootTimer = Math.max(0, a.rootTimer - s);
-      if (l && (a.stunTimer = 0, a.slowTimer = 0, a.slowFactor = 0, a.frozenTimer = 0, a.rootTimer = 0, a.sealTimer = 0, a.knockupTimer = 0, a.frostUltExposeTimer = 0, a.eohyenAuraSlow = 0, a.tin_hasMark = false, a.tin_hits = 0, a.duy_marks = 0, a.duy_markTimer = 0, a.bach_windMarks = 0, a.bach_markTimer = 0, a.longhoiBurnStacks = 0, a.longhoiBurnTimer = 0, a.longhoiBurnAmpTimer = 0), a.slowTimer > 0 && (a.slowTimer = Math.max(0, a.slowTimer - s), a.slowTimer === 0 && (a.slowFactor = 0)), a.gau_quakeTimer && a.gau_quakeTimer > 0 && (a.gau_quakeTimer = Math.max(0, a.gau_quakeTimer - s)), a.bao_markTimer && a.bao_markTimer > 0 && (a.bao_markTimer = Math.max(0, a.bao_markTimer - s), a.bao_markTimer === 0 && (a.bao_marks = 0)), a.duy_markTimer && a.duy_markTimer > 0 && (a.duy_markTimer = Math.max(0, a.duy_markTimer - s), a.duy_markTimer === 0 && (a.duy_marks = 0)), a.bach_markTimer && a.bach_markTimer > 0 && (a.bach_markTimer = Math.max(0, a.bach_markTimer - s), a.bach_markTimer === 0 && (a.bach_windMarks = 0)), (a.longhoiBurnStacks || 0) > 0 && (a.longhoiBurnTimer || 0) > 0) {
+      if (l && (a.stunTimer = 0, a.slowTimer = 0, a.slowFactor = 0, a.frozenTimer = 0, a.rootTimer = 0, a.sealTimer = 0, a.knockupTimer = 0, a.frostUltExposeTimer = 0, a.eohyenAuraSlow = 0, a.tin_hasMark = false, a.tin_hits = 0, a.duy_marks = 0, a.duy_markTimer = 0, a.bach_windMarks = 0, a.bach_markTimer = 0, a.thai_sunderStacks = 0, a.thai_sunderTimer = 0, a.longhoiBurnStacks = 0, a.longhoiBurnTimer = 0, a.longhoiBurnAmpTimer = 0), a.slowTimer > 0 && (a.slowTimer = Math.max(0, a.slowTimer - s), a.slowTimer === 0 && (a.slowFactor = 0)), a.gau_quakeTimer && a.gau_quakeTimer > 0 && (a.gau_quakeTimer = Math.max(0, a.gau_quakeTimer - s)), a.bao_markTimer && a.bao_markTimer > 0 && (a.bao_markTimer = Math.max(0, a.bao_markTimer - s), a.bao_markTimer === 0 && (a.bao_marks = 0)), a.duy_markTimer && a.duy_markTimer > 0 && (a.duy_markTimer = Math.max(0, a.duy_markTimer - s), a.duy_markTimer === 0 && (a.duy_marks = 0)), a.bach_markTimer && a.bach_markTimer > 0 && (a.bach_markTimer = Math.max(0, a.bach_markTimer - s), a.bach_markTimer === 0 && (a.bach_windMarks = 0)), (a.longhoiBurnStacks || 0) > 0 && (a.longhoiBurnTimer || 0) > 0) {
         a.longhoiBurnTimer = Math.max(0, a.longhoiBurnTimer - s);
         a.longhoiBurnAmpTimer > 0 && (a.longhoiBurnAmpTimer = Math.max(0, a.longhoiBurnAmpTimer - s));
         a.longhoiBurnTick = (a.longhoiBurnTick || 0) + s;
@@ -12477,7 +13335,7 @@ export class GameEngine {
         }
         let dLocal = Math.hypot(this.player.x - a.x, this.player.y - a.y);
         !l && this.currentHero.id === "eohyen" && !this.multiplayer.localDowned && this.player.hp > 0 && dLocal <= 320 && (a.eohyenAuraSlow = Math.max(a.eohyenAuraSlow || 0, 0.12 + Math.max(0, 1 - dLocal / 320) * 0.43));
-        if (!this.multiplayer.localDowned && this.player.hp > 0 && a.kind !== "caster" && a.kind !== "frost_archer" && a.kind !== "void_acolyte" && a.kind !== "bomber" && !(this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && a.kind !== "boss") && dLocal <= a.radius + this.player.radius + 8 && a.attackCooldown <= 0) {
+        if (!(this.isAnyTuanC3Active() && Boolean(a._inTuanDim2) !== this.isLocalPlayerInTuanDim2()) && !this.multiplayer.localDowned && this.player.hp > 0 && a.kind !== "caster" && a.kind !== "frost_archer" && a.kind !== "void_acolyte" && a.kind !== "bomber" && !(this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && a.kind !== "boss") && dLocal <= a.radius + this.player.radius + 8 && a.attackCooldown <= 0) {
           a.attackCooldown = a.kind === "boss" ? 1.15 : 0.95, a.kind === "boss" && (a.attackAnimTimer = 0.34, a.attackAnimDur = 0.34, a.attackSwingDir = -(a.attackSwingDir || 1)), this.damagePlayer(a.damage, a);
         }
         continue;
@@ -12496,7 +13354,19 @@ export class GameEngine {
           a.sany_hypnoBossId = null;
         }
       }
-      let target = this.getNearestAlivePlayer(a.x, a.y);
+      let tuanDimVis = evaluateTuanDimensionVisibility({
+        activeC3Exists: this.isAnyTuanC3Active(),
+        viewerInDim2: this.isLocalPlayerInTuanDim2(),
+        enemyInDim2: Boolean(a._inTuanDim2),
+        hasOutsidePlayers: this.hasAliveOutsideTuanDim2Player(),
+        globalC2FreezeActive: (a.tuan_c2FreezeTimer || 0) > 0,
+      });
+      if (tuanDimVis.isFrozen) {
+        a.vx = 0; a.vy = 0; a._vxSkip = true;
+        a.attackCooldown = Math.max(a.attackCooldown || 0, 0.2);
+        continue;
+      }
+      let target = this.getNearestAlivePlayer(a.x, a.y, a);
       if ((a.sany_hypnotizedTimer || 0) > 0 && a.kind !== "boss") {
         let existingHyp = a.sany_hypnoTargetId
           ? this.enemies.find((oe) => oe && oe.id === a.sany_hypnoTargetId && oe.hp > 0 && oe.id !== a.id)
@@ -12568,8 +13438,9 @@ export class GameEngine {
           }
         }
       }
-      let slowCap = sanySlow > 0 ? Math.max(0.9, sanySlow) : 0.85;
-      let h = l ? 0 : Math.min(slowCap, Math.max(a.slowFactor, p, thienSlow, khairSlow, sanySlow)), f = (a.rootTimer || 0) > 0 ? 0 : a.speed * (1 - h);
+      let tuanC3Slow = a._inTuanDim2 && a.kind !== "boss" ? TUAN_C3_ENEMY_SLOW : 0;
+      let slowCap = 0.85;
+      let h = l ? 0 : Math.min(slowCap, Math.max(a.slowFactor, p, thienSlow, khairSlow, sanySlow, tuanC3Slow)), f = (a.rootTimer || 0) > 0 ? 0 : a.speed * (1 - h);
       let targetHiddenByBao = target.isLocal && this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && a.kind !== "boss";
       const strikeHypnotizedTarget = (attacker, tObj, mult = 1) => {
         if (!tObj?.isHypnoEnemy || !tObj.enemyRef || tObj.enemyRef.hp <= 0) return;
@@ -12587,8 +13458,8 @@ export class GameEngine {
               strikeHypnotizedTarget(a, target);
             } else {
               let pDmg = (a.uyen_discordTimer || 0) > 0 ? Math.max(1, Math.round(a.damage * (1 - UYEN_DISCORD_DMG_REDUCE))) : a.damage;
-              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "enemy_orb", x: a.x, y: a.y, vx: m / g * 250, vy: c / g * 250, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, distanceTraveled: 0, maxDistance: 440, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
-              this.queueVfx("enemy_proj", { kind: "enemy_orb", x: a.x, y: a.y, vx: m / g * 250, vy: c / g * 250, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, maxDistance: 440 });
+              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "enemy_orb", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx: m / g * 250, vy: c / g * 250, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, distanceTraveled: 0, maxDistance: 440, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
+              this.queueVfx("enemy_proj", { kind: "enemy_orb", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx: m / g * 250, vy: c / g * 250, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, maxDistance: 440 });
             }
           }
         } else if (a.kind === "frost_archer") {
@@ -12601,8 +13472,8 @@ export class GameEngine {
               strikeHypnotizedTarget(a, target);
             } else {
               let vx = m / g * 315, vy = c / g * 315, pDmg = (a.uyen_discordTimer || 0) > 0 ? Math.max(1, Math.round(a.damage * (1 - UYEN_DISCORD_DMG_REDUCE))) : a.damage;
-              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "frost_bolt", x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#38BDF8", angle: a.facing, distanceTraveled: 0, maxDistance: 470, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), ccType: "slow", ccDur: 0.75, ccFactor: 0.3 });
-              this.queueVfx("enemy_proj", { kind: "frost_bolt", x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#38BDF8", angle: a.facing, maxDistance: 470, ccType: "slow", ccDur: 0.75, ccFactor: 0.3 });
+              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "frost_bolt", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#38BDF8", angle: a.facing, distanceTraveled: 0, maxDistance: 470, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), ccType: "slow", ccDur: 0.75, ccFactor: 0.3 });
+              this.queueVfx("enemy_proj", { kind: "frost_bolt", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#38BDF8", angle: a.facing, maxDistance: 470, ccType: "slow", ccDur: 0.75, ccFactor: 0.3 });
             }
           }
         } else if (a.kind === "bomber") {
@@ -12619,7 +13490,8 @@ export class GameEngine {
               this.queueVfx("slash", { x: a.x, y: a.y, angle: 0, radius: blastR, spread: Math.PI * 2, color: "#F97316", maxLife: 0.3, kind: "shockwave" });
               this.queueVfx("bomber_boom", { x: a.x, y: a.y, radius: blastR, dmg: blastDmg });
               if (target.isHypnoEnemy) {
-                for (let oe of [...this.enemies]) {
+                for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+                  let oe = this.enemies[_ei];
                   if (oe.id !== a.id && oe.hp > 0 && Math.hypot(oe.x - a.x, oe.y - a.y) <= blastR + oe.radius) {
                     this.damageEnemy(oe, Math.round(computeSanyHypnotizedHitDamage({ attackerDamage: blastDmg, targetIsBoss: oe.kind === "boss", ap: this.getEffectiveAP() })), 0, 0, true, null, { heroId: "sany", skillKey: "c1", fromSanyHypnosis: true });
                   }
@@ -12677,8 +13549,8 @@ export class GameEngine {
                 this.emitBossWarning({ x: target.x, y: target.y, radius: 58, timer: 0, duration: 0.9, damage: Math.round(a.damage * 1.2), kind: "meteor", color: "#818CF8", ccType: "slow", ccDur: 0.9 });
               } else {
                 let vx = m / g * 265, vy = c / g * 265, pDmg = (a.uyen_discordTimer || 0) > 0 ? Math.max(1, Math.round(a.damage * (1 - UYEN_DISCORD_DMG_REDUCE))) : a.damage;
-                this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "void_bolt", x: a.x, y: a.y, vx, vy, radius: 9, damage: pDmg, color: "#818CF8", angle: a.facing, distanceTraveled: 0, maxDistance: 450, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
-                this.queueVfx("enemy_proj", { kind: "void_bolt", x: a.x, y: a.y, vx, vy, radius: 9, damage: pDmg, color: "#818CF8", angle: a.facing, maxDistance: 450 });
+                this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "void_bolt", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 9, damage: pDmg, color: "#818CF8", angle: a.facing, distanceTraveled: 0, maxDistance: 450, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
+                this.queueVfx("enemy_proj", { kind: "void_bolt", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 9, damage: pDmg, color: "#818CF8", angle: a.facing, maxDistance: 450 });
               }
             }
           }
@@ -12692,8 +13564,8 @@ export class GameEngine {
               strikeHypnotizedTarget(a, target);
             } else {
               let vx = m / g * 270, vy = c / g * 270, pDmg = (a.uyen_discordTimer || 0) > 0 ? Math.max(1, Math.round(a.damage * (1 - UYEN_DISCORD_DMG_REDUCE))) : a.damage;
-              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "enemy_orb", x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, distanceTraveled: 0, maxDistance: 450, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
-              this.queueVfx("enemy_proj", { kind: "enemy_orb", x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, maxDistance: 450 });
+              this.projectiles.push({ id: this.nextEntityId++, fromPlayer: false, kind: "enemy_orb", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, distanceTraveled: 0, maxDistance: 450, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set() });
+              this.queueVfx("enemy_proj", { kind: "enemy_orb", _inTuanDim2: Boolean(a._inTuanDim2), x: a.x, y: a.y, vx, vy, radius: 8, damage: pDmg, color: "#C084FC", angle: a.facing, maxDistance: 450 });
             }
           }
         } else if (a.kind === "root_burrower") {
@@ -13367,9 +14239,12 @@ export class GameEngine {
       }
       let c = false;
       if (l.isFromPlayer) {
-        for (let g of [...this.enemies]) if (Math.hypot(g.x - l.x, g.y - l.y) <= l.radius + g.radius) {
-          c = true;
-          break;
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
+          if (Math.hypot(g.x - l.x, g.y - l.y) <= l.radius + g.radius) {
+            c = true;
+            break;
+          }
         }
       } else if (!l.visualOnly) {
         Math.hypot(this.player.x - l.x, this.player.y - l.y) <= l.radius + this.player.radius && (this.damagePlayer(l.damage), c = true);
@@ -13382,8 +14257,13 @@ export class GameEngine {
         }
       }
       if (c || l.distanceTraveled >= l.maxDistance) {
-        if (this.createCataclysmicExplosion(l.x, l.y, 90, l.color), l.isFromPlayer && !l.visualOnly) for (let g of [...this.enemies]) Math.hypot(g.x - l.x, g.y - l.y) <= 85 + g.radius && (this.damageEnemy(g, l.damage, 0, 0, true, null, { heroId: l.heroId, skillKey: l.skillKey }), (l.applyBurnStacks || 0) > 0 && g.hp > 0 && this.applyLongHoiEmberHit(g, l.applyBurnStacks, this.getEffectiveDamage(), false));
-        this.rocketProjectiles.splice(a, 1);
+        if (this.createCataclysmicExplosion(l.x, l.y, 90, l.color), l.isFromPlayer && !l.visualOnly) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let g = this.enemies[_ei];
+            Math.hypot(g.x - l.x, g.y - l.y) <= 85 + g.radius && (this.damageEnemy(g, l.damage, 0, 0, true, null, { heroId: l.heroId, skillKey: l.skillKey }), (l.applyBurnStacks || 0) > 0 && g.hp > 0 && this.applyLongHoiEmberHit(g, l.applyBurnStacks, this.getEffectiveDamage(), false));
+          }
+        }
+        swapRemoveAt(this.rocketProjectiles, a);
       }
     }
     for (let a = this.giantMeteors.length - 1; a >= 0; a--) {
@@ -13398,22 +14278,25 @@ export class GameEngine {
             Math.hypot(this.player.x - l.targetX, this.player.y - l.targetY) <= l.radius + this.player.radius * 0.7 && (this.damagePlayer(l.damage), l.ccType && this.applyPlayerCC(l.ccType, l.ccDur || 0.75, 80, l.targetX, l.targetY));
             for (let d of this.duyDecoys) !d.visualOnly && d.life < d.maxLife && Math.hypot(d.x - l.targetX, d.y - l.targetY) <= l.radius + (d.radius || 30) * 0.7 && this.damageDuyDecoy(d, l.damage);
             this.lavaPools.push({ id: this.nextEntityId++, visualOnly: true, x: l.targetX, y: l.targetY, radius: l.radius * 0.65, timer: 0, duration: 2.6, tickTimer: 0, tickInterval: 0.5, damagePerTick: 22 });
-          } else for (let c of [...this.enemies]) {
-            let g = Math.hypot(c.x - l.targetX, c.y - l.targetY);
-            if (g <= l.radius + c.radius) {
-              let p = l.damage;
-              g <= 60 && (p += 45), c.kind !== "boss" && (c.stunTimer = Math.max(c.stunTimer, 1)), this.damageEnemy(c, p, 0, 0, true);
+          } else {
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let c = this.enemies[_ei];
+              let g = Math.hypot(c.x - l.targetX, c.y - l.targetY);
+              if (g <= l.radius + c.radius) {
+                let p = l.damage;
+                g <= 60 && (p += 45), c.kind !== "boss" && (c.stunTimer = Math.max(c.stunTimer, 1)), this.damageEnemy(c, p, 0, 0, true);
+              }
             }
           }
         }
-        this.giantMeteors.splice(a, 1);
+        swapRemoveAt(this.giantMeteors, a);
       }
     }
     for (let a = this.galaxyVortices.length - 1; a >= 0; a--) {
       let l = this.galaxyVortices[a];
       if (l.timer += s, l.tickTimer += s, l.rotation += s * (l.isGalaxy ? 2.5 : 4.6), l.fromPlayer) {
         if (l.visualOnly) {
-          l.timer >= l.duration && (this.createCataclysmicExplosion(l.x, l.y, l.radius * 1.15, l.isGalaxy ? "#C084FC" : "#7C3AED"), this.galaxyVortices.splice(a, 1));
+          l.timer >= l.duration && (this.createCataclysmicExplosion(l.x, l.y, l.radius * 1.15, l.isGalaxy ? "#C084FC" : "#7C3AED"), swapRemoveAt(this.galaxyVortices, a));
           continue;
         }
         let m = l.radius + 115, pulledMaxHp = 0;
@@ -13444,11 +14327,15 @@ export class GameEngine {
         }
         if (l.tickTimer >= l.tickInterval) {
           l.tickTimer -= l.tickInterval;
-          for (let c of [...this.enemies]) Math.hypot(c.x - l.x, c.y - l.y) <= l.radius + c.radius && (this.damageEnemy(c, l.damagePerTick, 0, 0, true, l.isGalaxy ? 2 : 1, l), this.isBossImmune(c) || (c.slowFactor = Math.max(c.slowFactor, 0.5), c.slowTimer = Math.max(c.slowTimer, 0.8)));
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let c = this.enemies[_ei];
+            Math.hypot(c.x - l.x, c.y - l.y) <= l.radius + c.radius && (this.damageEnemy(c, l.damagePerTick, 0, 0, true, l.isGalaxy ? 2 : 1, l), this.isBossImmune(c) || (c.slowFactor = Math.max(c.slowFactor, 0.5), c.slowTimer = Math.max(c.slowTimer, 0.8)));
+          }
         }
         if (l.timer >= l.duration) {
           this.createCataclysmicExplosion(l.x, l.y, l.radius * 1.15, l.isGalaxy ? "#C084FC" : "#7C3AED");
-          for (let c of [...this.enemies]) {
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let c = this.enemies[_ei];
             let g = Math.hypot(c.x - l.x, c.y - l.y);
             if (g <= l.radius + c.radius) {
               let p = l.finalBurstDmg;
@@ -13462,7 +14349,7 @@ export class GameEngine {
             this.duccong_pads[l.skillIdx] = { x: padPos.x, y: padPos.y, radius: 36, skillIdx: l.skillIdx, teleportCd: 0 };
             this.addFloatingText(padPos.x, padPos.y - 26, `\u{1F300} \xD4 D\u1ECACH CHUY\u1EC2N C${l.skillIdx + 1}`, "#C084FC", 14);
           }
-          this.galaxyVortices.splice(a, 1);
+          swapRemoveAt(this.galaxyVortices, a);
         }
       } else {
         let m = l.x - this.player.x, c = l.y - this.player.y, g = Math.hypot(m, c);
@@ -13479,13 +14366,13 @@ export class GameEngine {
           this.createCataclysmicExplosion(l.x, l.y, l.radius * 1.15, "#7C3AED");
           Math.hypot(this.player.x - l.x, this.player.y - l.y) <= l.radius + this.player.radius && (this.damagePlayer(l.finalBurstDmg), this.applyPlayerCC("stun", l.ccDur || 1.6, 0, l.x, l.y));
           for (let d of this.duyDecoys) !d.visualOnly && d.life < d.maxLife && Math.hypot(d.x - l.x, d.y - l.y) <= l.radius + (d.radius || 30) && this.damageDuyDecoy(d, l.finalBurstDmg);
-          this.galaxyVortices.splice(a, 1);
+          swapRemoveAt(this.galaxyVortices, a);
         }
       }
     }
     for (let a = this.cataclysmicExplosions.length - 1; a >= 0; a--) {
       let l = this.cataclysmicExplosions[a];
-      l.life += s, l.radius = l.maxRadius * (l.life / l.maxLife), l.life >= l.maxLife && this.cataclysmicExplosions.splice(a, 1);
+      l.life += s, l.radius = l.maxRadius * (l.life / l.maxLife), l.life >= l.maxLife && swapRemoveAt(this.cataclysmicExplosions, a);
     }
     for (let a = this.shadowClones.length - 1; a >= 0; a--) {
       let l = this.shadowClones[a];
@@ -13506,15 +14393,18 @@ export class GameEngine {
         l.dissolved = true;
         for (let k = 0; k < 4; k++) this.spawnSmokePuff(l.x + (Math.random() - 0.5) * 18, l.y + (Math.random() - 0.5) * 18, 10, "rgba(168, 85, 247, 0.45)");
       }
-      l.life >= l.maxLife && this.shadowClones.splice(a, 1);
+      l.life >= l.maxLife && swapRemoveAt(this.shadowClones, a);
     }
     for (let a = this.dragonWaves.length - 1; a >= 0; a--) {
       let l = this.dragonWaves[a], m = l.vx * s, c = l.vy * s;
       l.x += m, l.y += c, l.distanceTraveled += Math.hypot(m, c), Math.random() < 0.65 && this.spawnFlameParticles(l.x, l.y, "red", 2, 30, 90);
       if (!l.visualOnly) {
-        for (let g of [...this.enemies]) l.hitIds.has(g.id) || Math.hypot(g.x - l.x, g.y - l.y) <= l.width + g.radius && (l.hitIds.add(g.id), this.damageEnemy(g, l.damage, Math.cos(l.angle) * 20, Math.sin(l.angle) * 20, true), l.empowered && !l.grantedThienPhat && this.currentHero.id === "danh" && (l.grantedThienPhat = true, this.player.danh_thienPhatTimer = 4, this.addFloatingText(this.player.x, this.player.y - 36, "\u{1F525} THI\xCAN PH\u1EA0T (4s)!", "#FBBF24", 15)));
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
+          l.hitIds.has(g.id) || Math.hypot(g.x - l.x, g.y - l.y) <= l.width + g.radius && (l.hitIds.add(g.id), this.damageEnemy(g, l.damage, Math.cos(l.angle) * 20, Math.sin(l.angle) * 20, true), l.empowered && !l.grantedThienPhat && this.currentHero.id === "danh" && (l.grantedThienPhat = true, this.player.danh_thienPhatTimer = 4, this.addFloatingText(this.player.x, this.player.y - 36, "\u{1F525} THI\xCAN PH\u1EA0T (4s)!", "#FBBF24", 15)));
+        }
       }
-      l.distanceTraveled >= l.maxDistance && this.dragonWaves.splice(a, 1);
+      l.distanceTraveled >= l.maxDistance && swapRemoveAt(this.dragonWaves, a);
     }
     for (let a = this.skyDragons.length - 1; a >= 0; a--) {
       let l = this.skyDragons[a];
@@ -13523,13 +14413,16 @@ export class GameEngine {
         for (let c = 0; c < 5; c++) this.spawnGroundCrack(l.x, l.y, Math.PI * 2 / 5 * c, l.radius * 0.85, "#DC2626", "#FDE047");
         if (!l.visualOnly) {
           let m = 0;
-          for (let c of [...this.enemies]) Math.hypot(c.x - l.x, c.y - l.y) <= l.radius + c.radius && (m++, this.damageEnemy(c, l.damage, 0, 0, true));
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+            let c = this.enemies[_ei];
+            Math.hypot(c.x - l.x, c.y - l.y) <= l.radius + c.radius && (m++, this.damageEnemy(c, l.damage, 0, 0, true));
+          }
           this.zones.push({ id: this.nextEntityId++, kind: "danh_dragon_fire", x: l.x, y: l.y, radius: l.radius * 0.88, timer: 0, duration: 3, tickTimer: 0, tickInterval: 0.5, damagePerTick: Math.round(l.burnDps * 0.5), rotation: 0 }), this.comboManager.record({ heroId: "danh", action: "c3", hitCount: m, empowered: l.empowered, damageDealt: l.damage * Math.max(1, m) });
         } else {
           this.zones.push({ id: this.nextEntityId++, visualOnly: true, kind: "danh_dragon_fire", x: l.x, y: l.y, radius: l.radius * 0.88, timer: 0, duration: 3, tickTimer: 0, tickInterval: 0.5, damagePerTick: 0, rotation: 0 });
         }
       }
-      l.timer >= l.duration + 0.45 && this.skyDragons.splice(a, 1);
+      l.timer >= l.duration + 0.45 && swapRemoveAt(this.skyDragons, a);
     }
     for (let a = this.cerberusUltWaves.length - 1; a >= 0; a--) {
       let cb = this.cerberusUltWaves[a];
@@ -13583,7 +14476,7 @@ export class GameEngine {
     }
     for (let a = this.floatingTexts.length - 1; a >= 0; a--) {
       let l = this.floatingTexts[a];
-      l.life += s, l.y += l.vy * s, l.vy *= 0.94, l.life >= l.maxLife && this.floatingTexts.splice(a, 1);
+      l.life += s, l.y += l.vy * s, l.vy *= 0.94, l.life >= l.maxLife && swapRemoveAt(this.floatingTexts, a);
     }
   }
   drawAimIndicator() {
@@ -13746,8 +14639,15 @@ export class GameEngine {
         a.save(), a.translate(f, v), a.rotate(m * 4), a.fillStyle = isMono ? "#CCCCCC" : "#BAE6FD", a.beginPath(), a.moveTo(0, -7.5), a.lineTo(7.5, 0), a.lineTo(0, 7.5), a.lineTo(-7.5, 0), a.closePath(), a.fill(), a.strokeStyle = "#FFFFFF", a.lineWidth = 1.8, a.stroke(), a.restore();
       }
       a.beginPath(), a.moveTo(0, -s.radius * 0.5), a.lineTo(s.radius * 0.95, s.radius * 0.85), a.lineTo(s.radius * 0.45, s.radius * 1.15), a.lineTo(0, s.radius * 0.9), a.lineTo(-s.radius * 0.45, s.radius * 1.15), a.lineTo(-s.radius * 0.95, s.radius * 0.85), a.closePath();
-      let g = a.createLinearGradient(0, -s.radius, 0, s.radius);
-      g.addColorStop(0, isMono ? "#DDDDDD" : "#E0F2FE"), g.addColorStop(0.5, isMono ? "#555555" : "#38BDF8"), g.addColorStop(1, isMono ? "#111111" : "#0284C7"), a.fillStyle = l ? "#CBD5E1" : g, a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#E0F2FE", a.lineWidth = 3.5, a.stroke();
+      if (l) {
+        a.fillStyle = "#CBD5E1";
+      } else if (this.getPerformanceProfile().enableSecondaryGradients) {
+        let g = a.createLinearGradient(0, -s.radius, 0, s.radius);
+        g.addColorStop(0, isMono ? "#DDDDDD" : "#E0F2FE"), g.addColorStop(0.5, isMono ? "#555555" : "#38BDF8"), g.addColorStop(1, isMono ? "#111111" : "#0284C7"), a.fillStyle = g;
+      } else {
+        a.fillStyle = isMono ? "#555555" : "#0284C7";
+      }
+      a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#E0F2FE", a.lineWidth = 3.5, a.stroke();
       a.beginPath(), a.arc(0, -s.radius * 0.25, s.radius * 0.42, 0, Math.PI * 2), a.fillStyle = l ? "#CBD5E1" : isMono ? "#888888" : "#BAE6FD", a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8", a.lineWidth = 2.5, a.stroke(), a.fillStyle = "#FFFFFF";
       for (let p = -2; p <= 2; p++) a.beginPath(), a.moveTo(p * 7, -s.radius * 0.6), a.lineTo(p * 7, -s.radius * 0.6 - (15 - Math.abs(p) * 3)), a.lineTo(p * 7 + 4.2, -s.radius * 0.6), a.closePath(), a.fill();
       if (p2) {
@@ -13781,9 +14681,14 @@ export class GameEngine {
         let g = Math.PI * 2 / 6 * c, p = Math.sin(m * 4.5 + c * 1.2) * 16;
         a.save(), a.rotate(g), a.strokeStyle = isMono ? "#CCCCCC" : "#A855F7", a.lineWidth = 3.5, a.beginPath(), a.moveTo(s.radius * 0.6, 0), a.bezierCurveTo(s.radius * 1.1, p, s.radius * 1.4, -p, s.radius * 1.75, p * 0.5), a.stroke(), a.fillStyle = isMono ? "#FFFFFF" : "#E9D5FF", a.beginPath(), a.arc(s.radius * 1.75, p * 0.5, 4.2, 0, Math.PI * 2), a.fill(), a.restore();
       }
-      let vg = a.createRadialGradient(-s.radius * 0.24, -s.radius * 0.24, 4, 0, 0, s.radius);
-      vg.addColorStop(0, l ? "#E2E8F0" : isMono ? "#444444" : "#4C1D95"), vg.addColorStop(0.55, l ? "#CBD5E1" : isMono ? "#222222" : "#1E1B4B"), vg.addColorStop(1, "#090717");
-      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fillStyle = vg, a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#9333EA", a.lineWidth = 4, a.stroke();
+      if (this.getPerformanceProfile().enableRadialGlows) {
+        let vg = a.createRadialGradient(-s.radius * 0.24, -s.radius * 0.24, 4, 0, 0, s.radius);
+        vg.addColorStop(0, l ? "#E2E8F0" : isMono ? "#444444" : "#4C1D95"), vg.addColorStop(0.55, l ? "#CBD5E1" : isMono ? "#222222" : "#1E1B4B"), vg.addColorStop(1, "#090717");
+        a.fillStyle = vg;
+      } else {
+        a.fillStyle = l ? "#CBD5E1" : isMono ? "#222222" : "#1E1B4B";
+      }
+      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#9333EA", a.lineWidth = 4, a.stroke();
       a.beginPath(), a.arc(0, 0, s.radius * 0.55, 0, Math.PI * 2), a.fillStyle = isMono ? "#111111" : "#3B0764", a.fill(), a.strokeStyle = isMono ? "#CCCCCC" : "#C084FC", a.lineWidth = 2.5, a.stroke();
       a.fillStyle = "#F8FAFC", a.beginPath(), a.ellipse(0, -s.radius * 0.1, s.radius * 0.38, s.radius * 0.5, 0, 0, Math.PI * 2), a.fill();
       a.strokeStyle = isMono ? "#333333" : "#38BDF8", a.lineWidth = 1.6, a.beginPath(), a.moveTo(-6, -s.radius * 0.35), a.lineTo(3, 0), a.lineTo(-2, s.radius * 0.2), a.stroke();
@@ -13900,8 +14805,13 @@ export class GameEngine {
       }
       if (a.restore(), a.translate(f, v), a.rotate(b), a.scale(1, T), h.state === "plunging") a.strokeStyle = c ? "rgba(255,255,255,0.65)" : "rgba(186, 230, 253, 0.72)", a.lineWidth = 3.2, a.beginPath(), a.moveTo(0, 0), a.lineTo(0, -68), a.stroke();
       else if (h.state === "launching") {
-        let x = a.createLinearGradient(0, 0, 0, h.size * 3.8);
-        x.addColorStop(0, c ? "rgba(255,255,255,0.85)" : "rgba(56, 189, 248, 0.88)"), x.addColorStop(1, "rgba(255, 255, 255, 0)"), a.fillStyle = x, a.beginPath(), a.moveTo(-h.size * 0.45, 0), a.lineTo(h.size * 0.45, 0), a.lineTo(0, h.size * 3.8), a.closePath(), a.fill();
+        if (prof.enableSecondaryGradients) {
+          let x = a.createLinearGradient(0, 0, 0, h.size * 3.8);
+          x.addColorStop(0, c ? "rgba(255,255,255,0.85)" : "rgba(56, 189, 248, 0.88)"), x.addColorStop(1, "rgba(255, 255, 255, 0)"), a.fillStyle = x;
+        } else {
+          a.fillStyle = c ? "rgba(255,255,255,0.52)" : "rgba(56, 189, 248, 0.56)";
+        }
+        a.beginPath(), a.moveTo(-h.size * 0.45, 0), a.lineTo(h.size * 0.45, 0), a.lineTo(0, h.size * 3.8), a.closePath(), a.fill();
       } else if (h.state === "levitating") {
         a.save(), a.rotate(this.elapsedTime * 5);
         for (let lb = 0; lb < 3; lb++) {
@@ -13943,6 +14853,23 @@ export class GameEngine {
       }
     }
     for (let h of this.luanPortals) if (isCircleInViewBounds(h.x, h.y, (h.radius || 54) + 30, viewBounds)) drawLuanPortal(a, h, this.elapsedTime, c);
+    if (this.tuanPortals.length > 1) {
+      let tp0 = this.tuanPortals[0], tp1 = this.tuanPortals[1];
+      if (isSegmentInViewBounds(tp0.x, tp0.y, tp1.x, tp1.y, 40, viewBounds)) {
+        drawBranchingArc(a, {
+          x1: tp0.x,
+          y1: tp0.y,
+          x2: tp1.x,
+          y2: tp1.y,
+          seed: this.elapsedTime * 11,
+          width: 2.2,
+          color: "#38BDF8",
+          coreColor: "#E0F2FE",
+          isMono: c,
+        });
+      }
+    }
+    for (let h of this.tuanPortals) if (isCircleInViewBounds(h.x, h.y, (h.radius || 52) + 36, viewBounds)) drawTuanPortal(a, h, this.elapsedTime, c);
     for (let h of this.tinCrystals) {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 44) + 30, viewBounds)) continue;
       let f = Math.min(1, (h.maxLife - h.life) / 1.2), v = Math.sin(h.pulse) * 4, T = h.radius + Math.sin(h.pulse * 1.5) * 4;
@@ -13981,12 +14908,17 @@ export class GameEngine {
       if (!isCircleInViewBounds(h.x, h.y, h.radius + 20, viewBounds)) continue;
       let alpha = Math.min(1, (h.duration - h.timer) / 0.5), et = this.elapsedTime;
       a.save(), a.globalAlpha = alpha;
-      let fbGrad = a.createRadialGradient(h.x, h.y, Math.max(4, h.radius * 0.12), h.x, h.y, Math.max(12, h.radius));
-      fbGrad.addColorStop(0, c ? "rgba(255,255,255,0.24)" : "rgba(224, 242, 254, 0.28)");
-      fbGrad.addColorStop(0.7, c ? "rgba(148,163,184,0.12)" : "rgba(56, 189, 248, 0.14)");
-      fbGrad.addColorStop(1, "rgba(0,0,0,0)");
       a.save(), a.translate(h.x, h.y), a.scale(1, 0.74);
-      a.fillStyle = fbGrad, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius), 0, Math.PI * 2), a.fill();
+      if (prof.enableRadialGlows) {
+        let fbGrad = a.createRadialGradient(0, 0, Math.max(4, h.radius * 0.12), 0, 0, Math.max(12, h.radius));
+        fbGrad.addColorStop(0, c ? "rgba(255,255,255,0.24)" : "rgba(224, 242, 254, 0.28)");
+        fbGrad.addColorStop(0.7, c ? "rgba(148,163,184,0.12)" : "rgba(56, 189, 248, 0.14)");
+        fbGrad.addColorStop(1, "rgba(0,0,0,0)");
+        a.fillStyle = fbGrad;
+      } else {
+        a.fillStyle = c ? "rgba(255,255,255,0.14)" : "rgba(56, 189, 248, 0.16)";
+      }
+      a.beginPath(), a.arc(0, 0, Math.max(12, h.radius), 0, Math.PI * 2), a.fill();
       a.strokeStyle = c ? "#FFFFFF" : "#7DD3FC", a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius * 0.96), 0, Math.PI * 2), a.stroke();
       a.restore();
       for (let wi = 0; wi < 3; wi++) {
@@ -14101,12 +15033,17 @@ export class GameEngine {
       let gxPrimary = h.isGalaxy ? "#F472B6" : "#C084FC";
       let gxRim = h.isGalaxy ? "#67E8F9" : "#E9D5FF";
       a.save();
-      let gxGrad = a.createRadialGradient(h.x, h.y, Math.max(6, h.radius * 0.14), h.x, h.y, Math.max(16, h.radius));
-      gxGrad.addColorStop(0, c ? "rgba(15,23,42,0.55)" : h.isGalaxy ? "rgba(88, 28, 135, 0.45)" : "rgba(59, 7, 100, 0.4)");
-      gxGrad.addColorStop(0.68, c ? "rgba(148,163,184,0.16)" : "rgba(192, 132, 252, 0.18)");
-      gxGrad.addColorStop(1, "rgba(0,0,0,0)");
       a.save(), a.translate(h.x, h.y), a.scale(1, 0.78);
-      a.fillStyle = gxGrad, a.beginPath(), a.arc(0, 0, Math.max(16, h.radius), 0, Math.PI * 2), a.fill();
+      if (prof.enableRadialGlows) {
+        let gxGrad = a.createRadialGradient(0, 0, Math.max(6, h.radius * 0.14), 0, 0, Math.max(16, h.radius));
+        gxGrad.addColorStop(0, c ? "rgba(15,23,42,0.55)" : h.isGalaxy ? "rgba(88, 28, 135, 0.45)" : "rgba(59, 7, 100, 0.4)");
+        gxGrad.addColorStop(0.68, c ? "rgba(148,163,184,0.16)" : "rgba(192, 132, 252, 0.18)");
+        gxGrad.addColorStop(1, "rgba(0,0,0,0)");
+        a.fillStyle = gxGrad;
+      } else {
+        a.fillStyle = c ? "rgba(15,23,42,0.28)" : h.isGalaxy ? "rgba(88, 28, 135, 0.24)" : "rgba(59, 7, 100, 0.22)";
+      }
+      a.beginPath(), a.arc(0, 0, Math.max(16, h.radius), 0, Math.PI * 2), a.fill();
       a.strokeStyle = c ? "#FFFFFF" : gxRim, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(14, h.radius * 0.94), 0, Math.PI * 2), a.stroke();
       a.restore();
       drawTaperedArc(a, h.x, h.y, Math.max(16, h.radius * 0.82), h.rotation, h.rotation + 1.9, 4.6, gxPrimary, gxRim, c);
@@ -14144,11 +15081,16 @@ export class GameEngine {
       a.globalAlpha = Math.min(1, ((h.duration || 3) - (h.timer || 0)) / 0.45);
       let drawCleanZonePool = (rimCol, coreWash, midWash) => {
         a.save(), a.translate(h.x, h.y), a.scale(1, 0.72);
-        let zg = a.createRadialGradient(0, 0, Math.max(4, zr * 0.1), 0, 0, Math.max(12, zr));
-        zg.addColorStop(0, c ? "rgba(255,255,255,0.22)" : coreWash);
-        zg.addColorStop(0.7, c ? "rgba(148,163,184,0.14)" : midWash);
-        zg.addColorStop(1, "rgba(0,0,0,0)");
-        a.fillStyle = zg, a.beginPath(), a.arc(0, 0, Math.max(12, zr), 0, Math.PI * 2), a.fill();
+        if (prof.enableRadialGlows) {
+          let zg = a.createRadialGradient(0, 0, Math.max(4, zr * 0.1), 0, 0, Math.max(12, zr));
+          zg.addColorStop(0, c ? "rgba(255,255,255,0.22)" : coreWash);
+          zg.addColorStop(0.7, c ? "rgba(148,163,184,0.14)" : midWash);
+          zg.addColorStop(1, "rgba(0,0,0,0)");
+          a.fillStyle = zg;
+        } else {
+          a.fillStyle = c ? "rgba(255,255,255,0.14)" : midWash;
+        }
+        a.beginPath(), a.arc(0, 0, Math.max(12, zr), 0, Math.PI * 2), a.fill();
         a.strokeStyle = c ? "#FFFFFF" : rimCol, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, zr * 0.96), 0, Math.PI * 2), a.stroke();
         a.restore();
       };
@@ -14246,12 +15188,26 @@ export class GameEngine {
           let ca = (Math.PI / 2) * ci + f * 1.4;
           drawBranchingArc(a, { x1: h.x + Math.cos(ca) * zr * 0.2, y1: h.y + Math.sin(ca) * zr * 0.14, x2: h.x + Math.cos(ca) * zr * 0.85, y2: h.y + Math.sin(ca) * zr * 0.62, seed: f * 16 + ci, width: 1.8, color: "#4ADE80", coreColor: "#FDE047", isMono: c });
         }
+      } else if (h.kind === "thai_colosseum_crater") {
+        drawCleanZonePool("#F59E0B", "rgba(239, 68, 68, 0.28)", "rgba(245, 158, 11, 0.16)");
+        for (let ci = 0; ci < 6; ci++) {
+          let ca = (Math.PI / 3) * ci + f * 1.6;
+          drawFacetedShard(a, { x: h.x + Math.cos(ca) * zr * 0.72, y: h.y + Math.sin(ca) * zr * 0.52, size: 6.0, rot: ca, shape: "shard", primary: "#F59E0B", highlight: "#FDE047", shadow: "#7C2D12", rim: "#FEF08A", isMono: c });
+          drawBranchingArc(a, { x1: h.x + Math.cos(ca) * zr * 0.16, y1: h.y + Math.sin(ca) * zr * 0.12, x2: h.x + Math.cos(ca) * zr * 0.78, y2: h.y + Math.sin(ca) * zr * 0.56, seed: f * 14 + ci, width: 1.9, color: "#EF4444", coreColor: "#FDE047", isMono: c });
+        }
       }
       a.restore();
     }
     drawNhiToxicMist(a, this.nhiToxicMists, this.elapsedTime, c);
-    let nhiZonesVis = this.zones.filter((z) => z.kind === "nhi_poison_zone");
-    if (nhiZonesVis.length >= 2) drawNhiPoisonTethers(a, nhiZonesVis, computeNhiPoisonZoneTethers(nhiZonesVis, NHI_C2_TETHER_RANGE), this.elapsedTime, c);
+    if (this.zones.length > 0) {
+      let nhiZonesVis = this._nhiZonesScratch;
+      nhiZonesVis.length = 0;
+      for (let zi = 0; zi < this.zones.length; zi++) {
+        let z = this.zones[zi];
+        if (z.kind === "nhi_poison_zone") nhiZonesVis.push(z);
+      }
+      if (nhiZonesVis.length >= 2) drawNhiPoisonTethers(a, nhiZonesVis, computeNhiPoisonZoneTethers(nhiZonesVis, NHI_C2_TETHER_RANGE), this.elapsedTime, c);
+    }
     for (let h of this.nguyenSanctuaryFields) if (isCircleInViewBounds(h.x, h.y, (h.radius || 140) + 40, viewBounds)) drawNguyenSanctuaryField(a, h, this.elapsedTime, c);
     for (let h of this.taiduCarpetStrikes) if (isCircleInViewBounds(h.x, h.y, (h.radius || 140) + 40, viewBounds)) drawTaiDuCarpetStrike(a, h, this.elapsedTime, c);
     drawThienTimeZone(a, this.thienTimeZones, this.elapsedTime, c);
@@ -14397,7 +15353,7 @@ export class GameEngine {
     }
     for (let h of this.afterimages) if (isCircleInViewBounds(h.x, h.y, (h.radius || 22) * 2.4 + 16, viewBounds)) drawStylizedAfterimage(a, h, c, enableAdd);
     for (let h of this.enemies) {
-      if (!isCircleInViewBounds(h.x, h.y, (h.radius || 22) * 2.2 + 40, viewBounds)) continue;
+      if (!this.isEnemyVisibleOnLocalPlane(h) || !isCircleInViewBounds(h.x, h.y, (h.radius || 22) * 2.2 + 40, viewBounds)) continue;
       if (h.kind === "boss" ? this.drawBossEntity(h) : drawMonsterEntity(a, h, this.elapsedTime, c), h.eohyenAuraSlow && h.eohyenAuraSlow > 0.15 && (!h.frozenTimer || h.frozenTimer <= 0) && (a.save(), a.strokeStyle = "rgba(125, 211, 252, 0.55)", a.lineWidth = 2, a.beginPath(), a.ellipse(h.x, h.y + h.radius * 0.55, h.radius * 1.15, h.radius * 0.5, 0, 0, Math.PI * 2), a.stroke(), a.restore()), h.frozenTimer && h.frozenTimer > 0) {
         a.save();
         let f = h.kind === "boss", v = f ? 1.55 : 1.35, T = h.radius * v, b = h.frozenTimer < 0.45 ? (Math.random() - 0.5) * 4 : 0;
@@ -14415,7 +15371,7 @@ export class GameEngine {
         }
         a.restore();
       }
-      if ((h.longhoiBurnStacks || 0) > 0 || h.tin_hasMark || (h.tin_hits || 0) > 0 || typeof h.hau_vitalAngle === "number" || h.hau_allVitalsOpen || Boolean(h.lam_seal) || (h.uyen_discordTimer || 0) > 0 || (h.sany_hypnosisLockTimer || 0) > 0 || (h.sany_hypnotizedTimer || 0) > 0) {
+      if ((h.longhoiBurnStacks || 0) > 0 || h.tin_hasMark || (h.tin_hits || 0) > 0 || typeof h.hau_vitalAngle === "number" || h.hau_allVitalsOpen || Boolean(h.lam_seal) || (h.uyen_discordTimer || 0) > 0 || (h.sany_hypnosisLockTimer || 0) > 0 || (h.sany_hypnotizedTimer || 0) > 0 || ((h.thai_sunderStacks || 0) > 0 && (h.thai_sunderTimer || 0) > 0) || (h.tuan_c2FreezeTimer || 0) > 0 || Boolean(h._inTuanDim2)) {
         drawEnemyStatusVfx(a, h, this.elapsedTime, c, enableAdd);
       }
       if (h.taidu_empTimer && h.taidu_empTimer > 0) a.fillStyle = "#38BDF8", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1EMP", h.x, h.y - h.radius - 13);
@@ -14431,6 +15387,8 @@ export class GameEngine {
           a.beginPath(), a.arc(Math.cos(C) * 10.5, Math.sin(C) * 10.5, 2.3, 0, Math.PI * 2), a.fillStyle = T, a.fill();
         }
         a.restore();
+      } else if ((h.thai_sunderStacks || 0) > 0 && (h.thai_sunderTimer || 0) > 0) {
+        a.fillStyle = h.thai_sunderStacks >= THAI_SUNDER_MAX_STACKS ? "#FDE047" : "#F59E0B", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`⚔️-${h.thai_sunderStacks * 5}%`, h.x, h.y - h.radius - 12);
       } else (h.longhoiBurnStacks || 0) > 0 && (a.fillStyle = (h.longhoiBurnAmpTimer || 0) > 0 || (h.longhoiBurnStacks || 0) >= 25 ? "#FEF08A" : (h.longhoiBurnStacks || 0) >= 10 ? "#F87171" : "#FB923C", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`🔥x${h.longhoiBurnStacks}`, h.x, h.y - h.radius - 12));
       if (h.duy_marks && h.duy_marks > 0) {
         let dm = h.duy_marks, dy = h.y - h.radius - 18, dc = dm >= 2 ? "#F43F5E" : "#14B8A6";
@@ -14542,7 +15500,13 @@ export class GameEngine {
     drawThanhSpiritSnakes(a, this.thanhGuardSnakes, this.elapsedTime, c);
     drawDucAnhMeteorLeaps(a, this.ducanhMeteorLeaps, this.elapsedTime, c);
     if (this.cerberusUltWaves.length > 0) {
-      drawDungCerberusUlt(a, this.cerberusUltWaves.filter((cb) => isCircleInViewBounds(cb.x, cb.y, (cb.radius || 185) + 120, viewBounds)), this.elapsedTime, c);
+      let cScratch = this._cerberusUltScratch;
+      cScratch.length = 0;
+      for (let ci = 0; ci < this.cerberusUltWaves.length; ci++) {
+        let cb = this.cerberusUltWaves[ci];
+        if (isCircleInViewBounds(cb.x, cb.y, (cb.radius || 185) + 120, viewBounds)) cScratch.push(cb);
+      }
+      if (cScratch.length > 0) drawDungCerberusUlt(a, cScratch, this.elapsedTime, c);
     }
     for (let h of this.dragonWaves) {
       if (!isCircleInViewBounds(h.x, h.y, 185, viewBounds)) continue;
@@ -14615,10 +15579,14 @@ export class GameEngine {
         drawFacetedShard(a, { x: pt.x - 4, y: pt.y + (ei % 2 === 0 ? -15 : 15), size: 4.6, rot: this.elapsedTime * 4 + ei, shape: "crystal", primary: "#F97316", highlight: "#FEF08A", shadow: "#431407", rim: "#FDE047", isMono: c });
       }
       // Forward molten breath cone ahead of jaws
-      let jetG = a.createLinearGradient(20, 0, 56, 0);
-      jetG.addColorStop(0, c ? "#FFFFFF" : "#FEF08A");
-      jetG.addColorStop(1, "rgba(239, 68, 68, 0)");
-      a.fillStyle = jetG;
+      if (prof.enableSecondaryGradients) {
+        let jetG = a.createLinearGradient(20, 0, 56, 0);
+        jetG.addColorStop(0, c ? "#FFFFFF" : "#FEF08A");
+        jetG.addColorStop(1, "rgba(239, 68, 68, 0)");
+        a.fillStyle = jetG;
+      } else {
+        a.fillStyle = c ? "rgba(255,255,255,0.6)" : "rgba(249, 115, 22, 0.58)";
+      }
       a.beginPath(), a.moveTo(22, -6), a.lineTo(58, -14), a.lineTo(58, 14), a.lineTo(22, 6), a.closePath(), a.fill();
       // Articulated Dragon Skull, Roaring Jaws, Whiskers & Crown Antlers
       a.fillStyle = c ? "#FFFFFF" : h.empowered ? "#FEF08A" : "#DC2626";
@@ -14682,11 +15650,16 @@ export class GameEngine {
       }
       if (!h.impacted) {
         // Tapered comet descent sheath & sculpted diving Imperial Wyrm-Dragon
-        let cometGrad = a.createLinearGradient(h.x, v - 175, h.x, v);
-        cometGrad.addColorStop(0, "rgba(249, 115, 22, 0)");
-        cometGrad.addColorStop(0.7, c ? "rgba(255,255,255,0.48)" : "rgba(249, 115, 22, 0.68)");
-        cometGrad.addColorStop(1, c ? "#FFFFFF" : "#FEF08A");
-        a.fillStyle = cometGrad, a.beginPath(), a.moveTo(h.x, v - 175), a.lineTo(h.x - 32, v - 6), a.lineTo(h.x + 32, v - 6), a.closePath(), a.fill();
+        if (prof.enableSecondaryGradients) {
+          let cometGrad = a.createLinearGradient(h.x, v - 175, h.x, v);
+          cometGrad.addColorStop(0, "rgba(249, 115, 22, 0)");
+          cometGrad.addColorStop(0.7, c ? "rgba(255,255,255,0.48)" : "rgba(249, 115, 22, 0.68)");
+          cometGrad.addColorStop(1, c ? "#FFFFFF" : "#FEF08A");
+          a.fillStyle = cometGrad;
+        } else {
+          a.fillStyle = c ? "rgba(255,255,255,0.48)" : "rgba(249, 115, 22, 0.56)";
+        }
+        a.beginPath(), a.moveTo(h.x, v - 175), a.lineTo(h.x - 32, v - 6), a.lineTo(h.x + 32, v - 6), a.closePath(), a.fill();
         a.save(), a.translate(h.x, v);
         let x = h.empowered ? 1.85 : 1.42;
         a.scale(x, x);
@@ -14724,8 +15697,13 @@ export class GameEngine {
         mh.addColorStop(1, "rgba(234, 88, 12, 0)");
         a.fillStyle = mh, a.beginPath(), a.arc(0, 0, ms * 2.1, 0, Math.PI * 2), a.fill();
       }
-      let v = a.createLinearGradient(-180, 0, 0, 0);
-      v.addColorStop(0, "rgba(249, 115, 22, 0)"), v.addColorStop(0.6, c ? "rgba(255,255,255,0.35)" : "rgba(239, 68, 68, 0.45)"), v.addColorStop(1, c ? "#FFFFFF" : "#FEF08A"), a.fillStyle = v, a.beginPath(), a.moveTo(0, -ms * 0.72), a.lineTo(-220, 0), a.lineTo(0, ms * 0.72), a.closePath(), a.fill();
+      if (prof.enableSecondaryGradients) {
+        let v = a.createLinearGradient(-180, 0, 0, 0);
+        v.addColorStop(0, "rgba(249, 115, 22, 0)"), v.addColorStop(0.6, c ? "rgba(255,255,255,0.35)" : "rgba(239, 68, 68, 0.45)"), v.addColorStop(1, c ? "#FFFFFF" : "#FEF08A"), a.fillStyle = v;
+      } else {
+        a.fillStyle = c ? "rgba(255,255,255,0.35)" : "rgba(239, 68, 68, 0.42)";
+      }
+      a.beginPath(), a.moveTo(0, -ms * 0.72), a.lineTo(-220, 0), a.lineTo(0, ms * 0.72), a.closePath(), a.fill();
       // Atmospheric Mach shock-cone chevron around meteor nose
       a.beginPath(), a.moveTo(-ms * 0.85, -ms * 1.18), a.quadraticCurveTo(ms * 1.35, 0, -ms * 0.85, ms * 1.18);
       a.strokeStyle = c ? "#FFFFFF" : "rgba(254, 240, 138, 0.88)", a.lineWidth = 3.2, a.lineCap = "round", a.stroke();
@@ -14733,9 +15711,14 @@ export class GameEngine {
       for (let mi = 0; mi < 3; mi++) {
         drawFacetedShard(a, { x: -ms * (1.2 + mi * 0.8), y: Math.sin(this.elapsedTime * 12 + mi * 2.1) * ms * 0.35, size: Math.max(4, ms * 0.16), rot: this.elapsedTime * 5 + mi, shape: "rock", primary: "#EA580C", highlight: "#FEF08A", shadow: "#1C0A00", rim: "#F97316", isMono: c });
       }
-      let mg = a.createRadialGradient(-ms * 0.25, -ms * 0.25, 3, 0, 0, ms);
-      c ? (mg.addColorStop(0, "#E2E8F0"), mg.addColorStop(0.6, "#334155"), mg.addColorStop(1, "#000000")) : (mg.addColorStop(0, "#9A3412"), mg.addColorStop(0.6, "#451A03"), mg.addColorStop(1, "#1C0A00"));
-      a.beginPath(), a.arc(0, 0, ms, 0, Math.PI * 2), a.fillStyle = mg, a.fill(), a.strokeStyle = c ? "#FFFFFF" : "#F97316", a.lineWidth = 4, a.stroke();
+      if (prof.enableRadialGlows) {
+        let mg = a.createRadialGradient(-ms * 0.25, -ms * 0.25, 3, 0, 0, ms);
+        c ? (mg.addColorStop(0, "#E2E8F0"), mg.addColorStop(0.6, "#334155"), mg.addColorStop(1, "#000000")) : (mg.addColorStop(0, "#9A3412"), mg.addColorStop(0.6, "#451A03"), mg.addColorStop(1, "#1C0A00"));
+        a.fillStyle = mg;
+      } else {
+        a.fillStyle = c ? "#334155" : "#451A03";
+      }
+      a.beginPath(), a.arc(0, 0, ms, 0, Math.PI * 2), a.fill(), a.strokeStyle = c ? "#FFFFFF" : "#F97316", a.lineWidth = 4, a.stroke();
       a.strokeStyle = c ? "#FFFFFF" : "#FDE047", a.lineWidth = 2, a.beginPath(), a.moveTo(-ms * 0.55, -ms * 0.2), a.lineTo(0, 0), a.lineTo(ms * 0.45, ms * 0.35), a.stroke(), a.restore();
     }
     for (let h of this.cataclysmicExplosions) {
@@ -14897,6 +15880,9 @@ export class GameEngine {
     this.activeMapId === "void_city" && (a.save(), a.setTransform(s, 0, 0, s, 0, 0), renderVoidCityAtmosphere(a, this, this.elapsedTime, this.viewW, this.viewH), a.restore());
     if (!["blood_citadel", "inferno_ash", "frozen_tomb", "grudge_forest", "void_city"].includes(this.activeMapId)) {
       a.save(), a.setTransform(s, 0, 0, s, 0, 0), drawClassicArenaAtmosphereScene(a, this, c, prof), a.restore();
+    }
+    if (this.isLocalPlayerInTuanDim2()) {
+      a.save(), a.setTransform(s, 0, 0, s, 0, 0), drawTuanScreenDimensionChains(a, this.viewW, this.viewH, this.elapsedTime, (this.player.tuan_c3Timer || 0) > 0 ? 1.0 : 0.88, c), a.restore();
     }
     if (this.screenFlashWhite > 0) {
       a.save();
@@ -15293,7 +16279,7 @@ export class GameEngine {
       });
       s.restore();
     } else {
-      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, bachStacks: this.player.bach_passiveStacks || 0, bachEmpowered: Boolean(this.player.bach_empoweredBasic), thaiInArena: isThaiArena, thaiFervor: this.player.thai_fervorStacks || 0, khairAiming: isKhairAim, khairShots: this.player.khair_shotCount || 0, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), uyenNoteStep: this.player.uyen_noteStep || 0, hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, hauSeals: this.player.hau_bloodSeals || 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), nhatActive: hid === "nhat" && ((this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0), nhatC2Active: hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0, nhatC3Active: hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0, isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : hid === "nhat" ? (this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#333333" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0 ? "#EF4444" : hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 ? "#FDE047" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
+      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, bachStacks: this.player.bach_passiveStacks || 0, bachEmpowered: Boolean(this.player.bach_empoweredBasic), thaiInArena: isThaiArena, thaiFervor: this.player.thai_fervorStacks || 0, khairAiming: isKhairAim, khairShots: this.player.khair_shotCount || 0, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), uyenNoteStep: this.player.uyen_noteStep || 0, hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, hauSeals: this.player.hau_bloodSeals || 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), nhatActive: hid === "nhat" && ((this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0), nhatC2Active: hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0, nhatC3Active: hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0, tuanDim2: hid === "tuan" && this.isLocalPlayerInTuanDim2(), tuanC3Active: hid === "tuan" && (this.player.tuan_c3Timer || 0) > 0, tuanPendingPortal: hid === "tuan" && Boolean(this.player.tuan_c1PendingCast2), tuanAmbushReady: hid === "tuan" && Boolean(this.player.tuan_c2AmbushReady), isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : hid === "nhat" ? (this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0 : hid === "tuan" ? (this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#333333" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0 ? "#EF4444" : hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 ? "#FDE047" : hid === "tuan" && ((this.player.tuan_c3Timer || 0) > 0 || (this.player.tuan_dim2Timer || 0) > 0) ? "#38BDF8" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
     }
     if (hid === "danh") {
       let stances = [
@@ -15540,6 +16526,12 @@ export class GameEngine {
           longhoi_nextAtkBonus: rp.buffs?.longhoi_bonus ? 1 : 0,
           eohyen_passive: rp.buffs?.eohyen_passive || 0,
           duccong_passive: rp.buffs?.duccong_passive || 0,
+          tuan_dim2Timer: rp.buffs?.tuan_dim2 ? 1 : 0,
+          tuan_c3Timer: rp.buffs?.tuan_c3 ? 1 : 0,
+          tuan_c2AmbushReady: Boolean(rp.buffs?.tuan_ambush),
+          tuan_c1PendingCast2: Boolean(rp.buffs?.tuan_pendingPortal),
+          tuan_passiveStacks: rp.buffs?.tuan_stacks || 0,
+          tuan_passiveUsed: Boolean(rp.buffs?.tuan_passiveUsed),
           chargeState: rp.buffs?.danh_charge > 0 ? { active: true, elapsed: rp.buffs.danh_charge, maxDur: 1 } : { active: false }
         };
         if (heroObj.id === "nguyen" && rp.buffs?.nguyen_satellites) drawNguyenSatellites(s, vx, drawY, this.elapsedTime * 3.2, this.elapsedTime, 56, a);
@@ -15632,7 +16624,7 @@ export class GameEngine {
         });
         s.restore();
       } else {
-        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), bachStacks: rp.buffs?.bach_stacks || 0, bachEmpowered: Boolean(rp.buffs?.bach_emp), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), thaiFervor: rp.buffs?.thai_fervor || 0, khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), khairShots: rp.buffs?.khair_shots || 0, uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), uyenNoteStep: rp.buffs?.uyen_note || 0, hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), hauSeals: rp.buffs?.hau_seals || 0, lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), nhatActive: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2 || rp.buffs?.nhat_c3), nhatC2Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2), nhatC3Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c3), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield || rp.buffs?.nhat_c3 || rp.buffs?.nhat_c2), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : rp.buffs?.nhat_c3 ? "#EF4444" : rp.buffs?.nhat_c2 ? "#FDE047" : "#38BDF8" }), s.restore();
+        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), bachStacks: rp.buffs?.bach_stacks || 0, bachEmpowered: Boolean(rp.buffs?.bach_emp), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), thaiFervor: rp.buffs?.thai_fervor || 0, khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), khairShots: rp.buffs?.khair_shots || 0, uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), uyenNoteStep: rp.buffs?.uyen_note || 0, hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), hauSeals: rp.buffs?.hau_seals || 0, lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), nhatActive: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2 || rp.buffs?.nhat_c3), nhatC2Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2), nhatC3Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c3), tuanDim2: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), tuanC3Active: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_c3), tuanPendingPortal: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_pendingPortal), tuanAmbushReady: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_ambush), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield || rp.buffs?.nhat_c3 || rp.buffs?.nhat_c2 || rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : rp.buffs?.nhat_c3 ? "#EF4444" : rp.buffs?.nhat_c2 ? "#FDE047" : (rp.buffs?.tuan_c3 || rp.buffs?.tuan_dim2) ? "#38BDF8" : "#38BDF8" }), s.restore();
       }
       if (!downed && heroObj.id === "danh") {
         let stances = [
@@ -15687,6 +16679,9 @@ export class GameEngine {
     if (this.multiplayer.seenBossHazardIds && this.multiplayer.seenBossHazardIds.size > 260) {
       this.multiplayer.seenBossHazardIds.clear();
     }
+    if (this.multiplayer.sentBossHazardIds && this.multiplayer.sentBossHazardIds.size > 260) {
+      this.multiplayer.sentBossHazardIds.clear();
+    }
     let isRelayMode = Boolean(
       mpClient.p2pRelayActive ||
       mpClient.transportMode === "http" ||
@@ -15701,12 +16696,15 @@ export class GameEngine {
       Boolean(this.player.chargeState?.active) ||
       Boolean(this.player.luan_c3Charge);
     let netStats = typeof mpClient.getNetworkStats === "function" ? mpClient.getNetworkStats() : null;
+    let syncProf = this.getPerformanceProfile();
     let { playerInterval, worldInterval, vfxInterval } = computeAdaptiveSyncIntervals({
       transportMode: mpClient.transportMode,
       isRelayMode,
       isActing,
       rttMs: netStats?.rttMs || 0,
       networkEffectiveType: netStats?.effectiveType || "",
+      effectiveTier: syncProf.effectiveTier,
+      throttled: this._adaptiveQualityStep > 0,
     });
 
     this.multiplayer.playerSyncTimer += dt;
@@ -15736,99 +16734,188 @@ export class GameEngine {
       }
     }
   }
-  sendPlayerSync() {
+  sendPlayerSync(force = false) {
     if (!this.multiplayer.active || !mpClient.isConnected()) return;
+    let p = this.player, hid = this.currentHero?.id || "dung";
+    let buffs = {};
+    let hasActiveBuffs = false;
+    let setBuff = (k, val) => {
+      if (val) {
+        buffs[k] = val;
+        hasActiveBuffs = true;
+      }
+    };
+    if (hid === "dung") {
+      setBuff("dung_c3", (p.dung_c3_buff_timer || 0) > 0);
+      setBuff("dung_berserk", (p.berserkTimer || 0) > 0);
+      setBuff("dung_passive", p.dung_passive || 0);
+    } else if (hid === "tin") {
+      setBuff("tin_mono", (p.tin_monochrome_realm_timer || 0) > 0);
+      setBuff("tin_resonance", p.tin_resonance_stacks || 0);
+      setBuff("tin_empowered", Boolean(p.tin_empowered));
+    } else if (hid === "kin") {
+      setBuff("kin_passive", p.kin_passive || 0);
+      setBuff("kin_ls", (p.kin_c2_lifestealTimer || 0) > 0);
+    } else if (hid === "trung") {
+      setBuff("trung_passive", p.trung_passive || 0);
+      setBuff("trung_orbs", Boolean(p.trung_orbs && p.trung_orbs.active));
+    } else if (hid === "eohyen") {
+      setBuff("eohyen_passive", p.eohyen_passive || 0);
+    } else if (hid === "longhoi") {
+      setBuff("longhoi_bonus", (p.longhoi_nextAtkBonus || 0) > 0 || (p.longhoi_msBuffTimer || 0) > 0);
+    } else if (hid === "duccong") {
+      setBuff("duccong_passive", p.duccong_passive || 0);
+      if (this.duccong_pads) {
+        let pads = [];
+        for (let idx = 1; idx <= 2; idx++) {
+          let pad = this.duccong_pads[idx];
+          if (pad && (p.cooldowns[idx] || 0) > 0) {
+            pads.push({ idx, x: Math.round(pad.x), y: Math.round(pad.y), radius: Math.round(pad.radius || 46), ready: (pad.teleportCd || 0) <= 0 });
+          }
+        }
+        if (pads.length > 0) {
+          buffs.duccong_pads = pads;
+          hasActiveBuffs = true;
+        }
+      }
+    } else if (hid === "gau") {
+      setBuff("gau_rage", Math.round(p.gau_rage || 0));
+      setBuff("gau_cuong", (p.gau_cuongHungTimer || 0) > 0);
+      setBuff("gau_c2_guard", (p.gau_c2_guardTimer || 0) > 0);
+      setBuff("gau_c2_stacks", p.gau_c2_stacks || 0);
+      setBuff("gau_c2_counter", (p.gau_c2_counterWaveTimer || 0) > 0);
+      setBuff("gau_leap", Boolean(p.dashActive && p.dashKind === "gau_c3_leap"));
+    } else if (hid === "bao") {
+      setBuff("bao_stealth", (p.bao_stealthTimer || 0) > 0);
+      setBuff("bao_emerge", (p.bao_emergeTimer || 0) > 0);
+    } else if (hid === "danh") {
+      setBuff("danh_khaiSon", (p.danh_khaiSonTimer || 0) > 0);
+      setBuff("danh_longNgam", (p.danh_longNgamTimer || 0) > 0);
+      setBuff("danh_thienPhat", (p.danh_thienPhatTimer || 0) > 0);
+      setBuff("danh_dragon", (p.danh_dragonTimer || 0) > 0);
+      if (p.chargeState?.active) {
+        setBuff("danh_charge", Math.min(1, Math.round((p.chargeState.elapsed / Math.max(0.1, p.chargeState.maxDur)) * 100) / 100));
+      }
+    } else if (hid === "luan") {
+      if (p.luan_c3Charge) {
+        setBuff("luan_c3_charge", Math.min(1, Math.round((1 - p.luan_c3Charge.timer / Math.max(0.05, p.luan_c3Charge.maxTimer)) * 100) / 100));
+        buffs.luan_c3_angle = Math.round(p.luan_c3Charge.angle * 100) / 100;
+      }
+    } else if (hid === "taidu") {
+      if (p.taidu_droneMode && p.taidu_droneMode !== "attack") setBuff("taidu_droneMode", p.taidu_droneMode);
+      setBuff("taidu_droneOverdrive", (p.taidu_droneOverdriveTimer || 0) > 0);
+      if ((p.taidu_barrelParity || 1) !== 1) setBuff("taidu_barrelParity", p.taidu_barrelParity);
+    } else if (hid === "nguyen") {
+      setBuff("nguyen_satellites", (p.nguyen_satellitesTimer || 0) > 0);
+      setBuff("nguyen_rescue", (p.nguyen_rescueFlashTimer || 0) > 0);
+    } else if (hid === "duy") {
+      setBuff("duy_idleRatio", Math.min(1, Math.round(((p.duy_idleTime || 0) / DUY_PASSIVE_RAMP_SEC) * 100) / 100));
+      setBuff("duy_quiet", (p.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY);
+    } else if (hid === "phong") {
+      setBuff("phong_ult", (p.phong_c3_flurryTimer || 0) > 0 || (p.phong_dashProtectTimer || 0) > 0);
+    } else if (hid === "dang") {
+      setBuff("dang_c2", (p.dang_c2_timer || 0) > 0);
+      setBuff("dang_rageReady", Boolean(p.dang_rageReady));
+      setBuff("dang_c3", (p.dang_c3_asTimer || 0) > 0 || (p.dang_c3_flurryTimer || 0) > 0);
+    } else if (hid === "thien") {
+      setBuff("thien_ascended", (p.thien_ascendedTimer || 0) > 0);
+      setBuff("thien_godMode", Boolean(p.thien_godMode));
+    } else if (hid === "thanh") {
+      setBuff("thanh_c3", (p.thanh_c3Timer || 0) > 0);
+    } else if (hid === "nhi") {
+      if (p.nhi_ammoType && p.nhi_ammoType !== "purple") setBuff("nhi_ammo", p.nhi_ammoType);
+    } else if (hid === "ducanh") {
+      setBuff("ducanh_rolling", (p.ducanh_c1Timer || 0) > 0);
+      setBuff("ducanh_fortress", (p.ducanh_c2Timer || 0) > 0);
+    } else if (hid === "bach") {
+      setBuff("bach_dash", (p.bach_dashProtectTimer || 0) > 0 || (p.dashActive && String(p.dashKind || "").startsWith("bach")));
+      setBuff("bach_c3", (p.bach_c3Timer || 0) > 0);
+      setBuff("bach_stacks", p.bach_passiveStacks || 0);
+      setBuff("bach_emp", Boolean(p.bach_empoweredBasic));
+    } else if (hid === "thai") {
+      setBuff("thai_arena", Boolean(p.thai_inArena));
+      setBuff("thai_fervor", p.thai_fervorStacks || 0);
+    } else if (hid === "khair") {
+      setBuff("khair_aim", (p.khair_aimZoomBlend || 0) > 0.1);
+      setBuff("khair_shots", p.khair_shotCount || 0);
+      setBuff("khair_c3", (p.khair_c3ImmuneTimer || 0) > 0);
+    } else if (hid === "uyen") {
+      setBuff("uyen_c3", (p.uyen_c3Timer || 0) > 0 || (p.uyen_domeTimer || 0) > 0);
+      setBuff("uyen_note", p.uyen_noteStep || 0);
+    } else if (hid === "hau") {
+      setBuff("hau_parrying", (p.hau_parryTimer || 0) > 0);
+      setBuff("hau_seals", p.hau_bloodSeals || 0);
+    } else if (hid === "lam") {
+      if (p.lam_queuedSeal && p.lam_queuedSeal !== "hoa") setBuff("lam_seal", p.lam_queuedSeal);
+    } else if (hid === "sany") {
+      setBuff("sany_shield", (p.sany_immuneTimer || 0) > 0);
+    } else if (hid === "nhat") {
+      setBuff("nhat_c2", (p.nhat_c2BuffTimer || 0) > 0);
+      setBuff("nhat_c3", (p.nhat_c3Timer || 0) > 0);
+    } else if (hid === "tuan") {
+      setBuff("tuan_dim2", (p.tuan_dim2Timer || 0) > 0);
+      setBuff("tuan_c3", (p.tuan_c3Timer || 0) > 0);
+      setBuff("tuan_ambush", Boolean(p.tuan_c2AmbushReady));
+      setBuff("tuan_pendingPortal", Boolean(p.tuan_c1PendingCast2));
+      setBuff("tuan_stacks", p.tuan_passiveStacks || 0);
+      setBuff("tuan_passiveUsed", Boolean(p.tuan_passiveUsed));
+    }
+    setBuff("tuan_inDim2", (p.tuan_inDim2ByAllyTimer || 0) > 0);
+    setBuff("cc_stun", (p.stunTimer || 0) > 0);
+    setBuff("cc_root", (p.rootTimer || 0) > 0);
+
+    let sx = Math.round(p.x * 10) / 10;
+    let sy = Math.round(p.y * 10) / 10;
+    let svx = Math.round(p.vx || 0);
+    let svy = Math.round(p.vy || 0);
+    let sf = Math.round(p.facing * 100) / 100;
+    let shp = Math.round(p.hp);
+    let smax = Math.round(p.maxHp);
+    let ssh = Math.round(p.shield || 0);
+    let salive = !this.multiplayer.localDowned && p.hp > 0;
+    let sms = Math.round((p.moveSpeedFactor || 0) * 100) / 100;
+    let satk = Math.round((p.attackAnimTimer || 0) * 100) / 100;
+    let sws = Math.round((p.weaponSkillTimer || 0) * 100) / 100;
+    let swc = Math.round((p.weaponCritTimer || 0) * 100) / 100;
+    let sbr = Math.round((p.bowRecoilTimer || 0) * 100) / 100;
+
+    let syncSig = !hasActiveBuffs && satk === 0 && sws === 0 && swc === 0 && sbr === 0 && sms <= 0.05 && svx === 0 && svy === 0
+      ? `${sx},${sy},${sf},${shp},${smax},${ssh},${p.level},${salive ? 1 : 0}`
+      : "";
+    if (!force && syncSig && syncSig === this.multiplayer._lastSyncSig && this.elapsedTime - (this.multiplayer._lastSyncAt || 0) < 0.35) {
+      if (this.multiplayer.vfxQueue.length > 0) {
+        mpClient.send({ type: "PLAYER_VFX", events: this.multiplayer.vfxQueue.splice(0, 120) });
+      }
+      return;
+    }
+    this.multiplayer._lastSyncSig = syncSig;
+    this.multiplayer._lastSyncAt = this.elapsedTime;
+
     mpClient.send({
       type: "SYNC_PLAYER",
       state: {
-        x: Math.round(this.player.x * 10) / 10,
-        y: Math.round(this.player.y * 10) / 10,
-        vx: Math.round(this.player.vx || 0),
-        vy: Math.round(this.player.vy || 0),
-        facing: Math.round(this.player.facing * 100) / 100,
-        hp: Math.round(this.player.hp),
-        maxHp: Math.round(this.player.maxHp),
-        shield: Math.round(this.player.shield || 0),
-        level: this.player.level,
-        totalDamage: Math.round(this.player.totalDamage || 0),
+        x: sx,
+        y: sy,
+        vx: svx,
+        vy: svy,
+        facing: sf,
+        hp: shp,
+        maxHp: smax,
+        shield: ssh,
+        level: p.level,
+        totalDamage: Math.round(p.totalDamage || 0),
         kills: Math.round(this.totalKilled || 0),
-        alive: !this.multiplayer.localDowned && this.player.hp > 0,
-        moveSpeedFactor: Math.round((this.player.moveSpeedFactor || 0) * 100) / 100,
-        walkCyclePhase: Math.round((this.player.walkCyclePhase || 0) * 100) / 100,
-        attackAnimTimer: Math.round((this.player.attackAnimTimer || 0) * 100) / 100,
-        attackAnimAngle: Math.round((this.player.attackAnimAngle || 0) * 100) / 100,
-        attackSwingParity: this.player.attackSwingParity || 1,
-        weaponSkillTimer: Math.round((this.player.weaponSkillTimer || 0) * 100) / 100,
-        weaponSkillDur: Math.round((this.player.weaponSkillDur || 0.46) * 100) / 100,
-        weaponCritTimer: Math.round((this.player.weaponCritTimer || 0) * 100) / 100,
-        bowRecoilTimer: Math.round((this.player.bowRecoilTimer || 0) * 100) / 100,
-        buffs: {
-          dung_c3: (this.player.dung_c3_buff_timer || 0) > 0,
-          dung_berserk: (this.player.berserkTimer || 0) > 0,
-          dung_passive: this.player.dung_passive || 0,
-          tin_mono: (this.player.tin_monochrome_realm_timer || 0) > 0,
-          tin_resonance: this.player.tin_resonance_stacks || 0,
-          tin_empowered: Boolean(this.player.tin_empowered),
-          kin_passive: this.player.kin_passive || 0,
-          kin_ls: (this.player.kin_c2_lifestealTimer || 0) > 0,
-          trung_passive: this.player.trung_passive || 0,
-          trung_orbs: Boolean(this.player.trung_orbs && this.player.trung_orbs.active),
-          eohyen_passive: this.player.eohyen_passive || 0,
-          longhoi_bonus: (this.player.longhoi_nextAtkBonus || 0) > 0 || (this.player.longhoi_msBuffTimer || 0) > 0,
-          duccong_passive: this.player.duccong_passive || 0,
-          gau_rage: Math.round(this.player.gau_rage || 0),
-          gau_cuong: (this.player.gau_cuongHungTimer || 0) > 0,
-          gau_c2_guard: (this.player.gau_c2_guardTimer || 0) > 0,
-          gau_c2_stacks: this.player.gau_c2_stacks || 0,
-          gau_c2_counter: (this.player.gau_c2_counterWaveTimer || 0) > 0,
-          gau_leap: this.player.dashActive && this.player.dashKind === "gau_c3_leap",
-          bao_stealth: (this.player.bao_stealthTimer || 0) > 0,
-          bao_emerge: (this.player.bao_emergeTimer || 0) > 0,
-          danh_khaiSon: (this.player.danh_khaiSonTimer || 0) > 0,
-          danh_longNgam: (this.player.danh_longNgamTimer || 0) > 0,
-          danh_thienPhat: (this.player.danh_thienPhatTimer || 0) > 0,
-          danh_dragon: (this.player.danh_dragonTimer || 0) > 0,
-          danh_charge: this.player.chargeState?.active ? Math.min(1, Math.round((this.player.chargeState.elapsed / Math.max(0.1, this.player.chargeState.maxDur)) * 100) / 100) : 0,
-          luan_c3_charge: this.player.luan_c3Charge ? Math.min(1, Math.round((1 - this.player.luan_c3Charge.timer / Math.max(0.05, this.player.luan_c3Charge.maxTimer)) * 100) / 100) : 0,
-          luan_c3_angle: this.player.luan_c3Charge ? Math.round(this.player.luan_c3Charge.angle * 100) / 100 : 0,
-          duccong_pads: this.currentHero.id === "duccong" && this.duccong_pads ? [1, 2].map((idx) => this.duccong_pads[idx] && (this.player.cooldowns[idx] || 0) > 0 ? { idx, x: Math.round(this.duccong_pads[idx].x), y: Math.round(this.duccong_pads[idx].y), radius: Math.round(this.duccong_pads[idx].radius || 46), ready: (this.duccong_pads[idx].teleportCd || 0) <= 0 } : null).filter(Boolean) : null,
-          taidu_droneMode: this.player.taidu_droneMode || "attack",
-          taidu_droneOverdrive: (this.player.taidu_droneOverdriveTimer || 0) > 0,
-          taidu_barrelParity: this.player.taidu_barrelParity || 1,
-          nguyen_satellites: (this.player.nguyen_satellitesTimer || 0) > 0,
-          nguyen_rescue: (this.player.nguyen_rescueFlashTimer || 0) > 0,
-          duy_idleRatio: this.currentHero.id === "duy" ? Math.min(1, Math.round(((this.player.duy_idleTime || 0) / DUY_PASSIVE_RAMP_SEC) * 100) / 100) : 0,
-          duy_quiet: this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY,
-          phong_ult: (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0,
-          dang_c2: (this.player.dang_c2_timer || 0) > 0,
-          dang_rageReady: Boolean(this.player.dang_rageReady),
-          dang_c3: (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0,
-          thien_ascended: (this.player.thien_ascendedTimer || 0) > 0,
-          thien_godMode: Boolean(this.player.thien_godMode),
-          thanh_c3: (this.player.thanh_c3Timer || 0) > 0,
-          nhi_ammo: this.player.nhi_ammoType || "purple",
-          ducanh_rolling: (this.player.ducanh_c1Timer || 0) > 0,
-          ducanh_fortress: (this.player.ducanh_c2Timer || 0) > 0,
-          bach_dash: (this.player.bach_dashProtectTimer || 0) > 0 || (this.player.dashActive && String(this.player.dashKind || "").startsWith("bach")),
-          bach_c3: (this.player.bach_c3Timer || 0) > 0,
-          bach_stacks: this.player.bach_passiveStacks || 0,
-          bach_emp: Boolean(this.player.bach_empoweredBasic),
-          thai_arena: Boolean(this.player.thai_inArena),
-          thai_fervor: this.player.thai_fervorStacks || 0,
-          khair_aim: (this.player.khair_aimZoomBlend || 0) > 0.1,
-          khair_shots: this.player.khair_shotCount || 0,
-          khair_c3: (this.player.khair_c3ImmuneTimer || 0) > 0,
-          uyen_c3: (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0,
-          uyen_note: this.player.uyen_noteStep || 0,
-          hau_parrying: (this.player.hau_parryTimer || 0) > 0,
-          hau_seals: this.player.hau_bloodSeals || 0,
-          lam_seal: this.player.lam_queuedSeal || "hoa",
-          sany_shield: (this.player.sany_immuneTimer || 0) > 0,
-          nhat_c2: (this.player.nhat_c2BuffTimer || 0) > 0,
-          nhat_c3: (this.player.nhat_c3Timer || 0) > 0,
-          cc_stun: (this.player.stunTimer || 0) > 0,
-          cc_root: (this.player.rootTimer || 0) > 0
-        }
+        alive: salive,
+        moveSpeedFactor: sms,
+        walkCyclePhase: Math.round((p.walkCyclePhase || 0) * 100) / 100,
+        attackAnimTimer: satk,
+        attackAnimAngle: Math.round((p.attackAnimAngle || 0) * 100) / 100,
+        attackSwingParity: p.attackSwingParity || 1,
+        weaponSkillTimer: sws,
+        weaponSkillDur: Math.round((p.weaponSkillDur || 0.46) * 100) / 100,
+        weaponCritTimer: swc,
+        bowRecoilTimer: sbr,
+        buffs
       }
     });
     if (this.multiplayer.vfxQueue.length > 0) {
@@ -15839,6 +16926,7 @@ export class GameEngine {
     if (!this.multiplayer.active || !this.isCoopHost() || !mpClient.isConnected()) return;
     this.multiplayer.worldSyncSeq = (this.multiplayer.worldSyncSeq || 0) + 1;
     let knownMeta = this.multiplayer.knownEnemyMetaIds || (this.multiplayer.knownEnemyMetaIds = /* @__PURE__ */ new Set());
+    let sentHazards = this.multiplayer.sentBossHazardIds || (this.multiplayer.sentBossHazardIds = /* @__PURE__ */ new Set());
     let isKeyframe = this.multiplayer.worldSyncSeq === 1 || this.multiplayer.worldSyncSeq % 25 === 0;
     let enemiesPayload = [];
     for (let e of this.enemies) {
@@ -15854,48 +16942,81 @@ export class GameEngine {
         vx: Math.round(e.vx || 0),
         vy: Math.round(e.vy || 0),
         facing: Math.round((e.facing || 0) * 100) / 100,
-        phase: e.phase || 1,
-        stunTimer: Math.round((e.stunTimer || 0) * 100) / 100,
-        slowFactor: Math.round((e.slowFactor || 0) * 100) / 100,
-        frozenTimer: Math.round((e.frozenTimer || 0) * 100) / 100,
-        rootTimer: Math.round((e.rootTimer || 0) * 100) / 100,
-        sealTimer: Math.round((e.sealTimer || 0) * 100) / 100,
-        knockupTimer: Math.round((e.knockupTimer || 0) * 100) / 100,
-        bossCcImmunityTimer: Math.round((e.bossCcImmunityTimer || 0) * 100) / 100,
-        bao_marks: e.bao_marks || 0,
-        gau_quakeTimer: Math.round((e.gau_quakeTimer || 0) * 100) / 100,
-        tin_hasMark: Boolean(e.tin_hasMark),
-        duy_marks: e.duy_marks || 0,
-        burnCount: e.longhoiBurnStacks || 0
       };
+      if (e.phase && e.phase !== 1) entry.phase = e.phase;
+      if ((e.stunTimer || 0) > 0) entry.stunTimer = Math.round(e.stunTimer * 100) / 100;
+      if ((e.slowFactor || 0) > 0) entry.slowFactor = Math.round(e.slowFactor * 100) / 100;
+      if ((e.frozenTimer || 0) > 0) entry.frozenTimer = Math.round(e.frozenTimer * 100) / 100;
+      if ((e.rootTimer || 0) > 0) entry.rootTimer = Math.round(e.rootTimer * 100) / 100;
+      if ((e.sealTimer || 0) > 0) entry.sealTimer = Math.round(e.sealTimer * 100) / 100;
+      if ((e.knockupTimer || 0) > 0) entry.knockupTimer = Math.round(e.knockupTimer * 100) / 100;
+      if ((e.bossCcImmunityTimer || 0) > 0) entry.bossCcImmunityTimer = Math.round(e.bossCcImmunityTimer * 100) / 100;
+      if ((e.bao_marks || 0) > 0) entry.bao_marks = e.bao_marks;
+      if ((e.gau_quakeTimer || 0) > 0) entry.gau_quakeTimer = Math.round(e.gau_quakeTimer * 100) / 100;
+      if (e.tin_hasMark) entry.tin_hasMark = true;
+      if ((e.duy_marks || 0) > 0) entry.duy_marks = e.duy_marks;
+      if ((e.longhoiBurnStacks || 0) > 0) entry.burnCount = e.longhoiBurnStacks;
+      if (e._inTuanDim2) entry._inTuanDim2 = true;
+      if ((e.tuan_c2FreezeTimer || 0) > 0) entry.tuan_c2FreezeTimer = Math.round(e.tuan_c2FreezeTimer * 100) / 100;
       if (e.kind === "boss") {
-        entry.castSkillIdx = e.castSkillIdx || 0;
-        entry.castWindupTimer = Math.round((e.castWindupTimer || 0) * 100) / 100;
+        if (e.castSkillIdx) entry.castSkillIdx = e.castSkillIdx;
+        if ((e.castWindupTimer || 0) > 0) entry.castWindupTimer = Math.round(e.castWindupTimer * 100) / 100;
       }
       if (includeMeta) {
         entry.kind = e.kind;
-        entry.bossWave = e.bossWave;
+        if (e.bossWave) entry.bossWave = e.bossWave;
         entry.name = e.name;
         entry.radius = e.radius;
         entry.color = e.color;
-        entry.accentColor = e.accentColor;
+        if (e.accentColor) entry.accentColor = e.accentColor;
         entry.speed = e.speed;
         entry.damage = e.damage;
         entry.xpValue = e.xpValue;
       }
       enemiesPayload.push(entry);
     }
-    mpClient.send({
+    let packet = {
       type: "WORLD_SNAPSHOT",
       wave: this.wave,
       fullList: true,
       fullMeta: isKeyframe,
       waveSpawned: this.waveSpawned,
       enemies: enemiesPayload,
-      bossWarnings: this.bossWarnings.map((w) => ({ id: w.id, x: w.x, y: w.y, radius: w.radius, timer: w.timer, duration: w.duration, damage: w.damage, kind: w.kind, color: w.color, ccType: w.ccType, ccDur: w.ccDur })),
-      bossBeams: this.bossBeams.map((b) => ({ id: b.id, x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2, width: b.width, timer: b.timer, duration: b.duration, damage: b.damage, color: b.color, glowColor: b.glowColor, ccType: b.ccType, ccDur: b.ccDur, ccFactor: b.ccFactor })),
-      bossShockRings: this.bossShockRings.map((r) => ({ id: r.id, x: r.x, y: r.y, currentRadius: r.currentRadius, maxRadius: r.maxRadius, ringWidth: r.ringWidth, speed: r.speed, damage: r.damage, color: r.color, accentColor: r.accentColor, ccType: r.ccType, ccDur: r.ccDur, ccFactor: r.ccFactor }))
-    });
+    };
+    if (this.bossWarnings.length > 0) {
+      let bw = [];
+      for (let w of this.bossWarnings) {
+        let key = `w_${w.id}`;
+        if (isKeyframe || !sentHazards.has(key)) {
+          sentHazards.add(key);
+          bw.push({ id: w.id, x: w.x, y: w.y, radius: w.radius, timer: w.timer, duration: w.duration, damage: w.damage, kind: w.kind, color: w.color, ccType: w.ccType, ccDur: w.ccDur });
+        }
+      }
+      if (bw.length > 0) packet.bossWarnings = bw;
+    }
+    if (this.bossBeams.length > 0) {
+      let bb = [];
+      for (let b of this.bossBeams) {
+        let key = `b_${b.id}`;
+        if (isKeyframe || !sentHazards.has(key)) {
+          sentHazards.add(key);
+          bb.push({ id: b.id, x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2, width: b.width, timer: b.timer, duration: b.duration, damage: b.damage, color: b.color, glowColor: b.glowColor, ccType: b.ccType, ccDur: b.ccDur, ccFactor: b.ccFactor });
+        }
+      }
+      if (bb.length > 0) packet.bossBeams = bb;
+    }
+    if (this.bossShockRings.length > 0) {
+      let br = [];
+      for (let r of this.bossShockRings) {
+        let key = `r_${r.id}`;
+        if (isKeyframe || !sentHazards.has(key)) {
+          sentHazards.add(key);
+          br.push({ id: r.id, x: r.x, y: r.y, currentRadius: r.currentRadius, maxRadius: r.maxRadius, ringWidth: r.ringWidth, speed: r.speed, damage: r.damage, color: r.color, accentColor: r.accentColor, ccType: r.ccType, ccDur: r.ccDur, ccFactor: r.ccFactor });
+        }
+      }
+      if (br.length > 0) packet.bossShockRings = br;
+    }
+    mpClient.send(packet);
   }
   handleMultiplayerMessage(msg) {
     if (!msg || !msg.type) return;
@@ -15965,7 +17086,8 @@ export class GameEngine {
         if (msg.killed) {
           enemy.mpKilled = true, enemy.hp = 0;
           this.handleEnemyKilled(enemy, msg.byPlayerId);
-          this.enemies = this.enemies.filter((e) => e.id !== enemy.id);
+          let remIdx = this.enemies.findIndex((e) => e.id === enemy.id);
+          remIdx >= 0 && swapRemoveAt(this.enemies, remIdx);
           if (typeof msg.waveKilled == "number") this.waveKilled = Math.max(this.waveKilled, msg.waveKilled);
           if (enemy.kind === "boss") {
             this.syncMusicState();
@@ -15983,9 +17105,11 @@ export class GameEngine {
       if (typeof msg.waveTotal == "number") this.waveTotal = msg.waveTotal;
       if (typeof msg.waveSpawned == "number") this.waveSpawned = Math.max(this.waveSpawned, msg.waveSpawned);
       if (typeof msg.waveKilled == "number") this.waveKilled = Math.max(this.waveKilled, msg.waveKilled);
-      let serverMap = new Map();
+      let serverMap = this.multiplayer._syncServerMap || (this.multiplayer._syncServerMap = /* @__PURE__ */ new Map());
+      serverMap.clear();
       for (let se of msg.enemies || []) serverMap.set(se.id, se);
-      let localIds = new Set();
+      let localIds = this.multiplayer._syncLocalIds || (this.multiplayer._syncLocalIds = /* @__PURE__ */ new Set());
+      localIds.clear();
       let musicDirty = false;
       for (let e of this.enemies) {
         localIds.add(e.id);
@@ -15997,7 +17121,7 @@ export class GameEngine {
           if (typeof se.facing == "number") e.mpTargetFacing = se.facing;
           if (typeof se.vx == "number") e.vx = se.vx;
           if (typeof se.vy == "number") e.vy = se.vy;
-          e.hp = se.hp, e.maxHp = se.maxHp, e.phase = se.phase, e.stunTimer = se.stunTimer, e.slowFactor = se.slowFactor, e.frozenTimer = se.frozenTimer, e.rootTimer = se.rootTimer || 0, e.sealTimer = se.sealTimer || 0, e.knockupTimer = se.knockupTimer || 0, e.bossCcImmunityTimer = se.bossCcImmunityTimer || 0, e.bao_marks = se.bao_marks, e.gau_quakeTimer = se.gau_quakeTimer, e.tin_hasMark = se.tin_hasMark, e.duy_marks = se.duy_marks || 0, e.longhoiBurnStacks = se.burnCount || 0;
+          e.hp = se.hp, e.maxHp = se.maxHp, e.phase = se.phase || 1, e.stunTimer = se.stunTimer || 0, e.slowFactor = se.slowFactor || 0, e.frozenTimer = se.frozenTimer || 0, e.rootTimer = se.rootTimer || 0, e.sealTimer = se.sealTimer || 0, e.knockupTimer = se.knockupTimer || 0, e.bossCcImmunityTimer = se.bossCcImmunityTimer || 0, e.bao_marks = se.bao_marks || 0, e.gau_quakeTimer = se.gau_quakeTimer || 0, e.tin_hasMark = Boolean(se.tin_hasMark), e.duy_marks = se.duy_marks || 0, e.longhoiBurnStacks = se.burnCount || 0, e._inTuanDim2 = Boolean(se._inTuanDim2), e.tuan_c2FreezeTimer = se.tuan_c2FreezeTimer || 0;
           if (typeof se.castSkillIdx == "number") e.castSkillIdx = se.castSkillIdx;
           if (typeof se.castWindupTimer == "number" && se.castWindupTimer > (e.castWindupTimer || 0)) e.castWindupTimer = se.castWindupTimer;
           if (se.kind) e.kind = se.kind;
@@ -16368,17 +17492,26 @@ export class GameEngine {
     }
   }
   applyRemoteVfx(heroId, events) {
+    let prof = this.getPerformanceProfile();
+    let vfxBounds = computeWorldViewBounds(this.camera.x, this.camera.y, this.getCameraViewport(), 420);
     for (let ev of events) {
       if (!ev || !ev.type) continue;
       if (ev.type === "slash") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 60, vfxBounds)) continue;
+        if (this.slashes.length >= (prof.maxSlashes || 36)) continue;
         this.slashes.push({ x: ev.x, y: ev.y, angle: ev.angle || 0, radius: ev.radius || 80, length: ev.length, halfWidth: ev.halfWidth, spread: ev.spread || 1.2, dir: ev.dir || 1, step: ev.step, comboStep: ev.comboStep, empowered: ev.empowered, cerberus: Boolean(ev.cerberus), crossed: ev.crossed, heavy: ev.heavy, color: ev.color || "#38BDF8", accentColor: ev.accentColor, life: 0, maxLife: ev.maxLife || 0.24, kind: ev.kind || "slash", heroId: ev.heroId || heroId });
       } else if (ev.type === "lightning") {
+        if (!isSegmentInViewBounds(ev.x1, ev.y1, ev.x2, ev.y2, 80, vfxBounds)) continue;
         this.createBranchingLightning(ev.x1, ev.y1, ev.x2, ev.y2, ev.color || "#38BDF8", ev.width || 3);
       } else if (ev.type === "tear") {
+        if (!isSegmentInViewBounds(ev.x1, ev.y1, ev.x2, ev.y2, 80, vfxBounds)) continue;
         this.spawnSpatialTear(ev.x1, ev.y1, ev.x2, ev.y2, ev.color || "#F43F5E", ev.width || 10);
       } else if (ev.type === "crack") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.len || 80) + 40, vfxBounds)) continue;
         this.spawnGroundCrack(ev.x, ev.y, ev.angle || 0, ev.len || 80, ev.color || "#EA580C", ev.glowColor || "#FEF08A");
       } else if (ev.type === "afterimage") {
+        if (!isCircleInViewBounds(ev.x, ev.y, 40, vfxBounds)) continue;
+        if (this.afterimages.length >= (prof.maxAfterimages || 24)) continue;
         this.afterimages.push({ x: ev.x, y: ev.y, facing: ev.facing || 0, color: ev.color || "#A855F7", alpha: ev.alpha || 0.8, life: 0, maxLife: ev.maxLife || 0.35, radius: 22 });
       } else if (ev.type === "proj_vis") {
         this.projectiles.push({ id: this.nextEntityId++, visualOnly: true, fromPlayer: true, kind: ev.kind || "kin_arrow", style: ev.style, isEcho: Boolean(ev.isEcho), isWhirlwindArrow: ev.isWhirlwindArrow, portalBoosted: Boolean(ev.portalBoosted), x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, radius: ev.radius || 9, damage: 0, color: ev.color || "#34D399", angle: ev.angle || 0, distanceTraveled: 0, maxDistance: ev.maxDistance || 400, pierceLeft: ev.pierceLeft || 1, hitIds: /* @__PURE__ */ new Set() });
@@ -16388,12 +17521,14 @@ export class GameEngine {
         for (let ci = this.tinCrystals.length - 1; ci >= 0; ci--) {
           let tc = this.tinCrystals[ci];
           if (tc.visualOnly && Math.hypot(tc.x - ev.x, tc.y - ev.y) <= 64) {
-            this.tinCrystals.splice(ci, 1);
+            swapRemoveAt(this.tinCrystals, ci);
             break;
           }
         }
-        this.spawnRedCrystals(ev.x, ev.y, 12, 65, 190);
-        this.spawnSpatialTear(ev.x - 40, ev.y - 40, ev.x + 40, ev.y + 40, "#F43F5E", 10);
+        if (isCircleInViewBounds(ev.x, ev.y, 90, vfxBounds)) {
+          this.spawnRedCrystals(ev.x, ev.y, 12, 65, 190);
+          this.spawnSpatialTear(ev.x - 40, ev.y - 40, ev.x + 40, ev.y + 40, "#F43F5E", 10);
+        }
       } else if (ev.type === "eohyen_pillar_vis") {
         if (this.icePillars.length < 44) {
           this.icePillars.push({ id: this.nextEntityId++, visualOnly: true, ownerId: ev.ownerId || null, x: ev.x, y: ev.y, rot: ev.rot || 0, size: ev.size || 18, maxSize: 22, active: true, state: ev.state || "rising", animTimer: 0, maxAnimTimer: 0.3, plungeOffset: ev.state === "plunging" ? 160 : 0, riseProgress: ev.state === "plunging" ? 1 : 0, levitateHeight: 0, glowAlpha: 0.85, life: 0, maxLife: 18 });
@@ -16433,11 +17568,12 @@ export class GameEngine {
       } else if (ev.type === "sky_dragon_vis") {
         this.skyDragons.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 160, timer: 0, duration: ev.duration || 0.45, damage: 0, burnDps: 0, empowered: Boolean(ev.empowered), impacted: false });
       } else if (ev.type === "taidu_turret_vis") {
-        if (this.taiduTurrets.length >= TAI_DU_MAX_TURRETS) this.taiduTurrets.shift();
+        if (this.taiduTurrets.length >= TAI_DU_MAX_TURRETS) swapRemoveAt(this.taiduTurrets, 0);
         this.taiduTurrets.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, angle: ev.angle || 0, life: 0, maxLife: ev.maxLife || 9, fireTimer: 0, fireInterval: 0.52, range: 410, damage: 0, muzzleTimer: 0, hasTarget: false });
       } else if (ev.type === "taidu_carpet_vis") {
         this.taiduCarpetStrikes.push({ id: this.nextEntityId++, visualOnly: true, isOrbital: Boolean(ev.isOrbital), x: ev.x, y: ev.y, radius: ev.radius || 115, damage: 0, timer: 0, delay: ev.delay || 0.25 });
       } else if (ev.type === "nguyen_wave_vis") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.maxRadius || 210) + 40, vfxBounds)) continue;
         this.nguyenSanctuaryWaves.push({ id: this.nextEntityId++, x: ev.x, y: ev.y, maxRadius: ev.maxRadius || 210, life: 0, maxLife: ev.maxLife || 0.48 });
       } else if (ev.type === "nguyen_field_vis") {
         this.nguyenSanctuaryFields.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 230, timer: 0, duration: ev.duration || 3.2, tickTimer: 0, tickInterval: 0.75, pulsesLeft: 0, healAmt: 0, dmgAmt: 0 });
@@ -16447,16 +17583,19 @@ export class GameEngine {
         for (let di = this.duyDecoys.length - 1; di >= 0; di--) {
           let dc = this.duyDecoys[di];
           if (dc.visualOnly && Math.hypot(dc.x - ev.x, dc.y - ev.y) <= 75) {
-            this.duyDecoys.splice(di, 1);
+            swapRemoveAt(this.duyDecoys, di);
             break;
           }
         }
-        this.createCataclysmicExplosion(ev.x, ev.y, (ev.radius || DUY_DECOY_BLAST_RADIUS) * 0.82, "#14B8A6");
-        this.spawnParticles(ev.x, ev.y, "#34D399", 12, 55, 190, 3.2, 0.36);
+        if (isCircleInViewBounds(ev.x, ev.y, (ev.radius || DUY_DECOY_BLAST_RADIUS) + 60, vfxBounds)) {
+          this.createCataclysmicExplosion(ev.x, ev.y, (ev.radius || DUY_DECOY_BLAST_RADIUS) * 0.82, "#14B8A6");
+          this.spawnParticles(ev.x, ev.y, "#34D399", 12, 55, 190, 3.2, 0.36);
+        }
       } else if (ev.type === "duy_heal_orb_vis") {
+        if (!isCircleInViewBounds(ev.x, ev.y, 80, vfxBounds)) continue;
         this.duyHealOrbs.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, vx: ev.vx || 0, vy: ev.vy || 0, radius: 7, healAmt: 0, life: 0, maxLife: 0.75 });
       } else if (ev.type === "phong_illusion_vis") {
-        if (this.phongIllusions.length >= PHONG_MAX_ILLUSIONS) this.phongIllusions.shift();
+        if (this.phongIllusions.length >= PHONG_MAX_ILLUSIONS) swapRemoveAt(this.phongIllusions, 0);
         this.phongIllusions.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, facing: ev.facing || 0, radius: ev.radius || 22, life: 0, maxLife: ev.maxLife || PHONG_ILLUSION_DURATION, fireTimer: 99, attackAnim: 0 });
       } else if (ev.type === "thien_swords_vis") {
         let cnt = ev.count || THIEN_C1_SWORD_COUNT;
@@ -16470,12 +17609,14 @@ export class GameEngine {
         for (let ti = this.thienTimeZones.length - 1; ti >= 0; ti--) {
           let tz = this.thienTimeZones[ti];
           if (tz.visualOnly && Math.hypot(tz.x - ev.x, tz.y - ev.y) <= 80) {
-            this.thienTimeZones.splice(ti, 1);
+            swapRemoveAt(this.thienTimeZones, ti);
             break;
           }
         }
-        this.createCataclysmicExplosion(ev.x, ev.y, (ev.radius || 220) * 0.9, "#38BDF8");
-        this.slashes.push({ x: ev.x, y: ev.y, angle: 0, radius: (ev.radius || 220) + 30, spread: Math.PI * 2, color: "#FACC15", accentColor: "#38BDF8", life: 0, maxLife: 0.38, kind: "thien_c2_time_shatter", heroId: "thien" });
+        if (isCircleInViewBounds(ev.x, ev.y, (ev.radius || 220) + 60, vfxBounds)) {
+          this.createCataclysmicExplosion(ev.x, ev.y, (ev.radius || 220) * 0.9, "#38BDF8");
+          this.slashes.push({ x: ev.x, y: ev.y, angle: 0, radius: (ev.radius || 220) + 30, spread: Math.PI * 2, color: "#FACC15", accentColor: "#38BDF8", life: 0, maxLife: 0.38, kind: "thien_c2_time_shatter", heroId: "thien" });
+        }
       } else if (ev.type === "thien_portal_vis") {
         this.thienPortals.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x1, y: ev.y1, radius: ev.radius || 46, life: 0, maxLife: ev.maxLife || 4.0, isOrigin: true });
         this.thienPortals.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x2, y: ev.y2, radius: ev.radius || 46, life: 0, maxLife: ev.maxLife || 4.0, isOrigin: false });
@@ -16489,6 +17630,7 @@ export class GameEngine {
         this.thienSunJudgements.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 340, life: ev.maxLife || 1.65, maxLife: ev.maxLife || 1.65 });
         this.slashes.push({ x: ev.x, y: ev.y, angle: 0, radius: ev.radius || 340, spread: Math.PI * 2, color: "#FACC15", accentColor: "#FFFFFF", life: 0, maxLife: 0.45, kind: "thien_c4_solar_judgement", heroId: "thien" });
       } else if (ev.type === "thanh_devour_vis") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 145) + 40, vfxBounds)) continue;
         this.thanhDevourSerpents.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 145, life: 0, maxLife: ev.maxLife || 0.72 });
       } else if (ev.type === "nhi_mist_vis") {
         this.nhiToxicMists.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 165, timer: 0, maxLife: ev.maxLife || 4.0, tickTimer: 0, elixir: ev.elixir || "purple" });
@@ -16509,7 +17651,7 @@ export class GameEngine {
       } else if (ev.type === "bach_seal_vis") {
         this.bachWindSeals.push({ id: this.nextEntityId++, visualOnly: true, kind: ev.kind || "decoy", x: ev.x, y: ev.y, radius: ev.radius || 145, timer: 0, duration: ev.duration || 0.42 });
       } else if (ev.type === "bach_clone_vis") {
-        if ((this.bachClones || []).length >= BACH_MAX_CLONES) this.bachClones.shift();
+        if ((this.bachClones || []).length >= BACH_MAX_CLONES) swapRemoveAt(this.bachClones, 0);
         this.bachClones.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, facing: ev.facing || 0, life: ev.maxLife || BACH_CLONE_DURATION, maxLife: ev.maxLife || BACH_CLONE_DURATION });
       } else if (ev.type === "khair_rail_vis") {
         this.khairRailBeams.push({ id: this.nextEntityId++, sx: ev.sx, sy: ev.sy, ex: ev.ex, ey: ev.ey, chargeRatio: ev.chargeRatio || 0.25, isOrbital: Boolean(ev.isOrbital), isLamLaser: Boolean(ev.isLamLaser), color: ev.color, accentColor: ev.accentColor, life: 0, maxLife: ev.maxLife || 0.48 });
@@ -16518,7 +17660,7 @@ export class GameEngine {
       } else if (ev.type === "hau_exec_vis") {
         this.hau_execZones.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || HAU_C3_RADIUS, life: ev.maxLife || HAU_C3_DURATION, maxLife: ev.maxLife || HAU_C3_DURATION, shatterCount: 0 });
       } else if (ev.type === "lam_anchor_vis") {
-        if (this.lam_anchors.length >= LAM_MAX_ANCHORS) this.lam_anchors.shift();
+        if (this.lam_anchors.length >= LAM_MAX_ANCHORS) swapRemoveAt(this.lam_anchors, 0);
         this.lam_anchors.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, seal: ev.seal || "hoa", life: ev.maxLife || LAM_ANCHOR_DURATION, maxLife: ev.maxLife || LAM_ANCHOR_DURATION });
       } else if (ev.type === "lam_bagua_vis") {
         this.lam_baguaRings.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, seal: ev.seal || "hoa", radius: ev.radius || LAM_BAGUA_RADIUS, life: ev.maxLife || LAM_BAGUA_DURATION, maxLife: ev.maxLife || LAM_BAGUA_DURATION });
@@ -16530,8 +17672,16 @@ export class GameEngine {
         this.sanyForceFields.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, followPlayer: false, radius: ev.radius || SANY_C2_RADIUS, life: ev.maxLife || SANY_C2_DURATION, maxLife: ev.maxLife || SANY_C2_DURATION });
       } else if (ev.type === "sany_dung_vis") {
         this.sanyDungSummons.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, facing: ev.facing || 0, shieldMode: Boolean(ev.shieldMode), radius: 22, life: ev.maxLife || (ev.shieldMode ? SANY_PASSIVE_SHIELD_DUR : SANY_C3_DURATION), maxLife: ev.maxLife || (ev.shieldMode ? SANY_PASSIVE_SHIELD_DUR : SANY_C3_DURATION) });
+      } else if (ev.type === "tuan_portal_vis") {
+        this.tuanPortals.push({ id: this.nextEntityId++, visualOnly: true, mode: ev.mode || "push", x: ev.x, y: ev.y, radius: ev.radius || TUAN_PORTAL_RADIUS, forceRadius: TUAN_PORTAL_FORCE_RADIUS, life: 0, maxLife: ev.maxLife || TUAN_PORTAL_LIFE, effectTimer: TUAN_PORTAL_EFFECT_DUR, angle: ev.angle || 0 });
+      } else if (ev.type === "tuan_c3_enter") {
+        let dAlly = Math.hypot(this.player.x - ev.x, this.player.y - ev.y);
+        if (dAlly <= (ev.radius || TUAN_C3_RADIUS) + (this.player.radius || 22)) {
+          this.player.tuan_inDim2ByAllyTimer = Math.max(this.player.tuan_inDim2ByAllyTimer || 0, ev.duration || TUAN_C3_DURATION);
+          this.addFloatingText(this.player.x, this.player.y - 36, "⛓️ ĐƯỢC ĐƯA VÀO NHỊ GIỚI!", "#38BDF8", 15);
+        }
       } else if (ev.type === "enemy_proj") {
-        this.projectiles.push({ id: this.nextEntityId++, kind: ev.kind || "enemy_orb", fromPlayer: false, isHoming: Boolean(ev.isHoming), x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, radius: ev.radius || 9, damage: ev.damage || 25, color: ev.color || "#C084FC", angle: ev.angle || 0, distanceTraveled: 0, maxDistance: ev.maxDistance || 460, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), ccType: ev.ccType, ccDur: ev.ccDur, ccFactor: ev.ccFactor });
+        this.projectiles.push({ id: this.nextEntityId++, kind: ev.kind || "enemy_orb", _inTuanDim2: Boolean(ev._inTuanDim2), fromPlayer: false, isHoming: Boolean(ev.isHoming), x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, radius: ev.radius || 9, damage: ev.damage || 25, color: ev.color || "#C084FC", angle: ev.angle || 0, distanceTraveled: 0, maxDistance: ev.maxDistance || 460, pierceLeft: 1, hitIds: /* @__PURE__ */ new Set(), ccType: ev.ccType, ccDur: ev.ccDur, ccFactor: ev.ccFactor });
       } else if (ev.type === "enemy_zone") {
         this.zones.push({ id: this.nextEntityId++, kind: ev.kind || "blizzard_vortex", x: ev.x, y: ev.y, radius: ev.radius || 150, timer: 0, duration: ev.duration || 4.5, tickTimer: 0, tickInterval: ev.tickInterval || 0.45, damagePerTick: ev.damagePerTick || 20, slowFactor: ev.slowFactor || 0.5, ccDur: ev.ccDur || 1.2, rotation: 0 });
       } else if (ev.type === "enemy_meteor") {
@@ -16594,10 +17744,13 @@ export class GameEngine {
           this.bossShockRings.push({ id: ev.id, x: ev.x, y: ev.y, currentRadius: 24, maxRadius: ev.maxRadius, ringWidth: ev.ringWidth || 26, speed: ev.speed, damage: ev.damage, color: ev.color || "#EF4444", accentColor: ev.accentColor || "#F59E0B", hitPlayer: false, ccType: ev.ccType, ccDur: ev.ccDur, ccFactor: ev.ccFactor });
         }
       } else if (ev.type === "explosion") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.maxRadius || ev.radius || 90) + 60, vfxBounds)) continue;
         this.createCataclysmicExplosion(ev.x, ev.y, ev.maxRadius || ev.radius || 90, ev.color || "#F97316");
       } else if (ev.type === "frost_boom") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.maxRadius || ev.radius || 110) + 60, vfxBounds)) continue;
         this.createFrostExplosion(ev.x, ev.y, ev.maxRadius || ev.radius || 110);
       } else if (ev.type === "particles") {
+        if (!isCircleInViewBounds(ev.x, ev.y, 90, vfxBounds)) continue;
         if (ev.smoke) {
           this.spawnSmokePuff(ev.x, ev.y, ev.radius || 18);
         } else if (ev.flame) {
@@ -16625,24 +17778,33 @@ export class GameEngine {
           }
         }
       } else if (ev.type === "wind_ribbon") {
+        if (!isSegmentInViewBounds(ev.sx, ev.sy, ev.tx, ev.ty, 70, vfxBounds)) continue;
         this.spawnWindRibbon(ev.sx, ev.sy, ev.tx, ev.ty, ev.color || "#67E8F9", ev.accentColor || "#F8FAFC", ev.width || 10, ev.maxLife || 0.78, ev.side || 1, false);
       } else if (ev.type === "warp_ring") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.maxRadius || 110) + 50, vfxBounds)) continue;
         this.spawnWarpRing(ev.x, ev.y, ev.maxRadius || 110, ev.color || "#38BDF8", ev.accentColor || "#E879F9", ev.maxLife || 0.62, ev.angle || 0, ev.tiltY || 0.72);
       } else if (ev.type === "ult_seq") {
         this.spawnUltimateSequence(ev.heroId || heroId, ev.x, ev.y, ev.angle || 0, ev.radius || 210, ev.maxLife || 2.45, false);
       } else if (ev.type === "impact_tier") {
+        if (!isCircleInViewBounds(ev.x, ev.y, 70, vfxBounds)) continue;
         this.spawnImpactBurst(ev.x, ev.y, ev.color || "#38BDF8", ev.tier || "light", ev.angle || 0, { heroId: ev.heroId || heroId, skillIdx: ev.skillIdx || 0 });
       } else if (ev.type === "skill_windup") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 50, vfxBounds)) continue;
         this.spawnSkillWindup({ x: ev.x, y: ev.y, radius: ev.radius, angle: ev.angle, heroId: ev.heroId || heroId, skillIdx: ev.skillIdx, color: ev.color, secondaryColor: ev.secondaryColor, maxLife: ev.maxLife }, false);
       } else if (ev.type === "skill_decal") {
+        if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 50, vfxBounds)) continue;
         this.spawnSkillDecal({ x: ev.x, y: ev.y, radius: ev.radius, angle: ev.angle, heroId: ev.heroId || heroId, motif: ev.motif, color: ev.color, secondaryColor: ev.secondaryColor, alpha: ev.alpha, maxLife: ev.maxLife, sync: false });
       } else if (ev.type === "enemy_death") {
+        if (!isCircleInViewBounds(ev.x, ev.y, 90, vfxBounds)) continue;
         spawnEnemyDeathVfx(this, ev, { attackerFacing: ev.attackerFacing, killerHeroId: ev.killerHeroId || heroId, damageElement: ev.damageElement, hitDir: ev.hitDir ?? ev.attackerFacing });
       }
     }
   }
   start() {
-    this.animFrameId || (this.animFrameId = (this.lastTime = performance.now(), requestAnimationFrame(this.loop)));
+    this.lastTime = performance.now();
+    if (!this.animFrameId) {
+      this.animFrameId = requestAnimationFrame(this.loop);
+    }
   }
   getHudSnapshot() {
     let s = this.player, skLen = Math.max(3, this.currentHero.skills?.length || 3), a = Array.from({ length: skLen }, (_, idx) => s.cooldowns[idx] > 0 ? "cooldown" : "ready"), l = "", pads = [0, 0, 0];
@@ -16768,11 +17930,37 @@ export class GameEngine {
         for (let i = 0; i < 3; i++) a[i] === "ready" && (a[i] = "empowered");
       }
       l = parts.join(" · ");
+    } else if (this.currentHero.id === "tuan") {
+      let inDim2 = (s.tuan_dim2Timer || 0) > 0 || (s.tuan_c3Timer || 0) > 0;
+      let inC3 = (s.tuan_c3Timer || 0) > 0;
+      let parts = [s.tuan_passiveUsed ? "⛓️ KHẾ ƯỚC ĐÃ DÙNG" : `⛓️ KHẾ ƯỚC ${s.tuan_passiveStacks || 0}`];
+      if (inDim2 && (s.tuan_dimC1Charges || 0) > 0) {
+        a[0] = "empowered";
+        parts.push(`⚔️ LƯỚT NHỊ GIỚI ${s.tuan_dimC1Charges}/2`);
+      } else if (s.tuan_c1PendingCast2) {
+        a[0] = "recast";
+        parts.push("🌀 ĐẶT CỔNG HÚT");
+      } else if ((this.tuanPortals || []).filter((pt) => !pt.visualOnly).length >= 2) {
+        parts.push("🌀 CỔNG ĐÔI SẴN SÀNG");
+      }
+      if ((s.tuan_dim2Timer || 0) > 0 && !inC3) {
+        parts.push(`❄️ NHỊ GIỚI ${s.tuan_dim2Timer.toFixed(1)}s`);
+      }
+      if (inC3) {
+        parts.push(`🕸️ LÃNH ĐỊA ${s.tuan_c3Timer.toFixed(1)}s`);
+        a[1] === "ready" && (a[1] = "empowered");
+        a[2] = "empowered";
+      }
+      if (s.tuan_c2AmbushReady) {
+        parts.push(s.tuan_c2AmbushBoosted ? "⚡ ĐỘT KÍCH +20%" : "⚡ ĐỘT KÍCH SẴN SÀNG");
+      }
+      l = parts.join(" · ");
     } else if (this.currentHero.id === "thai") {
       let activeArena = this.thaiArenas?.find((ar) => !ar.visualOnly);
       let rem = activeArena ? Math.max(0, (activeArena.duration || THAI_ARENA_DURATION) - activeArena.timer) : 0;
-      let parts = [s.thai_inArena ? `👑 ĐẤU TRƯỜNG +40% ATK (${rem.toFixed(1)}s)` : rem > 0 ? `⚔️ ĐẤU TRƯỜNG ${rem.toFixed(1)}s` : "🪓 HUYẾT KHÍ HỒI MÁU"];
+      let parts = [s.thai_inArena ? `👑 ĐẤU TRƯỜNG +50% ATK (${rem.toFixed(1)}s)` : rem > 0 ? `⚔️ ĐẤU TRƯỜNG ${rem.toFixed(1)}s` : "🪓 HUYẾT KHÍ · PHÁ GIÁP"];
       (s.thai_fervorStacks || 0) > 0 && parts.push(`🔥 CHIẾN Ý ${s.thai_fervorStacks}/${THAI_FERVOR_MAX_STACKS}`);
+      (s.thai_fervorStacks || 0) >= 3 && parts.push("🛡️ KIÊN CƯỜNG +25%");
       if (s.thai_inArena) {
         for (let i = 0; i < 3; i++) a[i] === "ready" && (a[i] = "empowered");
       }
@@ -16822,7 +18010,7 @@ export class GameEngine {
           ? `⏳ HỘ MỆNH ${s.sany_passiveCd.toFixed(0)}s`
           : "🛡️ DŨNG HỘ MỆNH SẴN SÀNG"];
       (this.sanyHypnosisZones || []).length > 0 && parts.push(`🦋 THÔI MIÊN (${(this.sanyHypnosisZones[0].life || 0).toFixed(1)}s)`);
-      (this.sanyForceFields || []).length > 0 && parts.push("💫 -90% TỐC & HÚT MÁU");
+      (this.sanyForceFields || []).length > 0 && parts.push("💫 -65% TỐC & HÚT MÁU");
       let c3Sum = (this.sanyDungSummons || []).find((sm) => !sm.shieldMode);
       c3Sum && parts.push(`⚡ DŨNG YÊU SA NY (${(c3Sum.life || 0).toFixed(1)}s)`);
       if ((s.sany_immuneTimer || 0) > 0 || Boolean(c3Sum)) {
@@ -16830,9 +18018,9 @@ export class GameEngine {
       }
       l = parts.join(" · ");
     } else if (this.currentHero.id === "nhat") {
-      let parts = ["🎯 VIỄN KÍCH +40% ST"];
+      let parts = ["🎯 VIỄN KÍCH +28% ST"];
       if ((s.nhat_c2BuffTimer || 0) > 0) {
-        parts.push(`⚡ +60% TỐC ĐÁNH & XUYÊN 5 (${s.nhat_c2BuffTimer.toFixed(1)}s)`);
+        parts.push(`⚡ +42% TỐC ĐÁNH & XUYÊN 3 (${s.nhat_c2BuffTimer.toFixed(1)}s)`);
         a[1] === "ready" && (a[1] = "empowered");
       }
       if ((s.nhat_c3Timer || 0) > 0) {

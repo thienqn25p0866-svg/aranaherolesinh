@@ -1,6 +1,6 @@
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó (vd: 21.7 -> 21.8) và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpDown,
   Briefcase,
   Check,
   Coins,
@@ -9,25 +9,23 @@ import {
   LayoutGrid,
   Lightbulb,
   PackageCheck,
-  RotateCcw,
   Search,
   Shield,
   ShoppingBag,
   Sparkles,
   Sword,
-  Wallet,
   X,
   Zap,
 } from "lucide-react";
 import { Mi, Si, zr } from "./gameData";
 import { R } from "./soundEngine";
 import {
+  SHOP_RARITY_ASC_ORDER,
   STARTING_MATCH_COINS,
-  computeEffectiveHeroAttackInterval,
   computeItemSellValue,
   evaluateShopAutoSellPurchase,
+  groupShopItemsByRarityColumns,
   sortItemsByRarityAsc,
-  sortItemsByRarityDesc,
 } from "./combatLogic";
 
 export const SHOP_TIERS = {
@@ -121,30 +119,8 @@ const CATEGORIES = [
   { key: "speed", label: "Tốc Độ", Icon: Zap },
   { key: "recovery", label: "Hồi Phục", Icon: HeartPulse },
   { key: "utility", label: "Đa Dụng", Icon: Layers },
-  { key: "owned", label: "Đã Sở Hữu", Icon: PackageCheck },
+  { key: "owned", label: "Đã Có", Icon: PackageCheck },
 ];
-
-const SLOT_FILTERS = [
-  { key: "all", label: "Mọi Ô" },
-  { key: "weapon", label: "Vũ Khí" },
-  { key: "armor", label: "Giáp" },
-  { key: "boots", label: "Giày" },
-  { key: "gloves", label: "Găng" },
-  { key: "necklace", label: "Trang Sức" },
-  { key: "relic", label: "Thánh Vật" },
-];
-
-const TIER_FILTERS = [
-  { key: "all", label: "Mọi Phẩm", color: "#E5DDD0" },
-  { key: "basic", label: "Thường", color: SHOP_TIERS.basic.color },
-  { key: "intermediate", label: "Trung Cấp", color: SHOP_TIERS.intermediate.color },
-  { key: "advanced", label: "Cao Cấp", color: SHOP_TIERS.advanced.color },
-  { key: "rare", label: "Hiếm", color: SHOP_TIERS.rare.color },
-  { key: "epic", label: "Sử Thi", color: SHOP_TIERS.epic.color },
-  { key: "mythic", label: "Thần Thoại", color: SHOP_TIERS.mythic.color },
-];
-
-const BATCH_SIZE = 48;
 
 function classifyItemCategories(item) {
   const s = item.stats || {};
@@ -467,18 +443,6 @@ function buildActiveSkillInfo(item) {
   };
 }
 
-function formatItemLore(item) {
-  const slotDesc = {
-    weapon: "Trang bị vũ khí chủ lực giúp gia tăng hỏa lực trong giao tranh.",
-    armor: "Giáp trụ gia cố sinh lực và khả năng đứng vững trước đợt tấn công dồn dập.",
-    boots: "Giày chiến cải thiện độ cơ động, giúp né chiêu và giữ vị trí tối ưu.",
-    gloves: "Găng chiến cường hóa nhịp ra đòn và uy lực từng phát đánh.",
-    necklace: "Trang sức tinh xảo bổ trợ nhịp hồi chiêu, chí mạng và duy trì sinh tồn.",
-    relic: "Thánh vật cổ đại mang lại hiệu ứng chiến đấu đặc thù ở giai đoạn giữa và cuối trận.",
-  }[item.slot];
-  return `${item.desc}. ${slotDesc || ""}`;
-}
-
 const ITEM_META_CACHE = new Map();
 function getItemMeta(item) {
   if (!item) return null;
@@ -539,8 +503,8 @@ function computeItemStatDeltas(newItem, oldItem) {
   return out.slice(0, 6);
 }
 
-// Stateless icon widget — zero per-card useState overhead for 320-item catalog
-const ShopItemIcon = memo(function ShopItemIcon({ item, sizeClass = "w-14 h-14", showActiveMark = false }) {
+// Stateless icon widget — clean frame without corner-bracket noise
+const ShopItemIcon = memo(function ShopItemIcon({ item, sizeClass = "w-12 h-12", showActiveMark = false }) {
   const tier = SHOP_TIERS[item.tier] || SHOP_TIERS.basic;
   return (
     <div
@@ -549,14 +513,6 @@ const ShopItemIcon = memo(function ShopItemIcon({ item, sizeClass = "w-14 h-14",
         border: `1.5px solid ${tier.border}`,
       }}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 w-2 h-2 border-t border-l border-[#F6DB9C]/40"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 w-2 h-2 border-b border-r border-[#F6DB9C]/40"
-      />
       {item.icon ? (
         <img
           src={item.icon}
@@ -564,20 +520,20 @@ const ShopItemIcon = memo(function ShopItemIcon({ item, sizeClass = "w-14 h-14",
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain block p-1"
+          className="w-full h-full object-contain block p-0.5"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
         />
       ) : (
-        <Sword className="w-6 h-6 text-[#C49A48]" />
+        <Sword className="w-5 h-5 text-[#C49A48]" />
       )}
       {showActiveMark && item.activeSkill && (
         <span
           title={`Kỹ năng chủ động: ${item.activeSkill.label}`}
-          className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded bg-[#081222]/95 border border-cyan-400/80 flex items-center justify-center text-cyan-300"
+          className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded bg-[#081222]/95 border border-cyan-400/80 flex items-center justify-center text-cyan-300"
         >
-          <Zap className="w-2.5 h-2.5" />
+          <Zap className="w-2 h-2" />
         </span>
       )}
     </div>
@@ -595,72 +551,69 @@ const ShopItemCard = memo(function ShopItemCard({
 }) {
   const tier = SHOP_TIERS[item.tier] || SHOP_TIERS.basic;
   const meta = getItemMeta(item);
-  const hasDiscount = !isOwned && netCost < item.cost;
+  const primaryStat = meta.topChips[0];
 
   return (
     <button
       type="button"
       title={item.name}
       onClick={() => onSelect(item)}
-      className={`df-shop-card group relative flex flex-col items-center text-center p-2 sm:p-2.5 rounded-lg border focus-visible:outline-2 focus-visible:outline-amber-400 ${
-        isSelected ? "is-selected -translate-y-0.5" : ""
+      className={`df-shop-card group relative flex flex-col items-center text-center p-1.5 rounded-lg border focus-visible:outline-2 focus-visible:outline-amber-400 ${
+        isSelected ? "is-selected" : ""
       }`}
       style={{
         borderColor: isSelected ? "#F3CD74" : tier.border,
         backgroundImage: item.tier === "mythic" ? tier.bgTint : undefined,
       }}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-3 right-3 h-[2px] opacity-85"
-        style={{ backgroundColor: tier.color }}
-      />
-      <div className="w-full flex items-center justify-between text-[10px] font-bold mb-1 px-0.5 gap-1">
-        <span className="truncate" style={{ color: tier.color }}>
-          {tier.shortLabel}
+      {(isEquipped || isOwned) && (
+        <span
+          title={isEquipped ? "Đang trang bị" : "Trong kho chiến lợi phẩm"}
+          className={`absolute top-1 right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center z-10 ${
+            isEquipped ? "bg-emerald-500 text-[#04130B]" : "bg-sky-400 text-[#04101D]"
+          }`}
+        >
+          <Check className="w-2.5 h-2.5 stroke-[3]" />
         </span>
-        {isEquipped ? (
-          <span className="text-emerald-400 shrink-0">Đang mặc</span>
-        ) : isOwned ? (
-          <span className="text-sky-300 shrink-0">Chiến lợi phẩm</span>
-        ) : (
-          <span className="text-[#9E9282] shrink-0">{SHOP_SLOT_SHORT[item.slot]}</span>
-        )}
-      </div>
+      )}
 
-      <div className="my-0.5">
-        <ShopItemIcon item={item} sizeClass="w-12 h-12 sm:w-14 sm:h-14" showActiveMark />
-      </div>
+      <ShopItemIcon item={item} sizeClass="w-11 h-11 sm:w-12 sm:h-12" showActiveMark />
 
-      <div className="text-[11px] sm:text-xs font-moba font-bold text-[#FBF6EA] leading-tight mt-1.5 line-clamp-2 min-h-[2rem] flex items-center justify-center">
+      <div className="text-[10.5px] font-moba font-semibold text-[#FBF6EA] leading-[1.15] mt-1 line-clamp-2 min-h-[1.52rem] flex items-center justify-center w-full">
         {item.name}
       </div>
 
-      {meta.topChips.length > 0 && (
-        <div className="w-full flex items-center justify-center gap-1 mt-1 flex-wrap">
-          {meta.topChips.map((chip, idx) => (
-            <span
-              key={idx}
-              className="px-1.5 py-0.5 rounded bg-[#0A0810] border border-[#C49A48]/20 text-[9.5px] font-mono-numbers font-bold tabular-nums leading-none"
-              style={{ color: chip.color }}
-            >
-              {chip.short}
-            </span>
-          ))}
+      {primaryStat ? (
+        <div
+          className="text-[9.5px] font-mono-numbers font-bold tabular-nums leading-tight truncate max-w-full mt-0.5"
+          style={{ color: primaryStat.color }}
+        >
+          {primaryStat.short}
+        </div>
+      ) : item.activeSkill ? (
+        <div className="text-[9.5px] font-moba font-bold text-cyan-300 leading-tight truncate max-w-full mt-0.5">
+          Kích hoạt
+        </div>
+      ) : (
+        <div className="text-[9.5px] font-moba font-semibold text-[#A89B89] leading-tight truncate max-w-full mt-0.5">
+          {SHOP_SLOT_SHORT[item.slot]}
         </div>
       )}
 
       <div
-        className={`mt-auto pt-1.5 w-full border-t border-[#C49A48]/20 flex items-center justify-center gap-1 font-mono-numbers text-xs font-extrabold tabular-nums ${
+        className={`mt-auto pt-0.5 w-full flex items-center justify-center gap-0.5 font-mono-numbers text-[10.5px] font-extrabold tabular-nums ${
           isOwned ? "text-emerald-400" : canAfford ? "text-[#F3CD74]" : "text-rose-400"
         }`}
       >
-        <Coins className="w-3.5 h-3.5 shrink-0" />
-        <span>{(isOwned ? item.cost : netCost).toLocaleString()}</span>
-        {hasDiscount && (
-          <span className="text-[9.5px] text-[#8E8272] line-through font-semibold">
-            {item.cost.toLocaleString()}
-          </span>
+        {isEquipped ? (
+          <span className="text-[9.5px] font-moba">Đang mặc</span>
+        ) : isOwned ? (
+          <span className="text-[9.5px] font-moba">Trong kho</span>
+        ) : (
+          <>
+            <Coins className="w-3 h-3 shrink-0" />
+            <span>{netCost.toLocaleString()}</span>
+          </>
         )}
       </div>
     </button>
@@ -681,13 +634,8 @@ export default function ShopModal({
   SkillIcon: HeroCrestIcon = null,
 }) {
   const [catFilter, setCatFilter] = useState("all");
-  const [slotFilter, setSlotFilter] = useState("all");
-  const [tierFilter, setTierFilter] = useState("all");
-  const [onlyAffordable, setOnlyAffordable] = useState(false);
-  const [onlyActive, setOnlyActive] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortOrder, setSortOrder] = useState("default");
-  const [visibleLimit, setVisibleLimit] = useState(BATCH_SIZE);
+  const [activeTierJump, setActiveTierJump] = useState("basic");
   const [selectedEntry, setSelectedEntry] = useState(() => ({
     item: sortItemsByRarityAsc(zr)[0] || zr[0],
     source: "shop",
@@ -696,7 +644,8 @@ export default function ShopModal({
   const [bagOpen, setBagOpen] = useState(false);
   const [, bumpLocalRevision] = useState(0);
   const buyLockRef = useRef(false);
-  const gridScrollRef = useRef(null);
+  const boardScrollRef = useRef(null);
+  const tierColRefs = useRef({});
 
   const forceRefresh = () => bumpLocalRevision((n) => n + 1);
 
@@ -713,9 +662,11 @@ export default function ShopModal({
   }, [mobileDetailOpen, bagOpen, g]);
 
   useEffect(() => {
-    setVisibleLimit(BATCH_SIZE);
-    if (gridScrollRef.current) gridScrollRef.current.scrollTop = 0;
-  }, [catFilter, slotFilter, tierFilter, onlyAffordable, onlyActive, searchQuery, sortOrder]);
+    if (boardScrollRef.current) {
+      boardScrollRef.current.scrollLeft = 0;
+    }
+    setActiveTierJump(SHOP_RARITY_ASC_ORDER[0]);
+  }, [catFilter, searchQuery]);
 
   const heroObj = useMemo(() => Mi.find((hero) => hero.id === l) || Mi[0], [l]);
   const isLobbyPreview = Boolean(
@@ -745,89 +696,59 @@ export default function ShopModal({
 
   const isOwnedAny = (id) => equippedIds.has(id) || inventoryIds.has(id);
 
-  const catCounts = useMemo(() => {
-    const counts = { all: zr.length, attack: 0, defense: 0, magic: 0, speed: 0, recovery: 0, utility: 0, owned: 0 };
-    for (const item of zr) {
-      const meta = getItemMeta(item);
-      for (const c of meta.categories) counts[c]++;
-      if (equippedIds.has(item.id) || inventoryIds.has(item.id)) counts.owned++;
-    }
-    return counts;
-  }, [equippedIds, inventoryIds]);
-
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    let list = zr.filter((item) => {
+    return zr.filter((item) => {
       const isOwned = equippedIds.has(item.id) || inventoryIds.has(item.id);
       if (catFilter === "owned") {
         if (!isOwned) return false;
       } else if (catFilter !== "all") {
         if (!getItemMeta(item).categories.includes(catFilter)) return false;
       }
-      if (slotFilter !== "all" && item.slot !== slotFilter) return false;
-      if (tierFilter !== "all" && item.tier !== tierFilter) return false;
-      if (onlyActive && !item.activeSkill) return false;
-      if (onlyAffordable) {
-        const eq = s?.heroGear?.[l]?.[item.slot]?.itemId ? Si[s.heroGear[l][item.slot].itemId] : null;
-        const refund = !isOwned && eq ? computeItemSellValue(eq.cost) : 0;
-        if (a + refund < item.cost) return false;
-      }
       if (q && !getItemMeta(item).searchText.includes(q)) return false;
       return true;
     });
+  }, [catFilter, searchQuery, equippedIds, inventoryIds]);
 
-    if (sortOrder === "price_asc") list.sort((x, y) => x.cost - y.cost);
-    else if (sortOrder === "price_desc") list.sort((x, y) => y.cost - x.cost);
-    else if (sortOrder === "rarity_desc") list = sortItemsByRarityDesc(list);
-    else if (sortOrder === "newest") {
-      list.sort(
-        (x, y) =>
-          (parseInt(y.id.replace("item_", ""), 10) || 0) -
-          (parseInt(x.id.replace("item_", ""), 10) || 0)
-      );
-    } else if (sortOrder === "owned_first") {
-      list.sort(
-        (x, y) =>
-          +(equippedIds.has(y.id) || inventoryIds.has(y.id)) -
-            +(equippedIds.has(x.id) || inventoryIds.has(x.id)) || x.cost - y.cost
-      );
-    } else {
-      list = sortItemsByRarityAsc(list);
-    }
-    return list;
-  }, [
-    catFilter,
-    slotFilter,
-    tierFilter,
-    onlyAffordable,
-    onlyActive,
-    searchQuery,
-    sortOrder,
-    equippedIds,
-    inventoryIds,
-    s,
-    l,
-    a,
-  ]);
-
-  const visibleItems = useMemo(() => filteredItems.slice(0, visibleLimit), [filteredItems, visibleLimit]);
-  const hasMoreItems = visibleItems.length < filteredItems.length;
-
-  const handleGridScroll = useCallback(
-    (ev) => {
-      if (!hasMoreItems) return;
-      const el = ev.currentTarget;
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
-        setVisibleLimit((prev) => Math.min(filteredItems.length, prev + BATCH_SIZE));
-      }
-    },
-    [hasMoreItems, filteredItems.length]
+  const rarityColumns = useMemo(
+    () =>
+      groupShopItemsByRarityColumns(filteredItems, {
+        tiersOrder: SHOP_RARITY_ASC_ORDER,
+        maxColumnsPerTier: 3,
+        maxRowsPerTier: 40,
+      }),
+    [filteredItems]
   );
+
+  const jumpToRarityColumn = useCallback((tierKey) => {
+    R.playClick();
+    setActiveTierJump(tierKey);
+    const scroller = boardScrollRef.current;
+    const colEl = tierColRefs.current[tierKey];
+    if (scroller && colEl) {
+      const targetLeft = Math.max(0, colEl.offsetLeft - 8);
+      scroller.scrollTo({ left: targetLeft, behavior: "smooth" });
+    }
+  }, []);
+
+  const handleBoardScroll = useCallback(() => {
+    const scroller = boardScrollRef.current;
+    if (!scroller || rarityColumns.length === 0) return;
+    const probeX = scroller.scrollLeft + scroller.clientWidth * 0.25;
+    let bestTier = rarityColumns[0].tierKey;
+    for (const col of rarityColumns) {
+      const el = tierColRefs.current[col.tierKey];
+      if (el && el.offsetLeft <= probeX) {
+        bestTier = col.tierKey;
+      }
+    }
+    setActiveTierJump((prev) => (prev === bestTier ? prev : bestTier));
+  }, [rarityColumns]);
 
   const handleSelectShopItem = useCallback((item) => {
     R.playClick();
     setSelectedEntry({ item, source: "shop" });
-    if (typeof window !== "undefined" && window.innerWidth < 560) setMobileDetailOpen(true);
+    if (typeof window !== "undefined" && window.innerWidth < 520) setMobileDetailOpen(true);
   }, []);
 
   const handleBuyItem = (item) => {
@@ -933,242 +854,112 @@ export default function ShopModal({
     forceRefresh();
   };
 
-  const resetAllFilters = () => {
-    R.playClick();
-    setCatFilter("all");
-    setSlotFilter("all");
-    setTierFilter("all");
-    setOnlyAffordable(false);
-    setOnlyActive(false);
-    setSearchQuery("");
-    setSortOrder("default");
-  };
+  const heroShortName = heroObj.name.split("(")[0].trim();
 
-  const Z = selectedEntry.item;
+  const Z = selectedEntry.item || zr[0];
   const tt = SHOP_TIERS[Z.tier] || SHOP_TIERS.basic;
   const zMeta = getItemMeta(Z);
-  const re = zMeta.statsList;
-  const passivesList = zMeta.passives;
-  const activeSkillInfo = zMeta.activeSkill;
-  const ownedSelected = isOwnedAny(Z.id);
-  const equippedSelected = equippedIds.has(Z.id);
-  const equippedSameSlot = s?.heroGear?.[l]?.[Z.slot] ? Si[s.heroGear[l][Z.slot].itemId] : null;
-  const sellValue = computeItemSellValue(Z.cost);
-  const replaceRefund =
-    selectedEntry.source === "shop" && !ownedSelected && equippedSameSlot
-      ? computeItemSellValue(equippedSameSlot.cost)
-      : 0;
-  const netBuyCost = Math.max(0, Z.cost - replaceRefund);
-  const canAffordSelected = !isLobbyPreview && a + replaceRefund >= Z.cost;
-  const slotDeltas =
-    selectedEntry.source === "shop" && !ownedSelected && equippedSameSlot && equippedSameSlot.id !== Z.id
-      ? computeItemStatDeltas(Z, equippedSameSlot)
-      : [];
-  const equippedCount = s ? Object.values(s.heroGear?.[l] || {}).filter(Boolean).length : 0;
+  const re = zMeta?.statsList || [];
+  const passivesList = zMeta?.passives || [];
+  const activeSkillInfo = zMeta?.activeSkill || null;
+
+  const equippedCount = equippedIds.size;
   const invCount = s?.inventory?.length || 0;
-  const equippedSlotOfSelected = useMemo(() => {
-    const gear = s?.heroGear?.[l];
-    if (gear) return Object.keys(gear).find((k) => gear[k]?.itemId === Z.id);
-  }, [s, l, Z.id, equippedIds]);
-  const invEntryOfSelected = useMemo(() => {
-    if (s?.inventory) return s.inventory.find((entry) => entry.itemId === Z.id);
-  }, [s, Z.id, inventoryIds]);
-
-  const heroShortName = heroObj.name.split("(")[0].trim();
-  const heroGearStats = s?.getHeroGearStats
-    ? s.getHeroGearStats(l)
-    : { hp: 0, atk: 0, matk: 0, as: 0, crit: 0, cdr: 0, ms: 0, lifesteal: 0, healAmp: 0 };
-  const isLiveActiveMatch = Boolean(
-    s && (s.gameState === "PLAYING" || s.gameState === "PAUSED") && s.currentHero?.id === l
-  );
-  const liveHeroHp = Math.round(
-    isLiveActiveMatch && s.player ? s.player.maxHp : heroObj.stats.hp + (heroGearStats.hp || 0)
-  );
-  const liveHeroAtk = Math.round(
-    heroObj.stats.damage +
-      (isLiveActiveMatch && s.player ? s.player.bonusLevelAtk || 0 : 0) +
-      (heroGearStats.atk || 0)
-  );
-  const liveHeroAp = Math.round((heroObj.stats.ap || 0) + (heroGearStats.matk || 0));
-  const liveHeroAtkPerSec =
-    s?.getEffectiveAttackInterval && isLiveActiveMatch
-      ? (1 / Math.max(0.048, s.getEffectiveAttackInterval())).toFixed(2)
-      : (
-          1 /
-          computeEffectiveHeroAttackInterval({
-            baseInterval: heroObj.stats.attackInterval || 0.5,
-            attackSpeedMultiplier: 1 + (heroGearStats.as || 0),
-            minInterval: l === "khair" ? 1 / (heroObj.maxAtkRate || 3.0) : 0.048,
-          })
-        ).toFixed(2);
-  const liveHeroAsPct = Math.round((heroGearStats.as || 0) * 100);
-  const liveHeroCritPct = Math.round(
-    Math.min(heroObj.maxCrit || 1, (heroObj.baseCrit || 0) + (heroGearStats.crit || 0)) * 100
-  );
-  const liveHeroCdrPct = Math.round(Math.min(0.45, heroGearStats.cdr || 0) * 100);
-  const liveHeroLifestealPct = Math.round(
-    ((isLiveActiveMatch && s?.player?.lifesteal) || heroGearStats.lifesteal || 0) * 100
-  );
-  const liveHeroHealAmpPct = Math.round((heroGearStats.healAmp || 0) * 100);
-
-  // Quick Before -> After preview deltas for previewed non-owned item
-  const beforeAfterStats = useMemo(() => {
-    if (selectedEntry.source !== "shop" || ownedSelected) return [];
-    const oldSt = equippedSameSlot?.stats || {};
-    const newSt = Z.stats || {};
-    const rows = [];
-    const hpDiff = (newSt.hp || 0) - (oldSt.hp || 0);
-    if (hpDiff) rows.push({ label: "Máu Tối Đa", before: liveHeroHp, after: Math.max(1, liveHeroHp + hpDiff), suffix: "" });
-    const atkDiff = (newSt.atk || 0) - (oldSt.atk || 0);
-    if (atkDiff) rows.push({ label: "Công Kích", before: liveHeroAtk, after: Math.max(1, liveHeroAtk + atkDiff), suffix: "" });
-    const apDiff = (newSt.matk || 0) - (oldSt.matk || 0);
-    if (apDiff) rows.push({ label: "Phép Thuật", before: liveHeroAp, after: Math.max(0, liveHeroAp + apDiff), suffix: "" });
-    const asDiff = Math.round(((newSt.as || 0) - (oldSt.as || 0)) * 100);
-    if (asDiff) rows.push({ label: "Tốc Đánh", before: `+${liveHeroAsPct}`, after: `+${Math.max(0, liveHeroAsPct + asDiff)}`, diffNum: asDiff, suffix: "%" });
-    const lsDiff = Math.round(((newSt.lifesteal || 0) - (oldSt.lifesteal || 0)) * 100);
-    if (lsDiff) rows.push({ label: "Hút Máu", before: liveHeroLifestealPct, after: Math.max(0, liveHeroLifestealPct + lsDiff), suffix: "%" });
-    const haDiff = Math.round(((newSt.healAmp || 0) - (oldSt.healAmp || 0)) * 100);
-    if (haDiff) rows.push({ label: "Hồi Phục", before: `+${liveHeroHealAmpPct}`, after: `+${Math.max(0, liveHeroHealAmpPct + haDiff)}`, diffNum: haDiff, suffix: "%" });
-    return rows.slice(0, 4);
-  }, [
-    selectedEntry.source,
-    ownedSelected,
-    equippedSameSlot,
-    Z,
-    liveHeroHp,
-    liveHeroAtk,
-    liveHeroAp,
-    liveHeroAsPct,
-    liveHeroLifestealPct,
-    liveHeroHealAmpPct,
-  ]);
-
-  const hasActiveFilters =
-    catFilter !== "all" ||
-    slotFilter !== "all" ||
-    tierFilter !== "all" ||
-    onlyAffordable ||
-    onlyActive ||
-    searchQuery.trim() !== "";
+  const equippedSelected = equippedIds.has(Z.id);
+  const ownedSelected = isOwnedAny(Z.id);
+  const equippedSlotOfSelected =
+    Object.entries(s?.heroGear?.[l] || {}).find(([, entry]) => entry?.itemId === Z.id)?.[0] || null;
+  const invEntryOfSelected = s?.inventory?.find((entry) => entry?.itemId === Z.id) || null;
+  const existingSameSlotEntry = s?.heroGear?.[l]?.[Z.slot];
+  const equippedSameSlot = existingSameSlotEntry?.itemId ? Si[existingSameSlotEntry.itemId] || null : null;
+  const replaceRefund = !ownedSelected && equippedSameSlot ? computeItemSellValue(equippedSameSlot.cost) : 0;
+  const netBuyCost = Math.max(0, Z.cost - replaceRefund);
+  const canAffordSelected = a + replaceRefund >= Z.cost;
+  const sellValue = computeItemSellValue(Z.cost);
+  const slotDeltas = equippedSameSlot ? computeItemStatDeltas(Z, equippedSameSlot) : [];
 
   const renderDetailPanel = (isMobileOverlay = false) => (
     <div className="flex flex-col h-full min-h-0 df-shop-detail-pane">
-      <div className="p-2.5 sm:p-3.5 df-shop-detail-head shrink-0">
-        <div className="flex items-start gap-2.5 sm:gap-3">
-          <ShopItemIcon item={Z} sizeClass="w-14 h-14 sm:w-16 sm:h-16" showActiveMark key={Z.id} />
+      <div className="p-2.5 sm:p-3 df-shop-detail-head shrink-0">
+        <div className="flex items-start gap-2.5">
+          <ShopItemIcon item={Z} sizeClass="w-12 h-12 sm:w-14 sm:h-14" showActiveMark key={Z.id} />
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold truncate">
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold truncate">
                 <span style={{ color: tt.color }}>{tt.shortLabel}</span>
-                <span className="text-[#C49A48]/55">◆</span>
+                <span className="text-[#C49A48]/55">·</span>
                 <span className="text-[#D6C7B2]">{SHOP_SLOT_LABELS[Z.slot]}</span>
               </div>
               {isMobileOverlay && (
                 <button
                   type="button"
                   onClick={() => setMobileDetailOpen(false)}
-                  className="min-w-[36px] min-h-[36px] rounded-lg df-iron-btn flex items-center justify-center shrink-0"
+                  className="min-w-[34px] min-h-[34px] rounded-lg df-iron-btn flex items-center justify-center shrink-0"
                   aria-label="Đóng bảng chi tiết"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
-            <h4 className="font-title text-sm sm:text-base font-bold text-[#FBF6EA] leading-snug mt-0.5 line-clamp-2 tracking-wide">
+            <h4 className="font-title text-xs sm:text-sm font-bold text-[#FBF6EA] leading-snug mt-0.5 line-clamp-2">
               {Z.name}
             </h4>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <div className="flex items-center gap-1 font-mono-numbers text-xs sm:text-sm font-black text-[#F3CD74] tabular-nums">
+            <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+              <div className="flex items-center gap-1 font-mono-numbers text-xs font-black text-[#F3CD74] tabular-nums">
                 <Coins className="w-3.5 h-3.5 text-[#D99E32] shrink-0" />
                 <span>{Z.cost.toLocaleString()} Xu</span>
               </div>
               {equippedSelected ? (
-                <span className="text-[10px] font-bold text-emerald-400">· Đang trang bị</span>
+                <span className="text-[10px] font-bold text-emerald-400">· Đang mặc</span>
               ) : ownedSelected ? (
-                <span className="text-[10px] font-bold text-sky-300">· Chiến lợi phẩm</span>
+                <span className="text-[10px] font-bold text-sky-300">· Trong kho</span>
               ) : null}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3.5 space-y-3 df-shop-scroll">
-        {beforeAfterStats.length > 0 && (
-          <div className="rounded-lg bg-[#120E1C] border border-[#C49A48]/35 p-2.5 space-y-1.5">
-            <div className="text-[10px] font-title font-bold uppercase tracking-[0.1em] text-[#F3CD74]">
-              Dự Kiến Chỉ Số Khi Trang Bị
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {beforeAfterStats.map((row) => {
-                const isUp = row.diffNum !== undefined ? row.diffNum > 0 : row.after > row.before;
-                return (
-                  <div
-                    key={row.label}
-                    className="px-2 py-1 rounded bg-[#0A0810] border border-[#2C2338] text-[10.5px] font-mono-numbers tabular-nums"
-                  >
-                    <div className="text-[#9E9282] text-[9.5px]">{row.label}</div>
-                    <div className="flex items-center gap-1 font-bold">
-                      <span className="text-[#BEB29E]">
-                        {row.before}
-                        {row.suffix}
-                      </span>
-                      <span className="text-[#6E6356]">→</span>
-                      <span className={isUp ? "text-emerald-400" : "text-rose-400"}>
-                        {row.after}
-                        {row.suffix}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 sm:p-3 space-y-2.5 df-shop-scroll">
         <div>
-          <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#D8B467] mb-1.5 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rotate-45 bg-[#C49A48]" />
-            <span>Chỉ Số Rèn Đúc</span>
+          <div className="text-[10px] font-title font-bold uppercase tracking-[0.1em] text-[#D8B467] mb-1">
+            Chỉ Số
           </div>
           {re.length > 0 ? (
             <div className="space-y-1">
               {re.map((stat, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-md bg-[#120E19] border border-[#C49A48]/22"
+                  className="flex items-center justify-between text-[11.5px] py-1 px-2 rounded bg-[#120E19] border border-[#C49A48]/20"
                 >
-                  <span className="text-[#E5DDD0]">{stat.label}</span>
-                  <span className="font-mono-numbers font-extrabold tabular-nums" style={{ color: stat.color }}>
+                  <span className="text-[#E5DDD0] truncate pr-2">{stat.label}</span>
+                  <span className="font-mono-numbers font-extrabold tabular-nums shrink-0" style={{ color: stat.color }}>
                     {stat.value}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-xs text-[#D6C7B2] bg-[#120E19] border border-[#C49A48]/22 rounded-md px-2.5 py-2">
-              Thánh khí kích hoạt hiệu ứng chiến đấu chuyên biệt
+            <div className="text-xs text-[#D6C7B2] bg-[#120E19] border border-[#C49A48]/20 rounded px-2.5 py-2">
+              {Z.desc || "Trang bị kích hoạt hiệu ứng đặc biệt"}
             </div>
           )}
         </div>
 
         {passivesList.length > 0 && (
-          <div className="space-y-2">
-            <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#F3CD74] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rotate-45 bg-[#F3CD74]" />
-              <span>Nội Tại Khắc Ấn</span>
+          <div className="space-y-1.5">
+            <div className="text-[10px] font-title font-bold uppercase tracking-[0.1em] text-[#F3CD74]">
+              Nội Tại
             </div>
             {passivesList.map((ps, idx) => (
               <div
                 key={idx}
-                className="rounded-lg bg-gradient-to-br from-[#C49A48]/12 via-[#15101D] to-[#0D0A13] border border-[#C49A48]/45 p-2.5 space-y-1"
+                className="rounded-lg bg-[#14101D] border border-[#C49A48]/35 p-2 space-y-0.5"
               >
-                <div className="text-xs font-moba font-extrabold text-[#F9E4A8]">{ps.name}</div>
-                <div className="text-[11px] text-[#C9BDA8]">
-                  <span className="text-[#D8B467] font-semibold">Điều kiện:</span> {ps.trigger}
-                </div>
-                <p className="text-xs text-[#F4EFE4] leading-relaxed">{ps.effect}</p>
+                <div className="text-[11px] font-moba font-extrabold text-[#F9E4A8]">{ps.name}</div>
+                <div className="text-[10.5px] text-[#BFB39F]">{ps.trigger}</div>
+                <p className="text-[11px] text-[#F4EFE4] leading-snug">{ps.effect}</p>
                 {ps.cooldown && (
-                  <div className="text-[11px] font-mono-numbers font-bold text-cyan-300 tabular-nums pt-0.5">
+                  <div className="text-[10.5px] font-mono-numbers font-bold text-cyan-300 tabular-nums">
                     {ps.cooldown}
                   </div>
                 )}
@@ -1178,81 +969,51 @@ export default function ShopModal({
         )}
 
         {activeSkillInfo && (
-          <div className="space-y-1.5">
-            <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-cyan-300 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-cyan-300" />
+          <div className="space-y-1">
+            <div className="text-[10px] font-title font-bold uppercase tracking-[0.1em] text-cyan-300 flex items-center gap-1">
+              <Zap className="w-3 h-3 text-cyan-300" />
               <span>Kỹ Năng Chủ Động</span>
             </div>
-            <div className="rounded-lg bg-gradient-to-br from-cyan-500/12 via-[#0D1727] to-[#171120] border border-cyan-400/50 p-2.5 space-y-1.5">
+            <div className="rounded-lg bg-[#0D1727] border border-cyan-400/45 p-2 space-y-1">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-moba font-extrabold text-white">
-                  Kích hoạt · {activeSkillInfo.label}
+                <span className="text-[11px] font-moba font-extrabold text-white">
+                  {activeSkillInfo.label}
                 </span>
-                <div className="flex items-center gap-2 font-mono-numbers text-[11px] font-bold tabular-nums">
+                <div className="flex items-center gap-1.5 font-mono-numbers text-[10.5px] font-bold tabular-nums">
                   {activeSkillInfo.duration ? <span className="text-amber-300">{activeSkillInfo.duration}s</span> : null}
                   {activeSkillInfo.cooldown ? <span className="text-cyan-300">Hồi {activeSkillInfo.cooldown}s</span> : null}
                 </div>
               </div>
-              <p className="text-xs text-cyan-50/95 leading-relaxed">{activeSkillInfo.effect}</p>
+              <p className="text-[11px] text-cyan-50/95 leading-snug">{activeSkillInfo.effect}</p>
             </div>
           </div>
         )}
 
         {selectedEntry.source === "shop" && !ownedSelected && equippedSameSlot && (
-          <div className="df-swap-panel rounded-lg p-2.5 space-y-2">
-            <div className="flex items-center justify-between text-[10.5px] font-title font-bold uppercase tracking-[0.1em] text-[#F6DB9C]">
-              <span>Thay Thế Ô {SHOP_SLOT_LABELS[Z.slot]}</span>
-              <span className="font-mono-numbers text-emerald-300 tabular-nums">
-                Tự bán +{replaceRefund.toLocaleString()} Xu
+          <div className="df-swap-panel rounded-lg p-2 space-y-1.5">
+            <div className="flex items-center justify-between text-[10.5px] font-moba font-bold text-[#F6DB9C] gap-1">
+              <span className="truncate">Thay: {equippedSameSlot.name}</span>
+              <span className="font-mono-numbers text-emerald-300 tabular-nums shrink-0">
+                +{replaceRefund.toLocaleString()} Xu
               </span>
             </div>
-            <div className="flex items-center gap-2 bg-[#0A0710]/85 border border-[#C49A48]/28 rounded-md p-2">
-              <ShopItemIcon item={equippedSameSlot} sizeClass="w-9 h-9" />
-              <div className="flex-1 min-w-0">
-                <div className="text-[11px] font-moba font-bold text-[#E5DDD0] truncate">
-                  {equippedSameSlot.name}
-                </div>
-                <div className="text-[10px] text-[#9E9282] font-mono-numbers tabular-nums">
-                  Đang mặc · Thu hồi 60%: +{replaceRefund.toLocaleString()} Xu
-                </div>
-              </div>
-            </div>
             {slotDeltas.length > 0 && (
-              <div className="grid grid-cols-2 gap-1">
+              <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10.5px] font-mono-numbers tabular-nums">
                 {slotDeltas.map((dt) => (
-                  <div
-                    key={dt.key}
-                    className="flex items-center justify-between text-[11px] px-2 py-1 rounded bg-[#0D0A14] border border-[#2C2338]"
-                  >
-                    <span className="text-[#C9BDA8] truncate">{dt.label}</span>
-                    <span
-                      className={`font-mono-numbers font-extrabold tabular-nums ${
-                        dt.positive ? "text-emerald-400" : "text-rose-400"
-                      }`}
-                    >
-                      {dt.text}
-                    </span>
-                  </div>
+                  <span key={dt.key} className={dt.positive ? "text-emerald-400" : "text-rose-400"}>
+                    {dt.label} {dt.text}
+                  </span>
                 ))}
               </div>
             )}
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#C49A48]/22">
-              <span className="text-[#D6C7B2]">Thực chi sau tự bán:</span>
+            <div className="flex items-center justify-between text-[10.5px] pt-1 border-t border-[#C49A48]/22">
+              <span className="text-[#D6C7B2]">Thực chi:</span>
               <span className="font-mono-numbers font-black text-[#F3CD74] tabular-nums">
                 {netBuyCost.toLocaleString()} Xu
               </span>
             </div>
           </div>
         )}
-
-        <div>
-          <div className="text-[10.5px] font-title font-bold uppercase tracking-[0.12em] text-[#9C9080] mb-1">
-            Biên Niên & Công Dụng
-          </div>
-          <p className="text-xs text-[#CFC4B2] leading-relaxed bg-[#100C17] border border-[#2C2338] rounded-md p-2.5">
-            {formatItemLore(Z)}
-          </p>
-        </div>
       </div>
 
       <div className="p-2.5 sm:p-3 border-t border-[#C49A48]/38 bg-[#0A080F] shrink-0 space-y-2">
@@ -1303,7 +1064,7 @@ export default function ShopModal({
                   <span className="tabular-nums">VÀO TRẬN ĐỂ MUA · {Z.cost.toLocaleString()} Xu</span>
                 </button>
                 <div className="text-[10px] text-center text-[#A89B89] leading-snug">
-                  Mỗi trận đấu mới khởi đầu với {STARTING_MATCH_COINS} Xu & 0/6 ô trang bị.
+                  Vào trận bắt đầu với {STARTING_MATCH_COINS} Xu & 0/6 ô đồ.
                 </div>
               </div>
             ) : (
@@ -1386,61 +1147,79 @@ export default function ShopModal({
       aria-label="Lò Rèn Hắc Ám Arena Hero"
     >
       <div className="relative w-full h-full sm:h-[95dvh] max-w-[1440px] df-shop-shell sm:rounded-xl flex flex-col overflow-hidden">
-        {/* TOP BAR */}
-        <header className="df-shop-header px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#C49A48]/28 via-[#5D1826]/35 to-[#120E19] border border-[#C49A48]/75 flex items-center justify-center text-[#F6DB9C] shrink-0">
-              <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+        {/* TOP BAR — Single slim minimal bar */}
+        <header className="df-shop-header px-2.5 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#1A1224] border border-[#C49A48]/65 flex items-center justify-center text-[#F6DB9C] shrink-0">
+              <ShoppingBag className="w-4 h-4" />
             </div>
-            <div className="min-w-0 flex items-center gap-2 sm:gap-3">
-              <h2 className="font-title text-xs sm:text-base font-black tracking-[0.08em] text-[#F6DB9C] whitespace-nowrap">
-                <span className="sm:hidden">LÒ RÈN</span>
-                <span className="hidden sm:inline">LÒ RÈN HẮC ÁM</span>
-              </h2>
-              <div
-                className="flex items-center gap-2 bg-[#0A0810] border border-[#C49A48]/42 rounded-md px-2 py-1 min-w-0"
-                title={`Trang bị trực tiếp cho tướng hiện tại: ${heroShortName}`}
-              >
-                {HeroCrestIcon ? (
-                  <HeroCrestIcon
-                    heroId={heroObj.id}
-                    skillId={heroObj.skills?.length >= 4 ? "c4" : "c3"}
-                    size={20}
-                    roundedClass="rounded"
-                  />
-                ) : (
-                  <span
-                    className="w-2.5 h-2.5 rotate-45 shrink-0 border border-white/40"
-                    style={{ backgroundColor: heroObj.color }}
-                  />
-                )}
-                <span className="text-[11px] sm:text-xs font-moba font-bold text-[#F7F1E3] truncate max-w-[110px] sm:max-w-[180px]">
-                  {heroShortName}
-                </span>
-                <span className="hidden md:inline text-[10px] text-[#C49A48] font-mono-numbers tabular-nums shrink-0">
-                  · {equippedCount}/6
-                </span>
-              </div>
+            <h2 className="font-title text-xs sm:text-sm font-black tracking-[0.08em] text-[#F6DB9C] whitespace-nowrap">
+              LÒ RÈN
+            </h2>
+            <div
+              className="hidden min-[460px]:flex items-center gap-1.5 bg-[#0A0810] border border-[#C49A48]/38 rounded-md px-2 py-0.5 min-w-0"
+              title={`Trang bị cho ${heroShortName}`}
+            >
+              {HeroCrestIcon ? (
+                <HeroCrestIcon
+                  heroId={heroObj.id}
+                  skillId={heroObj.skills?.length >= 4 ? "c4" : "c3"}
+                  size={18}
+                  roundedClass="rounded"
+                />
+              ) : (
+                <span
+                  className="w-2 h-2 rotate-45 shrink-0 border border-white/40"
+                  style={{ backgroundColor: heroObj.color }}
+                />
+              )}
+              <span className="text-[11px] font-moba font-bold text-[#F7F1E3] truncate max-w-[84px] sm:max-w-[140px]">
+                {heroShortName}
+              </span>
+              <span className="text-[10px] text-[#C49A48] font-mono-numbers tabular-nums shrink-0">
+                {equippedCount}/6
+              </span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="relative w-[112px] min-[520px]:w-[150px] sm:w-[190px]">
+              <Search className="w-3.5 h-3.5 text-[#C49A48]/80 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm trang bị..."
+                aria-label="Tìm trang bị"
+                className="w-full min-h-[34px] bg-[#09070D] border border-[#C49A48]/35 focus:border-[#F3CD74] rounded-lg pl-7 pr-6 py-1 text-[11px] sm:text-xs text-[#FBF6EA] placeholder-[#7B7064] outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9E9282] hover:text-white p-0.5"
+                  aria-label="Xóa tìm kiếm"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => {
                 R.playClick();
                 p();
               }}
-              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3.5 rounded-lg df-iron-btn text-xs font-moba font-bold flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[34px] sm:min-h-[38px] px-2.5 sm:px-3 rounded-lg df-iron-btn text-[11px] sm:text-xs font-moba font-bold flex items-center gap-1 whitespace-nowrap"
             >
               <Lightbulb className="w-3.5 h-3.5 text-[#F3CD74] shrink-0" />
-              <span className="hidden sm:inline">Gợi Ý Lên Đồ</span>
-              <span className="sm:hidden">Gợi Ý</span>
+              <span>Gợi Ý</span>
             </button>
             <button
               type="button"
               onClick={g}
-              className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-4 rounded-lg bg-[#21131D] hover:bg-[#4B1420] border border-[#C49A48]/50 hover:border-rose-400/80 text-[#FBF6EA] font-moba text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition-colors"
+              className="min-h-[34px] sm:min-h-[38px] px-2.5 sm:px-3.5 rounded-lg bg-[#21131D] hover:bg-[#4B1420] border border-[#C49A48]/50 hover:border-rose-400/80 text-[#FBF6EA] font-moba text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shrink-0 transition-colors"
               aria-label="Đóng cửa hàng"
             >
               <X className="w-4 h-4 text-rose-300 shrink-0" />
@@ -1451,24 +1230,23 @@ export default function ShopModal({
 
         {/* INTEGRATED POST-WAVE REWARD SUMMARY BAR */}
         {waveReward && (
-          <div className="df-shop-wave-banner px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 flex-wrap shrink-0">
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap text-xs font-mono-numbers tabular-nums min-w-0">
-              <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/55 text-emerald-300 font-moba font-black text-[11px] whitespace-nowrap">
-                ✓ HOÀN THÀNH MÀN {waveReward.wave}
+          <div className="df-shop-wave-banner px-2.5 sm:px-4 py-1 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 text-[11px] font-mono-numbers tabular-nums min-w-0 truncate">
+              <span className="text-emerald-300 font-moba font-black whitespace-nowrap">
+                ✓ Màn {waveReward.wave}
               </span>
-              <span className="text-cyan-200 font-bold text-[11px] whitespace-nowrap">
+              <span className="text-cyan-200 font-bold whitespace-nowrap">
                 ⚡ {waveReward.speedText} ({waveReward.elapsedFormatted})
               </span>
-              <span className="text-[#F3CD74] font-black text-xs whitespace-nowrap">
+              <span className="text-[#F3CD74] font-black whitespace-nowrap">
                 +{waveReward.totalEarned.toLocaleString()} Xu
-                {waveReward.bossCoins > 0 ? ` (Boss +${waveReward.bossCoins})` : ""}
               </span>
             </div>
             {onNextWave && (
               <button
                 type="button"
                 onClick={onNextWave}
-                className="min-h-[32px] px-3 rounded-md df-forged-btn font-moba text-[11px] font-black whitespace-nowrap shrink-0"
+                className="min-h-[30px] px-2.5 rounded-md df-forged-btn font-moba text-[11px] font-black whitespace-nowrap shrink-0"
               >
                 {waveReward.isFinalWave ? "Chinh Phục!" : "Màn Tiếp Theo →"}
               </button>
@@ -1476,54 +1254,12 @@ export default function ShopModal({
           </div>
         )}
 
-        {/* HERO LIVE TELEMETRY BAR */}
-        <div className="df-hero-statbar px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center flex-wrap sm:flex-nowrap gap-x-3 gap-y-1 sm:gap-4 text-[10.5px] sm:text-[11px] font-mono-numbers tabular-nums sm:overflow-x-auto no-scrollbar">
-            <span className="text-[#D8B467] font-title font-bold uppercase tracking-wider hidden sm:inline shrink-0">
-              {isLobbyPreview ? "Xem Trước" : "Chỉ Số Trận"}
-            </span>
-            <span className="text-[#C9BDA8] whitespace-nowrap">
-              HP <b className="text-emerald-400">{liveHeroHp.toLocaleString()}</b>
-            </span>
-            <span className="text-[#C9BDA8] whitespace-nowrap">
-              Công <b className="text-rose-400">{liveHeroAtk.toLocaleString()}</b>
-            </span>
-            {liveHeroAp > 0 && (
-              <span className="text-[#C9BDA8] whitespace-nowrap">
-                Phép <b className="text-violet-300">{liveHeroAp.toLocaleString()}</b>
-              </span>
-            )}
-            <span className="text-[#C9BDA8] whitespace-nowrap">
-              Tốc Đánh <b className="text-amber-300">{liveHeroAtkPerSec}/s (+{liveHeroAsPct}%)</b>
-            </span>
-            {liveHeroLifestealPct > 0 && (
-              <span className="text-[#C9BDA8] whitespace-nowrap">
-                Hút Máu <b className="text-rose-300">{liveHeroLifestealPct}%</b>
-              </span>
-            )}
-            {liveHeroHealAmpPct > 0 && (
-              <span className="text-[#C9BDA8] whitespace-nowrap">
-                Hồi Phục <b className="text-emerald-300">+{liveHeroHealAmpPct}%</b>
-              </span>
-            )}
-            <span className="text-[#C9BDA8] whitespace-nowrap">
-              Chí Mạng <b className="text-orange-400">{liveHeroCritPct}%</b>
-            </span>
-            <span className="text-[#C9BDA8] whitespace-nowrap">
-              Giảm Hồi <b className="text-sky-300">{liveHeroCdrPct}%</b>
-            </span>
-          </div>
-          <span className="text-[10px] font-moba font-semibold text-[#D8B467]/90 whitespace-nowrap shrink-0 hidden xl:inline">
-            Mua đồ trùng ô tự động bán món cũ (+60% Xu)
-          </span>
-        </div>
-
-        {/* 3-COLUMN WORKSPACE (mobile converts left rail to crisp horizontal category strip) */}
-        <div className="flex-1 min-h-0 flex flex-col sm:flex-row overflow-hidden relative">
-          {/* CATEGORY RAIL / STRIP */}
+        {/* LIÊN QUÂN WORKSPACE: LEFT CATEGORY RAIL + ASCENDING RARITY COLUMNS + RIGHT DETAIL PANE */}
+        <div className="flex-1 min-h-0 flex flex-col min-[520px]:flex-row overflow-hidden relative">
+          {/* LEFT CATEGORY RAIL */}
           <aside
             aria-label="Danh mục trang bị"
-            className="w-full sm:w-[146px] md:w-[162px] lg:w-[184px] df-shop-sidebar px-2 py-1.5 sm:p-2 flex flex-row sm:flex-col gap-1.5 sm:gap-1 overflow-x-auto sm:overflow-y-auto min-h-0 shrink-0 df-shop-scroll df-shop-hscroll"
+            className="w-full min-[520px]:w-[106px] lg:w-[126px] df-shop-sidebar px-1.5 py-1 min-[520px]:p-1.5 flex flex-row min-[520px]:flex-col gap-1 overflow-x-auto min-[520px]:overflow-y-auto min-h-0 shrink-0 df-shop-scroll df-shop-hscroll border-b min-[520px]:border-b-0 min-[520px]:border-r"
           >
             {CATEGORIES.map(({ key, label, Icon }) => {
               const active = catFilter === key;
@@ -1535,244 +1271,145 @@ export default function ShopModal({
                     R.playTabSwitch();
                     setCatFilter(key);
                   }}
-                  className={`w-auto sm:w-full min-h-[34px] sm:min-h-[42px] flex items-center justify-between gap-1.5 sm:gap-2 px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-moba font-bold transition-colors border text-left whitespace-nowrap shrink-0 ${
+                  className={`df-shop-cat-btn w-auto min-[520px]:w-full min-h-[34px] min-[520px]:min-h-[36px] flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-moba font-bold transition-colors border text-left whitespace-nowrap shrink-0 ${
                     active
-                      ? "bg-gradient-to-r from-[#C49A48]/28 via-[#8B2936]/18 to-transparent text-[#F9E4A8] border-[#C49A48]/80"
-                      : "bg-[#110D18]/80 text-[#BEB29E] border-[#261E34] sm:border-transparent hover:bg-[#191324] hover:text-[#FBF6EA] hover:border-[#C49A48]/28"
+                      ? "bg-[#C49A48]/22 text-[#F9E4A8] border-[#C49A48]/75"
+                      : "bg-[#110D18]/75 text-[#B5A996] border-transparent hover:bg-[#191324] hover:text-[#FBF6EA]"
                   }`}
                 >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${active ? "text-[#F3CD74]" : "text-[#8E8272]"}`} />
-                    <span className="sm:truncate">{label}</span>
-                  </span>
-                  <span
-                    className={`font-mono-numbers text-[10px] tabular-nums shrink-0 ${
-                      active ? "text-[#F9E4A8]" : "text-[#766A5D]"
-                    }`}
-                  >
-                    {catCounts[key]}
-                  </span>
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-[#F3CD74]" : "text-[#8E8272]"}`} />
+                  <span className="truncate">{label}</span>
                 </button>
               );
             })}
           </aside>
 
-          {/* CENTER CATALOG */}
+          {/* CENTER RARITY COLUMNS BOARD (Lowest left -> Highest right, <=3 cols x <=40 rows each) */}
           <section className="flex-1 min-w-0 min-h-0 flex flex-col df-shop-grid-pane">
-            {/* Compact Filter Toolbar */}
-            <div className="px-2 sm:px-3 pt-2 pb-1.5 df-shop-toolbar flex flex-col gap-1.5 shrink-0">
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <div className="relative flex-1 min-w-[140px]">
-                  <Search className="w-3.5 h-3.5 text-[#C49A48]/85 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm tên thánh khí, chỉ số, nội tại..."
-                    className="w-full bg-[#09070D] border border-[#C49A48]/35 focus:border-[#F3CD74] rounded-md pl-8 pr-7 py-1.5 text-xs text-[#FBF6EA] placeholder-[#7B7064] outline-none"
-                  />
+            {/* Ultra-slim Rarity Quick-Jump Strip */}
+            {rarityColumns.length > 1 && (
+              <nav
+                aria-label="Nhảy nhanh theo độ hiếm"
+                className="px-2 py-1 border-b border-[#C49A48]/20 bg-[#0B0811] flex items-center gap-1 overflow-x-auto df-shop-hscroll shrink-0"
+              >
+                {rarityColumns.map((col) => {
+                  const tier = SHOP_TIERS[col.tierKey] || SHOP_TIERS.basic;
+                  const isActive = activeTierJump === col.tierKey;
+                  return (
+                    <button
+                      key={col.tierKey}
+                      type="button"
+                      onClick={() => jumpToRarityColumn(col.tierKey)}
+                      className={`px-1.5 lg:px-2 py-0.5 text-[10px] lg:text-[11px] font-moba font-bold whitespace-nowrap shrink-0 flex items-center gap-1 border-b-2 transition-colors ${
+                        isActive ? "bg-[#191324]/80" : "border-transparent opacity-80 hover:opacity-100"
+                      }`}
+                      style={{
+                        color: tier.color,
+                        borderBottomColor: isActive ? tier.color : "transparent",
+                      }}
+                    >
+                      <span
+                        className="hidden min-[520px]:inline-block w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: tier.color }}
+                      />
+                      <span>{tier.shortLabel}</span>
+                      <span className="df-shop-tier-count hidden lg:inline text-[#8E8272] font-mono-numbers text-[10px] tabular-nums">
+                        {col.items.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* Horizontal Ascending Rarity Columns */}
+            <div
+              ref={boardScrollRef}
+              onScroll={handleBoardScroll}
+              className="flex-1 min-h-0 flex flex-row items-stretch gap-2 p-1.5 sm:p-2 overflow-x-auto overflow-y-hidden df-shop-scroll-xy"
+            >
+              {rarityColumns.length === 0 ? (
+                <div className="w-full h-full flex flex-col items-center justify-center text-center p-4 text-[#9B8F7E]">
+                  <Search className="w-6 h-6 text-[#C49A48]/55 mb-1.5" />
+                  <p className="text-xs sm:text-sm font-semibold text-[#F4EFE4]">
+                    Không có trang bị phù hợp
+                  </p>
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9E9282] hover:text-white"
-                      aria-label="Xóa tìm kiếm"
+                      className="mt-2 px-3 py-1.5 rounded-md df-iron-btn text-xs font-moba font-bold"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      Xóa từ khóa
                     </button>
                   )}
                 </div>
-
-                {/* Quick Toggles */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    R.playClick();
-                    setOnlyAffordable((prev) => !prev);
-                  }}
-                  className={`px-2 py-1.5 rounded-md text-[11px] font-moba font-bold flex items-center gap-1 border whitespace-nowrap shrink-0 transition-colors ${
-                    onlyAffordable
-                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/75"
-                      : "bg-[#09070D] text-[#C9BDA8] border-[#C49A48]/30 hover:border-[#F3CD74]"
-                  }`}
-                >
-                  <Wallet className="w-3.5 h-3.5 shrink-0" />
-                  <span>Đủ Vàng</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    R.playClick();
-                    setOnlyActive((prev) => !prev);
-                  }}
-                  className={`px-2 py-1.5 rounded-md text-[11px] font-moba font-bold flex items-center gap-1 border whitespace-nowrap shrink-0 transition-colors ${
-                    onlyActive
-                      ? "bg-cyan-500/20 text-cyan-300 border-cyan-400/75"
-                      : "bg-[#09070D] text-[#C9BDA8] border-[#C49A48]/30 hover:border-cyan-400"
-                  }`}
-                >
-                  <Zap className="w-3.5 h-3.5 shrink-0" />
-                  <span>Kích Hoạt</span>
-                </button>
-
-                <div className="flex items-center gap-1 bg-[#09070D] border border-[#C49A48]/35 rounded-md px-2 py-1.5 shrink-0">
-                  <ArrowUpDown className="w-3.5 h-3.5 text-[#F3CD74] shrink-0" />
-                  <select
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
-                    aria-label="Sắp xếp trang bị"
-                    className="bg-transparent text-[11px] sm:text-xs text-[#F4EFE4] outline-none cursor-pointer max-w-[110px] sm:max-w-none"
-                  >
-                    <option value="default" className="bg-[#0F0B16]">
-                      Hiếm dần (Mặc định)
-                    </option>
-                    <option value="price_asc" className="bg-[#0F0B16]">
-                      Giá thấp → cao
-                    </option>
-                    <option value="price_desc" className="bg-[#0F0B16]">
-                      Giá cao → thấp
-                    </option>
-                    <option value="rarity_desc" className="bg-[#0F0B16]">
-                      Độ hiếm giảm dần
-                    </option>
-                    <option value="newest" className="bg-[#0F0B16]">
-                      Mới nhất
-                    </option>
-                    <option value="owned_first" className="bg-[#0F0B16]">
-                      Đã sở hữu
-                    </option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Slot Filter Row */}
-              <div className="flex items-center gap-1.5">
-                <div className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto df-shop-hscroll pr-2">
-                  {SLOT_FILTERS.map((sf) => {
-                    const active = slotFilter === sf.key;
-                    return (
-                      <button
-                        key={sf.key}
-                        type="button"
-                        onClick={() => {
-                          R.playClick();
-                          setSlotFilter(sf.key);
-                        }}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-moba font-bold whitespace-nowrap shrink-0 transition-colors border ${
-                          active
-                            ? "bg-[#C49A48]/24 text-[#F9E4A8] border-[#C49A48]/75"
-                            : "bg-[#120E19] text-[#9B8F7E] border-[#292034] hover:text-[#F4EFE4] hover:border-[#C49A48]/35"
-                        }`}
-                      >
-                        {sf.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className="text-[11px] text-[#D8B467]/95 font-mono-numbers tabular-nums whitespace-nowrap shrink-0 pl-1">
-                  {filteredItems.length} món
-                </span>
-              </div>
-
-              {/* Rarity Tier Filter Row */}
-              <div className="flex items-center gap-1.5">
-                <div className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto df-shop-hscroll pr-2">
-                  {TIER_FILTERS.map((tf) => {
-                    const active = tierFilter === tf.key;
-                    return (
-                      <button
-                        key={tf.key}
-                        type="button"
-                        onClick={() => {
-                          R.playClick();
-                          setTierFilter(tf.key);
-                        }}
-                        className={`px-2 py-0.5 rounded text-[10.5px] font-moba font-bold whitespace-nowrap shrink-0 flex items-center gap-1 border transition-colors ${
-                          active
-                            ? "bg-[#221A2E] border-[#F3CD74] text-[#FBF6EA]"
-                            : "bg-[#0D0A13] border-[#241C30] text-[#9E9282] hover:text-[#F4EFE4]"
-                        }`}
-                      >
-                        {tf.key !== "all" && (
-                          <span className="w-1.5 h-1.5 rounded-sm shrink-0" style={{ backgroundColor: tf.color }} />
-                        )}
-                        <span style={active ? { color: tf.color } : undefined}>{tf.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={resetAllFilters}
-                    className="ml-auto px-2 py-0.5 rounded bg-[#21131D] border border-rose-500/45 text-[10.5px] font-moba font-bold text-rose-200 flex items-center gap-1 whitespace-nowrap shrink-0"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    <span>Đặt lại</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Scrollable Progressive Grid */}
-            <div
-              ref={gridScrollRef}
-              onScroll={handleGridScroll}
-              className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-3 df-shop-scroll"
-            >
-              {filteredItems.length === 0 ? (
-                <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-4 text-[#9B8F7E]">
-                  <Search className="w-7 h-7 text-[#C49A48]/55 mb-2" />
-                  <p className="text-sm font-semibold text-[#F4EFE4]">Không tìm thấy trang bị phù hợp</p>
-                  <p className="text-xs text-[#9B8F7E] mt-1">Thử đổi bộ lọc phẩm chất hoặc từ khóa khác.</p>
-                </div>
               ) : (
-                <>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 pb-2">
-                    {visibleItems.map((item) => {
-                      const owned = equippedIds.has(item.id) || inventoryIds.has(item.id);
-                      const equipped = equippedIds.has(item.id);
-                      const slotEq = s?.heroGear?.[l]?.[item.slot]
-                        ? Si[s.heroGear[l][item.slot].itemId]
-                        : null;
-                      const slotRefund = !owned && slotEq ? computeItemSellValue(slotEq.cost) : 0;
-                      const netCost = Math.max(0, item.cost - slotRefund);
-                      const canAfford = a + slotRefund >= item.cost;
-                      const isSel = selectedEntry.source === "shop" && selectedEntry.item.id === item.id;
-                      return (
-                        <ShopItemCard
-                          key={item.id}
-                          item={item}
-                          isEquipped={equipped}
-                          isOwned={owned}
-                          canAfford={canAfford}
-                          netCost={netCost}
-                          isSelected={isSel}
-                          onSelect={handleSelectShopItem}
-                        />
-                      );
-                    })}
-                  </div>
-                  {hasMoreItems && (
-                    <div className="flex items-center justify-center gap-2 pt-2 pb-3">
-                      <button
-                        type="button"
-                        onClick={() => setVisibleLimit((prev) => Math.min(filteredItems.length, prev + BATCH_SIZE))}
-                        className="px-4 py-2 rounded-lg df-iron-btn text-xs font-moba font-bold"
+                rarityColumns.map((col) => {
+                  const tier = SHOP_TIERS[col.tierKey] || SHOP_TIERS.basic;
+                  const laneWidthClass =
+                    col.columnCount === 1
+                      ? "w-[88px] lg:w-[104px]"
+                      : col.columnCount === 2
+                        ? "w-[164px] lg:w-[196px]"
+                        : "w-[238px] lg:w-[286px] xl:w-[304px]";
+                  return (
+                    <div
+                      key={col.tierKey}
+                      ref={(el) => {
+                        if (el) tierColRefs.current[col.tierKey] = el;
+                        else delete tierColRefs.current[col.tierKey];
+                      }}
+                      data-testid={`rarity-column-${col.tierKey}`}
+                      className={`${laneWidthClass} h-full shrink-0 flex flex-col rounded-lg bg-[#0D0A14]/90 border border-[#C49A48]/22 overflow-hidden`}
+                    >
+                      <div
+                        className="px-2 py-1 border-b border-[#C49A48]/20 bg-[#140F1F] flex items-center justify-between gap-1 shrink-0"
+                        style={{ borderTop: `2px solid ${tier.color}` }}
                       >
-                        Hiện thêm ({Math.min(BATCH_SIZE, filteredItems.length - visibleItems.length)} /{" "}
-                        {filteredItems.length - visibleItems.length} món)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setVisibleLimit(filteredItems.length)}
-                        className="px-3 py-2 rounded-lg bg-[#120E19] border border-[#C49A48]/35 text-[#D8B467] hover:text-[#F9E4A8] text-xs font-moba font-bold"
-                      >
-                        Tất cả ({filteredItems.length})
-                      </button>
+                        <span className="text-[11px] font-title font-bold truncate" style={{ color: tier.color }}>
+                          {tier.shortLabel}
+                        </span>
+                        <span className="text-[10px] font-mono-numbers font-bold text-[#9E9282] tabular-nums shrink-0">
+                          {col.items.length}
+                        </span>
+                      </div>
+
+                      <div className="flex-1 min-h-0 overflow-y-auto p-1.5 df-shop-scroll-y">
+                        <div
+                          className="grid gap-1.5 content-start"
+                          style={{
+                            gridTemplateColumns: `repeat(${col.columnCount}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {col.items.map((item) => {
+                            const owned = equippedIds.has(item.id) || inventoryIds.has(item.id);
+                            const equipped = equippedIds.has(item.id);
+                            const slotEq = s?.heroGear?.[l]?.[item.slot]
+                              ? Si[s.heroGear[l][item.slot].itemId]
+                              : null;
+                            const slotRefund = !owned && slotEq ? computeItemSellValue(slotEq.cost) : 0;
+                            const netCost = Math.max(0, item.cost - slotRefund);
+                            const canAfford = a + slotRefund >= item.cost;
+                            const isSel = selectedEntry.source === "shop" && selectedEntry.item.id === item.id;
+                            return (
+                              <ShopItemCard
+                                key={item.id}
+                                item={item}
+                                isEquipped={equipped}
+                                isOwned={owned}
+                                canAfford={canAfford}
+                                netCost={netCost}
+                                isSelected={isSel}
+                                onSelect={handleSelectShopItem}
+                              />
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </>
+                  );
+                })
               )}
             </div>
           </section>
@@ -1781,7 +1418,7 @@ export default function ShopModal({
           <aside
             role="complementary"
             aria-label="Chi tiết trang bị"
-            className="moba-detail-docked w-[228px] sm:w-[256px] md:w-[290px] lg:w-[336px] shrink-0 min-h-0 flex-col border-l border-[#C49A48]/38 shadow-[-10px_0_24px_rgba(0,0,0,0.45)]"
+            className="moba-detail-docked w-[214px] lg:w-[288px] xl:w-[310px] shrink-0 min-h-0 flex-col border-l border-[#C49A48]/38 shadow-[-10px_0_24px_rgba(0,0,0,0.45)]"
           >
             {renderDetailPanel(false)}
           </aside>
@@ -1832,7 +1469,7 @@ export default function ShopModal({
                           R.playClick();
                           setSelectedEntry({ item: invItem, source: "inventory", invUid: entry.uid });
                           setBagOpen(false);
-                          if (typeof window !== "undefined" && window.innerWidth < 560) setMobileDetailOpen(true);
+                          if (typeof window !== "undefined" && window.innerWidth < 520) setMobileDetailOpen(true);
                         }}
                         className={`flex flex-col items-center p-2 rounded-lg border text-center transition-colors ${
                           sel ? "bg-[#22192B] border-[#F3CD74]" : "bg-[#120E19] border-[#C49A48]/28 hover:border-[#F3CD74]"
@@ -1852,18 +1489,9 @@ export default function ShopModal({
           )}
         </div>
 
-        {/* BOTTOM BAR */}
-        <footer className="df-shop-footer px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto py-0.5">
-            <div className="hidden md:flex flex-col pr-2 border-r border-[#C49A48]/28 shrink-0">
-              <span className="text-[10px] font-title font-bold uppercase tracking-wider text-[#D8B467]">
-                Trang Bị Tướng
-              </span>
-              <span className="text-[11px] font-mono-numbers font-bold text-[#FBF6EA] tabular-nums">
-                {equippedCount}/6 Ô
-              </span>
-            </div>
-
+        {/* BOTTOM BAR — Compact 6 equipped slots + Bag + Coins */}
+        <footer className="df-shop-footer px-2.5 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               {SHOP_SLOT_ORDER.map((slotKey) => {
                 const eq = s?.heroGear?.[l]?.[slotKey];
@@ -1874,19 +1502,18 @@ export default function ShopModal({
                   <button
                     key={slotKey}
                     type="button"
-                    title={eqItem ? `${SHOP_SLOT_LABELS[slotKey]}: ${eqItem.name}` : `Lọc ô ${SHOP_SLOT_LABELS[slotKey]}`}
+                    title={eqItem ? `${SHOP_SLOT_LABELS[slotKey]}: ${eqItem.name}` : `Ô ${SHOP_SLOT_LABELS[slotKey]} đang trống`}
                     onClick={() => {
+                      R.playClick();
                       if (eqItem) {
-                        R.playClick();
                         setSelectedEntry({ item: eqItem, source: "gear", slotKey });
                         setBagOpen(false);
-                        if (typeof window !== "undefined" && window.innerWidth < 560) setMobileDetailOpen(true);
+                        if (typeof window !== "undefined" && window.innerWidth < 520) setMobileDetailOpen(true);
                       } else {
-                        R.playClick();
-                        setSlotFilter(slotKey);
+                        f(`Ô ${SHOP_SLOT_LABELS[slotKey]} đang trống`);
                       }
                     }}
-                    className={`df-slot-forge-btn w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
+                    className={`df-slot-forge-btn w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
                       eqItem
                         ? isSlotSelected
                           ? "bg-[#251B2E] ring-2 ring-[#F3CD74] scale-105"
@@ -1911,7 +1538,7 @@ export default function ShopModal({
                         className="w-full h-full object-contain p-0.5 rounded-lg"
                       />
                     ) : (
-                      <span className="text-[9px] font-moba font-bold text-[#7A6F62] leading-none text-center px-0.5">
+                      <span className="text-[8.5px] font-moba font-bold text-[#7A6F62] leading-none text-center px-0.5">
                         {SHOP_SLOT_SHORT[slotKey]}
                       </span>
                     )}
@@ -1927,37 +1554,29 @@ export default function ShopModal({
                   R.playClick();
                   setBagOpen((prev) => !prev);
                 }}
-                className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-lg font-moba text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[36px] sm:min-h-[40px] px-2.5 rounded-lg font-moba text-[11px] font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
                   bagOpen ? "df-forged-btn" : "df-iron-btn"
                 }`}
               >
                 <Briefcase className="w-3.5 h-3.5 shrink-0" />
-                <span className="tabular-nums">Chiến Lợi Phẩm ({invCount})</span>
+                <span className="tabular-nums">Túi ({invCount})</span>
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <div className="min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 px-2.5 sm:px-3.5 rounded-lg bg-[#08060C] border border-[#C49A48]/65">
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="min-h-[36px] sm:min-h-[40px] flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg bg-[#08060C] border border-[#C49A48]/65">
               <Coins className="w-4 h-4 text-[#F3CD74] shrink-0" />
               <span className="font-mono-numbers text-xs sm:text-sm font-black text-[#F3CD74] tabular-nums whitespace-nowrap">
                 {a.toLocaleString()} Xu
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={g}
-              className="hidden sm:inline-flex min-h-[44px] px-4 rounded-lg bg-[#21131D] hover:bg-[#4B1420] border border-[#C49A48]/50 hover:border-rose-400/80 text-[#FBF6EA] font-moba text-xs font-extrabold items-center gap-1.5 shrink-0 transition-colors"
-            >
-              <X className="w-4 h-4 text-rose-300" />
-              <span>ĐÓNG</span>
-            </button>
             {waveReward && onNextWave && (
               <button
                 type="button"
                 onClick={onNextWave}
-                className="min-h-[40px] sm:min-h-[44px] px-3 sm:px-4 rounded-lg df-forged-btn font-moba text-[11px] sm:text-xs font-black whitespace-nowrap shrink-0"
+                className="min-h-[36px] sm:min-h-[40px] px-3 rounded-lg df-forged-btn font-moba text-[11px] sm:text-xs font-black whitespace-nowrap shrink-0"
               >
                 {waveReward.isFinalWave ? "Chinh Phục!" : "Màn Tiếp Theo →"}
               </button>

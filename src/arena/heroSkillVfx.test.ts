@@ -21,6 +21,8 @@ import {
   drawLotusMandalaPetalRing,
   drawSolarLanceStreak,
   drawSolarEclipseHalo,
+  drawTuanPortal,
+  drawTuanScreenDimensionChains,
 } from "./heroSkillVfx";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import {
@@ -37,7 +39,7 @@ import {
   drawEnemyStatusVfx,
 } from "./weaponRenderer";
 
-const ALL_29_HEROES = [
+const ALL_30_HEROES = [
   "dung",
   "tin",
   "kin",
@@ -67,6 +69,7 @@ const ALL_29_HEROES = [
   "lam",
   "sany",
   "nhat",
+  "tuan",
 ] as const;
 
 const HERO_SLASH_KINDS: Record<string, string[]> = {
@@ -108,6 +111,7 @@ const HERO_SLASH_KINDS: Record<string, string[]> = {
   lam: ["lam_ink_cast", "lam_pincer_cast", "lam_bagua_cast", "lam_pentagram_pulse", "lam_seal_reaction"],
   sany: ["sany_charm_cast", "sany_hypnosis_wave", "sany_force_field", "sany_dung_summon", "sany_oath_barrier"],
   nhat: ["nhat_javelin_throw", "nhat_c1_split", "nhat_c2_dash", "nhat_c3_awaken"],
+  tuan: ["tuan_phase_slash", "tuan_c1_portal_cast", "tuan_c1_dim_double_slash", "tuan_c2_dim_shift", "tuan_c2_c3_launch_slash", "tuan_c3_domain_cast", "tuan_passive_revive"],
 };
 
 function createStrictCanvasCtx(label: string) {
@@ -252,13 +256,13 @@ function createStrictCanvasCtx(label: string) {
   return ctx;
 }
 
-test("all 29 heroes have complete, distinct VFX profiles", () => {
-  assert.equal(Object.keys(HERO_SKILL_VFX_PROFILES).length, 29);
+test("all 30 heroes have complete, distinct VFX profiles", () => {
+  assert.equal(Object.keys(HERO_SKILL_VFX_PROFILES).length, 30);
   const motifs = new Set<string>();
   const elements = new Set<string>();
   const deathStyles = new Set<string>();
 
-  for (const heroId of ALL_29_HEROES) {
+  for (const heroId of ALL_30_HEROES) {
     const prof = HERO_SKILL_VFX_PROFILES[heroId];
     assert.ok(prof, `Missing VFX profile for ${heroId}`);
     assert.ok(prof.element, `Missing element for ${heroId}`);
@@ -274,14 +278,14 @@ test("all 29 heroes have complete, distinct VFX profiles", () => {
     assert.equal(resolved.deathStyle, prof.deathStyle);
   }
 
-  assert.equal(motifs.size, 29, "All 29 heroes must have unique decals/motifs");
-  assert.equal(elements.size, 29, "All 29 heroes must have distinct elemental tags");
-  assert.equal(deathStyles.size, 29, "All 29 heroes must have unique death dissolve styles");
+  assert.equal(motifs.size, 30, "All 30 heroes must have unique decals/motifs");
+  assert.equal(elements.size, 30, "All 30 heroes must have distinct elemental tags");
+  assert.equal(deathStyles.size, 30, "All 30 heroes must have unique death dissolve styles");
 });
 
-test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 29 heroes (color & monochrome)", () => {
+test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 30 heroes (color & monochrome)", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_29_HEROES) {
+    for (const heroId of ALL_30_HEROES) {
       for (const skillIdx of [1, 2, 3, 4]) {
         const ctx = createStrictCanvasCtx(`aura:${heroId}:c${skillIdx}:mono=${isMono}`);
         const drawn = drawHeroWeaponSkillAura(
@@ -312,7 +316,7 @@ test("Stage 1A weapon skill aura & Stage 1B windup render safely across all 29 h
 
 test("Stage 2 bespoke C1/C2/C3 slash kinds render safely via drawHeroSkillSlash & drawUpgradedSlash", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_29_HEROES) {
+    for (const heroId of ALL_30_HEROES) {
       const kinds = HERO_SLASH_KINDS[heroId];
       assert.ok(kinds && kinds.length >= 3, `Expected >= 3 bespoke slash kinds for ${heroId}`);
       for (const kind of kinds) {
@@ -352,9 +356,9 @@ test("Stage 2 bespoke C1/C2/C3 slash kinds render safely via drawHeroSkillSlash 
   }
 });
 
-test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely for all 29 heroes", () => {
+test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely for all 30 heroes", () => {
   for (const isMono of [false, true]) {
-    for (const heroId of ALL_29_HEROES) {
+    for (const heroId of ALL_30_HEROES) {
       const prof = HERO_SKILL_VFX_PROFILES[heroId];
 
       for (const tier of ["light", "heavy", "finisher"]) {
@@ -393,7 +397,7 @@ test("Stage 3 impacts, hit reactions, and Stage 4 ground decals render safely fo
   }
 });
 
-test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly across all 29 heroes", () => {
+test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly across all 30 heroes", () => {
   const archetypes = [
     { kind: "minion", radius: 18 },
     { kind: "venom_spider", radius: 20 },
@@ -402,7 +406,7 @@ test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly
     { kind: "boss", bossWave: 9, radius: 46 },
   ];
 
-  for (const heroId of ALL_29_HEROES) {
+  for (const heroId of ALL_30_HEROES) {
     for (const enemyTemplate of archetypes) {
       const decals: any[] = [];
       const engineStub: any = {
@@ -454,8 +458,8 @@ test("Stage 5 elemental death bursts and corpse overlays diversify kills cleanly
   }
 });
 
-test("Heroes 21-28 (bach..nhat) bodies, weapons, passive auras, and ultimates satisfy strict Canvas 2D rules", () => {
-  const TARGET_HEROES = ["bach", "thai", "khair", "uyen", "hau", "lam", "sany", "nhat"] as const;
+test("Heroes 21-30 (bach..tuan) bodies, weapons, passive auras, and ultimates satisfy strict Canvas 2D rules", () => {
+  const TARGET_HEROES = ["bach", "thai", "khair", "uyen", "hau", "lam", "sany", "nhat", "tuan"] as const;
 
   for (const isMono of [false, true]) {
     for (const heroId of TARGET_HEROES) {
@@ -488,6 +492,12 @@ test("Heroes 21-28 (bach..nhat) bodies, weapons, passive auras, and ultimates sa
         sany_immuneTimer: 1.5,
         nhat_c2BuffTimer: 1.8,
         nhat_c3Timer: 1.6,
+        tuan_dim2Timer: 2.5,
+        tuan_c3Timer: 3.0,
+        tuan_c1PendingCast2: true,
+        tuan_c2AmbushReady: true,
+        tuan_passiveStacks: 3,
+        tuan_passiveUsed: false,
       };
 
       const bodyCtx = createStrictCanvasCtx(`body:${heroId}:mono=${isMono}`);
@@ -513,6 +523,10 @@ test("Heroes 21-28 (bach..nhat) bodies, weapons, passive auras, and ultimates sa
         nhatActive: true,
         nhatC2Active: true,
         nhatC3Active: true,
+        tuanDim2: true,
+        tuanC3Active: true,
+        tuanPendingPortal: true,
+        tuanAmbushReady: true,
         isMono,
         isUlt: true,
         elapsedTime: 4.5,
@@ -617,8 +631,8 @@ test("Bespoke primitives, projectiles, world effects, and status VFX for Uyen..N
       },
     };
     const enemies = [
-      { id: 1, x: 260, y: 210, hp: 500, radius: 22, hau_vitalAngle: 0.4, lam_seal: "hoa", uyen_discordTimer: 1.2, sany_hypnosisLockTimer: 1.5 },
-      { id: 2, x: 340, y: 240, hp: 600, radius: 24, hau_allVitalsOpen: true, lam_seal: "huyen", sany_hypnotizedTimer: 1.0 },
+      { id: 1, x: 260, y: 210, hp: 500, radius: 22, hau_vitalAngle: 0.4, lam_seal: "hoa", uyen_discordTimer: 1.2, sany_hypnosisLockTimer: 1.5, tuan_c2FreezeTimer: 2.0 },
+      { id: 2, x: 340, y: 240, hp: 600, radius: 24, hau_allVitalsOpen: true, lam_seal: "huyen", sany_hypnotizedTimer: 1.0, _inTuanDim2: true },
     ];
     const engineMock: any = {
       player: { heroId: "uyen", x: 200, y: 200, radius: 22, uyen_domeTimer: 2, uyen_domeRadius: 170, uyen_domeCharge: 3, uyen_c3Timer: 3, uyen_c3Radius: 250 },
@@ -637,6 +651,9 @@ test("Bespoke primitives, projectiles, world effects, and status VFX for Uyen..N
     drawHauWorldEffects(wCtx, engineMock, 4.2, isMono);
     drawLamWorldEffects(wCtx, engineMock, 4.2, isMono);
     drawSanyWorldEffects(wCtx, engineMock, 4.2, isMono);
+    drawTuanPortal(wCtx, { x: 240, y: 220, mode: "push", radius: 68, effectTimer: 1.5, life: 6.5, maxLife: 8.0 }, 4.2, isMono);
+    drawTuanPortal(wCtx, { x: 420, y: 260, mode: "pull", radius: 68, effectTimer: 1.5, life: 6.5, maxLife: 8.0 }, 4.2, isMono);
+    drawTuanScreenDimensionChains(wCtx, 1280, 720, 4.2, 1.0, isMono);
     for (const en of enemies) {
       drawEnemyStatusVfx(wCtx, en, 4.2, isMono);
     }

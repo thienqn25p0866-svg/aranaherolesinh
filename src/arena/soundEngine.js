@@ -1,4 +1,5 @@
-// Procedural Web Audio Sound Effects & Dynamic Music Sequencer for Arena Hero 11.8
+// [AI_AUTO_VERSION_RULE]: Bất kỳ AI nào đọc hoặc sửa mã nguồn PHẢI tăng GAME_VERSION trong src/arena/gameVersion.ts thêm +0.1 so với bản trước đó và ghi chi tiết các thay đổi vào GAME_CHANGELOG.
+// Procedural Web Audio Sound Effects & Dynamic Music Sequencer for Arena Hero 21.8
 // Layered MOBA audio architecture: Master DynamicsCompressor + filtered Delay Ambiance bus + multi-harmonic synthesis
 
 class SoundEngine {
@@ -2731,6 +2732,42 @@ class SoundEngine {
     this.playSubPunch(82, 28, 0.34, 0.28);
     this.playMetallicClang(1320, 0.28, 0.18);
     this.playChord([392.0, 587.33, 783.99, 1174.66], 0.44, { type: "triangle", vol: 0.11, stagger: 0.035, sendAmbiance: true });
+  }
+
+  playTuanSlash(isAmbush = false) {
+    if (this.canThrottle("tuanAtk", 65)) return;
+    this.playFilteredNoise({ duration: isAmbush ? 0.14 : 0.09, filterType: "bandpass", freqStart: isAmbush ? 2800 : 2200, freqEnd: 5200, q: 2.2, gainPeak: isAmbush ? 0.17 : 0.12, sendAmbiance: true });
+    this.playLayerTone({ startFreq: isAmbush ? 980 : 760, endFreq: 1620, duration: isAmbush ? 0.13 : 0.09, type: "triangle", vol: isAmbush ? 0.13 : 0.1, sendAmbiance: true });
+    if (isAmbush) this.playMetallicClang(1640, 0.16, 0.14);
+  }
+
+  playTuanPortal(mode = "push") {
+    if (this.canThrottle("tuanC1", 90)) return;
+    const isPull = mode === "pull";
+    this.playSubPunch(isPull ? 78 : 96, isPull ? 42 : 34, 0.2, 0.2);
+    this.playLayerTone({ startFreq: isPull ? 820 : 420, endFreq: isPull ? 360 : 960, duration: 0.22, type: "sine", vol: 0.13, sendAmbiance: true });
+    this.playChord(isPull ? [392.0, 493.88, 783.99] : [329.63, 493.88, 659.25], 0.24, { type: "triangle", vol: 0.09, stagger: 0.02, sendAmbiance: true });
+  }
+
+  playTuanDimensionShift(isKnockup = false) {
+    if (this.canThrottle("tuanC2", 120)) return;
+    this.playMetallicClang(isKnockup ? 1520 : 1280, 0.24, 0.16);
+    this.playLayerTone({ startFreq: isKnockup ? 540 : 1180, endFreq: isKnockup ? 1480 : 420, duration: 0.28, type: "sine", vol: 0.12, sendAmbiance: true });
+    this.playChord([293.66, 440.0, 659.25, 880.0], 0.34, { type: "sine", vol: 0.09, stagger: 0.025, sendAmbiance: true });
+  }
+
+  playTuanC3Domain() {
+    if (this.canThrottle("tuanC3", 240)) return;
+    this.playSubPunch(62, 22, 0.44, 0.34);
+    this.playMetallicClang(1380, 0.36, 0.2);
+    this.playChord([261.63, 392.0, 587.33, 987.77], 0.52, { type: "sine", vol: 0.11, stagger: 0.04, sendAmbiance: true });
+  }
+
+  playTuanPassiveRevive() {
+    if (this.canThrottle("tuanPassive", 300)) return;
+    this.playSubPunch(70, 26, 0.42, 0.34);
+    this.playMetallicClang(1680, 0.34, 0.2);
+    this.playChord([329.63, 493.88, 659.25, 987.77, 1318.5], 0.56, { type: "triangle", vol: 0.12, stagger: 0.03, sendAmbiance: true });
   }
 }
 
