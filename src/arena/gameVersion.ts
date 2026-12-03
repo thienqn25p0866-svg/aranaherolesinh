@@ -4,7 +4,7 @@ export const AI_AUTO_VERSION_RULE =
   "MANDATORY: Every AI edit MUST increment GAME_VERSION by +0.1 over the previous version and prepend what changed to GAME_CHANGELOG.";
 
 export const GAME_NAME = "Arena Hero";
-export const GAME_VERSION = "22.1";
+export const GAME_VERSION = "22.2";
 export const GAME_TITLE = `${GAME_NAME} ${GAME_VERSION}`;
 export const GAME_FILE_SLUG = `arena_hero_${GAME_VERSION.replace(/\./g, "_")}`;
 
@@ -42,6 +42,31 @@ export function formatVersionBadge(version: string = GAME_VERSION, isVi = true):
 }
 
 export const GAME_CHANGELOG: readonly GameChangelogEntry[] = [
+  {
+    version: "22.2",
+    title: "Arena Hero 22.2 — Tối Ưu Toàn Màn Hình Mượt 60 FPS Không Giật Khựng",
+    subtitle: "NGÂN SÁCH PIXEL HIDPI · KHỬ CẤP PHÁT BỘ NHỚ VFX · TÁCH LỚP COMPOSITOR & ĐỆM GRADIENT",
+    sections: [
+      {
+        heading: "⚡ KHẮC PHỤC LAG, GIẬT & KHỰNG KHI CHƠI TOÀN MÀN HÌNH",
+        accent: "cyan",
+        items: [
+          {
+            title: "Giới hạn ngân sách điểm ảnh HiDPI thông minh (≥1.0x sắc nét):",
+            body: "Bổ sung hàm computeCanvasBackingDpr cân bằng mật độ điểm ảnh tối đa theo cấu hình máy (Saver/Balanced/High) để toàn màn hình Retina/2K/4K luôn giữ độ sắc nét tối thiểu 1.0x mà không quá tải fill-rate GPU.",
+          },
+          {
+            title: "Loại bỏ cấp phát bộ nhớ & gradient mỗi khung hình:",
+            body: "Tái sử dụng mảng đệm tĩnh cho xiềng xích phân đoạn, khối lập phương 3D Nhị Giới, giải ngân hà và bộ đệm colorWithAlpha; đồng thời đệm sẵn lớp phủ khí quyển Nhị Giới, cực quang Hầm Băng và hào quang bản đồ bằng offscreen stamp.",
+          },
+          {
+            title: "Tối ưu tầng kết xuất HUD & vòng thích nghi nhịp khung:",
+            body: "Tách riêng layer compositor cho canvas và HUD, tắt backdrop-filter nặng trong lúc giao tranh, đổi pulse sang transform/opacity và đưa bộ điều phối hiệu năng vào tự động cập nhật độ phân giải khi phát hiện khựng khung.",
+          },
+        ],
+      },
+    ],
+  },
   {
     version: "22.1",
     title: "Arena Hero 22.1 — Sửa Lỗi Kết Xuất Nhị Giới & Hoàn Thiện Bộ Trang Bị Gợi Ý Tuấn",

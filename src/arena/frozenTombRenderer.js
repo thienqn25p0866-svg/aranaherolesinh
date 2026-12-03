@@ -11,7 +11,7 @@ import {
   findNearestFrozenTombInteractable,
   normalizeFrozenTombProgress,
 } from "./frozenTombMap";
-import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks } from "./vfxMaterials";
+import { drawCachedGlowPool, drawCachedVignette, renderCachedTerrainChunks, getCachedStamp } from "./vfxMaterials";
 
 // Zero ctx.shadowBlur & zero ctx.setLineDash usage for smooth 60fps Canvas 2D performance on Android & desktop.
 
@@ -2337,14 +2337,29 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.globalAlpha = 1;
   }
 
-  // Subtle upper glacial aurora rim tint (edge-only, preserves gameplay legibility)
+  // Subtle upper glacial aurora rim tint (cached stamp preserves gameplay legibility with zero per-frame gradient allocs)
   if (!mono && allowGlows) {
-    const aurora = ctx.createLinearGradient(0, 0, viewW * 0.5, viewH * 0.35);
-    aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
-    aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
-    aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
-    ctx.fillStyle = aurora;
-    ctx.fillRect(0, 0, viewW, viewH * 0.38);
+    const auroraStamp =
+      typeof ctx.drawImage === "function"
+        ? getCachedStamp("ft:aurora", 128, (sCtx, dim) => {
+            const aurora = sCtx.createLinearGradient(0, 0, dim * 0.5, dim * 0.92);
+            aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+            aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
+            aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
+            sCtx.fillStyle = aurora;
+            sCtx.fillRect(0, 0, dim, dim);
+          })
+        : null;
+    if (auroraStamp) {
+      ctx.drawImage(auroraStamp, 0, 0, viewW, viewH * 0.38);
+    } else {
+      const aurora = ctx.createLinearGradient(0, 0, viewW * 0.5, viewH * 0.35);
+      aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+      aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
+      aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
+      ctx.fillStyle = aurora;
+      ctx.fillRect(0, 0, viewW, viewH * 0.38);
+    }
   }
 
   const inDanger = (engine.player?.y || 0) > 1750 && (engine.player?.x || 0) > 1150;

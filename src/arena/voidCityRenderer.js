@@ -2365,19 +2365,24 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
         : 1;
   ctx.save();
 
-  // Diagonal Twilight Azure-Violet Cathedral Beams
+  // Diagonal Twilight Azure-Violet Cathedral Beams (zero per-frame gradient allocs)
   if (allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 440 + Math.sin(t * 0.18 + ray) * 60) % (viewW + 260)) - 130;
-      const g = ctx.createLinearGradient(rx, 0, rx + 200, viewH * 0.85);
-      g.addColorStop(0, ray % 2 === 0 ? "rgba(186, 230, 253, 0.045)" : "rgba(192, 132, 252, 0.042)");
-      g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = g;
+      ctx.fillStyle = ray % 2 === 0 ? "rgba(186, 230, 253, 0.026)" : "rgba(192, 132, 252, 0.024)";
       ctx.beginPath();
       ctx.moveTo(rx - 40, 0);
       ctx.lineTo(rx + 60, 0);
-      ctx.lineTo(rx + 280, viewH);
-      ctx.lineTo(rx + 115, viewH);
+      ctx.lineTo(rx + 240, viewH * 0.86);
+      ctx.lineTo(rx + 95, viewH * 0.86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = ray % 2 === 0 ? "rgba(186, 230, 253, 0.018)" : "rgba(192, 132, 252, 0.018)";
+      ctx.beginPath();
+      ctx.moveTo(rx - 14, 0);
+      ctx.lineTo(rx + 38, 0);
+      ctx.lineTo(rx + 150, viewH * 0.56);
+      ctx.lineTo(rx + 62, viewH * 0.56);
       ctx.closePath();
       ctx.fill();
     }

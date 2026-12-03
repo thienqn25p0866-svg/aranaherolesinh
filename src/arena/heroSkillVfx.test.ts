@@ -672,3 +672,22 @@ test("Bespoke primitives, projectiles, world effects, and status VFX for Uyen..N
   }
 });
 
+test("Tuan Dim-2 screen chains, world environment, and 3D cubes honor quality profiles cleanly under strict Canvas 2D rules", () => {
+  const tiers = [
+    { effectiveTier: "high", enableSecondaryGradients: true },
+    { effectiveTier: "balanced", enableSecondaryGradients: true },
+    { effectiveTier: "saver", enableSecondaryGradients: false },
+  ];
+  for (const prof of tiers) {
+    for (const isMono of [false, true]) {
+      const ctx = createStrictCanvasCtx(`tuanDim2Prof:${prof.effectiveTier}:mono=${isMono}`);
+      drawTuanScreenDimensionChains(ctx, 1920, 1080, 5.1, 0.9, isMono, prof);
+      drawTuanDim2WorldEnvironment(ctx, { minX: -200, maxX: 1600, minY: -200, maxY: 900 }, 5.1, 0.9, isMono, prof);
+      drawFloatingDimCube(ctx, { x: 420, y: 260, shadowY: 292, size: 15, rotY: 1.7, tiltX: 0.45, isMono });
+      assert.ok(ctx.getStats().calls > 0);
+      assert.equal(ctx.getStats().stackDepth, 0);
+    }
+  }
+});
+
+

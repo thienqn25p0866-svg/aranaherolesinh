@@ -2906,19 +2906,24 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
         : 1;
   ctx.save();
 
-  // Subtle diagonal crepuscular moonbeams filtering through the ancient canopy
+  // Subtle diagonal crepuscular moonbeams filtering through the ancient canopy (zero per-frame gradient allocs)
   if (allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 430 + Math.sin(t * 0.22 + ray) * 70) % (viewW + 260)) - 130;
-      const g = ctx.createLinearGradient(rx, 0, rx + 190, viewH * 0.85);
-      g.addColorStop(0, ray % 2 === 0 ? "rgba(167, 243, 208, 0.055)" : "rgba(216, 180, 254, 0.05)");
-      g.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = g;
+      ctx.fillStyle = ray % 2 === 0 ? "rgba(167, 243, 208, 0.032)" : "rgba(216, 180, 254, 0.028)";
       ctx.beginPath();
       ctx.moveTo(rx - 45, 0);
       ctx.lineTo(rx + 65, 0);
-      ctx.lineTo(rx + 290, viewH);
-      ctx.lineTo(rx + 120, viewH);
+      ctx.lineTo(rx + 250, viewH * 0.86);
+      ctx.lineTo(rx + 100, viewH * 0.86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = ray % 2 === 0 ? "rgba(167, 243, 208, 0.022)" : "rgba(216, 180, 254, 0.02)";
+      ctx.beginPath();
+      ctx.moveTo(rx - 18, 0);
+      ctx.lineTo(rx + 42, 0);
+      ctx.lineTo(rx + 160, viewH * 0.56);
+      ctx.lineTo(rx + 65, viewH * 0.56);
       ctx.closePath();
       ctx.fill();
     }

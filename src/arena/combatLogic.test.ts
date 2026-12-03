@@ -115,6 +115,7 @@ import {
   normalizeFpsCapMode,
   detectDeviceHardwareTier,
   resolvePerformanceProfile,
+  computeCanvasBackingDpr,
   stepAdaptiveQualityGovernor,
   computeWorldViewBounds,
   isCircleInViewBounds,
@@ -12981,15 +12982,16 @@ test('Liên Quân shop groups items left-to-right by ascending rarity with <= 3 
   assert.equal(synCols[1].truncated, true);
 });
 
-test('Game version 22.1, auto +0.1 version bump helper, and changelog metadata are valid', () => {
-  assert.equal(GAME_VERSION, '22.1');
-  assert.equal(GAME_TITLE, 'Arena Hero 22.1');
-  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_1');
-  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.1');
-  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.1');
+test('Game version 22.2, auto +0.1 version bump helper, and changelog metadata are valid', () => {
+  assert.equal(GAME_VERSION, '22.2');
+  assert.equal(GAME_TITLE, 'Arena Hero 22.2');
+  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_2');
+  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.2');
+  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.2');
   assert.ok(AI_AUTO_VERSION_RULE.includes('+0.1'));
 
   // Exact +0.1 bumps without floating point drift
+  assert.equal(bumpMinorVersion('22.2'), '22.3');
   assert.equal(bumpMinorVersion('22.1'), '22.2');
   assert.equal(bumpMinorVersion('22.0'), '22.1');
   assert.equal(bumpMinorVersion('21.9'), '22.0');
@@ -13148,6 +13150,16 @@ test('Auto FPS keeps 60fps pacing without 45fps judder and preserves >=1.0x shar
     engine.resizeCanvas();
     assert.ok(engine.currentDpr >= 1, `Expected >=1.0 DPR at 1440p fullscreen saver, got ${engine.currentDpr}`);
     assert.ok(canvasStub.width >= 2560 && canvasStub.height >= 1440);
+
+    // Pixel budget caps HiDPI fullscreen fill-rate on 1080p/1440p Retina while preserving >=1.0x crispness
+    for (const qMode of ['high', 'balanced', 'saver'] as const) {
+      const prof = resolvePerformanceProfile({ qualityMode: qMode, fpsCapMode: 'auto', hardware: desktop, adaptiveStep: 0, hidden: false });
+      assert.ok((prof.maxCanvasPixels ?? 0) > 0, `Expected maxCanvasPixels on ${qMode}`);
+      const dpr1080 = computeCanvasBackingDpr({ viewW: 1920, viewH: 1080, rawDpr: 2, profile: prof });
+      assert.ok(dpr1080 >= 1 && dpr1080 < 1.35, `Expected 1080p dpr=2 capped near pixel budget for ${qMode}, got ${dpr1080}`);
+      const dpr1440 = computeCanvasBackingDpr({ viewW: 2560, viewH: 1440, rawDpr: 2, profile: prof });
+      assert.ok(dpr1440 >= 1 && dpr1440 <= 1.05, `Expected 1440p dpr=2 to stay crisp >=1.0x without 2x overdraw for ${qMode}, got ${dpr1440}`);
+    }
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;

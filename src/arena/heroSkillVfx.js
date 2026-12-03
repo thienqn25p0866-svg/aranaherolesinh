@@ -19,7 +19,37 @@ import {
   drawImpactCraterDecal,
   drawGroundLightPool,
   drawStage4DissipationOverlay,
+  getCachedStamp,
 } from "./vfxMaterials";
+
+const _CHAIN_SCRATCH_PTS = Array.from({ length: 20 }, () => ({ x: 0, y: 0 }));
+const _RIFT_SCRATCH_PTS = Array.from({ length: 16 }, () => ({ x: 0, y: 0, env: 0 }));
+const _CUBE_RAW_VERTS = [
+  [-1, -1, -1],
+  [1, -1, -1],
+  [1, 1, -1],
+  [-1, 1, -1],
+  [-1, -1, 1],
+  [1, -1, 1],
+  [1, 1, 1],
+  [-1, 1, 1],
+];
+const _CUBE_EDGES = [
+  [0, 1], [1, 2], [2, 3], [3, 0],
+  [4, 5], [5, 6], [6, 7], [7, 4],
+  [0, 4], [1, 5], [2, 6], [3, 7],
+];
+const _CUBE_PROJ_X = new Float64Array(8);
+const _CUBE_PROJ_Y = new Float64Array(8);
+const _CUBE_PROJ_Z = new Float64Array(8);
+const _CUBE_FACES = [
+  { i0: 0, i1: 1, i2: 2, i3: 3, avgZ: 0, avgY: 0, avgX: 0 },
+  { i0: 4, i1: 5, i2: 6, i3: 7, avgZ: 0, avgY: 0, avgX: 0 },
+  { i0: 0, i1: 1, i2: 5, i3: 4, avgZ: 0, avgY: 0, avgX: 0 },
+  { i0: 3, i1: 2, i2: 6, i3: 7, avgZ: 0, avgY: 0, avgX: 0 },
+  { i0: 0, i1: 3, i2: 7, i3: 4, avgZ: 0, avgY: 0, avgX: 0 },
+  { i0: 1, i1: 2, i2: 6, i3: 5, avgZ: 0, avgY: 0, avgX: 0 },
+];
 
 const SAFE_MIN_R = 0.25;
 
@@ -238,7 +268,7 @@ export function drawArticulatedChainArc(ctx, opts = {}) {
   const sag = safeNum(opts.sag, 0);
   const steps = Math.max(4, Math.min(18, Math.floor(safeNum(opts.links, 8))));
 
-  const pts = [];
+  const ptCount = steps + 1;
   if (hasEndpoints) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -248,7 +278,8 @@ export function drawArticulatedChainArc(ctx, opts = {}) {
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const arch = Math.sin(u * Math.PI) * sag;
-      pts.push({ x: x1 + dx * u + nx * arch, y: y1 + dy * u + ny * arch });
+      _CHAIN_SCRATCH_PTS[i].x = x1 + dx * u + nx * arch;
+      _CHAIN_SCRATCH_PTS[i].y = y1 + dy * u + ny * arch;
     }
   } else {
     const cx = safeCoord(opts.x, 0);
@@ -260,7 +291,8 @@ export function drawArticulatedChainArc(ctx, opts = {}) {
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const a = a0 + (a1 - a0) * u;
-      pts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad * tiltY });
+      _CHAIN_SCRATCH_PTS[i].x = cx + Math.cos(a) * rad;
+      _CHAIN_SCRATCH_PTS[i].y = cy + Math.sin(a) * rad * tiltY;
     }
   }
 
@@ -268,9 +300,9 @@ export function drawArticulatedChainArc(ctx, opts = {}) {
   // Underlying dark tension core + blood-energy filament running through links
   ctx.lineCap = "round";
   ctx.beginPath();
-  for (let i = 0; i < pts.length; i++) {
-    if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
-    else ctx.lineTo(pts[i].x, pts[i].y);
+  for (let i = 0; i < ptCount; i++) {
+    if (i === 0) ctx.moveTo(_CHAIN_SCRATCH_PTS[i].x, _CHAIN_SCRATCH_PTS[i].y);
+    else ctx.lineTo(_CHAIN_SCRATCH_PTS[i].x, _CHAIN_SCRATCH_PTS[i].y);
   }
   ctx.strokeStyle = dark;
   ctx.lineWidth = linkSize * 1.15;
@@ -279,26 +311,40 @@ export function drawArticulatedChainArc(ctx, opts = {}) {
   ctx.lineWidth = Math.max(1.2, linkSize * 0.42);
   ctx.stroke();
 
-  // Alternating forged steel chain links
-  for (let i = 0; i < pts.length - 1; i++) {
-    const pA = pts[i];
-    const pB = pts[i + 1];
+  // Alternating forged steel chain links (batched even/odd paths -> 4 draw calls instead of 2*links)
+  const rx = safeR(linkSize * 1.15, 1.5);
+  const ryEven = safeR(linkSize * 0.64, 0.9);
+  const ryOdd = safeR(linkSize * 0.36, 0.9);
+  const segCount = ptCount - 1;
+  ctx.lineWidth = 1.25;
+  for (let parity = 0; parity < 2; parity++) {
+    const ry = parity === 0 ? ryEven : ryOdd;
+    ctx.beginPath();
+    for (let i = parity; i < segCount; i += 2) {
+      const pA = _CHAIN_SCRATCH_PTS[i];
+      const pB = _CHAIN_SCRATCH_PTS[i + 1];
+      const mx = (pA.x + pB.x) * 0.5;
+      const my = (pA.y + pB.y) * 0.5;
+      const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+      ctx.moveTo(mx + Math.cos(ang) * rx, my + Math.sin(ang) * rx);
+      ctx.ellipse(mx, my, rx, ry, ang, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = parity === 0 ? "#1E293B" : dark;
+    ctx.fill();
+    ctx.strokeStyle = steel;
+    ctx.stroke();
+  }
+  if (segCount > 0 && gold !== steel) {
+    const pA = _CHAIN_SCRATCH_PTS[segCount - 1];
+    const pB = _CHAIN_SCRATCH_PTS[segCount];
     const mx = (pA.x + pB.x) * 0.5;
     const my = (pA.y + pB.y) * 0.5;
     const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
-    const rx = safeR(linkSize * 1.15, 1.5);
-    const ry = safeR(i % 2 === 0 ? linkSize * 0.64 : linkSize * 0.36, 0.9);
-    ctx.save();
-    ctx.translate(mx, my);
-    ctx.rotate(ang);
-    ctx.fillStyle = i % 2 === 0 ? "#1E293B" : dark;
-    ctx.strokeStyle = i === pts.length - 2 ? gold : steel;
-    ctx.lineWidth = 1.25;
+    const ry = (segCount - 1) % 2 === 0 ? ryEven : ryOdd;
+    ctx.strokeStyle = gold;
     ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(mx, my, rx, ry, ang, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.restore();
   }
   ctx.restore();
 }
@@ -314,9 +360,9 @@ export function drawCosmicRiftRibbon(ctx, opts = {}) {
   const stars = Math.max(0, Math.min(6, Math.floor(safeNum(opts.stars, 3))));
   const phase = safeNum(opts.phase, 0);
   const steps = 14;
+  const ptCount = steps + 1;
 
   const hasEndpoints = opts.x1 !== undefined && opts.x2 !== undefined;
-  const pts = [];
   if (hasEndpoints) {
     const x1 = safeCoord(opts.x1, -40);
     const y1 = safeCoord(opts.y1, 0);
@@ -332,7 +378,9 @@ export function drawCosmicRiftRibbon(ctx, opts = {}) {
       const u = i / steps;
       const env = Math.sin(u * Math.PI);
       const zig = Math.sin(u * Math.PI * 5 + phase) * jagAmp * env;
-      pts.push({ x: x1 + dx * u + nx * zig, y: y1 + dy * u + ny * zig, env });
+      _RIFT_SCRATCH_PTS[i].x = x1 + dx * u + nx * zig;
+      _RIFT_SCRATCH_PTS[i].y = y1 + dy * u + ny * zig;
+      _RIFT_SCRATCH_PTS[i].env = env;
     }
   } else {
     const cx = safeCoord(opts.x, 0);
@@ -348,41 +396,37 @@ export function drawCosmicRiftRibbon(ctx, opts = {}) {
       const env = Math.sin(u * Math.PI);
       const zig = Math.sin(u * Math.PI * 5 + phase) * jagAmp * env;
       const r = safeR(rad + zig, 2);
-      pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * tiltY, env });
+      _RIFT_SCRATCH_PTS[i].x = cx + Math.cos(a) * r;
+      _RIFT_SCRATCH_PTS[i].y = cy + Math.sin(a) * r * tiltY;
+      _RIFT_SCRATCH_PTS[i].env = env;
     }
   }
 
-  if (pts.length < 2) return;
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  const tracePath = () => {
-    ctx.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
-      else ctx.lineTo(pts[i].x, pts[i].y);
-    }
-  };
+  ctx.beginPath();
+  for (let i = 0; i < ptCount; i++) {
+    if (i === 0) ctx.moveTo(_RIFT_SCRATCH_PTS[i].x, _RIFT_SCRATCH_PTS[i].y);
+    else ctx.lineTo(_RIFT_SCRATCH_PTS[i].x, _RIFT_SCRATCH_PTS[i].y);
+  }
 
-  tracePath();
   ctx.strokeStyle = colorWithAlpha(primary, 0.52);
   ctx.lineWidth = Math.max(2.4, width * 1.9);
   ctx.stroke();
 
-  tracePath();
   ctx.strokeStyle = coreDark;
   ctx.lineWidth = Math.max(1.6, width * 1.18);
   ctx.stroke();
 
-  tracePath();
   ctx.strokeStyle = colorWithAlpha(secondary, 0.88);
   ctx.lineWidth = Math.max(0.9, width * 0.42);
   ctx.stroke();
 
   for (let s = 0; s < stars; s++) {
-    const idx = clamp(Math.round(((s + 0.5) / stars) * (pts.length - 1)), 1, pts.length - 2);
-    const pt = pts[idx];
+    const idx = clamp(Math.round(((s + 0.5) / stars) * (ptCount - 1)), 1, ptCount - 2);
+    const pt = _RIFT_SCRATCH_PTS[idx];
     const flareR = safeR(width * (s % 2 === 0 ? 1.05 : 0.78), 2.2);
     drawStarFlare(ctx, pt.x, pt.y, flareR, safeR(flareR * 0.28, 0.8), 4, phase * 0.3 + s * 0.9, rim, secondary, 0.9);
   }
@@ -1272,47 +1316,41 @@ export function drawFloatingDimCube(ctx, opts = {}) {
   const cxR = Math.cos(tiltX);
   const sxR = Math.sin(tiltX);
 
-  // Project 8 unit-cube vertices through YAW (rotY) then PITCH (tiltX)
-  const raw = [
-    [-1, -1, -1],
-    [1, -1, -1],
-    [1, 1, -1],
-    [-1, 1, -1],
-    [-1, -1, 1],
-    [1, -1, 1],
-    [1, 1, 1],
-    [-1, 1, 1],
-  ];
-  const proj = raw.map(([vx, vy, vz]) => {
+  // Project 8 unit-cube vertices in-place (zero per-call array/object allocations)
+  for (let i = 0; i < 8; i++) {
+    const rv = _CUBE_RAW_VERTS[i];
+    const vx = rv[0];
+    const vy = rv[1];
+    const vz = rv[2];
     const x1 = vx * cyR + vz * syR;
     const z1 = -vx * syR + vz * cyR;
     const y2 = vy * cxR - z1 * sxR;
     const z2 = vy * sxR + z1 * cxR;
-    return { x: cx + x1 * s, y: cy + y2 * s, z: z2 };
-  });
+    _CUBE_PROJ_X[i] = cx + x1 * s;
+    _CUBE_PROJ_Y[i] = cy + y2 * s;
+    _CUBE_PROJ_Z[i] = z2;
+  }
 
-  // 6 cube faces with outward normals implicitly ordered by average projected depth z
-  const faces = [
-    { idx: [0, 1, 2, 3], ny: 0, nz: -1 }, // -Z
-    { idx: [4, 5, 6, 7], ny: 0, nz: 1 },  // +Z
-    { idx: [0, 1, 5, 4], ny: -1, nz: 0 }, // Top (-Y)
-    { idx: [3, 2, 6, 7], ny: 1, nz: 0 },  // Bottom (+Y)
-    { idx: [0, 3, 7, 4], ny: 0, nz: 0, nx: -1 }, // Left (-X)
-    { idx: [1, 2, 6, 5], ny: 0, nz: 0, nx: 1 },  // Right (+X)
-  ].map((f) => {
-    const avgZ =
-      (proj[f.idx[0]].z + proj[f.idx[1]].z + proj[f.idx[2]].z + proj[f.idx[3]].z) * 0.25;
-    const avgY =
-      (proj[f.idx[0]].y + proj[f.idx[1]].y + proj[f.idx[2]].y + proj[f.idx[3]].y) * 0.25;
-    const avgX =
-      (proj[f.idx[0]].x + proj[f.idx[1]].x + proj[f.idx[2]].x + proj[f.idx[3]].x) * 0.25;
-    return { ...f, avgZ, avgY, avgX };
-  });
+  for (let i = 0; i < 6; i++) {
+    const f = _CUBE_FACES[i];
+    f.avgZ = (_CUBE_PROJ_Z[f.i0] + _CUBE_PROJ_Z[f.i1] + _CUBE_PROJ_Z[f.i2] + _CUBE_PROJ_Z[f.i3]) * 0.25;
+    f.avgY = (_CUBE_PROJ_Y[f.i0] + _CUBE_PROJ_Y[f.i1] + _CUBE_PROJ_Y[f.i2] + _CUBE_PROJ_Y[f.i3]) * 0.25;
+    f.avgX = (_CUBE_PROJ_X[f.i0] + _CUBE_PROJ_X[f.i1] + _CUBE_PROJ_X[f.i2] + _CUBE_PROJ_X[f.i3]) * 0.25;
+  }
 
-  faces.sort((a, b) => a.avgZ - b.avgZ);
+  // Insertion sort 6 elements in-place
+  for (let i = 1; i < 6; i++) {
+    const cur = _CUBE_FACES[i];
+    let j = i - 1;
+    while (j >= 0 && _CUBE_FACES[j].avgZ > cur.avgZ) {
+      _CUBE_FACES[j + 1] = _CUBE_FACES[j];
+      j--;
+    }
+    _CUBE_FACES[j + 1] = cur;
+  }
 
-  ctx.save();
-  ctx.globalAlpha *= alpha;
+  const prevAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = prevAlpha * alpha;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
 
@@ -1320,8 +1358,7 @@ export function drawFloatingDimCube(ctx, opts = {}) {
   if (Number.isFinite(opts.shadowY)) {
     const shY = safeCoord(opts.shadowY, cy + s * 2);
     const shR = safeR(s * 0.86, 4);
-    ctx.save();
-    ctx.globalAlpha *= 0.34;
+    ctx.globalAlpha = prevAlpha * alpha * 0.34;
     ctx.fillStyle = isMono ? "#0F172A" : "#020B1F";
     ctx.beginPath();
     ctx.moveTo(cx, shY - shR * 0.42);
@@ -1333,111 +1370,134 @@ export function drawFloatingDimCube(ctx, opts = {}) {
     ctx.strokeStyle = colorWithAlpha(glowCol, 0.45);
     ctx.lineWidth = 0.9;
     ctx.stroke();
-    ctx.restore();
   }
 
   // Back wireframe skeleton edges (translucent crystal interior)
-  const edges = [
-    [0, 1], [1, 2], [2, 3], [3, 0],
-    [4, 5], [5, 6], [6, 7], [7, 4],
-    [0, 4], [1, 5], [2, 6], [3, 7],
-  ];
-  ctx.save();
-  ctx.globalAlpha *= wireframeOnly ? 0.72 : 0.32;
+  ctx.globalAlpha = prevAlpha * alpha * (wireframeOnly ? 0.72 : 0.32);
   ctx.strokeStyle = glowCol;
   ctx.lineWidth = Math.max(0.7, s * 0.08);
   ctx.beginPath();
-  for (let i = 0; i < edges.length; i++) {
-    const a = proj[edges[i][0]];
-    const b = proj[edges[i][1]];
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
+  for (let i = 0; i < 12; i++) {
+    const e = _CUBE_EDGES[i];
+    ctx.moveTo(_CUBE_PROJ_X[e[0]], _CUBE_PROJ_Y[e[0]]);
+    ctx.lineTo(_CUBE_PROJ_X[e[1]], _CUBE_PROJ_Y[e[1]]);
   }
   ctx.stroke();
-  ctx.restore();
 
-  // Painter-sorted front faces
-  const frontFaces = faces.slice(3);
-  for (let i = 0; i < frontFaces.length; i++) {
-    const f = frontFaces[i];
-    const p0 = proj[f.idx[0]];
-    const p1 = proj[f.idx[1]];
-    const p2 = proj[f.idx[2]];
-    const p3 = proj[f.idx[3]];
+  ctx.globalAlpha = prevAlpha * alpha;
+  const strokeCol = colorWithAlpha(edgeCol, wireframeOnly ? 0.88 : 0.92);
+  const strokeW = Math.max(0.95, s * 0.105);
+  const topThresh = cy - s * 0.25;
 
-    if (!wireframeOnly) {
-      let fill = faceRight;
-      if (f.avgY < cy - s * 0.25) fill = faceTop;
-      else if (f.avgX < cx) fill = faceLeft;
-      ctx.fillStyle = colorWithAlpha(fill, f.avgY < cy - s * 0.25 ? 0.76 : 0.68);
+  // Painter-sorted 3 front faces (fill per face, then 1 batched outline stroke)
+  if (!wireframeOnly) {
+    for (let i = 3; i < 6; i++) {
+      const f = _CUBE_FACES[i];
       ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.lineTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.lineTo(p3.x, p3.y);
+      ctx.moveTo(_CUBE_PROJ_X[f.i0], _CUBE_PROJ_Y[f.i0]);
+      ctx.lineTo(_CUBE_PROJ_X[f.i1], _CUBE_PROJ_Y[f.i1]);
+      ctx.lineTo(_CUBE_PROJ_X[f.i2], _CUBE_PROJ_Y[f.i2]);
+      ctx.lineTo(_CUBE_PROJ_X[f.i3], _CUBE_PROJ_Y[f.i3]);
       ctx.closePath();
+      let fill = faceRight;
+      if (f.avgY < topThresh) fill = faceTop;
+      else if (f.avgX < cx) fill = faceLeft;
+      ctx.fillStyle = colorWithAlpha(fill, f.avgY < topThresh ? 0.76 : 0.68);
       ctx.fill();
     }
-
-    ctx.strokeStyle = colorWithAlpha(edgeCol, wireframeOnly ? 0.88 : 0.92);
-    ctx.lineWidth = Math.max(0.95, s * 0.105);
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.lineTo(p1.x, p1.y);
-    ctx.lineTo(p2.x, p2.y);
-    ctx.lineTo(p3.x, p3.y);
-    ctx.closePath();
-    ctx.stroke();
   }
+  ctx.beginPath();
+  for (let i = 3; i < 6; i++) {
+    const f = _CUBE_FACES[i];
+    ctx.moveTo(_CUBE_PROJ_X[f.i0], _CUBE_PROJ_Y[f.i0]);
+    ctx.lineTo(_CUBE_PROJ_X[f.i1], _CUBE_PROJ_Y[f.i1]);
+    ctx.lineTo(_CUBE_PROJ_X[f.i2], _CUBE_PROJ_Y[f.i2]);
+    ctx.lineTo(_CUBE_PROJ_X[f.i3], _CUBE_PROJ_Y[f.i3]);
+    ctx.closePath();
+  }
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = strokeW;
+  ctx.stroke();
 
   // Glacial diamond core glint inside the cube
   if (!opts.noCore && s >= 6.5) {
     drawStarFlare(ctx, cx, cy, s * 0.42, s * 0.13, 4, rotY * 0.5, edgeCol, glowCol, 0.85);
   }
 
-  ctx.restore();
+  ctx.globalAlpha = prevAlpha;
 }
 
-export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0, intensity = 1, isMono = false) {
+/**
+ * @param {any} ctx
+ * @param {number} viewW
+ * @param {number} viewH
+ * @param {number} [elapsedTime=0]
+ * @param {number} [intensity=1]
+ * @param {boolean} [isMono=false]
+ * @param {Record<string, any> | null} [prof=null]
+ */
+export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0, intensity = 1, isMono = false, prof = null) {
   if (!ctx || !Number.isFinite(viewW) || !Number.isFinite(viewH) || viewW < 40 || viewH < 40) return;
   const k = clamp(safeNum(intensity, 1), 0.08, 1);
   const t = safeNum(elapsedTime, 0);
+  const effTier = prof?.effectiveTier || "high";
 
   ctx.save();
-  // 1. Deeper arctic-glacial second-dimension atmospheric shift (extra cold tones)
-  ctx.fillStyle = isMono
-    ? `rgba(15, 23, 42, ${0.18 * k})`
-    : `rgba(7, 48, 86, ${0.22 * k})`;
-  ctx.fillRect(0, 0, viewW, viewH);
+  // 1. Deeper arctic-glacial second-dimension atmospheric shift (cached single-blit offscreen stamp!)
+  const atmStamp =
+    typeof ctx.drawImage === "function"
+      ? getCachedStamp(`tuanDim2Atm:${isMono ? 1 : 0}`, 256, (sCtx, dim) => {
+          sCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.18)" : "rgba(7, 48, 86, 0.22)";
+          sCtx.fillRect(0, 0, dim, dim);
 
-  // Subtle horizontal icy atmosphere gradient (frost sky at top, abyssal ice below)
-  const frostBands = ctx.createLinearGradient(0, 0, 0, viewH);
-  if (isMono) {
-    frostBands.addColorStop(0, `rgba(148, 163, 184, ${0.14 * k})`);
-    frostBands.addColorStop(0.5, "rgba(0, 0, 0, 0)");
-    frostBands.addColorStop(1, `rgba(15, 23, 42, ${0.22 * k})`);
+          const frostBands = sCtx.createLinearGradient(0, 0, 0, dim);
+          if (isMono) {
+            frostBands.addColorStop(0, "rgba(148, 163, 184, 0.14)");
+            frostBands.addColorStop(0.5, "rgba(0, 0, 0, 0)");
+            frostBands.addColorStop(1, "rgba(15, 23, 42, 0.22)");
+          } else {
+            frostBands.addColorStop(0, "rgba(14, 116, 144, 0.22)");
+            frostBands.addColorStop(0.42, "rgba(12, 74, 110, 0.05)");
+            frostBands.addColorStop(1, "rgba(4, 20, 56, 0.26)");
+          }
+          sCtx.fillStyle = frostBands;
+          sCtx.fillRect(0, 0, dim, dim);
+
+          const half = dim * 0.5;
+          const coldVig = sCtx.createRadialGradient(half, half, dim * 0.25, half, half, dim * 0.72);
+          coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+          coldVig.addColorStop(0.58, isMono ? "rgba(30, 41, 59, 0.18)" : "rgba(8, 51, 94, 0.24)");
+          coldVig.addColorStop(1, isMono ? "rgba(2, 6, 23, 0.50)" : "rgba(3, 18, 48, 0.62)");
+          sCtx.fillStyle = coldVig;
+          sCtx.fillRect(0, 0, dim, dim);
+        })
+      : null;
+
+  if (atmStamp) {
+    const prevA = ctx.globalAlpha;
+    ctx.globalAlpha = prevA * k;
+    ctx.drawImage(atmStamp, 0, 0, viewW, viewH);
+    ctx.globalAlpha = prevA;
   } else {
-    frostBands.addColorStop(0, `rgba(14, 116, 144, ${0.22 * k})`);
-    frostBands.addColorStop(0.42, `rgba(12, 74, 110, ${0.05 * k})`);
-    frostBands.addColorStop(1, `rgba(4, 20, 56, ${0.26 * k})`);
+    ctx.fillStyle = isMono
+      ? `rgba(15, 23, 42, ${0.18 * k})`
+      : `rgba(7, 48, 86, ${0.22 * k})`;
+    ctx.fillRect(0, 0, viewW, viewH);
+    const maxDim = Math.max(viewW, viewH);
+    const coldVig = ctx.createRadialGradient(
+      viewW * 0.5,
+      viewH * 0.5,
+      Math.min(viewW, viewH) * 0.25,
+      viewW * 0.5,
+      viewH * 0.5,
+      maxDim * 0.72
+    );
+    coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+    coldVig.addColorStop(0.58, isMono ? `rgba(30, 41, 59, ${0.18 * k})` : `rgba(8, 51, 94, ${0.24 * k})`);
+    coldVig.addColorStop(1, isMono ? `rgba(2, 6, 23, ${0.50 * k})` : `rgba(3, 18, 48, ${0.62 * k})`);
+    ctx.fillStyle = coldVig;
+    ctx.fillRect(0, 0, viewW, viewH);
   }
-  ctx.fillStyle = frostBands;
-  ctx.fillRect(0, 0, viewW, viewH);
-
-  const maxDim = Math.max(viewW, viewH);
-  const coldVig = ctx.createRadialGradient(
-    viewW * 0.5,
-    viewH * 0.5,
-    Math.min(viewW, viewH) * 0.25,
-    viewW * 0.5,
-    viewH * 0.5,
-    maxDim * 0.72
-  );
-  coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
-  coldVig.addColorStop(0.58, isMono ? `rgba(30, 41, 59, ${0.18 * k})` : `rgba(8, 51, 94, ${0.24 * k})`);
-  coldVig.addColorStop(1, isMono ? `rgba(2, 6, 23, ${0.50 * k})` : `rgba(3, 18, 48, ${0.62 * k})`);
-  ctx.fillStyle = coldVig;
-  ctx.fillRect(0, 0, viewW, viewH);
 
   const chainPrimary = isMono ? "#CBD5E1" : "#38BDF8";
   const chainSteel = isMono ? "#E2E8F0" : "#7DD3FC";
@@ -1452,19 +1512,15 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
   ctx.strokeStyle = chainSteel;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
-  // Top-left bracket
   ctx.moveTo(pad, pad + brk);
   ctx.lineTo(pad, pad);
   ctx.lineTo(pad + brk, pad);
-  // Top-right bracket
   ctx.moveTo(viewW - pad - brk, pad);
   ctx.lineTo(viewW - pad, pad);
   ctx.lineTo(viewW - pad, pad + brk);
-  // Bottom-left bracket
   ctx.moveTo(pad, viewH - pad - brk);
   ctx.lineTo(pad, viewH - pad);
   ctx.lineTo(pad + brk, viewH - pad);
-  // Bottom-right bracket
   ctx.moveTo(viewW - pad - brk, viewH - pad);
   ctx.lineTo(viewW - pad, viewH - pad);
   ctx.lineTo(viewW - pad, viewH - pad - brk);
@@ -1478,34 +1534,36 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
   const swayB = Math.cos(t * 2.0) * 5.0;
   const swayC = Math.sin(t * 1.6 + 1.1) * 6.0;
   const linkSz = clamp(Math.min(viewW, viewH) * 0.0085, 4.4, 7.2);
+  const linkScale = effTier === "saver" ? 0.65 : effTier === "balanced" ? 0.8 : 1;
 
   const cornerStrands = [
     // Top-left crossed diagonal chains
-    { x1: -12, y1: spanY * 0.92, x2: spanX * 0.96, y2: -12, sag: 11 + swayA, links: 11, sz: linkSz },
-    { x1: -10, y1: spanY * 0.50, x2: spanX * 1.24, y2: spanY * 0.20, sag: -8 + swayB, links: 10, sz: linkSz * 0.92 },
+    { x1: -12, y1: spanY * 0.92, x2: spanX * 0.96, y2: -12, sag: 11 + swayA, links: 10, sz: linkSz },
+    { x1: -10, y1: spanY * 0.50, x2: spanX * 1.24, y2: spanY * 0.20, sag: -8 + swayB, links: 9, sz: linkSz * 0.92 },
     // Top-right crossed diagonal chains
-    { x1: viewW + 12, y1: spanY * 0.92, x2: viewW - spanX * 0.96, y2: -12, sag: -11 - swayA, links: 11, sz: linkSz },
-    { x1: viewW + 10, y1: spanY * 0.50, x2: viewW - spanX * 1.24, y2: spanY * 0.20, sag: 8 - swayB, links: 10, sz: linkSz * 0.92 },
+    { x1: viewW + 12, y1: spanY * 0.92, x2: viewW - spanX * 0.96, y2: -12, sag: -11 - swayA, links: 10, sz: linkSz },
+    { x1: viewW + 10, y1: spanY * 0.50, x2: viewW - spanX * 1.24, y2: spanY * 0.20, sag: 8 - swayB, links: 9, sz: linkSz * 0.92 },
     // Bottom-left crossed diagonal chains
-    { x1: -12, y1: viewH - spanY * 0.92, x2: spanX * 0.96, y2: viewH + 12, sag: -11 + swayB, links: 11, sz: linkSz },
-    { x1: -10, y1: viewH - spanY * 0.50, x2: spanX * 1.24, y2: viewH - spanY * 0.20, sag: 8 + swayA, links: 10, sz: linkSz * 0.92 },
+    { x1: -12, y1: viewH - spanY * 0.92, x2: spanX * 0.96, y2: viewH + 12, sag: -11 + swayB, links: 10, sz: linkSz },
+    { x1: -10, y1: viewH - spanY * 0.50, x2: spanX * 1.24, y2: viewH - spanY * 0.20, sag: 8 + swayA, links: 9, sz: linkSz * 0.92 },
     // Bottom-right crossed diagonal chains
-    { x1: viewW + 12, y1: viewH - spanY * 0.92, x2: viewW - spanX * 0.96, y2: viewH + 12, sag: 11 - swayB, links: 11, sz: linkSz },
-    { x1: viewW + 10, y1: viewH - spanY * 0.50, x2: viewW - spanX * 1.24, y2: viewH - spanY * 0.20, sag: -8 - swayA, links: 10, sz: linkSz * 0.92 },
-    // Outer perimeter border-drape chains (top, bottom, left, right edges)
-    { x1: spanX * 0.72, y1: -8, x2: viewW * 0.36, y2: spanY * 0.28, sag: 14 + swayC, links: 10, sz: linkSz * 0.8 },
-    { x1: viewW - spanX * 0.72, y1: -8, x2: viewW * 0.64, y2: spanY * 0.28, sag: -14 - swayC, links: 10, sz: linkSz * 0.8 },
-    { x1: -8, y1: viewH * 0.38, x2: spanX * 0.32, y2: viewH * 0.64, sag: 12 + swayA, links: 9, sz: linkSz * 0.78 },
-    { x1: viewW + 8, y1: viewH * 0.38, x2: viewW - spanX * 0.32, y2: viewH * 0.64, sag: -12 - swayA, links: 9, sz: linkSz * 0.78 },
-    // Suspended vertical shackle chains dropping from upper corner anchors
-    { x1: spanX * 0.66, y1: spanY * 0.14, x2: spanX * 0.62 + swayB * 0.6, y2: spanY * 0.72, sag: 5, links: 6, sz: linkSz * 0.74 },
-    { x1: viewW - spanX * 0.66, y1: spanY * 0.14, x2: viewW - spanX * 0.62 - swayB * 0.6, y2: spanY * 0.72, sag: -5, links: 6, sz: linkSz * 0.74 },
-    { x1: spanX * 0.66, y1: viewH - spanY * 0.14, x2: spanX * 0.62 - swayA * 0.6, y2: viewH - spanY * 0.72, sag: -5, links: 6, sz: linkSz * 0.74 },
-    { x1: viewW - spanX * 0.66, y1: viewH - spanY * 0.14, x2: viewW - spanX * 0.62 + swayA * 0.6, y2: viewH - spanY * 0.72, sag: 5, links: 6, sz: linkSz * 0.74 },
+    { x1: viewW + 12, y1: viewH - spanY * 0.92, x2: viewW - spanX * 0.96, y2: viewH + 12, sag: 11 - swayB, links: 10, sz: linkSz },
+    { x1: viewW + 10, y1: viewH - spanY * 0.50, x2: viewW - spanX * 1.24, y2: viewH - spanY * 0.20, sag: -8 - swayA, links: 9, sz: linkSz * 0.92 },
+    // Outer perimeter border-drape chains
+    { x1: spanX * 0.72, y1: -8, x2: viewW * 0.36, y2: spanY * 0.28, sag: 14 + swayC, links: 8, sz: linkSz * 0.8 },
+    { x1: viewW - spanX * 0.72, y1: -8, x2: viewW * 0.64, y2: spanY * 0.28, sag: -14 - swayC, links: 8, sz: linkSz * 0.8 },
+    { x1: -8, y1: viewH * 0.38, x2: spanX * 0.32, y2: viewH * 0.64, sag: 12 + swayA, links: 7, sz: linkSz * 0.78 },
+    { x1: viewW + 8, y1: viewH * 0.38, x2: viewW - spanX * 0.32, y2: viewH * 0.64, sag: -12 - swayA, links: 7, sz: linkSz * 0.78 },
+    // Suspended vertical shackle chains dropping from upper/lower corner anchors
+    { x1: spanX * 0.66, y1: spanY * 0.14, x2: spanX * 0.62 + swayB * 0.6, y2: spanY * 0.72, sag: 5, links: 5, sz: linkSz * 0.74 },
+    { x1: viewW - spanX * 0.66, y1: spanY * 0.14, x2: viewW - spanX * 0.62 - swayB * 0.6, y2: spanY * 0.72, sag: -5, links: 5, sz: linkSz * 0.74 },
+    { x1: spanX * 0.66, y1: viewH - spanY * 0.14, x2: spanX * 0.62 - swayA * 0.6, y2: viewH - spanY * 0.72, sag: -5, links: 5, sz: linkSz * 0.74 },
+    { x1: viewW - spanX * 0.66, y1: viewH - spanY * 0.14, x2: viewW - spanX * 0.62 + swayA * 0.6, y2: viewH - spanY * 0.72, sag: 5, links: 5, sz: linkSz * 0.74 },
   ];
 
+  const strandLimit = effTier === "saver" ? 8 : effTier === "balanced" ? 12 : cornerStrands.length;
   ctx.globalAlpha *= clamp(0.90 * k, 0.1, 0.96);
-  for (let i = 0; i < cornerStrands.length; i++) {
+  for (let i = 0; i < strandLimit; i++) {
     const s = cornerStrands[i];
     drawArticulatedChainArc(ctx, {
       x1: s.x1,
@@ -1513,7 +1571,7 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
       x2: s.x2,
       y2: s.y2,
       sag: s.sag,
-      links: s.links,
+      links: Math.max(4, Math.round(s.links * linkScale)),
       linkSize: s.sz,
       primary: i >= 8 ? chainDeep : chainPrimary,
       steel: chainSteel,
@@ -1523,26 +1581,28 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
   }
 
   // Ice-shard weights at the tips of the 4 suspended corner drop chains
-  const dropTips = [
-    { x: spanX * 0.62 + swayB * 0.6, y: spanY * 0.72, rot: Math.PI },
-    { x: viewW - spanX * 0.62 - swayB * 0.6, y: spanY * 0.72, rot: Math.PI },
-    { x: spanX * 0.62 - swayA * 0.6, y: viewH - spanY * 0.72, rot: 0 },
-    { x: viewW - spanX * 0.62 + swayA * 0.6, y: viewH - spanY * 0.72, rot: 0 },
-  ];
-  for (let i = 0; i < dropTips.length; i++) {
-    const dt = dropTips[i];
-    drawFacetedShard(ctx, {
-      x: dt.x,
-      y: dt.y,
-      size: linkSz * 1.55,
-      rot: dt.rot,
-      shape: "crystal",
-      primary: chainPrimary,
-      highlight: chainRim,
-      shadow: isMono ? "#1E293B" : "#071938",
-      rim: chainRim,
-      isMono,
-    });
+  if (effTier !== "saver") {
+    const dropTips = [
+      { x: spanX * 0.62 + swayB * 0.6, y: spanY * 0.72, rot: Math.PI },
+      { x: viewW - spanX * 0.62 - swayB * 0.6, y: spanY * 0.72, rot: Math.PI },
+      { x: spanX * 0.62 - swayA * 0.6, y: viewH - spanY * 0.72, rot: 0 },
+      { x: viewW - spanX * 0.62 + swayA * 0.6, y: viewH - spanY * 0.72, rot: 0 },
+    ];
+    for (let i = 0; i < dropTips.length; i++) {
+      const dt = dropTips[i];
+      drawFacetedShard(ctx, {
+        x: dt.x,
+        y: dt.y,
+        size: linkSz * 1.55,
+        rot: dt.rot,
+        shape: "crystal",
+        primary: chainPrimary,
+        highlight: chainRim,
+        shadow: isMono ? "#1E293B" : "#071938",
+        rim: chainRim,
+        isMono,
+      });
+    }
   }
 
   // 3. Corner cosmic spatial rift slivers & frost constellation anchors
@@ -1560,7 +1620,7 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
       x2: a.x + Math.cos(a.ang) * 34,
       y2: a.y + Math.sin(a.ang) * 34,
       width: 4.0,
-      stars: 2,
+      stars: effTier === "saver" ? 1 : 2,
       jag: 2.2,
       phase: t * 3.5 + i,
       primary: chainDeep,
@@ -1591,25 +1651,21 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
 
   // 4. Floating 3D isometric dimensional cubes orbiting around outer perimeter & corners
   const edgeCubes = [
-    // Upper-left cluster
     { x: spanX * 0.22, y: spanY * 0.66, size: linkSz * 2.2, speed: 0.85, bob: 7, phase: 0.2, wire: false },
-    { x: spanX * 0.86, y: spanY * 0.42, size: linkSz * 1.55, speed: -1.1, bob: 5, phase: 1.4, wire: true },
-    { x: viewW * 0.34, y: spanY * 0.26, size: linkSz * 1.65, speed: 0.95, bob: 6, phase: 2.3, wire: false },
-    // Upper-right cluster
     { x: viewW - spanX * 0.22, y: spanY * 0.66, size: linkSz * 2.15, speed: -0.82, bob: 7, phase: 1.8, wire: false },
-    { x: viewW - spanX * 0.86, y: spanY * 0.42, size: linkSz * 1.5, speed: 1.05, bob: 5, phase: 3.1, wire: true },
-    { x: viewW * 0.66, y: spanY * 0.26, size: linkSz * 1.6, speed: -0.9, bob: 6, phase: 4.0, wire: false },
-    // Lower-left cluster
     { x: spanX * 0.24, y: viewH - spanY * 0.66, size: linkSz * 2.1, speed: 0.78, bob: 7, phase: 2.7, wire: false },
-    { x: spanX * 0.92, y: viewH - spanY * 0.38, size: linkSz * 1.45, speed: -1.15, bob: 5, phase: 0.9, wire: true },
-    // Lower-right cluster
     { x: viewW - spanX * 0.24, y: viewH - spanY * 0.66, size: linkSz * 2.2, speed: -0.85, bob: 7, phase: 3.9, wire: false },
-    { x: viewW - spanX * 0.92, y: viewH - spanY * 0.38, size: linkSz * 1.5, speed: 1.12, bob: 5, phase: 5.1, wire: true },
-    // Left & right mid-edge drifters
     { x: spanX * 0.28, y: viewH * 0.56, size: linkSz * 1.75, speed: 0.92, bob: 8, phase: 4.4, wire: false },
     { x: viewW - spanX * 0.28, y: viewH * 0.56, size: linkSz * 1.75, speed: -0.92, bob: 8, phase: 5.8, wire: false },
+    { x: spanX * 0.86, y: spanY * 0.42, size: linkSz * 1.55, speed: -1.1, bob: 5, phase: 1.4, wire: true },
+    { x: viewW - spanX * 0.86, y: spanY * 0.42, size: linkSz * 1.5, speed: 1.05, bob: 5, phase: 3.1, wire: true },
+    { x: viewW * 0.34, y: spanY * 0.26, size: linkSz * 1.65, speed: 0.95, bob: 6, phase: 2.3, wire: false },
+    { x: viewW * 0.66, y: spanY * 0.26, size: linkSz * 1.6, speed: -0.9, bob: 6, phase: 4.0, wire: false },
+    { x: spanX * 0.92, y: viewH - spanY * 0.38, size: linkSz * 1.45, speed: -1.15, bob: 5, phase: 0.9, wire: true },
+    { x: viewW - spanX * 0.92, y: viewH - spanY * 0.38, size: linkSz * 1.5, speed: 1.12, bob: 5, phase: 5.1, wire: true },
   ];
-  for (let i = 0; i < edgeCubes.length; i++) {
+  const cubeLimit = effTier === "saver" ? 6 : effTier === "balanced" ? 8 : edgeCubes.length;
+  for (let i = 0; i < cubeLimit; i++) {
     const ec = edgeCubes[i];
     const bobY = Math.sin(t * 1.75 + ec.phase) * ec.bob;
     const driftX = Math.cos(t * 0.9 + ec.phase) * 4;
@@ -1631,7 +1687,8 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
   }
 
   // 5. Drifting arctic ice-crystal specks along outer perimeter
-  for (let i = 0; i < 16; i++) {
+  const speckCount = effTier === "saver" ? 8 : effTier === "balanced" ? 12 : 16;
+  for (let i = 0; i < speckCount; i++) {
     const side = i % 4;
     const u = ((i * 0.37 + t * 0.035) % 1);
     const edgeBand = 0.04 + ((i * 19) % 12) * 0.011;
@@ -1817,7 +1874,15 @@ export function drawTuanC3RiftPerimeter(ctx, x, y, radius = 340, remainingSec = 
   ctx.restore();
 }
 
-export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, intensity = 1, isMono = false) {
+/**
+ * @param {any} ctx
+ * @param {Record<string, any>} bounds
+ * @param {number} [elapsedTime=0]
+ * @param {number} [intensity=1]
+ * @param {boolean} [isMono=false]
+ * @param {Record<string, any> | null} [prof=null]
+ */
+export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, intensity = 1, isMono = false, prof = null) {
   if (!ctx || !bounds) return;
   const minX = safeCoord(bounds.minX, 0);
   const maxX = safeCoord(bounds.maxX, 800);
@@ -1829,6 +1894,7 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
 
   const t = safeNum(elapsedTime, 0);
   const k = clamp(safeNum(intensity, 1), 0.1, 1);
+  const effTier = prof?.effectiveTier || "high";
 
   const primary = isMono ? "#CBD5E1" : "#38BDF8";
   const steel = isMono ? "#E2E8F0" : "#7DD3FC";
@@ -1844,8 +1910,8 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
   ctx.fillRect(minX, minY, w, h);
 
   // 2. Deterministic world-space floating 3D cubes, tethered chains, & frost fissures
-  const stepX = 310;
-  const stepY = 260;
+  const stepX = effTier === "saver" ? 520 : effTier === "balanced" ? 450 : 400;
+  const stepY = effTier === "saver" ? 440 : effTier === "balanced" ? 380 : 340;
   const gx0 = Math.floor(minX / stepX) - 1;
   const gx1 = Math.ceil(maxX / stepX) + 1;
   const gy0 = Math.floor(minY / stepY) - 1;
@@ -1862,8 +1928,8 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
       const h3 = Math.sin(gx * 419.2 + gy * 97.1) * 43758.5453;
       const u3 = h3 - Math.floor(h3);
 
-      // Leave ~25% cells sparse so arena stays clean and non-cluttered
-      if (u3 < 0.24) continue;
+      // Leave sparse breathing room so arena stays clean and non-cluttered
+      if (u3 < (effTier === "saver" ? 0.36 : 0.26)) continue;
 
       const baseX = (gx + 0.22 + u1 * 0.56) * stepX;
       const baseY = (gy + 0.22 + u2 * 0.56) * stepY;
@@ -1874,24 +1940,24 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
       const cubeY = baseY - floatH;
       const cubeSize = 8.5 + u1 * 7.5;
 
-      // Ground tether chain on ~45% of cubes anchoring levitating cubes to the frozen floor
-      if (u2 > 0.52) {
-        ctx.save();
-        ctx.globalAlpha *= 0.55;
+      // Ground tether chain on select cubes anchoring levitating cubes to the frozen floor
+      if (u2 > (effTier === "saver" ? 0.68 : 0.54)) {
+        const prevA = ctx.globalAlpha;
+        ctx.globalAlpha = prevA * 0.55;
         drawArticulatedChainArc(ctx, {
           x1: baseX,
           y1: baseY,
           x2: cubeX,
           y2: cubeY + cubeSize * 0.75,
           sag: Math.sin(t * 2.1 + u1 * 5) * 4,
-          links: 5,
+          links: effTier === "saver" ? 4 : 5,
           linkSize: 2.1,
           primary: deepIce,
           steel,
           rim,
           isMono,
         });
-        ctx.restore();
+        ctx.globalAlpha = prevA;
         drawStarFlare(ctx, baseX, baseY, 4.5, 1.3, 4, t * 0.8 + u1, rim, primary, 0.75);
       }
 
@@ -1905,6 +1971,7 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
         tiltX: 0.45 + Math.sin(t * 1.1 + u2 * 4) * 0.16,
         alpha: u3 > 0.82 ? 0.68 : 0.78,
         wireframeOnly: u3 > 0.82,
+        noCore: cubeSize < 11.5,
         faceTop: rim,
         faceLeft: deepIce,
         faceRight: shadow,
@@ -1914,7 +1981,7 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
       });
 
       // Small orbiting companion micro-cubelet on select cells
-      if (u1 > 0.62) {
+      if (effTier !== "saver" && u1 > 0.66) {
         const satAng = t * 1.45 + u2 * 6.28;
         const satR = cubeSize * 2.1;
         drawFloatingDimCube(ctx, {
@@ -1932,7 +1999,7 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
           glowCol: steel,
           isMono,
         });
-      } else if (u2 < 0.28) {
+      } else if (effTier !== "saver" && u2 < 0.25) {
         // Subtle icy spatial fracture slit near ground
         drawCosmicRiftRibbon(ctx, {
           x1: baseX - 18,

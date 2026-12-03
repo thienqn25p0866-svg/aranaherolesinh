@@ -1642,6 +1642,7 @@ export interface PerformanceProfile {
   minDpr?: number;
   renderScale?: number;
   maxCanvasDim: number;
+  maxCanvasPixels?: number;
   particleBudgetScale: number;
   ambientDensityScale?: number;
   maxParticles: number;
@@ -1812,6 +1813,7 @@ export function resolvePerformanceProfile({
       minDpr: 1,
       renderScale: 1,
       maxCanvasDim: hw.isMobile ? 2560 : 2880,
+      maxCanvasPixels: hw.isMobile ? 1650000 : 2100000,
       particleBudgetScale: ultraSaver ? 0.25 : 0.38,
       ambientDensityScale: ultraSaver ? 0.22 : 0.38,
       maxParticles: ultraSaver ? 36 : 56,
@@ -1848,6 +1850,7 @@ export function resolvePerformanceProfile({
       minDpr: 1,
       renderScale: 1,
       maxCanvasDim: hw.isMobile ? 2880 : 3840,
+      maxCanvasPixels: hw.isMobile ? 1900000 : 2350000,
       particleBudgetScale: 0.62,
       ambientDensityScale: 0.65,
       maxParticles: 84,
@@ -1884,6 +1887,7 @@ export function resolvePerformanceProfile({
     minDpr: 1,
     renderScale: 1,
     maxCanvasDim: 3840,
+    maxCanvasPixels: hw.isMobile ? 2100000 : 2750000,
     particleBudgetScale: 0.78,
     ambientDensityScale: 1,
     maxParticles: 110,
@@ -1910,6 +1914,44 @@ export function resolvePerformanceProfile({
     audioMaxVoices: 26,
     audioLowPower: false,
   };
+}
+
+export function computeCanvasBackingDpr({
+  viewW,
+  viewH,
+  rawDpr,
+  profile,
+}: {
+  viewW: number;
+  viewH: number;
+  rawDpr: number;
+  profile: PerformanceProfile;
+}): number {
+  const w = Math.max(1, Number(viewW) || 1);
+  const h = Math.max(1, Number(viewH) || 1);
+  const dpr = Math.max(0.5, Number(rawDpr) || 1);
+  const scale = profile.renderScale || 1;
+  const sharpFloor = Math.min(dpr, 1);
+  const minDpr = Math.max(sharpFloor, profile.minDpr || 1);
+  const maxDpr = Math.max(minDpr, profile.maxDpr || 1.75);
+  let a = Math.max(minDpr, Math.min(dpr, maxDpr) * scale);
+  if (profile.maxCanvasPixels && profile.maxCanvasPixels > 0) {
+    const curPixels = w * a * (h * a);
+    if (curPixels > profile.maxCanvasPixels) {
+      const pixelCapDpr = Math.sqrt(profile.maxCanvasPixels / (w * h));
+      a = Math.max(minDpr, Math.min(a, pixelCapDpr));
+    }
+  }
+  const maxDim = Math.max(w * a, h * a);
+  const hardCap = Math.max(3840, profile.maxCanvasDim || 3840);
+  if (profile.maxCanvasDim && maxDim > profile.maxCanvasDim) {
+    const capped = a * (profile.maxCanvasDim / maxDim);
+    a = Math.max(sharpFloor, Math.min(capped, a));
+  }
+  if (Math.max(w * a, h * a) > hardCap) {
+    a = Math.max(0.5, a * (hardCap / Math.max(w * a, h * a)));
+  }
+  return a;
 }
 
 export function stepAdaptiveQualityGovernor({

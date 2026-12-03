@@ -13,9 +13,14 @@ export function safeRadius(r, minR = 0.25) {
   return Math.max(minR, Number.isFinite(r) ? r : minR);
 }
 
-export function colorWithAlpha(col, alpha = 1) {
-  const a = clamp(safeNum(alpha, 1), 0, 1);
-  if (typeof col !== "string") return `rgba(148, 163, 184, ${a.toFixed(3)})`;
+const COLOR_ALPHA_CACHE_MAX = 1024;
+const colorAlphaCache = new Map();
+const parsedRgbCache = new Map();
+
+function parseColorRgbBase(col) {
+  let cached = parsedRgbCache.get(col);
+  if (cached !== undefined) return cached;
+  let res = [148, 163, 184, 1];
   const s = col.trim();
   if (s.startsWith("#")) {
     const hex = s.slice(1);
@@ -24,26 +29,46 @@ export function colorWithAlpha(col, alpha = 1) {
       const g = parseInt(hex[1] + hex[1], 16);
       const b = parseInt(hex[2] + hex[2], 16);
       if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
-        return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+        res = [r, g, b, 1];
       }
     } else if (hex.length === 6 || hex.length === 8) {
       const r = parseInt(hex.slice(0, 2), 16);
       const g = parseInt(hex.slice(2, 4), 16);
       const b = parseInt(hex.slice(4, 6), 16);
       if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
-        return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
+        res = [r, g, b, 1];
       }
     }
+  } else {
+    const m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+    if (m) {
+      const r = Math.round(Number(m[1]));
+      const g = Math.round(Number(m[2]));
+      const b = Math.round(Number(m[3]));
+      const baseA = m[4] !== undefined ? clamp(Number(m[4]), 0, 1) : 1;
+      res = [r, g, b, baseA];
+    }
   }
-  const m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
-  if (m) {
-    const r = Math.round(Number(m[1]));
-    const g = Math.round(Number(m[2]));
-    const b = Math.round(Number(m[3]));
-    const baseA = m[4] !== undefined ? clamp(Number(m[4]), 0, 1) : 1;
-    return `rgba(${r}, ${g}, ${b}, ${(baseA * a).toFixed(3)})`;
+  if (parsedRgbCache.size >= 256) parsedRgbCache.clear();
+  parsedRgbCache.set(col, res);
+  return res;
+}
+
+export function colorWithAlpha(col, alpha = 1) {
+  const a = clamp(safeNum(alpha, 1), 0, 1);
+  const qA = Math.round(a * 200) / 200;
+  if (typeof col !== "string") return `rgba(148, 163, 184, ${qA})`;
+  const cacheKey = `${col}|${qA}`;
+  const hit = colorAlphaCache.get(cacheKey);
+  if (hit !== undefined) return hit;
+  const rgb = parseColorRgbBase(col);
+  const finalA = rgb[3] === 1 ? qA : Math.round(rgb[3] * qA * 1000) / 1000;
+  const out = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${finalA})`;
+  if (colorAlphaCache.size >= COLOR_ALPHA_CACHE_MAX) {
+    colorAlphaCache.clear();
   }
-  return `rgba(148, 163, 184, ${a.toFixed(3)})`;
+  colorAlphaCache.set(cacheKey, out);
+  return out;
 }
 
 export function resolvePalette(primary, highlight, shadow, rim, isMono = false) {
@@ -70,7 +95,7 @@ export function resolvePalette(primary, highlight, shadow, rim, isMono = false) 
 const STAMP_CACHE_MAX = 256;
 const stampCache = new Map();
 
-function getCachedStamp(key, sizePx, painter) {
+export function getCachedStamp(key, sizePx, painter) {
   if (typeof document === "undefined") return null;
   if (stampCache.has(key)) {
     const hit = stampCache.get(key);

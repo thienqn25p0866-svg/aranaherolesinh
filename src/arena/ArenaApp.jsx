@@ -921,7 +921,9 @@ function ny() {
         const rh = r ? Math.round(r.height) : 0;
         if (rw > 0 && rh > 0 && (rw !== lastCanvasBox.w || rh !== lastCanvasBox.h)) {
           lastCanvasBox = { w: rw, h: rh };
-          w.resizeCanvas();
+          if (w.viewW !== rw || w.viewH !== rh) {
+            w.resizeCanvas();
+          }
         }
       });
     };
@@ -2815,7 +2817,7 @@ function ny() {
   let fsActive = isFullscreen || isPseudoFullscreen;
   let portraitVp = computeCameraViewportConfig({ viewW: viewportSize.w, viewH: viewportSize.h, layoutMode, fovPreset: portraitFov });
   let isPortraitHud = portraitVp.isPortrait;
-  return (0, u.jsxs)("div", { ref: appShellRef, className: `app-shell select-none ${isPseudoFullscreen ? "ios-focus-mode" : ""} ${isPortraitHud ? "portrait-ui" : ""}`, children: [(0, u.jsx)("canvas", { ref: s, id: "gameCanvas", onContextMenu: (w) => w.preventDefault(), onPointerMove: (w) => {
+  return (0, u.jsxs)("div", { ref: appShellRef, className: `app-shell select-none ${l === "PLAYING" ? "hud-playing" : ""} ${isPseudoFullscreen ? "ios-focus-mode" : ""} ${isPortraitHud ? "portrait-ui" : ""}`, children: [(0, u.jsx)("canvas", { ref: s, id: "gameCanvas", onContextMenu: (w) => w.preventDefault(), onPointerMove: (w) => {
     let j = a.current, ee = j?.canvasRect && j.canvasRect.width > 0 ? j.canvasRect : w.currentTarget.getBoundingClientRect(), he = w.clientX - ee.left, le = w.clientY - ee.top;
     if (Kt.current = { x: he, y: le }, j && j.gameState === "PLAYING" && j.player.chargeState.active) {
       let X = j.screenToWorld(he, le), we = Math.atan2(X.y - j.player.y, X.x - j.player.x);
