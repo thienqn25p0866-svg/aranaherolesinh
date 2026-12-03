@@ -29,7 +29,7 @@ class SoundEngine {
     this._infernoAmbTimer = 2.2;
     this._pageHidden = typeof document !== "undefined" ? Boolean(document.hidden) : false;
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
       const unlockHandler = () => {
         this.unlocked = true;
         if (this._pageHidden) return;
@@ -59,7 +59,7 @@ class SoundEngine {
           }
         }
       };
-      if (typeof document !== "undefined") {
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
         document.addEventListener("visibilitychange", onVisibility);
       }
       window.addEventListener("pagehide", () => {

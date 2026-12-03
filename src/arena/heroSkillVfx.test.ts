@@ -23,6 +23,10 @@ import {
   drawSolarEclipseHalo,
   drawTuanPortal,
   drawTuanScreenDimensionChains,
+  drawTuanC3RiftPerimeter,
+  drawTuanDim2WorldEnvironment,
+  drawFloatingDimCube,
+  drawCosmicRiftRibbon,
 } from "./heroSkillVfx";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import {
@@ -654,6 +658,12 @@ test("Bespoke primitives, projectiles, world effects, and status VFX for Uyen..N
     drawTuanPortal(wCtx, { x: 240, y: 220, mode: "push", radius: 68, effectTimer: 1.5, life: 6.5, maxLife: 8.0 }, 4.2, isMono);
     drawTuanPortal(wCtx, { x: 420, y: 260, mode: "pull", radius: 68, effectTimer: 1.5, life: 6.5, maxLife: 8.0 }, 4.2, isMono);
     drawTuanScreenDimensionChains(wCtx, 1280, 720, 4.2, 1.0, isMono);
+    drawTuanC3RiftPerimeter(wCtx, 360, 240, 340, 4.5, 7.0, 4.2, isMono);
+    drawTuanDim2WorldEnvironment(wCtx, { minX: -200, maxX: 900, minY: -200, maxY: 600 }, 4.2, 1.0, isMono);
+    drawFloatingDimCube(wCtx, { x: 280, y: 200, shadowY: 232, size: 14, rotY: 1.2, tiltX: 0.5, isMono });
+    drawFloatingDimCube(wCtx, { x: 340, y: 200, size: 10, rotY: -0.9, wireframeOnly: true, isMono });
+    drawCosmicRiftRibbon(wCtx, { x: 260, y: 210, radius: 64, startAngle: -1.1, endAngle: 1.1, width: 6.0, stars: 3, phase: 4.2, isMono });
+    drawCosmicRiftRibbon(wCtx, { x1: 180, y1: 180, x2: 340, y2: 260, width: 5.4, stars: 3, phase: 4.2, isMono });
     for (const en of enemies) {
       drawEnemyStatusVfx(wCtx, en, 4.2, isMono);
     }

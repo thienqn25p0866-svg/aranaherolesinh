@@ -8,7 +8,7 @@ import { VOID_CITY_WIDTH, VOID_CITY_HEIGHT, VOID_CITY_SPAWN, VOID_CITY_DOCS, cre
 import { drawHeroWeapon, drawBaoDagger, drawUpgradedProjectile, drawUpgradedSlash, drawCurvedLightning, drawImpactBurst, drawGroundCrack, drawHeroBody, drawMonsterEntity, drawBossWeapon, drawUpgradedBossBody, drawDanhDragonForm, drawTaperedArc, drawLuanPortal, drawLuanRift, drawLuanBeam, drawTaiDuDrone, drawTaiDuTurret, drawNguyenSatellites, drawNguyenSanctuaryWave, drawTaiDuCarpetStrike, drawNguyenSanctuaryField, drawNguyenBastionAura, drawDuyDecoy, drawDuyHealOrb, drawPhongIllusion, drawThienSwords, drawThienTimeZone, drawThienSpatialPortal, drawThienSunJudgement, drawThanhSpiritSnakes, drawThanhDevourSerpents, drawNhiPoisonTethers, drawNhiToxicMist, drawDungCerberusForm, drawDungCerberusUlt, drawMinhSanctuaries, drawMinhPrisons, drawDucAnhMeteorLeaps, drawThaiArenaDomains, drawBachClones, drawKhairMedBeacons, drawBachDashRifts, drawBachWindSeals, drawKhairRailBeams, drawKhairOrbitalStrikes, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects, drawSanyWorldEffects, drawWindRibbon, drawStylizedAfterimage, drawWarpRing, drawUltimateSequence, drawCosmicSpatialTear, drawHeroPassiveAura, drawEnemyStatusVfx } from "./weaponRenderer";
 import { drawStructuralExplosion, drawVolumetricSmokeLobe, drawViscousDroplet, drawFacetedShard, drawBranchingArc, drawWindStreamRibbon, drawEnergyVortexPillar, drawImpactCraterDecal } from "./vfxMaterials";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
-import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal, drawTuanPortal, drawTuanScreenDimensionChains } from "./heroSkillVfx";
+import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal, drawTuanPortal, drawTuanScreenDimensionChains, drawTuanC3RiftPerimeter, drawTuanDim2WorldEnvironment, drawArticulatedChainArc } from "./heroSkillVfx";
 import { renderBloodCitadelFloor as drawBloodCitadelFloorScene, renderBloodCitadelStructuresAndProps as drawBloodCitadelStructuresScene, renderBloodCitadelAtmosphere as drawBloodCitadelAtmosphereScene, getBloodCitadelZoneLabel } from "./bloodCitadelRenderer";
 import { renderInfernoAshFloor as drawInfernoAshFloorScene, renderInfernoAshStructuresAndProps as drawInfernoAshStructuresScene, renderInfernoAshAtmosphere as drawInfernoAshAtmosphereScene, getInfernoZoneLabel } from "./infernoAshRenderer";
 import { renderFrozenTombFloor as drawFrozenTombFloorScene, renderFrozenTombStructuresAndProps as drawFrozenTombStructuresScene, renderFrozenTombPlayerEffects as drawFrozenTombPlayerEffectsScene, renderFrozenTombEntityBoss as drawFrozenTombEntityBossScene, renderFrozenTombAtmosphere as drawFrozenTombAtmosphereScene, getFrozenTombZoneLabel } from "./frozenTombRenderer";
@@ -7368,7 +7368,7 @@ export class GameEngine {
       let activePortals = this.tuanPortals.filter((pt) => !pt.visualOnly);
       if (activePortals.length >= 2) {
         let pA = activePortals[0], pB = activePortals[1];
-        if (this.currentHero?.id === "tuan" && this.player.hp > 0 && (this.player.tuan_portalWarpCd || 0) <= 0) {
+        if (this.currentHero?.id === "tuan" && this.player.hp > 0 && !this.player.dashActive && (this.player.tuan_portalWarpCd || 0) <= 0) {
           let srcP = Math.hypot(this.player.x - pA.x, this.player.y - pA.y) <= (pA.radius || TUAN_PORTAL_RADIUS) ? pA : Math.hypot(this.player.x - pB.x, this.player.y - pB.y) <= (pB.radius || TUAN_PORTAL_RADIUS) ? pB : null;
           if (srcP) {
             let dstP = srcP === pA ? pB : pA;
@@ -8141,9 +8141,11 @@ export class GameEngine {
       let inDim2 = this.isLocalPlayerInTuanDim2();
       let ambushTarget = isAmbush ? this.findNearestEnemy(260) : null;
       if (isAmbush && ambushTarget) {
+        let ox = this.player.x, oy = this.player.y;
         let aAng = Math.atan2(ambushTarget.y - this.player.y, ambushTarget.x - this.player.x);
-        this.afterimages.push({ x: this.player.x, y: this.player.y, facing: aAng, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.3, radius: this.player.radius });
+        this.afterimages.push({ x: ox, y: oy, facing: aAng, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.3, radius: this.player.radius });
         this.moveEntityWithObstacles(this.player, ambushTarget.x - Math.cos(aAng) * (ambushTarget.radius + 18), ambushTarget.y - Math.sin(aAng) * (ambushTarget.radius + 18), 14, false);
+        this.spawnSpatialTear(ox, oy, this.player.x, this.player.y, "#38BDF8", 9);
         l = aAng;
         this.player.facing = l;
       }
@@ -8183,6 +8185,7 @@ export class GameEngine {
         kind: isAmbush ? "tuan_c1_dim_double_slash" : "tuan_phase_slash",
         heroId: "tuan",
       });
+      this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, inDim2 || isAmbush ? "#38BDF8" : "#818CF8", 5, 35, 130, 2.4, 0.22);
       let h = 0;
       for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
         let p = this.enemies[_ei];
@@ -10041,6 +10044,7 @@ export class GameEngine {
           this.player.dashHitIds.clear();
           this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#38BDF8", alpha: 0.78, life: 0, maxLife: 0.28, radius: this.player.radius });
           this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#4338CA", "#38BDF8", 9, 0.28, 1);
+          this.spawnSpatialTear(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#38BDF8", 9);
         } else {
           let rawDist = Number.isFinite(l) && Number.isFinite(m) ? Math.hypot(l - this.player.x, m - this.player.y) : 185;
           let dist = Math.min(g.range || 300, Math.max(80, rawDist));
@@ -10069,6 +10073,12 @@ export class GameEngine {
           };
           this.tuanPortals.push(portal);
           this.queueVfx("tuan_portal_vis", { mode, x: px, y: py, radius: TUAN_PORTAL_RADIUS, maxLife: TUAN_PORTAL_LIFE, angle: a });
+          if (mode === "pull" && this.tuanPortals.length >= 2) {
+            let p0 = this.tuanPortals[0];
+            if (p0) {
+              this.spawnSpatialTear(p0.x, p0.y, px, py, "#38BDF8", 10);
+            }
+          }
           R.playTuanPortal();
           this.slashes.push({
             x: px,
@@ -10076,6 +10086,7 @@ export class GameEngine {
             angle: a,
             radius: TUAN_PORTAL_RADIUS * 1.45,
             spread: Math.PI * 2,
+            portalMode: mode,
             color: mode === "push" ? "#38BDF8" : "#818CF8",
             accentColor: "#E0F2FE",
             life: 0,
@@ -10089,6 +10100,7 @@ export class GameEngine {
             angle: a,
             radius: TUAN_PORTAL_RADIUS * 1.45,
             spread: Math.PI * 2,
+            portalMode: mode,
             color: mode === "push" ? "#38BDF8" : "#818CF8",
             accentColor: "#E0F2FE",
             maxLife: 0.3,
@@ -10136,6 +10148,7 @@ export class GameEngine {
           this.player.dashHitIds.clear();
           this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#38BDF8", alpha: 0.85, life: 0, maxLife: 0.32, radius: this.player.radius });
           this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#38BDF8", "#818CF8", 11, 0.34, 1);
+          this.spawnSpatialTear(this.player.x, this.player.y, this.player.x + Math.cos(a) * dashDist, this.player.y + Math.sin(a) * dashDist, "#38BDF8", 12);
           this.addFloatingText(this.player.x, this.player.y - 36, "⛓️ ĐOẠT HỒN XUNG KÍCH!", "#38BDF8", 15);
         } else {
           R.playTuanDimensionShift();
@@ -10157,6 +10170,8 @@ export class GameEngine {
       } else if (s === 2) {
         R.playTuanC3Domain();
         this.addShake(14, 0.38);
+        this.player.tuan_c3OriginX = this.player.x;
+        this.player.tuan_c3OriginY = this.player.y;
         this.enterTuanSecondDimension(TUAN_C3_DURATION, { isC3: true });
         this.player.cooldowns[1] = 0;
         let pullCnt = 0;
@@ -11739,7 +11754,7 @@ export class GameEngine {
         for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
           let g = this.enemies[_ei];
           if (!g || g.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(g)) continue;
-          if (this.player.tuan_draggedIds.has(g.id) || Math.hypot(g.x - this.player.x, g.y - this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 36) {
+          if (this.player.tuan_draggedIds.has(g.id) || this.pointToSegmentDist(g.x, g.y, prevPlayerX, prevPlayerY, this.player.x, this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 38) {
             this.player.tuan_draggedIds.add(g.id);
             let scale = g.kind === "boss" ? 0.4 : 1.0;
             this.moveEntityWithObstacles(g, g.x + m * scale, g.y + c * scale, 14, true);
@@ -13440,7 +13455,7 @@ export class GameEngine {
       }
       let tuanC3Slow = a._inTuanDim2 && a.kind !== "boss" ? TUAN_C3_ENEMY_SLOW : 0;
       let slowCap = 0.85;
-      let h = l ? 0 : Math.min(slowCap, Math.max(a.slowFactor, p, thienSlow, khairSlow, sanySlow, tuanC3Slow)), f = (a.rootTimer || 0) > 0 ? 0 : a.speed * (1 - h);
+      let h = l ? 0 : Math.min(slowCap, Math.max(a.slowFactor || 0, p, thienSlow, khairSlow, sanySlow, tuanC3Slow)), f = (a.rootTimer || 0) > 0 ? 0 : (a.speed || 100) * (1 - h);
       let targetHiddenByBao = target.isLocal && this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && a.kind !== "boss";
       const strikeHypnotizedTarget = (attacker, tObj, mult = 1) => {
         if (!tObj?.isHypnoEnemy || !tObj.enemyRef || tObj.enemyRef.hp <= 0) return;
@@ -14724,6 +14739,9 @@ export class GameEngine {
     if (this.heroSkillDecals?.length) {
       for (let d of this.heroSkillDecals) if (isCircleInViewBounds(d.x, d.y, (d.radius || 64) + 30, viewBounds)) drawHeroGroundDecal(a, d, this.elapsedTime, c);
     }
+    if (this.isLocalPlayerInTuanDim2()) {
+      drawTuanDim2WorldEnvironment(a, viewBounds, this.elapsedTime, (this.player?.tuan_c3Timer || 0) > 0 ? 1.0 : 0.9, c);
+    }
     for (let h of this.scorchMarks) {
       if (!isCircleInViewBounds(h.x, h.y, (h.len || 100) + 30, viewBounds)) continue;
       let f = Math.max(0, 1 - h.life / h.maxLife);
@@ -14856,6 +14874,22 @@ export class GameEngine {
     if (this.tuanPortals.length > 1) {
       let tp0 = this.tuanPortals[0], tp1 = this.tuanPortals[1];
       if (isSegmentInViewBounds(tp0.x, tp0.y, tp1.x, tp1.y, 40, viewBounds)) {
+        a.save();
+        a.globalAlpha *= 0.65;
+        drawArticulatedChainArc(a, {
+          x1: tp0.x,
+          y1: tp0.y,
+          x2: tp1.x,
+          y2: tp1.y,
+          sag: Math.sin(this.elapsedTime * 2.4) * 14,
+          links: 12,
+          linkSize: 3.1,
+          primary: "#4338CA",
+          steel: "#38BDF8",
+          rim: "#E0F2FE",
+          isMono: c,
+        });
+        a.restore();
         drawBranchingArc(a, {
           x1: tp0.x,
           y1: tp0.y,
@@ -14870,6 +14904,13 @@ export class GameEngine {
       }
     }
     for (let h of this.tuanPortals) if (isCircleInViewBounds(h.x, h.y, (h.radius || 52) + 36, viewBounds)) drawTuanPortal(a, h, this.elapsedTime, c);
+    if (this.currentHero?.id === "tuan" && (this.player?.tuan_c3Timer || 0) > 0) {
+      let c3x = Number.isFinite(this.player.tuan_c3OriginX) ? this.player.tuan_c3OriginX : this.player.x;
+      let c3y = Number.isFinite(this.player.tuan_c3OriginY) ? this.player.tuan_c3OriginY : this.player.y;
+      if (isCircleInViewBounds(c3x, c3y, TUAN_C3_RADIUS + 28, viewBounds)) {
+        drawTuanC3RiftPerimeter(a, c3x, c3y, TUAN_C3_RADIUS, this.player.tuan_c3Timer, TUAN_C3_DURATION, this.elapsedTime, c);
+      }
+    }
     for (let h of this.tinCrystals) {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 44) + 30, viewBounds)) continue;
       let f = Math.min(1, (h.maxLife - h.life) / 1.2), v = Math.sin(h.pulse) * 4, T = h.radius + Math.sin(h.pulse * 1.5) * 4;
@@ -17933,26 +17974,26 @@ export class GameEngine {
     } else if (this.currentHero.id === "tuan") {
       let inDim2 = (s.tuan_dim2Timer || 0) > 0 || (s.tuan_c3Timer || 0) > 0;
       let inC3 = (s.tuan_c3Timer || 0) > 0;
-      let parts = [s.tuan_passiveUsed ? "⛓️ KHẾ ƯỚC ĐÃ DÙNG" : `⛓️ KHẾ ƯỚC ${s.tuan_passiveStacks || 0}`];
+      let parts = [s.tuan_passiveUsed ? "⛓️ ĐÃ HỒI" : `⛓️ ${s.tuan_passiveStacks || 0}`];
       if (inDim2 && (s.tuan_dimC1Charges || 0) > 0) {
         a[0] = "empowered";
-        parts.push(`⚔️ LƯỚT NHỊ GIỚI ${s.tuan_dimC1Charges}/2`);
+        parts.push(`⚔️ LƯỚT ${s.tuan_dimC1Charges}/2`);
       } else if (s.tuan_c1PendingCast2) {
         a[0] = "recast";
-        parts.push("🌀 ĐẶT CỔNG HÚT");
+        parts.push("🌀 CỔNG 2");
       } else if ((this.tuanPortals || []).filter((pt) => !pt.visualOnly).length >= 2) {
-        parts.push("🌀 CỔNG ĐÔI SẴN SÀNG");
+        parts.push("🌀 CỔNG ĐÔI");
       }
       if ((s.tuan_dim2Timer || 0) > 0 && !inC3) {
-        parts.push(`❄️ NHỊ GIỚI ${s.tuan_dim2Timer.toFixed(1)}s`);
+        parts.push(`❄️ ${s.tuan_dim2Timer.toFixed(1)}s`);
       }
       if (inC3) {
-        parts.push(`🕸️ LÃNH ĐỊA ${s.tuan_c3Timer.toFixed(1)}s`);
+        parts.push(`🕸️ ${s.tuan_c3Timer.toFixed(1)}s`);
         a[1] === "ready" && (a[1] = "empowered");
         a[2] = "empowered";
       }
       if (s.tuan_c2AmbushReady) {
-        parts.push(s.tuan_c2AmbushBoosted ? "⚡ ĐỘT KÍCH +20%" : "⚡ ĐỘT KÍCH SẴN SÀNG");
+        parts.push(s.tuan_c2AmbushBoosted ? "⚡ ĐỘT KÍCH +20%" : "⚡ ĐỘT KÍCH");
       }
       l = parts.join(" · ");
     } else if (this.currentHero.id === "thai") {

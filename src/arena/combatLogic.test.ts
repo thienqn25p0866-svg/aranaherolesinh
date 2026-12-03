@@ -1583,7 +1583,7 @@ test('P2PRoomHost generates uniform 6-digit room IDs and GameEngine syncs Boss, 
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
     (globalThis as any).requestAnimationFrame = prevRaf;
-    (globalThis as any).cancelAnimationFrame = prevCaf;
+    (globalThis as any).cancelAnimationFrame = prevCancelRaf;
   }
 });
 
@@ -1716,7 +1716,8 @@ test('Hero #30 Tuấn (Sát Thủ Nhị Giới) pure rules & GameEngine kit (C1 
     assert.equal(eng.player.tuan_c1PendingCast2, true);
     assert.equal(eng.player.cooldowns[0], 0);
 
-    // C1 cast 2 -> pull portal created, 11.5s CD triggered
+    // C1 cast 2 -> pull portal created after brief recast debounce expires (dt clamped at 0.05s per tick), 11.5s CD triggered
+    for (let i = 0; i < 4; i++) eng.update(0.05);
     eng.castSkill(0, 0, px + 260, py);
     assert.equal(eng.tuanPortals.length, 2);
     assert.equal(eng.tuanPortals[1].mode, 'pull');
@@ -1748,6 +1749,10 @@ test('Hero #30 Tuấn (Sát Thủ Nhị Giới) pure rules & GameEngine kit (C1 
     assert.ok(eng.player.hp > hpBeforeAmbush);
 
     // C3 domain -> pulls nearMob into Dim-2, leaves farMob out, adds +1 stack, resets C2 CD
+    nearMob.x = eng.player.x + 120;
+    nearMob.y = eng.player.y;
+    farMob.x = eng.player.x + 560;
+    farMob.y = eng.player.y;
     eng.player.cooldowns[2] = 0;
     eng.castSkill(2, 0, nearMob.x, nearMob.y);
     assert.ok(eng.player.tuan_c3Timer >= 6.9);
@@ -1784,15 +1789,16 @@ test('Hero #30 Tuấn (Sát Thủ Nhị Giới) pure rules & GameEngine kit (C1 
     assert.equal(eng.player.tuan_passiveStacks, 0);
     assert.equal(eng.player.hp, 450);
     assert.ok(nearMob.hp < mobHpBeforePassive);
-    assert.equal(eng.gameOver, false);
+    assert.equal(eng.gameState, 'PLAYING');
 
     // Second lethal hit must kill Tuấn (passive only usable once)
     eng.player.invulnTimer = 0;
+    eng.player.tuan_reviveGraceTimer = 0;
     eng.player.shield = 0;
     eng.player.tuan_c3Timer = 0;
     eng.damagePlayer(99999);
     assert.equal(eng.player.hp, 0);
-    assert.equal(eng.gameOver, true);
+    assert.equal(eng.gameState, 'GAME_OVER');
   } finally {
     (globalThis as any).window = prevWindow;
     (globalThis as any).localStorage = prevLocalStorage;
@@ -12975,15 +12981,16 @@ test('Liên Quân shop groups items left-to-right by ascending rarity with <= 3 
   assert.equal(synCols[1].truncated, true);
 });
 
-test('Game version 22.0, auto +0.1 version bump helper, and changelog metadata are valid', () => {
-  assert.equal(GAME_VERSION, '22.0');
-  assert.equal(GAME_TITLE, 'Arena Hero 22.0');
-  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_0');
-  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.0');
-  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.0');
+test('Game version 22.1, auto +0.1 version bump helper, and changelog metadata are valid', () => {
+  assert.equal(GAME_VERSION, '22.1');
+  assert.equal(GAME_TITLE, 'Arena Hero 22.1');
+  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_1');
+  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.1');
+  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.1');
   assert.ok(AI_AUTO_VERSION_RULE.includes('+0.1'));
 
   // Exact +0.1 bumps without floating point drift
+  assert.equal(bumpMinorVersion('22.1'), '22.2');
   assert.equal(bumpMinorVersion('22.0'), '22.1');
   assert.equal(bumpMinorVersion('21.9'), '22.0');
   assert.equal(bumpMinorVersion('21.8'), '21.9');

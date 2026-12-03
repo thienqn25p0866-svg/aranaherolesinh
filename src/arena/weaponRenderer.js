@@ -22,6 +22,8 @@ import {
   drawHeroImpactSignature,
   drawHarmonicStaffRibbon,
   drawArticulatedChainArc,
+  drawCosmicRiftRibbon,
+  drawFloatingDimCube,
   drawCalligraphyInkSweep,
   drawBaguaTrigramRing,
   drawStainedGlassButterfly,
@@ -1252,7 +1254,7 @@ export function drawUltimateSequence(ctx, seq, elapsedTime, isMono, enableAdditi
     }
 
     case "tuan": {
-      // Lãnh Địa Nhị Giới — Octagonal Abyssal Rift Seal + 4 Diagonal Cold-Iron Chains + Twin Cyan Phase Cleaves
+      // Lãnh Địa Nhị Giới — Cosmic Octagonal Rift Seal + Spatial Tears + 4 Articulated Cold-Iron Chains + Constellation Stars
       ctx.save();
       ctx.scale(1, 0.78);
       ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
@@ -1263,6 +1265,13 @@ export function drawUltimateSequence(ctx, seq, elapsedTime, isMono, enableAdditi
       ctx.lineWidth = 2.2;
       drawUltPolygon(ctx, 0, 0, 4, Math.max(18, r * (0.52 + f * 0.2)), -elapsedTime * 2.1);
       ctx.stroke();
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: r * (0.64 + f * 0.22), startAngle: baseAngle - 1.35, endAngle: baseAngle + 1.35, width: 6.0, stars: 4, phase: elapsedTime * 8, primary: "#4338CA", secondary: "#38BDF8", rim: "#E0F2FE", isMono });
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: r * (0.64 + f * 0.22), startAngle: baseAngle + Math.PI - 1.35, endAngle: baseAngle + Math.PI + 1.35, width: 6.0, stars: 4, phase: elapsedTime * 8 + 2.1, primary: "#4338CA", secondary: "#38BDF8", rim: "#E0F2FE", isMono });
+      for (let vi = 0; vi < 8; vi++) {
+        let va = elapsedTime * 1.6 + (Math.PI * 0.25) * vi;
+        let vr = Math.max(24, r * (0.72 + f * 0.28));
+        drawFourPointStar(ctx, Math.cos(va) * vr, Math.sin(va) * vr, vi % 2 === 0 ? 5.6 : 3.8, 1.4, "#E0F2FE", isMono ? "#FFFFFF" : "#38BDF8");
+      }
       ctx.restore();
       for (let ci = 0; ci < 4; ci++) {
         let ca = baseAngle + (Math.PI * 0.25) + (Math.PI * 0.5) * ci + f * 0.35;
@@ -1283,51 +1292,6 @@ export function drawUltimateSequence(ctx, seq, elapsedTime, isMono, enableAdditi
         drawSculptedBladeSlash(ctx, { x: 0, y: 0, angle: baseAngle + ji * Math.PI, radius: r * 0.94, spread: 1.75, dir: ji === 0 ? 1 : -1, progress: slashProg, style: "plasma_cyan", primary: ji === 0 ? "#38BDF8" : "#4338CA", highlight: "#E0F2FE", shadow: "#090D16", rim: "#93C5FD", tiltY: 0.8, isMono });
       }
       drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: r * 0.28, height: r * 1.38, progress: f, phase: elapsedTime * 8.4, primary: "#38BDF8", highlight: "#E0F2FE", shadow: "#090D16", rim: "#4338CA", isMono });
-      break;
-    }
-
-    case "tuan": {
-      const stacks = clamp(p.tuan_passiveStacks ?? b.tuan_stacks ?? 0, 0, 12);
-      const passiveUsed = Boolean(p.tuan_passiveUsed ?? b.tuan_passiveUsed);
-      const inDim2 = (p.tuan_dim2Timer || 0) > 0 || (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_dim2 || b.tuan_c3);
-      const inC3 = (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_c3);
-      if (inC3) {
-        ctx.save();
-        ctx.rotate(-elapsedTime * 1.9);
-        ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
-        ctx.lineWidth = 2.6;
-        drawUltPolygon(ctx, 0, 0, 8, radius + 24, 0);
-        ctx.stroke();
-        ctx.restore();
-        for (let ci = 0; ci < 2; ci++) {
-          let ca = elapsedTime * 2.4 + ci * Math.PI;
-          drawArticulatedChainArc(ctx, {
-            x: 0,
-            y: 0,
-            radius: radius + 20,
-            startAngle: ca - 0.75,
-            endAngle: ca + 0.75,
-            links: 5,
-            linkSize: 3.1,
-            primary: "#4338CA",
-            steel: "#38BDF8",
-            rim: "#E0F2FE",
-            tiltY: 0.84,
-            isMono,
-          });
-        }
-      } else if (inDim2) {
-        drawTaperedArc(ctx, 0, 0, radius + 19, -elapsedTime * 2.8, -elapsedTime * 2.8 + Math.PI * 1.4, 3.6, "#38BDF8", "#E0F2FE", isMono);
-      }
-      if (stacks > 0 && !passiveUsed) {
-        const showCount = Math.min(stacks, 8);
-        for (let i = 0; i < showCount; i++) {
-          let a = elapsedTime * 1.85 + (Math.PI * 2 * i) / showCount;
-          let sx = Math.cos(a) * (radius + 14);
-          let sy = Math.sin(a) * (radius + 14) * 0.82;
-          drawUltDiamondShard(ctx, sx, sy, 6.2, 2.8, a + Math.PI * 0.5, isMono ? "#FFFFFF" : "#38BDF8", isMono ? "#0F172A" : "#4338CA");
-        }
-      }
       break;
     }
 
@@ -1473,31 +1437,6 @@ export function drawCosmicSpatialTear(ctx, h, elapsedTime, isMono, enableAdditiv
     ctx.strokeStyle = isMono ? "#000000" : "#FFFFFF";
     ctx.lineWidth = 1.0;
     ctx.stroke();
-    ctx.restore();
-  }
-
-  // 8. Tuấn Nhị Giới Dimensional Tether & Freeze Lock
-  if ((enemy.tuan_c2FreezeTimer || 0) > 0 || enemy._inTuanDim2) {
-    ctx.save();
-    let ringR = Math.max(15, r + 9);
-    ctx.strokeStyle = isMono ? "#FFFFFF" : enemy._inTuanDim2 ? "#38BDF8" : "#93C5FD";
-    ctx.lineWidth = 2.1;
-    drawUltPolygon(ctx, 0, 0, 4, ringR, elapsedTime * 1.4);
-    ctx.stroke();
-    if (enemy._inTuanDim2 && enemy.kind !== "boss") {
-      drawArticulatedChainArc(ctx, {
-        x1: -ringR * 0.72,
-        y1: -ringR * 0.32,
-        x2: ringR * 0.72,
-        y2: ringR * 0.32,
-        links: 5,
-        linkSize: 2.8,
-        primary: "#4338CA",
-        steel: "#38BDF8",
-        rim: "#E0F2FE",
-        isMono,
-      });
-    }
     ctx.restore();
   }
 
@@ -4296,15 +4235,22 @@ function drawTuanPhaseBlades(ctx, p, elapsedTime, state, isMono) {
 
     drawHandGrip(ctx, -1, 0, dark, cyan, 3.3, isMono);
 
-    // Trailing cold-iron micro chain tassel when inside 2nd dimension or empowered ambush
-    if (inDim2 || ambushReady) {
+    // Trailing articulated cosmic-iron micro chain tassel when inside 2nd dimension, empowered ambush, or mid-swing
+    if (inDim2 || ambushReady || (state.hasAtk && isMain)) {
       let whip = Math.sin(elapsedTime * 14 + side * 2) * 3.8;
-      ctx.strokeStyle = isMono ? "#CBD5E1" : cyan;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-11, 0);
-      ctx.quadraticCurveTo(-18, whip, -24, -whip * 0.6);
-      ctx.stroke();
+      drawArticulatedChainArc(ctx, {
+        x1: -10,
+        y1: 0,
+        x2: -26,
+        y2: -whip * 0.75,
+        sag: whip * 0.85,
+        links: 4,
+        linkSize: 2.3,
+        primary: indigo,
+        steel: cyan,
+        rim: frost,
+        isMono,
+      });
     }
 
     // Left gauntlet holds suspended Portal Anchor crystal if awaiting 2nd C1 press
@@ -20260,6 +20206,110 @@ export function drawHeroPassiveAura(ctx, opts = {}) {
       break;
     }
 
+    case "tuan": {
+      const stacks = clamp(p.tuan_passiveStacks ?? b.tuan_stacks ?? 0, 0, 12);
+      const passiveUsed = Boolean(p.tuan_passiveUsed ?? b.tuan_passiveUsed);
+      const inDim2 = (p.tuan_dim2Timer || 0) > 0 || (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_dim2 || b.tuan_c3);
+      const inC3 = (p.tuan_c3Timer || 0) > 0 || Boolean(b.tuan_c3);
+      if (inC3) {
+        ctx.save();
+        ctx.rotate(-elapsedTime * 1.9);
+        ctx.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8";
+        ctx.lineWidth = 2.6;
+        drawUltPolygon(ctx, 0, 0, 8, radius + 24, 0);
+        ctx.stroke();
+        ctx.restore();
+        drawCosmicRiftRibbon(ctx, {
+          x: 0,
+          y: 0,
+          radius: radius + 22,
+          startAngle: elapsedTime * 1.4,
+          endAngle: elapsedTime * 1.4 + Math.PI * 1.25,
+          width: 3.4,
+          stars: 3,
+          jag: 2.2,
+          phase: elapsedTime * 7,
+          primary: "#4338CA",
+          secondary: "#38BDF8",
+          rim: "#E0F2FE",
+          tiltY: 0.84,
+          isMono,
+        });
+        for (let ci = 0; ci < 2; ci++) {
+          let ca = elapsedTime * 2.4 + ci * Math.PI;
+          drawArticulatedChainArc(ctx, {
+            x: 0,
+            y: 0,
+            radius: radius + 20,
+            startAngle: ca - 0.75,
+            endAngle: ca + 0.75,
+            links: 5,
+            linkSize: 3.1,
+            primary: "#4338CA",
+            steel: "#38BDF8",
+            rim: "#E0F2FE",
+            tiltY: 0.84,
+            isMono,
+          });
+        }
+      } else if (inDim2) {
+        drawCosmicRiftRibbon(ctx, {
+          x: 0,
+          y: 0,
+          radius: radius + 19,
+          startAngle: -elapsedTime * 2.8,
+          endAngle: -elapsedTime * 2.8 + Math.PI * 1.25,
+          width: 3.0,
+          stars: 2,
+          jag: 1.8,
+          phase: elapsedTime * 6,
+          primary: "#4338CA",
+          secondary: "#38BDF8",
+          rim: "#E0F2FE",
+          tiltY: 0.84,
+          isMono,
+        });
+        drawArticulatedChainArc(ctx, {
+          x: 0,
+          y: 0,
+          radius: radius + 18,
+          startAngle: elapsedTime * 2.1 - 0.65,
+          endAngle: elapsedTime * 2.1 + 0.65,
+          links: 4,
+          linkSize: 2.6,
+          primary: "#4338CA",
+          steel: "#38BDF8",
+          rim: "#E0F2FE",
+          tiltY: 0.84,
+          isMono,
+        });
+      }
+      if (stacks > 0 && !passiveUsed) {
+        const showCount = Math.min(stacks, 8);
+        ctx.save();
+        ctx.strokeStyle = isMono ? "rgba(255,255,255,0.28)" : "rgba(129, 140, 248, 0.34)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let i = 0; i <= showCount; i++) {
+          let a = elapsedTime * 1.85 + (Math.PI * 2 * (i % showCount)) / showCount;
+          let sx = Math.cos(a) * (radius + 14);
+          let sy = Math.sin(a) * (radius + 14) * 0.82;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+        for (let i = 0; i < showCount; i++) {
+          let a = elapsedTime * 1.85 + (Math.PI * 2 * i) / showCount;
+          let sx = Math.cos(a) * (radius + 14);
+          let sy = Math.sin(a) * (radius + 14) * 0.82;
+          drawUltDiamondShard(ctx, sx, sy, 6.2, 2.8, a + Math.PI * 0.5, isMono ? "#FFFFFF" : "#38BDF8", isMono ? "#0F172A" : "#4338CA");
+          drawFourPointStar(ctx, sx, sy, 3.6, 1.0, "#E0F2FE", isMono ? "#FFFFFF" : "#38BDF8");
+        }
+      }
+      break;
+    }
+
     default: {
       drawTaperedArc(ctx, 0, 0, radius + 13, facing - 0.6, facing + 0.6, 3.8, "#38BDF8", "#FFFFFF", isMono);
       break;
@@ -20476,6 +20526,65 @@ export function drawEnemyStatusVfx(ctx, enemy, elapsedTime, isMono, enableAdditi
         highlight: "#FEF08A",
         shadow: "#450A0A",
         rim: "#FDE047",
+        isMono,
+      });
+    }
+    ctx.restore();
+  }
+
+  // 8. Tuấn Nhị Giới Dimensional Tether, Floating Cubes & Freeze Lock
+  if ((enemy.tuan_c2FreezeTimer || 0) > 0 || enemy._inTuanDim2) {
+    ctx.save();
+    let ringR = Math.max(15, r + 9);
+    ctx.strokeStyle = isMono ? "#FFFFFF" : enemy._inTuanDim2 ? "#38BDF8" : "#7DD3FC";
+    ctx.lineWidth = 2.1;
+    drawUltPolygon(ctx, 0, 0, 4, ringR, elapsedTime * 1.4);
+    ctx.stroke();
+    for (let si = 0; si < 4; si++) {
+      let sa = elapsedTime * 1.4 + (Math.PI * 0.5) * si;
+      drawFourPointStar(ctx, Math.cos(sa) * ringR, Math.sin(sa) * ringR, 4.2, 1.2, "#E0F2FE", isMono ? "#FFFFFF" : "#38BDF8");
+    }
+    for (let ci = 0; ci < 2; ci++) {
+      let ca = elapsedTime * 1.9 + ci * Math.PI;
+      drawFloatingDimCube(ctx, {
+        x: Math.cos(ca) * (ringR + 5),
+        y: Math.sin(ca) * (ringR + 5) * 0.65 - 6,
+        size: 3.9,
+        rotY: elapsedTime * 2.2 + ci * 1.6,
+        tiltX: 0.48,
+        alpha: 0.88,
+        noCore: true,
+        faceTop: "#E0F2FE",
+        faceLeft: "#0284C7",
+        faceRight: "#071A3C",
+        edgeCol: "#FFFFFF",
+        glowCol: "#38BDF8",
+        isMono,
+      });
+    }
+    if (enemy._inTuanDim2 && enemy.kind !== "boss") {
+      drawArticulatedChainArc(ctx, {
+        x1: -ringR * 0.78,
+        y1: -ringR * 0.34,
+        x2: ringR * 0.78,
+        y2: ringR * 0.34,
+        links: 5,
+        linkSize: 2.8,
+        primary: "#0284C7",
+        steel: "#7DD3FC",
+        rim: "#E0F2FE",
+        isMono,
+      });
+      drawArticulatedChainArc(ctx, {
+        x1: -ringR * 0.72,
+        y1: ringR * 0.34,
+        x2: ringR * 0.72,
+        y2: -ringR * 0.34,
+        links: 5,
+        linkSize: 2.4,
+        primary: "#1E3A8A",
+        steel: "#38BDF8",
+        rim: "#E0F2FE",
         isMono,
       });
     }

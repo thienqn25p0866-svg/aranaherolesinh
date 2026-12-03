@@ -4,7 +4,7 @@ export const AI_AUTO_VERSION_RULE =
   "MANDATORY: Every AI edit MUST increment GAME_VERSION by +0.1 over the previous version and prepend what changed to GAME_CHANGELOG.";
 
 export const GAME_NAME = "Arena Hero";
-export const GAME_VERSION = "22.0";
+export const GAME_VERSION = "22.1";
 export const GAME_TITLE = `${GAME_NAME} ${GAME_VERSION}`;
 export const GAME_FILE_SLUG = `arena_hero_${GAME_VERSION.replace(/\./g, "_")}`;
 
@@ -42,6 +42,27 @@ export function formatVersionBadge(version: string = GAME_VERSION, isVi = true):
 }
 
 export const GAME_CHANGELOG: readonly GameChangelogEntry[] = [
+  {
+    version: "22.1",
+    title: "Arena Hero 22.1 — Sửa Lỗi Kết Xuất Nhị Giới & Hoàn Thiện Bộ Trang Bị Gợi Ý Tuấn",
+    subtitle: "VÁ LỖI HIỂN THỊ KẺ ĐỊCH TRONG NHỊ GIỚI · ĐỒNG BỘ HÀO QUANG TUẤN · BỔ SUNG BỘ TRANG BỊ MẪU",
+    sections: [
+      {
+        heading: "🛠️ SỬA LỖI KẾT XUẤT & HOÀN THIỆN TUẤN",
+        accent: "cyan",
+        items: [
+          {
+            title: "Vá lỗi hiển thị xiềng xích kẻ địch & hào quang Nhị Giới:",
+            body: "Đưa hiệu ứng khóa Nhị Giới/xiềng xích kẻ địch về đúng hàm trạng thái mục tiêu và kích hoạt hào quang tầng Nội Tại + Bát Giác C3 quanh Tuấn.",
+          },
+          {
+            title: "Bổ sung bộ trang bị đề xuất & tối ưu tương thích âm thanh:",
+            body: "Thêm 2 lối lên đồ chuẩn cho Tuấn (Chí Mạng Đột Kích & Hồi Chiêu 45% Sinh Tồn) và bảo vệ khởi tạo bộ âm thanh trên môi trường kiểm thử.",
+          },
+        ],
+      },
+    ],
+  },
   {
     version: "22.0",
     title: "Arena Hero 22.0 — Ra Mắt Tướng Mới #30: Tuấn · Sát Thủ Nhị Giới",
