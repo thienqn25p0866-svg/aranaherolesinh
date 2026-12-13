@@ -15,6 +15,12 @@ import {
   MAX_BOSS_CC_SEC,
   TIN_RESONANCE_MAX,
   TIN_OVERLOAD_SHIELD_RATIO,
+  TIN_OVERLOAD_SKILL_AMP_MULT,
+  TIN_OVERLOAD_AURA_DURATION,
+  TIN_MARK_VULN_BONUS,
+  TIN_MONO_REALM_DURATION,
+  computeTinResonanceCombatBonuses,
+  computeTinC3ExecuteDamage,
   LONGHOI_MAX_BURN_STACKS,
   LONGHOI_BURN_DURATION,
   LONGHOI_AMP_DURATION,
@@ -314,12 +320,23 @@ import {
   TUAN_C3_RADIUS,
   TUAN_PASSIVE_HEAL_PER_STACK,
   TUAN_PASSIVE_DMG_PER_STACK,
+  TUAN_C3_CHAIN_BOLT_INTERVAL,
+  TUAN_C3_OMNIVAMP,
+  TUAN_PASSIVE_COMBAT_STACK_CAP,
   computeTuanC2AmbushHeal,
   computeTuanC3EnemyModifiers,
   computeTuanSelfModifiers,
   evaluateTuanPassiveRevive,
   evaluateTuanDimensionVisibility,
   computeTuanPortalForce,
+  computeTuanPassiveStackBonuses,
+  computeTuanPortalWarpStrike,
+  computeTuanDimC1StrikeDamage,
+  computeTuanC3CollapseDamage,
+  mapScreenToBodyState,
+  getHeroSkinsForHero,
+  resolveHeroSkinId,
+  computeLobbyBattlePose,
 } from './combatLogic.ts';
 import {
   DAILY_CHECKIN_REWARD,
@@ -12982,15 +12999,17 @@ test('Liên Quân shop groups items left-to-right by ascending rarity with <= 3 
   assert.equal(synCols[1].truncated, true);
 });
 
-test('Game version 22.2, auto +0.1 version bump helper, and changelog metadata are valid', () => {
-  assert.equal(GAME_VERSION, '22.2');
-  assert.equal(GAME_TITLE, 'Arena Hero 22.2');
-  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_2');
-  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.2');
-  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.2');
+test('Game version 22.5, auto +0.1 version bump helper, and changelog metadata are valid', () => {
+  assert.equal(GAME_VERSION, '22.5');
+  assert.equal(GAME_TITLE, 'Arena Hero 22.5');
+  assert.equal(GAME_FILE_SLUG, 'arena_hero_22_5');
+  assert.equal(formatVersionBadge(GAME_VERSION, true), 'Bản 22.5');
+  assert.equal(formatVersionBadge(GAME_VERSION, false), 'Patch 22.5');
   assert.ok(AI_AUTO_VERSION_RULE.includes('+0.1'));
 
   // Exact +0.1 bumps without floating point drift
+  assert.equal(bumpMinorVersion('22.4'), '22.5');
+  assert.equal(bumpMinorVersion('22.3'), '22.4');
   assert.equal(bumpMinorVersion('22.2'), '22.3');
   assert.equal(bumpMinorVersion('22.1'), '22.2');
   assert.equal(bumpMinorVersion('22.0'), '22.1');
@@ -13167,5 +13186,450 @@ test('Auto FPS keeps 60fps pacing without 45fps judder and preserves >=1.0x shar
     (globalThis as any).cancelAnimationFrame = prevCancelRaf;
   }
 });
+
+test('Tin Tac 22.3 buffs, monochrome C3 polarity (#F8FAFC white scene + dark ink hero/VFX), and combat triggers work', async () => {
+  assert.equal(TIN_OVERLOAD_SKILL_AMP_MULT, 1.28);
+  assert.equal(TIN_OVERLOAD_AURA_DURATION, 4.0);
+  assert.equal(TIN_MARK_VULN_BONUS, 0.16);
+  assert.equal(TIN_MONO_REALM_DURATION, 1.85);
+
+  const idleBonus = computeTinResonanceCombatBonuses({ stacks: 0, overloadAuraTimer: 0, monoRealmTimer: 0 });
+  assert.equal(idleBonus.atkMult, 1);
+  assert.equal(idleBonus.lifestealBonus, 0.03);
+
+  const fullBonus = computeTinResonanceCombatBonuses({ stacks: 4, overloadAuraTimer: 2.5, monoRealmTimer: 1.0 });
+  assert.ok(fullBonus.atkMult >= 1.55);
+  assert.ok(fullBonus.asBonus >= 0.65);
+  assert.ok(fullBonus.msBonus >= 0.45);
+  assert.ok(fullBonus.lifestealBonus >= 0.13);
+
+  const mobExec = computeTinC3ExecuteDamage({ baseDamage: 200, targetHp: 100, targetMaxHp: 1000, isBoss: false });
+  const bossExec = computeTinC3ExecuteDamage({ baseDamage: 200, targetHp: 100, targetMaxHp: 1000, isBoss: true });
+  assert.ok(mobExec.totalDamage > bossExec.totalDamage && bossExec.totalDamage > 200);
+
+  const { drawHeroSkillSlash } = await import('./heroSkillVfx.js');
+  const slashFills: string[] = [];
+  const slashStrokes: string[] = [];
+  const vfxCtx: any = {
+    globalAlpha: 1,
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    set fillStyle(v: any) { if (typeof v === 'string') slashFills.push(v); },
+    get fillStyle() { return '#020617'; },
+    set strokeStyle(v: any) { if (typeof v === 'string') slashStrokes.push(v); },
+    get strokeStyle() { return '#020617'; },
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {},
+    arc() {}, ellipse() {}, rect() {}, fill() {}, stroke() {}, clip() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  const drawn = drawHeroSkillSlash(vfxCtx, {
+    x: 100, y: 100, angle: 0.4, radius: 220, life: 0.12, maxLife: 0.48, kind: 'tin_c3_monochrome_cross',
+  }, 0.25, 1.0, true);
+  assert.equal(drawn, true);
+  assert.ok(slashFills.includes('#020617'), 'Tin C3 monochrome cross slash must render dark ink fill (#020617)');
+  assert.ok(slashStrokes.some((s) => s === '#09090B' || s === '#020617' || s === '#000000'));
+
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCancelRaf = (globalThis as any).cancelAnimationFrame;
+  const store = new Map<string, string>();
+  const fillCalls: Array<{ style: any; x: number; y: number; w: number; h: number }> = [];
+  let curFillStyle: any = '';
+  const ctxStub: any = {
+    globalAlpha: 1,
+    lineWidth: 1,
+    font: '',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    set fillStyle(v: any) { curFillStyle = v; },
+    get fillStyle() { return curFillStyle; },
+    strokeStyle: '',
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {},
+    arc() {}, ellipse() {}, rect() {}, roundRect() {},
+    fillRect(x: number, y: number, w: number, h: number) { fillCalls.push({ style: curFillStyle, x, y, w, h }); },
+    strokeRect() {}, clearRect() {}, fill() {}, stroke() {}, clip() {},
+    setTransform() {}, setLineDash() {}, fillText() {}, strokeText() {},
+    measureText: (t: string) => ({ width: (t || '').length * 7 }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  (globalThis as any).window = {
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const { Mi } = await import('./gameData.js');
+    const { GameEngine } = await import('./GameEngine.js');
+    const tinHero = Mi.find((h: any) => h.id === 'tin');
+    assert.ok(tinHero);
+    const engine: any = new GameEngine({
+      width: 1280,
+      height: 720,
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => ctxStub,
+    });
+    engine.startNewGame(tinHero, 'classic');
+    engine.uiModalCovering = false;
+
+    const foe: any = {
+      id: 8801,
+      x: engine.player.x + 80,
+      y: engine.player.y,
+      radius: 22,
+      hp: 900,
+      maxHp: 900,
+      speed: 80,
+      damage: 10,
+      armor: 0,
+      isBoss: false,
+      hitFlash: 0,
+      stunTimer: 0,
+      rootTimer: 0,
+      slowTimer: 0,
+      slowFactor: 0,
+      tin_hits: 0,
+      tin_hasMark: true,
+      tin_vulnTimer: 0,
+    };
+    engine.enemies.push(foe);
+
+    // Popping Huyết Ảnh Ấn via basic attack sets tin_vulnTimer & drops a Ma Thạch crystal
+    const crystalsBefore = engine.tinCrystals.length;
+    engine.player.facing = 0;
+    engine.player.attackCooldown = 0;
+    engine.triggerBasicAttack();
+    assert.ok((foe.tin_vulnTimer || 0) >= 3.5, 'Popping Tin mark must apply vulnerability timer');
+    assert.ok(engine.tinCrystals.length > crystalsBefore, 'Popping Tin mark must spawn a Ma Thach crystal');
+
+    // Tin C1 grants a 12% shield when dashing through an enemy
+    engine.player.shield = 0;
+    engine.player.cooldowns[0] = 0;
+    engine.castSkill(0, 0, foe.x, foe.y);
+    for (let i = 0; i < 6; i++) engine.update(0.05);
+    assert.ok(engine.player.shield >= Math.round(engine.player.maxHp * 0.11), 'Tin C1 must grant 12% maxHP shield');
+
+    // Tin crystal pickup magnet pulls crystals within 160px toward Tin
+    const pullCrystal = { id: 99123, x: engine.player.x + 135, y: engine.player.y, radius: 44, life: 0, maxLife: 4.5, pulse: 0 };
+    engine.tinCrystals.push(pullCrystal);
+    const prevCx = pullCrystal.x;
+    engine.update(0.05);
+    assert.ok(pullCrystal.x < prevCx || !engine.tinCrystals.includes(pullCrystal), 'Tin crystal magnet should pull nearby crystal toward Tin');
+
+    // Tin C3 sets 1.85s monochrome realm & renders white background (#F8FAFC) cleanly
+    engine.player.cooldowns[2] = 0;
+    engine.castSkill(2, 0, engine.player.x + 120, engine.player.y);
+    assert.ok(engine.player.tin_monochrome_realm_timer >= 1.8, 'Tin C3 must activate 1.85s monochrome realm');
+    fillCalls.length = 0;
+    engine.render();
+    const tinHud = engine.getHudSnapshot();
+    assert.ok(typeof tinHud?.resourceText === 'string' && tinHud.resourceText.includes('LÃNH ĐỊA'), `Expected Tin HUD resourceText to include LÃNH ĐỊA, got ${tinHud?.resourceText}`);
+    assert.ok(fillCalls.some((f) => f.style === '#F8FAFC' && f.w >= 1200 && f.h >= 700), 'Monochrome realm canvas clear must be bright #F8FAFC');
+    assert.ok(!fillCalls.some((f) => f.style === '#020617' && f.w >= 1200 && f.h >= 700), 'Monochrome realm must not flood viewport with black');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCancelRaf;
+  }
+});
+
+test('Luan C3 Monochrome Realm renders bright #F8FAFC scene and dark ink beam/portal/rift VFX', async () => {
+  const { drawLuanBeam, drawLuanPortal, drawLuanRift } = await import('./weaponRenderer.js');
+  const inkFills: string[] = [];
+  const inkStrokes: string[] = [];
+  const vfxCtx: any = {
+    globalAlpha: 1,
+    lineWidth: 1,
+    lineCap: 'round',
+    lineJoin: 'round',
+    set fillStyle(v: any) { if (typeof v === 'string') inkFills.push(v); },
+    get fillStyle() { return '#020617'; },
+    set strokeStyle(v: any) { if (typeof v === 'string') inkStrokes.push(v); },
+    get strokeStyle() { return '#000000'; },
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {},
+    arc() {}, ellipse() {}, rect() {}, fill() {}, stroke() {}, clip() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+
+  drawLuanPortal(vfxCtx, { x: 200, y: 200, radius: 54, life: 1.0, maxLife: 6.0 }, 2.1, true);
+  drawLuanRift(vfxCtx, { x1: 160, y1: 160, x2: 340, y2: 240, width: 14, life: 0.4, maxLife: 2.0 }, true);
+  drawLuanBeam(vfxCtx, { x1: 180, y1: 200, x2: 520, y2: 240, width: 42, life: 0.15, maxLife: 0.5 }, true);
+
+  assert.ok(inkFills.includes('#000000') && inkFills.includes('#020617'), 'Luan portal/effects in mono must use dark ink fills');
+  assert.ok(inkStrokes.includes('#000000') && inkStrokes.includes('#020617'), 'Luan beam/rift in mono must use crisp dark ink strokes');
+  assert.ok(!inkStrokes.includes('#FFFFFF'), 'Luan mono strokes must not turn pure white against the white arena');
+
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCancelRaf = (globalThis as any).cancelAnimationFrame;
+  const store = new Map<string, string>();
+  const fillCalls: Array<{ style: any; w: number; h: number }> = [];
+  let curFill: any = '';
+  const ctxStub: any = {
+    globalAlpha: 1,
+    lineWidth: 1,
+    font: '',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    set fillStyle(v: any) { curFill = v; },
+    get fillStyle() { return curFill; },
+    strokeStyle: '',
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {},
+    arc() {}, ellipse() {}, rect() {}, roundRect() {},
+    fillRect(_x: number, _y: number, w: number, h: number) { fillCalls.push({ style: curFill, w, h }); },
+    strokeRect() {}, clearRect() {}, fill() {}, stroke() {}, clip() {},
+    setTransform() {}, setLineDash() {}, fillText() {}, strokeText() {},
+    measureText: (t: string) => ({ width: (t || '').length * 7 }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  (globalThis as any).window = {
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const { Mi } = await import('./gameData.js');
+    const { GameEngine } = await import('./GameEngine.js');
+    const luanHero = Mi.find((h: any) => h.id === 'luan');
+    assert.ok(luanHero);
+    const engine: any = new GameEngine({
+      width: 1280,
+      height: 720,
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => ctxStub,
+    });
+    engine.startNewGame(luanHero, 'classic');
+    engine.uiModalCovering = false;
+    engine.player.cooldowns[2] = 0;
+    engine.castSkill(2, 0, engine.player.x + 180, engine.player.y);
+    for (let i = 0; i < 18; i++) engine.update(0.05);
+    assert.ok(engine.player.tin_monochrome_realm_timer > 0, 'Luan C3 must enter Monochrome Realm');
+    fillCalls.length = 0;
+    engine.render();
+    assert.ok(fillCalls.some((f) => f.style === '#F8FAFC' && f.w >= 1200 && f.h >= 700), 'Luan C3 monochrome render must clear to #F8FAFC white');
+    assert.ok(!fillCalls.some((f) => typeof f.style === 'string' && f.style.includes('rgba(2, 6, 23') && f.w >= 1200), 'Luan C3 must not paint dark veil over white realm');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCancelRaf;
+  }
+});
+
+test('Tuan 22.3 buffs: passive combat scaling, portal warp strike, Dim-2 shield/shockwave, C3 omnivamp & collapse', async () => {
+  assert.equal(TUAN_C3_CHAIN_BOLT_INTERVAL, 1.15);
+  assert.equal(TUAN_C3_OMNIVAMP, 0.15);
+  assert.equal(TUAN_PASSIVE_COMBAT_STACK_CAP, 12);
+
+  const stack0 = computeTuanPassiveStackBonuses({ stacks: 0, passiveUsed: false });
+  assert.equal(stack0.atkMult, 1.0);
+  assert.equal(stack0.lifestealBonus, 0);
+
+  const stackMax = computeTuanPassiveStackBonuses({ stacks: 99, passiveUsed: false });
+  assert.equal(stackMax.effectiveStacks, 12);
+  assert.equal(stackMax.atkMult, 1.48);
+  assert.equal(stackMax.lifestealBonus, 0.072);
+
+  const stackSpent = computeTuanPassiveStackBonuses({ stacks: 8, passiveUsed: true });
+  assert.equal(stackSpent.effectiveStacks, 0);
+  assert.equal(stackSpent.atkMult, 1.0);
+
+  const warp = computeTuanPortalWarpStrike({ atk: 120, maxHp: 1200 });
+  assert.equal(warp.shieldAmt, 120);
+  assert.equal(warp.slashDmg, 213);
+  assert.equal(warp.msBonus, 0.30);
+
+  const dimSlash1 = computeTuanDimC1StrikeDamage({ atk: 100, isSecond: false, targetHp: 200, targetMaxHp: 1000, isBoss: false });
+  const dimSlash2 = computeTuanDimC1StrikeDamage({ atk: 100, isSecond: true, targetHp: 200, targetMaxHp: 1000, isBoss: false });
+  assert.equal(dimSlash1.totalDamage, 220);
+  assert.ok(dimSlash2.executePct > 0.3 && dimSlash2.totalDamage > 350);
+
+  const collapseSolo = computeTuanC3CollapseDamage({ atk: 100, capturedCount: 0 });
+  const collapseCrowd = computeTuanC3CollapseDamage({ atk: 100, capturedCount: 5 });
+  assert.equal(collapseSolo, 330);
+  assert.ok(collapseCrowd > collapseSolo);
+
+  const prevWindow = (globalThis as any).window;
+  const prevLocalStorage = (globalThis as any).localStorage;
+  const prevRaf = (globalThis as any).requestAnimationFrame;
+  const prevCancelRaf = (globalThis as any).cancelAnimationFrame;
+  const store = new Map<string, string>();
+  const ctxStub: any = {
+    globalAlpha: 1, lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
+    fillStyle: '', strokeStyle: '',
+    save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+    beginPath() {}, closePath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {},
+    arc() {}, ellipse() {}, rect() {}, roundRect() {},
+    fillRect() {}, strokeRect() {}, clearRect() {}, fill() {}, stroke() {}, clip() {},
+    setTransform() {}, setLineDash() {}, fillText() {}, strokeText() {},
+    measureText: (t: string) => ({ width: (t || '').length * 7 }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  (globalThis as any).window = {
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    location: { protocol: 'http:', host: 'localhost:3000', origin: 'http://localhost:3000' },
+  };
+  (globalThis as any).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  };
+  (globalThis as any).requestAnimationFrame = () => 1;
+  (globalThis as any).cancelAnimationFrame = () => {};
+
+  try {
+    const { Mi } = await import('./gameData.js');
+    const { GameEngine } = await import('./GameEngine.js');
+    const tuanHero = Mi.find((h: any) => h.id === 'tuan');
+    assert.ok(tuanHero);
+    const engine: any = new GameEngine({
+      width: 1280, height: 720,
+      getBoundingClientRect: () => ({ width: 1280, height: 720, left: 0, top: 0 }),
+      getContext: () => ctxStub,
+    });
+    engine.startNewGame(tuanHero, 'classic');
+    engine.uiModalCovering = false;
+
+    const mob: any = {
+      id: 7701,
+      x: engine.player.x + 80,
+      y: engine.player.y,
+      radius: 22,
+      hp: 1500,
+      maxHp: 1500,
+      speed: 75,
+      damage: 12,
+      armor: 0,
+      isBoss: false,
+      hitFlash: 0,
+      stunTimer: 0,
+      rootTimer: 0,
+      slowTimer: 0,
+      slowFactor: 0,
+    };
+    engine.enemies.push(mob);
+
+    // Outside-C3 C2 grants 9% shield, Phase Shockwave, and Dim-2 stack
+    engine.player.shield = 0;
+    engine.player.cooldowns[1] = 0;
+    engine.castSkill(1, 0, mob.x, mob.y);
+    assert.ok(engine.player.shield >= Math.round(engine.player.maxHp * 0.085), 'Tuan C2 outside C3 must grant 9% HP shield');
+    assert.ok((engine.player.tuan_passiveStacks || 0) >= 1, 'Entering Dim-2 via C2 grants +1 passive stack');
+    assert.ok(mob.hp < 1500, 'Tuan C2 Phase Shockwave should damage nearby enemy');
+
+    // Ambush basic hit refunds 1.5s of C1 cooldown
+    engine.player.cooldowns[0] = 6.0;
+    engine.player.attackCooldown = 0;
+    engine.player.facing = 0;
+    engine.player.tuan_c2AmbushReady = true;
+    engine.triggerBasicAttack();
+    assert.ok(engine.player.cooldowns[0] <= 4.6, `Expected C1 CD <= 4.6s after Ambush hit, got ${engine.player.cooldowns[0]}`);
+
+    // Casting C3 pulls enemy in, ticks periodic chain bolts, and collapses with AoE burst when ending
+    engine.player.cooldowns[2] = 0;
+    engine.castSkill(2, 0, mob.x, mob.y);
+    assert.ok((engine.player.tuan_c3Timer || 0) > 6.5);
+    assert.equal(mob._inTuanDim2, true);
+    const tuanHud = engine.getHudSnapshot();
+    assert.equal(engine.currentHero?.id, 'tuan');
+    assert.ok(typeof tuanHud?.resourceText === 'string' && tuanHud.resourceText.includes('⛓️'), `Expected Tuan HUD resourceText to include ⛓️ passive stack indicator, got ${tuanHud?.resourceText}`);
+    const hpBeforeCollapse = mob.hp;
+    engine.player.tuan_c3Timer = 0.04;
+    engine.update(0.05);
+    assert.ok(engine.player.tuan_c3Timer <= 0);
+    assert.ok(mob.hp < hpBeforeCollapse, 'Tuan C3 collapse explosion must damage captured enemies');
+  } finally {
+    (globalThis as any).window = prevWindow;
+    (globalThis as any).localStorage = prevLocalStorage;
+    (globalThis as any).requestAnimationFrame = prevRaf;
+    (globalThis as any).cancelAnimationFrame = prevCancelRaf;
+  }
+});
+
+test('Lien Quan lobby, skin selection slots, body dataset mapping, and battle backdrop poses stay deterministic', async () => {
+  assert.equal(mapScreenToBodyState('MENU'), 'title');
+  assert.equal(mapScreenToBodyState('HERO_SELECT'), 'hero_select');
+  assert.equal(mapScreenToBodyState('SKIN_SELECT'), 'skin_select');
+  assert.equal(mapScreenToBodyState('PLAYING'), 'playing');
+  assert.equal(mapScreenToBodyState('PAUSED'), 'paused');
+  assert.equal(mapScreenToBodyState('GAME_OVER'), 'gameover');
+  assert.equal(mapScreenToBodyState('VICTORY'), 'gameover');
+
+  const { Mi } = await import('./gameData.js');
+  for (const hero of Mi) {
+    const skins = getHeroSkinsForHero(hero);
+    assert.equal(skins.length, 2);
+    assert.equal(skins[0].id, 'default');
+    assert.equal(skins[0].unlocked, true);
+    if (hero.id === 'dung' || hero.id === 'tin') {
+      assert.equal(skins[1].id, `${hero.id}_christmas`);
+      assert.equal(skins[1].unlocked, true);
+      assert.equal(skins[1].comingSoon, false);
+      assert.equal(skins[1].theme, 'christmas');
+      assert.ok(skins[1].weaponName?.vi);
+      assert.equal(resolveHeroSkinId(hero.id, `${hero.id}_christmas`), `${hero.id}_christmas`);
+      assert.equal(resolveHeroSkinId(hero.id, 'bogus_skin'), 'default');
+    } else {
+      assert.equal(skins[1].unlocked, false);
+      assert.equal(skins[1].comingSoon, true);
+      assert.ok(skins[1].name.vi.includes('Tạm Thời Chưa Có') || skins[1].tier.vi.includes('Tạm Thời Chưa Có'));
+      assert.equal(resolveHeroSkinId(hero.id, `${hero.id}_coming_soon`), 'default');
+    }
+  }
+
+  const squad = [
+    { heroId: 'danh', team: 'left' as const, laneIndex: 0 as const, phaseOffset: 0.2, baseNormX: 0.34, baseNormY: 0.42 },
+    { heroId: 'uyen', team: 'left' as const, laneIndex: 1 as const, phaseOffset: 1.1, baseNormX: 0.28, baseNormY: 0.62 },
+    { heroId: 'kin', team: 'left' as const, laneIndex: 2 as const, phaseOffset: 2.0, baseNormX: 0.38, baseNormY: 0.72 },
+    { heroId: 'tuan', team: 'right' as const, laneIndex: 0 as const, phaseOffset: 0.5, baseNormX: 0.66, baseNormY: 0.42 },
+    { heroId: 'tin', team: 'right' as const, laneIndex: 1 as const, phaseOffset: 1.6, baseNormX: 0.72, baseNormY: 0.60 },
+    { heroId: 'luan', team: 'right' as const, laneIndex: 2 as const, phaseOffset: 2.7, baseNormX: 0.64, baseNormY: 0.74 },
+  ];
+  for (const fighter of squad) {
+    let sawAttack = false;
+    let sawSkill = false;
+    for (let t = 0; t <= 16; t += 0.2) {
+      const pose = computeLobbyBattlePose(t, fighter);
+      assert.ok(Number.isFinite(pose.normX) && pose.normX >= 0.08 && pose.normX <= 0.92);
+      assert.ok(Number.isFinite(pose.normY) && pose.normY >= 0.14 && pose.normY <= 0.86);
+      assert.ok(Number.isFinite(pose.facing));
+      assert.ok(Number.isFinite(pose.lunge) && pose.lunge >= 0 && pose.lunge <= 1);
+      if (pose.isAttacking) sawAttack = true;
+      if (pose.isSkillBurst) sawSkill = true;
+    }
+    assert.ok(sawAttack && sawSkill, `Expected ${fighter.heroId} lobby choreography to trigger attacks and skills`);
+  }
+});
+
 
 

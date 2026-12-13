@@ -6,10 +6,10 @@ import { GameEngine as Hf } from "./GameEngine";
 import { SKILL_ICON_DATA_URLS, HERO_SKILL_ICONS } from "./skillIcons";
 import { mpClient } from "./multiplayerClient";
 import { MultiplayerLobbyModal } from "./MultiplayerLobbyModal";
-import { detectClientEnvironment, isPrivateOrDevOrigin, classifyJoinCode, isSixDigitCode, computeCameraViewportConfig, computeJoystickDragRadius, DUY_DECOY_REFLECT_RATIO, normalizeQualityMode, normalizeFpsCapMode, verifyFounderPinInput, computeItemSellValue, STARTING_MATCH_COINS } from "./combatLogic";
+import { detectClientEnvironment, isPrivateOrDevOrigin, classifyJoinCode, isSixDigitCode, computeCameraViewportConfig, computeJoystickDragRadius, DUY_DECOY_REFLECT_RATIO, normalizeQualityMode, normalizeFpsCapMode, verifyFounderPinInput, computeItemSellValue, STARTING_MATCH_COINS, mapScreenToBodyState, resolveHeroSkinId } from "./combatLogic";
 import { GAME_CHANGELOG, GAME_FILE_SLUG, GAME_TITLE, GAME_VERSION } from "./gameVersion";
 import ShopModal, { SHOP_TIERS as Wn } from "./ShopModal";
-import { MobaLobbyMenu, MobaHeroSelect } from "./MobaLobbyViews";
+import { MobaLobbyMenu, MobaHeroSelect, MobaSkinSelect } from "./MobaLobbyViews";
 import PlayerAccountModal from "./PlayerAccountModal";
 import AuthErrorBanner from "./AuthErrorBanner";
 import ChroniclesModal from "./ChroniclesModal";
@@ -329,8 +329,11 @@ function ny() {
     [chroniclesFocusHeroId, setChroniclesFocusHeroId] = (0, ie.useState)(null),
     [re, vt] = (0, ie.useState)({ heroName: "\xC9o hy\xEAn", level: 1, hp: 960, maxHp: 960, shield: 0, xpPct: 0, wave: 1, kills: 0, waveTotal: 10, totalKilled: 0, totalDamage: 0, waveElapsedTime: 0, lastWaveClearTime: 0, buffsText: "", resourceText: "", thienState: null, droneMode: "attack", droneLabel: "T\u1EA5n C\xF4ng", droneColor: "#38BDF8", cooldowns: [0, 0, 0, 0], padTeleportCds: [0, 0, 0, 0], skillStates: ["ready", "ready", "ready", "ready"], activeItems: [], chargeActive: false, chargeProgress: 0, chargeLabel: "", combo: { active: false, rank: "D", hits: 0, score: 0, timer: 0, maxTimer: 3.5, comboName: "", efficiency: 100 }, coopActive: false, localDowned: false, powerMultiplier: 1, teammates: [], boss: null, mapId: "classic", nearbyInteractable: null, citadelSecrets: createDefaultCitadelSecrets(), citadelHud: null, infernoProgress: createDefaultInfernoProgress(), infernoHud: null, frozenTombProgress: createDefaultFrozenTombProgress(), frozenTombHud: null, grudgeForestProgress: createDefaultGrudgeForestProgress(), grudgeForestHud: null, voidCityProgress: createDefaultVoidCityProgress(), voidCityHud: null }),
     [aimSkillIdx, setAimSkillIdx] = (0, ie.useState)(-1),
+    [selectedSkinId, setSelectedSkinId] = (0, ie.useState)("default"),
+    [selectedSkins, setSelectedSkins] = (0, ie.useState)({}),
     [mt, S] = (0, ie.useState)(null),
     selectedHeroRef = (0, ie.useRef)(p),
+    screenStateRef = (0, ie.useRef)(l),
     aimWheelRef = (0, ie.useRef)(null),
     aimKnobRef = (0, ie.useRef)(null),
     citadelLorePausedRef = (0, ie.useRef)(false),
@@ -431,6 +434,7 @@ function ny() {
     });
   }, []);
   selectedHeroRef.current = p;
+  screenStateRef.current = l;
   (0, ie.useEffect)(() => {
     let active = true;
     const { canFetch, base } = resolveFounderApiBase();
@@ -466,8 +470,7 @@ function ny() {
     return () => { active = false; };
   }, [applyFounderUnlockState, resolveFounderApiBase]);
   (0, ie.useEffect)(() => {
-    const stateMap = { MENU: "title", HERO_SELECT: "title", PLAYING: "playing", PAUSED: "paused", GAME_OVER: "gameover", VICTORY: "gameover" };
-    document.body.dataset.state = stateMap[l] || "title";
+    document.body.dataset.state = mapScreenToBodyState(l);
   }, [l]);
   (0, ie.useEffect)(() => {
     if (!s.current) return;
@@ -480,8 +483,11 @@ function ny() {
     a.current = w, w.onToast = G, w.onSaveUpdated = () => {
       setDeviceInfo(loadDeviceRecord());
       setResumableRun(w.getSavedRunSnapshot?.() || null);
+      setSelectedSkins({ ...(w.heroSkins || {}) });
+      const activeHid = w.currentHero?.id || w.selectedHeroId;
+      setSelectedSkinId(resolveHeroSkinId(activeHid, w.selectedSkinId || w.heroSkins?.[activeHid]));
     }, w.onStateChange = () => {
-      m(w.gameState), v(w.playerCoins);
+      m((prev) => (w.gameState === "MENU" && (prev === "HERO_SELECT" || prev === "SKIN_SELECT") ? prev : w.gameState)), v(w.playerCoins);
       if (w.gameState === "PLAYING" && w.player) {
         vt((prev) => ({ ...prev, activeItems: w.getEquippedActiveItems?.() || prev.activeItems || [] }));
       }
@@ -493,6 +499,9 @@ function ny() {
       setGrudgeForestProgress(normalizeGrudgeForestProgress(w.grudgeForestProgress));
       setVoidCityProgress(normalizeVoidCityProgress(w.voidCityProgress));
       setResumableRun(w.getSavedRunSnapshot?.() || null);
+      setSelectedSkins({ ...(w.heroSkins || {}) });
+      const activeHid = w.currentHero?.id || w.selectedHeroId;
+      setSelectedSkinId(resolveHeroSkinId(activeHid, w.selectedSkinId || w.heroSkins?.[activeHid]));
     };
     w.onCitadelLore = (lorePayload) => {
       if (!lorePayload) return;
@@ -718,6 +727,11 @@ function ny() {
     if (w.currentHero && !(w.currentHero.isSecretFounder && !founderUnlockedRef.current)) {
       h(w.currentHero);
     }
+    setSelectedSkins({ ...(w.heroSkins || {}) });
+    {
+      const bootHid = w.currentHero?.id || w.selectedHeroId || "eohyen";
+      setSelectedSkinId(resolveHeroSkinId(bootHid, w.selectedSkinId || w.heroSkins?.[bootHid]));
+    }
     w.onWaveReward = (le) => {
       Me(le), v(le.currentBalance), nt(true);
       if (!le?.isFinalWave) {
@@ -736,16 +750,19 @@ function ny() {
       if (sp.get("autostart") === "1") {
         const heroParam = sp.get("hero");
         const requestedHero = (heroParam && Mi.find((hr) => hr.id === heroParam)) || selectedHeroRef.current || Mi[4];
+        const skinParam = sp.get("skin");
+        const autoSkin = resolveHeroSkinId(requestedHero?.id, skinParam || w.heroSkins?.[requestedHero?.id] || "default");
         if (requestedHero?.isSecretFounder && !founderUnlockedRef.current) {
           const safeHero = Mi[4];
           h(safeHero);
           founderPendingActionRef.current = () => {
             h(requestedHero);
+            setSelectedSkinId(autoSkin);
             N(false);
             nt(false);
             Me(null);
             V(false);
-            w.startNewGame(requestedHero);
+            w.startNewGame(requestedHero, w.selectedMapId, { skinId: autoSkin });
             m("PLAYING");
             lastCoinsRef.current = w.playerCoins;
             v(w.playerCoins);
@@ -753,11 +770,12 @@ function ny() {
           setFounderModalOpen(true);
         } else {
           h(requestedHero);
+          setSelectedSkinId(autoSkin);
           N(false);
           nt(false);
           Me(null);
           V(false);
-          w.startNewGame(requestedHero);
+          w.startNewGame(requestedHero, w.selectedMapId, { skinId: autoSkin });
           m("PLAYING");
           lastCoinsRef.current = w.playerCoins;
           v(w.playerCoins);
@@ -1110,7 +1128,7 @@ function ny() {
       fpsCapMode,
     });
   }, [c, Ft, U, musicOn, musicVol, ne, Z, layoutMode, portraitFov, qualityMode, fpsCapMode]), (0, ie.useEffect)(() => {
-    if (l === "MENU" || l === "HERO_SELECT") R.setMusicMode("menu");
+    if (l === "MENU" || l === "HERO_SELECT" || l === "SKIN_SELECT") R.setMusicMode("menu");
     else if (l === "PAUSED") R.setMusicMode("paused");
     else if (l === "GAME_OVER" || l === "VICTORY") R.setMusicMode("off");
     else if (l === "PLAYING") {
@@ -1674,6 +1692,8 @@ function ny() {
     }
     w.saveGame();
     w.computeHeroStats();
+    setSelectedSkins({ ...(w.heroSkins || {}) });
+    setSelectedSkinId(resolveHeroSkinId(w.currentHero?.id, w.heroSkins?.[w.currentHero?.id] || w.selectedSkinId));
     setUnlockedMaps([...w.unlockedMaps]);
     setCitadelSecrets(normalizeCitadelSecrets(w.citadelSecrets));
     setInfernoProgress(normalizeInfernoProgress(w.infernoProgress));
@@ -2394,16 +2414,21 @@ function ny() {
     g(w), a.current && (a.current.currentLang = w);
   }, ae = () => {
     R.playClick(), m("HERO_SELECT");
-  }, ke = (w) => {
-    if (w?.isSecretFounder && !founderUnlockedRef.current) {
-      requireFounderUnlock(() => ke(w));
+  }, ke = (w, skinIdArg = null) => {
+    const targetHero = w || p;
+    if (targetHero?.isSecretFounder && !founderUnlockedRef.current) {
+      requireFounderUnlock(() => ke(targetHero, skinIdArg));
       return;
     }
+    const nextSkin = resolveHeroSkinId(
+      targetHero?.id,
+      skinIdArg ?? selectedSkins?.[targetHero?.id] ?? a.current?.heroSkins?.[targetHero?.id] ?? selectedSkinId
+    );
     lastTrackedMatchKillsRef.current = 0;
     lastRecordedEndKeyRef.current = "";
-    R.playClick(), h(w), b(false), C(false), D(false), N(false), nt(false), Me(null), V(false), ye(false), setMpLobbyOpen(false), setMpMenuOpen(false), setShareGuideOpen(false), setFounderModalOpen(false), setAccountModalOpen(false), setChroniclesOpen(false), setInfernoJournalOpen(false), setFrozenTombJournalOpen(false), setGrudgeForestJournalOpen(false), setVoidCityWorkshopOpen(false);
-    a.current && (a.current.startNewGame(w, a.current.selectedMapId), m("PLAYING"), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins), setResumableRun(a.current.getSavedRunSnapshot?.() || null));
-    if (w?.isSecretFounder) logFounderAuditEvent("MATCH_STARTED", "solo").catch(() => {});
+    R.playClick(), h(targetHero), setSelectedSkinId(nextSkin), setSelectedSkins((prev) => ({ ...prev, [targetHero.id]: nextSkin })), b(false), C(false), D(false), N(false), nt(false), Me(null), V(false), ye(false), setMpLobbyOpen(false), setMpMenuOpen(false), setShareGuideOpen(false), setFounderModalOpen(false), setAccountModalOpen(false), setChroniclesOpen(false), setInfernoJournalOpen(false), setFrozenTombJournalOpen(false), setGrudgeForestJournalOpen(false), setVoidCityWorkshopOpen(false);
+    a.current && (a.current.startNewGame(targetHero, a.current.selectedMapId, { skinId: nextSkin }), m("PLAYING"), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins), setResumableRun(a.current.getSavedRunSnapshot?.() || null));
+    if (targetHero?.isSecretFounder) logFounderAuditEvent("MATCH_STARTED", "solo").catch(() => {});
   }, handleResumeSavedRun = () => {
     const w = a.current;
     if (!w) return;
@@ -2420,6 +2445,8 @@ function ny() {
     R.playMatchStart();
     if (w.resumeSavedGame?.(snap)) {
       h(w.currentHero);
+      setSelectedSkins({ ...(w.heroSkins || {}) });
+      setSelectedSkinId(resolveHeroSkinId(w.currentHero?.id, w.player?.skinId || w.selectedSkinId));
       v(w.playerCoins);
       setSelectedMapId(w.selectedMapId || "classic");
       setResumableRun(w.getSavedRunSnapshot?.() || null);
@@ -2785,6 +2812,16 @@ function ny() {
           D(false);
           return;
         }
+        if (!De && fe.gameState !== "PLAYING" && fe.gameState !== "PAUSED") {
+          if (screenStateRef.current === "SKIN_SELECT") {
+            R.playClick();
+            m("HERO_SELECT");
+          } else if (screenStateRef.current === "HERO_SELECT") {
+            R.playClick();
+            m("MENU");
+          }
+          return;
+        }
         De || fe.gameState !== "PLAYING" && fe.gameState !== "PAUSED" || ve();
         return;
       }
@@ -2882,7 +2919,7 @@ function ny() {
       w.stopPropagation();
       a.current?.triggerItemActiveSkill?.(it.itemId);
     }, title: `${it.name} · ${it.label} (${keyBadge})`, children: [(0, u.jsx)("img", { src: it.icon, alt: it.name, referrerPolicy: "no-referrer" }), onCd && (0, u.jsx)("div", { className: "item-cd-pie", style: { background: `conic-gradient(from 0deg, transparent 0deg ${revealedDeg.toFixed(1)}deg, rgba(3, 7, 18, 0.84) ${revealedDeg.toFixed(1)}deg 360deg)` } }), onCd && (0, u.jsx)("span", { className: "item-cd-text", children: rem >= 3 ? Math.ceil(rem) : rem.toFixed(1) }), activeOn && (0, u.jsx)("span", { className: "item-active-tag", children: `${it.activeRemaining.toFixed(1)}s` }), (0, u.jsx)("span", { className: "item-key-tag", children: keyBadge })] }, it.itemId);
-  }) }), (0, u.jsxs)("div", { id: "cancelSkillZone", className: p.skills.length >= 4 ? "is-four-skills" : void 0, ref: Ye, children: [(0, u.jsx)("div", { className: "lq-cancel-orb", children: (0, u.jsx)("svg", { viewBox: "0 0 24 24", className: "w-6 h-6", fill: "none", stroke: "currentColor", strokeWidth: "3", strokeLinecap: "round", children: (0, u.jsx)("path", { d: "M6 6 L18 18 M18 6 L6 18" }) }) }), (0, u.jsx)("span", { className: "lq-cancel-label", children: ze.cancelSkill })] })] }), l === "MENU" && (0, u.jsx)(MobaLobbyMenu, { lang: c, strings: ze, heroes: Mi, selectedHero: p, coins: f, sfxEnabled: Ft, musicEnabled: musicOn, isFullscreen: fsActive, mpRoom, envInfo, SkillIcon: Wt, founderUnlocked, playerProfile, googleUser, highestWave: Math.max(a.current?.highestWaveCleared || 0, playerProfile?.highestWave || 0), canDailyCheckIn: canClaimDailyCheckIn(playerProfile?.dailyCheckInDate || "", getTodayDateKey()), onClaimDailyCheckIn: handleClaimDailyCheckIn, onOpenAccountModal: handleOpenAccountModal, onSignInGoogle: handlePlayerGoogleSignIn, authError: accountAuthError, authDetails: accountAuthDetails, onClearAuthError: () => { setAccountAuthError(""); setAccountAuthDetails(null); }, onCopyText: handleCopyText, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
+  }) }), (0, u.jsxs)("div", { id: "cancelSkillZone", className: p.skills.length >= 4 ? "is-four-skills" : void 0, ref: Ye, children: [(0, u.jsx)("div", { className: "lq-cancel-orb", children: (0, u.jsx)("svg", { viewBox: "0 0 24 24", className: "w-6 h-6", fill: "none", stroke: "currentColor", strokeWidth: "3", strokeLinecap: "round", children: (0, u.jsx)("path", { d: "M6 6 L18 18 M18 6 L6 18" }) }) }), (0, u.jsx)("span", { className: "lq-cancel-label", children: ze.cancelSkill })] })] }), l === "MENU" && (0, u.jsx)(MobaLobbyMenu, { lang: c, strings: ze, heroes: Mi, selectedHero: p, selectedSkins, coins: f, sfxEnabled: Ft, musicEnabled: musicOn, isFullscreen: fsActive, mpRoom, envInfo, SkillIcon: Wt, founderUnlocked, playerProfile, googleUser, highestWave: Math.max(a.current?.highestWaveCleared || 0, playerProfile?.highestWave || 0), canDailyCheckIn: canClaimDailyCheckIn(playerProfile?.dailyCheckInDate || "", getTodayDateKey()), onClaimDailyCheckIn: handleClaimDailyCheckIn, onOpenAccountModal: handleOpenAccountModal, onSignInGoogle: handlePlayerGoogleSignIn, authError: accountAuthError, authDetails: accountAuthDetails, onClearAuthError: () => { setAccountAuthError(""); setAccountAuthDetails(null); }, onCopyText: handleCopyText, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
     h(w);
     if (!(w?.isSecretFounder && !founderUnlockedRef.current) && a.current) {
       a.current.currentHero = w;
@@ -2900,7 +2937,7 @@ function ny() {
     setMpLobbyOpen(true);
   }, onOpenShop: () => {
     N(true);
-  }, onOpenGuide: () => C(true), onOpenSettings: () => D(true), onOpenPatchNotes: () => b(true), onOpenChronicles: (tabName = "world", heroIdArg = null) => { setChroniclesTab(tabName); setChroniclesFocusHeroId(heroIdArg); setChroniclesOpen(true); }, onOpenShareGuide: () => setShareGuideOpen(true), onDownloadOrShare: ba, onToggleSfx: () => Nt((prev) => !prev), onToggleMusic: () => setMusicOn((prev) => !prev), onToggleFullscreen: toggleFullscreen, onToggleLang: J }), l === "HERO_SELECT" && (0, u.jsx)(MobaHeroSelect, { lang: c, strings: ze, heroes: Mi, selectedHero: p, coins: f, equippedCount: a.current ? Object.values(a.current.heroGear[p.id] || {}).filter(Boolean).length : 0, isFullscreen: fsActive, SkillIcon: Wt, getSkillAimMeta: vm, founderUnlocked, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
+  }, onOpenGuide: () => C(true), onOpenSettings: () => D(true), onOpenPatchNotes: () => b(true), onOpenChronicles: (tabName = "world", heroIdArg = null) => { setChroniclesTab(tabName); setChroniclesFocusHeroId(heroIdArg); setChroniclesOpen(true); }, onOpenShareGuide: () => setShareGuideOpen(true), onDownloadOrShare: ba, onToggleSfx: () => Nt((prev) => !prev), onToggleMusic: () => setMusicOn((prev) => !prev), onToggleFullscreen: toggleFullscreen, onToggleLang: J }), l === "HERO_SELECT" && (0, u.jsx)(MobaHeroSelect, { lang: c, strings: ze, heroes: Mi, selectedHero: p, selectedSkins, selectedMapId, coins: f, equippedCount: a.current ? Object.values(a.current.heroGear[p.id] || {}).filter(Boolean).length : 0, isFullscreen: fsActive, SkillIcon: Wt, getSkillAimMeta: vm, founderUnlocked, onRequireFounderAuth: (candidate) => requireFounderUnlock(() => { const target = candidate || Mi.find((hr) => hr.id === "thien"); if (target) { h(target); a.current && (a.current.currentHero = target, a.current.selectedHeroId = target.id, a.current.saveGame()); } }), onSelectHero: (w) => {
     if (w?.isSecretFounder && !founderUnlockedRef.current) {
       requireFounderUnlock(() => {
         h(w);
@@ -2910,13 +2947,46 @@ function ny() {
     }
     h(w);
     a.current && (a.current.currentHero = w, a.current.selectedHeroId = w.id, a.current.saveGame());
-  }, onEnterArena: (w) => ke(w), onOpenShop: () => {
+  }, onConfirmHero: (w) => {
+    const heroTarget = w || p;
+    const nextSkin = resolveHeroSkinId(heroTarget.id, selectedSkins?.[heroTarget.id] ?? a.current?.heroSkins?.[heroTarget.id] ?? "default");
+    if (heroTarget?.isSecretFounder && !founderUnlockedRef.current) {
+      requireFounderUnlock(() => {
+        h(heroTarget);
+        if (a.current) {
+          a.current.currentHero = heroTarget;
+          a.current.selectedHeroId = heroTarget.id;
+          a.current.selectedSkinId = nextSkin;
+          a.current.saveGame();
+        }
+        setSelectedSkinId(nextSkin);
+        m("SKIN_SELECT");
+      });
+      return;
+    }
+    h(heroTarget);
+    if (a.current) {
+      a.current.currentHero = heroTarget;
+      a.current.selectedHeroId = heroTarget.id;
+      a.current.selectedSkinId = nextSkin;
+      a.current.saveGame();
+    }
+    setSelectedSkinId(nextSkin);
+    m("SKIN_SELECT");
+  }, onOpenShop: () => {
     N(true);
   }, onOpenChronicles: (tabName = "heroes", heroIdArg = null) => {
     setChroniclesTab(tabName);
     setChroniclesFocusHeroId(heroIdArg || p.id);
     setChroniclesOpen(true);
-  }, onBack: () => m("MENU"), onToggleFullscreen: toggleFullscreen }), T && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[700px] max-h-[86dvh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 shrink-0", children: [(0, u.jsxs)("div", { className: "flex items-center gap-2", children: [(0, u.jsx)("span", { className: "text-2xl", children: "\u{1F4CB}" }), (0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: GAME_CHANGELOG[0]?.title || GAME_TITLE }), (0, u.jsx)("span", { className: "text-[11px] text-amber-400 font-bold", children: GAME_CHANGELOG[0]?.subtitle || "" })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
+  }, onBack: () => m("MENU"), onToggleFullscreen: toggleFullscreen }), l === "SKIN_SELECT" && (0, u.jsx)(MobaSkinSelect, { lang: c, strings: ze, hero: p, selectedSkinId: resolveHeroSkinId(p.id, selectedSkins?.[p.id] ?? selectedSkinId), onSelectSkin: (skinIdArg) => {
+    const nextSkin = resolveHeroSkinId(p.id, skinIdArg);
+    setSelectedSkinId(nextSkin);
+    setSelectedSkins((prev) => ({ ...prev, [p.id]: nextSkin }));
+    a.current?.setHeroSkin?.(p.id, nextSkin);
+  }, selectedMapId, coins: f, equippedCount: a.current ? Object.values(a.current.heroGear[p.id] || {}).filter(Boolean).length : 0, isFullscreen: fsActive, SkillIcon: Wt, onEnterArena: (w, sId) => ke(w, sId), onOpenShop: () => {
+    N(true);
+  }, onBack: () => m("HERO_SELECT"), onToggleFullscreen: toggleFullscreen }), T && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[700px] max-h-[86dvh] flex flex-col", children: [(0, u.jsxs)("div", { className: "flex justify-between items-center border-b border-slate-800 pb-3 shrink-0", children: [(0, u.jsxs)("div", { className: "flex items-center gap-2", children: [(0, u.jsx)("span", { className: "text-2xl", children: "\u{1F4CB}" }), (0, u.jsxs)("div", { children: [(0, u.jsx)("h3", { className: "font-moba text-lg font-black text-white", children: GAME_CHANGELOG[0]?.title || GAME_TITLE }), (0, u.jsx)("span", { className: "text-[11px] text-amber-400 font-bold", children: GAME_CHANGELOG[0]?.subtitle || "" })] })] }), (0, u.jsx)("button", { className: "btn-secondary px-2.5 py-1 text-sm", onClick: () => {
     R.playModalClose(), b(false);
   }, children: "\u2715" })] }), (0, u.jsx)("div", { className: "mt-4 flex flex-col gap-4 text-xs leading-relaxed text-slate-300 overflow-y-auto pr-1", children: GAME_CHANGELOG.map((rel, relIdx) => (0, u.jsxs)("div", { className: relIdx > 0 ? "pt-3 border-t border-slate-800/90 flex flex-col gap-2.5" : "flex flex-col gap-2.5", children: [relIdx > 0 && (0, u.jsxs)("div", { className: "flex items-center justify-between gap-2", children: [(0, u.jsx)("h4", { className: "font-moba text-sm font-extrabold text-slate-200", children: rel.title }), (0, u.jsx)("span", { className: "text-[10px] font-bold text-slate-400 shrink-0", children: `Bản ${rel.version}` })] }), rel.sections.map((sec, secIdx) => {
     const borderCls = sec.accent === "rose" ? "border-rose-500/60" : sec.accent === "cyan" ? "border-cyan-500/50" : sec.accent === "emerald" ? "border-emerald-500/55" : "border-amber-500/60";
@@ -2969,7 +3039,8 @@ function ny() {
     handleLeaveRoom();
     m("MENU");
   }, children: "\u{1F6AA} R\u1EDDi Ph\xF2ng Co-op" })] }) : (0, u.jsxs)("div", { className: "grid grid-cols-2 gap-1.5", children: [(0, u.jsx)("button", { className: "btn-secondary py-2 text-xs", onClick: () => {
-    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
+    const activeSkin = resolveHeroSkinId(p.id, selectedSkins?.[p.id] ?? a.current?.player?.skinId ?? selectedSkinId);
+    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId, { skinId: activeSkin }), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
   }, children: ze.restart }), (0, u.jsx)("button", { className: "btn-secondary py-2 text-xs text-slate-300", onClick: () => {
     a.current && (N(false), nt(false), Me(null), V(false), ye(false), a.current._midMatchExited = true, a.current.captureCurrentRunCheckpoint?.(), a.current.saveGame(), a.current.gameState = "MENU", setResumableRun(a.current.getSavedRunSnapshot?.() || null)), m("MENU");
   }, children: ze.mainMenu })] })] })] }) }), De && ce && (0, u.jsx)("div", { className: "modal-backdrop", children: (0, u.jsxs)("div", { className: "modal-box max-w-[480px] text-center", children: [(0, u.jsx)("div", { className: "text-amber-400 font-mono-numbers text-xs font-bold tracking-wider", children: c === "vi" ? "CHI\u1EBEN TH\u1EAENG \u0110\u1EE2T QU\xC1I" : "WAVE CLEARED" }), (0, u.jsx)("h3", { className: "font-moba text-2xl font-black text-white mt-1", children: c === "vi" ? `Ho\xE0n Th\xE0nh M\xE0n ${ce.wave}` : `Wave ${ce.wave} Complete` }), (0, u.jsxs)("div", { className: `speed-badge ${ce.speedClass} my-3 mx-auto`, children: [(0, u.jsx)("span", { children: "\u26A1" }), (0, u.jsx)("span", { children: ce.speedText })] }), (0, u.jsxs)("div", { className: "bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-left text-xs text-slate-300", children: [(0, u.jsxs)("div", { className: "flex justify-between py-1 border-b border-slate-800", children: [(0, u.jsx)("span", { className: "text-slate-400", children: "Th\u1EDDi gian:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-cyan-400", children: [ce.elapsedFormatted, " / ", ce.targetFormatted] })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1 border-b border-slate-800", children: [(0, u.jsx)("span", { className: "text-slate-400", children: "Qu\xE1i ti\xEAu di\u1EC7t:" }), (0, u.jsx)("span", { className: "font-mono-numbers font-bold text-white", children: ce.kills })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1", children: [(0, u.jsx)("span", { children: "Xu c\u01A1 b\u1EA3n:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-amber-300", children: ["+", ce.baseCoins, " Xu"] })] }), (0, u.jsxs)("div", { className: "flex justify-between py-1", children: [(0, u.jsx)("span", { children: "Th\u01B0\u1EDFng t\u1ED1c \u0111\u1ED9:" }), (0, u.jsxs)("span", { className: "font-mono-numbers font-bold text-cyan-300", children: ["+", ce.speedCoins, " Xu"] })] }), ce.bossCoins > 0 && (0, u.jsxs)("div", { className: "flex justify-between py-1 text-red-300 font-bold", children: [(0, u.jsx)("span", { children: "Th\u01B0\u1EDFng h\u1EA1 g\u1EE5c Boss:" }), (0, u.jsxs)("span", { className: "font-mono-numbers", children: ["+", ce.bossCoins, " Xu"] })] }), (0, u.jsxs)("div", { className: "mt-2 pt-2 border-t border-slate-800 flex justify-between items-baseline font-black", children: [(0, u.jsx)("span", { className: "text-white text-sm", children: "T\u1ED5ng Xu Nh\u1EADn \u0110\u01B0\u1EE3c:" }), (0, u.jsxs)("span", { className: "font-mono-numbers text-xl text-amber-400", children: ["+", ce.totalEarned, " \u{1FA99}"] })] })] }), a.current?.multiplayer?.active && mpRoom?.members && (0, u.jsxs)("div", { className: "mt-2.5 bg-slate-900/90 border border-cyan-500/35 rounded-xl p-2.5 text-left text-[11px]", children: [(0, u.jsx)("div", { className: "font-moba font-bold text-cyan-300 mb-1.5", children: "TR\u1EA0NG TH\xC1I \u0110\u1ED2NG \u0110\u1ED8I" }), (0, u.jsx)("div", { className: "grid grid-cols-2 gap-1.5", children: mpRoom.members.map((mem) => (0, u.jsxs)("div", { className: "flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-lg px-2 py-1 gap-1", children: [(0, u.jsx)("span", { className: "truncate text-slate-200 font-semibold", children: mem.name }), (0, u.jsx)("span", { className: `shrink-0 font-bold ${mem.isHost ? "text-amber-300" : mem.readyNextWave ? "text-emerald-400" : "text-slate-400"}`, children: mem.isHost ? "\u{1F451} Ch\u1EE7" : mem.readyNextWave ? "\u2713 S\u1EB5n" : "\u23F3 Ch\u1EDD" })] }, mem.id)) })] }), (0, u.jsxs)("div", { className: "mt-4 flex gap-2.5", children: [(0, u.jsx)("button", { className: "btn-secondary flex-1 py-2.5 text-xs border-amber-500/40 text-amber-200", onClick: () => {
@@ -3017,7 +3088,8 @@ function ny() {
     handleLeaveRoom();
     m("MENU");
   }, children: "\u{1F3E0} R\u1EDDi Ph\xF2ng V\u1EC1 Menu" })] }) : (0, u.jsxs)(u.Fragment, { children: [(0, u.jsx)("button", { className: "btn-primary py-2.5 text-xs font-bold", onClick: () => {
-    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
+    const activeSkin = resolveHeroSkinId(p.id, selectedSkins?.[p.id] ?? a.current?.player?.skinId ?? selectedSkinId);
+    a.current && (lastTrackedMatchKillsRef.current = 0, lastRecordedEndKeyRef.current = "", N(false), nt(false), Me(null), V(false), ye(false), a.current.startNewGame(p, a.current.selectedMapId, { skinId: activeSkin }), lastCoinsRef.current = a.current.playerCoins, v(a.current.playerCoins)), m("PLAYING");
   }, children: ze.restart }), (0, u.jsx)("button", { className: "btn-secondary py-2.5 text-xs", onClick: () => {
     N(false), nt(false), Me(null), V(false), ye(false);
     if (a.current?._matchEndedPendingReset) {

@@ -1,6 +1,167 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { drawHeroBody, drawHeroWeapon, drawDungCerberusForm, drawDanhDragonForm, drawUpgradedSlash } from "./weaponRenderer.js";
 import { R } from "./soundEngine.js";
+import { resolveHeroSkinId } from "./combatLogic.ts";
+
+const COMPACT_PORTRAIT_CACHE = new Map();
+let compactScratchCanvas = null;
+
+function getPreviewStageColors(hero, skinId) {
+  if (skinId === "dung_christmas") {
+    return { mainCol: "#DC2626", accentCol: "#FBBF24" };
+  }
+  if (skinId === "tin_christmas") {
+    return { mainCol: "#059669", accentCol: "#F43F5E" };
+  }
+  return {
+    mainCol: hero?.color || "#38BDF8",
+    accentCol: hero?.accentColor || "#BAE6FD",
+  };
+}
+
+function getCompactPortraitUrl(hero, locked, skinId = "default") {
+  if (!hero || typeof document === "undefined") return "";
+  const resolvedSkin = resolveHeroSkinId(hero.id, skinId);
+  const cacheKey = `${hero.id}:${resolvedSkin}:${locked ? "1" : "0"}`;
+  if (COMPACT_PORTRAIT_CACHE.has(cacheKey)) {
+    return COMPACT_PORTRAIT_CACHE.get(cacheKey);
+  }
+  if (!compactScratchCanvas) {
+    compactScratchCanvas = document.createElement("canvas");
+    compactScratchCanvas.width = 112;
+    compactScratchCanvas.height = 112;
+  }
+  const ctx = compactScratchCanvas.getContext("2d");
+  if (!ctx) return "";
+
+  const w = 112;
+  const h = 112;
+  const cx = w * 0.5;
+  const cy = h * 0.52;
+  const minDim = 112;
+  const baseRadius = minDim * 0.22;
+  const scaleFactor = Math.max(0.52, Math.min(0.95, minDim / 84));
+  const { mainCol, accentCol } = getPreviewStageColors(hero, resolvedSkin);
+  const t = 0.65;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const bgGlow = ctx.createRadialGradient(cx, cy + 7, 2, cx, cy + 7, minDim * 0.46);
+  bgGlow.addColorStop(0, hexToRgba(mainCol, 0.34));
+  bgGlow.addColorStop(0.55, hexToRgba(accentCol, 0.16));
+  bgGlow.addColorStop(1, "rgba(7, 11, 20, 0)");
+  ctx.fillStyle = bgGlow;
+  ctx.beginPath();
+  ctx.arc(cx, cy + 7, minDim * 0.46, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, cy + 12);
+  ctx.scale(1, 0.54);
+  const ringR = minDim * 0.38;
+  ctx.strokeStyle = hexToRgba(accentCol, 0.44);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(2, 6, 23, 0.62)";
+  ctx.beginPath();
+  ctx.arc(0, 0, ringR * 0.44, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const idleFacing = -0.22;
+  const fakePlayer = {
+    x: 0,
+    y: 0,
+    radius: 22,
+    skinId: resolvedSkin,
+    facing: idleFacing,
+    attackAnimTimer: 0,
+    weaponAttackDuration: 0.58,
+    attackSwingParity: 1,
+    weaponSkillTimer: 0,
+    weaponSkillDur: 0.88,
+    weaponCritTimer: 0,
+    moveSpeedFactor: 0.2,
+    walkCyclePhase: 1.1,
+    bowRecoilTimer: 0,
+    phong_basicStep: 0,
+    dang_basicStep: 0,
+    nhi_ammoType: "purple",
+    bach_passiveStacks: hero.id === "bach" ? 2 : 0,
+    thai_fervorStacks: hero.id === "thai" ? 4 : 0,
+    khair_shotCount: hero.id === "khair" ? 2 : 0,
+    uyen_noteStep: hero.id === "uyen" ? 2 : 0,
+    hau_bloodSeals: hero.id === "hau" ? 2 : 0,
+    lam_queuedSeal: "hoa",
+    tuan_passiveStacks: hero.id === "tuan" ? 3 : 0,
+  };
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scaleFactor, scaleFactor);
+  try {
+    const auraRadius = Math.min(31, baseRadius / scaleFactor + 12);
+    const bodyRadius = Math.min(24, baseRadius / scaleFactor + 8);
+    drawHeroSignatureAura(ctx, hero.id, t, auraRadius, idleFacing, { atkTimer: 0, skillTimer: 0, parity: 1 }, resolvedSkin);
+    drawHeroBody(ctx, {
+      heroId: hero.id,
+      skinId: resolvedSkin,
+      radius: bodyRadius,
+      facing: idleFacing,
+      color: mainCol,
+      accentColor: accentCol,
+      uyenNoteStep: fakePlayer.uyen_noteStep,
+      hauSeals: fakePlayer.hau_bloodSeals,
+      lamSeal: fakePlayer.lam_queuedSeal,
+      isUlt: hero.id === "thien",
+      elapsedTime: t,
+      moveSpeedFactor: 0.25,
+      walkCyclePhase: 1.1,
+      attackAnimTimer: 0,
+      weaponAttackDuration: 0.24,
+      weaponSkillTimer: 0,
+      weaponSkillDur: 0.48,
+      weaponSkillIdx: 0,
+    });
+    ctx.rotate(idleFacing);
+    drawHeroWeapon(ctx, hero.id, fakePlayer, t, false);
+  } catch {
+    // fallback circle if any hero drawing error occurs
+  }
+  ctx.restore();
+
+  if (locked) {
+    ctx.save();
+    ctx.fillStyle = "rgba(4, 7, 17, 0.54)";
+    ctx.fillRect(0, 0, w, h);
+    ctx.translate(cx, cy);
+    ctx.scale(0.85, 0.85);
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, -6, 8, Math.PI, 0);
+    ctx.stroke();
+    ctx.fillStyle = "#0F172A";
+    traceRoundedRect(ctx, -11, -5, 22, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  let dataUrl = "";
+  try {
+    dataUrl = compactScratchCanvas.toDataURL("image/png");
+  } catch {
+    dataUrl = "";
+  }
+  if (dataUrl) {
+    COMPACT_PORTRAIT_CACHE.set(cacheKey, dataUrl);
+  }
+  return dataUrl;
+}
 
 function hexToRgba(hex, alpha) {
   const clean = (hex || "#38BDF8").replace("#", "");
@@ -11,7 +172,7 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
+function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st, skinId = "default") {
   const pulse = 1 + Math.sin(t * 3.1) * 0.08;
   const activeBoost = st.skillTimer > 0 ? 1.8 : 1;
 
@@ -96,7 +257,10 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
   if (heroId === "dung") {
     ctx.save();
-    const triCols = ["#38BDF8", "#FDE047", "#F43F5E"];
+    const triCols =
+      skinId === "dung_christmas"
+        ? ["#DC2626", "#FDE047", "#38BDF8"]
+        : ["#38BDF8", "#FDE047", "#F43F5E"];
     for (let i = 0; i < 3; i++) {
       const baseA = t * 2.1 * activeBoost + ((Math.PI * 2) / 3) * i;
       const r1 = auraR * 0.88;
@@ -111,10 +275,17 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
 
       const fx = Math.cos(baseA + 0.24) * (auraR * 1.08);
       const fy = Math.sin(baseA + 0.24) * (auraR * 1.08);
-      ctx.fillStyle = triCols[i];
+      ctx.fillStyle = skinId === "dung_christmas" && i === 2 ? "#E0F2FE" : triCols[i];
       ctx.beginPath();
       ctx.arc(fx, fy, st.skillTimer > 0 ? 3.2 : 2.3, 0, Math.PI * 2);
       ctx.fill();
+    }
+    if (skinId === "dung_christmas") {
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, auraR * 0.94, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
     return;
@@ -123,13 +294,26 @@ function drawHeroSignatureAura(ctx, heroId, t, auraR, idleFacing, st) {
   if (heroId === "tin") {
     ctx.save();
     ctx.rotate(-t * 1.45 * activeBoost);
-    ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
+    const isTinXmas = skinId === "tin_christmas";
+    ctx.strokeStyle = isTinXmas ? "rgba(16, 185, 129, 0.82)" : "rgba(244, 63, 94, 0.72)";
     ctx.lineWidth = 2;
     for (let i = 0; i < 3; i++) {
       const a = (Math.PI * 2 * i) / 3;
       ctx.beginPath();
       ctx.arc(0, 0, auraR * 1.02, a, a + 0.85);
       ctx.stroke();
+      if (isTinXmas) {
+        const dx = Math.cos(a + 0.42) * (auraR * 1.06);
+        const dy = Math.sin(a + 0.42) * (auraR * 1.06);
+        ctx.fillStyle = i % 2 === 0 ? "#F43F5E" : "#FEF08A";
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 3.2);
+        ctx.lineTo(dx + 2.8, dy);
+        ctx.lineTo(dx, dy + 3.2);
+        ctx.lineTo(dx - 2.8, dy);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
     ctx.restore();
     return;
@@ -862,6 +1046,7 @@ function traceRoundedRect(ctx, x, y, w, h, r) {
 
 export default function HeroPreviewCanvas({
   hero,
+  skinId = "default",
   compact = false,
   attackTrigger = 0,
   interactive = true,
@@ -869,6 +1054,7 @@ export default function HeroPreviewCanvas({
   className = "",
   onPreviewStrike,
 }) {
+  const resolvedSkinId = useMemo(() => resolveHeroSkinId(hero?.id, skinId), [hero?.id, skinId]);
   const canvasRef = useRef(null);
   const stateRef = useRef({
     elapsed: 0,
@@ -889,7 +1075,7 @@ export default function HeroPreviewCanvas({
   useEffect(() => {
     const st = stateRef.current;
     st.autoFlourishTimer = 1.1;
-  }, [hero?.id]);
+  }, [hero?.id, resolvedSkinId]);
 
   useEffect(() => {
     if (attackTrigger > 0) {
@@ -901,7 +1087,14 @@ export default function HeroPreviewCanvas({
     }
   }, [attackTrigger]);
 
+  const useStaticCompactImg = compact && !interactive && attackTrigger === 0;
+  const compactImgUrl = useMemo(
+    () => (useStaticCompactImg ? getCompactPortraitUrl(hero, locked, resolvedSkinId) : ""),
+    [useStaticCompactImg, hero, locked, resolvedSkinId]
+  );
+
   useEffect(() => {
+    if (useStaticCompactImg && compactImgUrl) return;
     const canvas = canvasRef.current;
     if (!canvas || !hero) return;
     const ctx = canvas.getContext("2d");
@@ -930,7 +1123,7 @@ export default function HeroPreviewCanvas({
 
     const getCanvasBox = () => {
       if (!hasBox) measureBox();
-      const dprCap = compact ? 1.35 : 1.75;
+      const dprCap = compact ? 1.25 : 1.5;
       const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
       return { w: cachedW, h: cachedH, dpr, visible: hasBox };
     };
@@ -976,8 +1169,7 @@ export default function HeroPreviewCanvas({
         ? Math.max(0.52, Math.min(0.95, minDim / 84))
         : Math.max(0.96, Math.min(1.52, minDim / 172));
 
-      const mainCol = hero.color || "#38BDF8";
-      const accentCol = hero.accentColor || "#BAE6FD";
+      const { mainCol, accentCol } = getPreviewStageColors(hero, resolvedSkinId);
       const t = st.elapsed;
 
       // 1. Overhead MOBA Stage Spotlight Beam (non-compact hero showcase)
@@ -1103,6 +1295,7 @@ export default function HeroPreviewCanvas({
         x: 0,
         y: 0,
         radius: 22,
+        skinId: resolvedSkinId,
         facing: idleFacing,
         attackAnimTimer: st.atkTimer,
         weaponAttackDuration: 0.58,
@@ -1187,6 +1380,7 @@ export default function HeroPreviewCanvas({
           ctx,
           {
             kind: slashKind,
+            skinId: resolvedSkinId,
             x: slashX,
             y: slashY,
             angle: idleFacing,
@@ -1216,7 +1410,7 @@ export default function HeroPreviewCanvas({
         const bodyRadius = Math.min(24, baseRadius / scaleFactor + 8);
         const isDanhDragonPreview = !compact && hero.id === "danh" && st.skillTimer > 0;
         if (!isDanhDragonPreview) {
-          drawHeroSignatureAura(ctx, hero.id, t, auraRadius, idleFacing, st);
+          drawHeroSignatureAura(ctx, hero.id, t, auraRadius, idleFacing, st, resolvedSkinId);
         }
         if (!compact && hero.id === "dung" && st.skillTimer > 0) {
           drawDungCerberusForm(
@@ -1226,7 +1420,7 @@ export default function HeroPreviewCanvas({
             bodyRadius,
             idleFacing,
             t,
-            { atkActive: st.atkTimer > 0, skillActive: true, berserkActive: false, ratio: Math.min(1, st.skillTimer / 0.15) },
+            { atkActive: st.atkTimer > 0, skillActive: true, berserkActive: false, ratio: Math.min(1, st.skillTimer / 0.15), skinId: resolvedSkinId },
             false
           );
         }
@@ -1241,6 +1435,7 @@ export default function HeroPreviewCanvas({
         } else {
           drawHeroBody(ctx, {
             heroId: hero.id,
+            skinId: resolvedSkinId,
             radius: bodyRadius,
             facing: idleFacing,
             color: mainCol,
@@ -1325,7 +1520,7 @@ export default function HeroPreviewCanvas({
         return;
       }
 
-      if (compact && now - lastCompactRender < 32 && lastCompactRender !== 0) {
+      if (now - lastCompactRender < 32 && lastCompactRender !== 0) {
         rafId = requestAnimationFrame(drawFrame);
         return;
       }
@@ -1429,7 +1624,7 @@ export default function HeroPreviewCanvas({
         document.removeEventListener("visibilitychange", onVisibilityChange);
       }
     };
-  }, [hero, compact, locked, attackTrigger]);
+  }, [hero, resolvedSkinId, compact, locked, attackTrigger]);
 
   const handleStrike = () => {
     if (!interactive || !hero) return;
@@ -1461,6 +1656,17 @@ export default function HeroPreviewCanvas({
     stateRef.current.pointerAngle = null;
     canvasRef.current?.__arenaSetHover?.(false);
   };
+
+  if (useStaticCompactImg && compactImgUrl) {
+    return (
+      <img
+        src={compactImgUrl}
+        alt={hero?.name || "Hero portrait"}
+        draggable={false}
+        className={`block w-full h-full object-contain pointer-events-none select-none ${className}`}
+      />
+    );
+  }
 
   return (
     <canvas

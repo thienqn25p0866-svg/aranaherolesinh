@@ -41,6 +41,9 @@ import {
   drawLamWorldEffects,
   drawSanyWorldEffects,
   drawEnemyStatusVfx,
+  drawDungCerberusForm,
+  drawDungCerberusUlt,
+  drawTinChristmasGiftCrystal,
 } from "./weaponRenderer";
 
 const ALL_30_HEROES = [
@@ -689,5 +692,152 @@ test("Tuan Dim-2 screen chains, world environment, and 3D cubes honor quality pr
     }
   }
 });
+
+test("Christmas skins (dung_christmas & tin_christmas) render all visual layers cleanly under strict Canvas 2D rules", () => {
+  const configs: Array<{ heroId: "dung" | "tin"; skinId: string; slashes: string[]; projs: any[] }> = [
+    {
+      heroId: "dung",
+      skinId: "dung_christmas",
+      slashes: ["dung_c1_charge", "dung_cerberus_bite", "dung_c2_awaken", "dung_c3_howl_ring"],
+      projs: [],
+    },
+    {
+      heroId: "tin",
+      skinId: "tin_christmas",
+      slashes: ["tin_c1_blood_rift", "tin_c2_twin_shard_cast", "tin_c3_monochrome_cross", "tin_resonance_surge"],
+      projs: [
+        { kind: "tin_slash_wave", x: 160, y: 120, vx: 620, vy: 120, radius: 34, color: "#FCA5A5", isResonance: true, skinId: "tin_christmas" },
+        { kind: "tin_crystal_throw", x: 180, y: 130, vx: 700, vy: 80, radius: 14, color: "#34D399", skinId: "tin_christmas" },
+      ],
+    },
+  ];
+
+  for (const isMono of [false, true]) {
+    for (const cfg of configs) {
+      const prof = HERO_SKILL_VFX_PROFILES[cfg.heroId];
+      const fakePlayer: any = {
+        heroId: cfg.heroId,
+        skinId: cfg.skinId,
+        radius: 22,
+        facing: 0.45,
+        color: prof.primary,
+        accentColor: prof.secondary,
+        moveSpeedFactor: 0.7,
+        walkCyclePhase: 1.8,
+        attackAnimTimer: 0.14,
+        weaponAttackDuration: 0.24,
+        weaponSkillTimer: 0.25,
+        weaponSkillDur: 0.45,
+        weaponSkillIdx: 2,
+        dungAwakenTimer: cfg.heroId === "dung" ? 2.4 : 0,
+        dungHowlReady: cfg.heroId === "dung",
+        dungShieldStacks: 3,
+        tinStacks: 3,
+        tinBladeResonance: 2,
+        tinCrystalCount: 3,
+      };
+
+      const bodyCtx = createStrictCanvasCtx(`xmasBody:${cfg.skinId}:mono=${isMono}`);
+      drawHeroBody(bodyCtx, {
+        heroId: cfg.heroId,
+        skinId: cfg.skinId,
+        radius: 22,
+        facing: 0.45,
+        color: prof.primary,
+        accentColor: prof.secondary,
+        isMono,
+        isUlt: true,
+        elapsedTime: 6.2,
+        moveSpeedFactor: 0.7,
+        walkCyclePhase: 1.8,
+        attackAnimTimer: 0.14,
+        weaponAttackDuration: 0.24,
+        weaponSkillTimer: 0.25,
+        weaponSkillDur: 0.45,
+        weaponSkillIdx: 2,
+      });
+      assert.ok(bodyCtx.getStats().calls > 0);
+      assert.equal(bodyCtx.getStats().stackDepth, 0);
+
+      const weaponCtx = createStrictCanvasCtx(`xmasWeapon:${cfg.skinId}:mono=${isMono}`);
+      drawHeroWeapon(weaponCtx, cfg.heroId, fakePlayer, 6.2, isMono);
+      assert.ok(weaponCtx.getStats().calls > 0);
+      assert.equal(weaponCtx.getStats().stackDepth, 0);
+
+      const passiveCtx = createStrictCanvasCtx(`xmasPassive:${cfg.skinId}:mono=${isMono}`);
+      drawHeroPassiveAura(passiveCtx, {
+        heroId: cfg.heroId,
+        skinId: cfg.skinId,
+        radius: 22,
+        facing: 0.45,
+        elapsedTime: 6.2,
+        isMono,
+        player: fakePlayer,
+      });
+      assert.ok(passiveCtx.getStats().calls > 0);
+      assert.equal(passiveCtx.getStats().stackDepth, 0);
+
+      for (const skillIdx of [1, 2, 3]) {
+        const auraCtx = createStrictCanvasCtx(`xmasAura:${cfg.skinId}:c${skillIdx}:mono=${isMono}`);
+        assert.equal(drawHeroWeaponSkillAura(auraCtx, cfg.heroId, fakePlayer, 6.2, { atkProg: 0.5 }, isMono), true);
+        assert.equal(auraCtx.getStats().stackDepth, 0);
+
+        const windCtx = createStrictCanvasCtx(`xmasWindup:${cfg.skinId}:c${skillIdx}:mono=${isMono}`);
+        drawHeroSkillWindup(windCtx, { x: 240, y: 200, radius: 76, angle: 0.6, heroId: cfg.heroId, skinId: cfg.skinId, skillIdx, life: 0.12, maxLife: 0.25 }, 6.2, isMono);
+        assert.equal(windCtx.getStats().stackDepth, 0);
+
+        const impCtx = createStrictCanvasCtx(`xmasImpact:${cfg.skinId}:c${skillIdx}:mono=${isMono}`);
+        assert.equal(drawHeroImpactSignature(impCtx, { x: 300, y: 220, heroId: cfg.heroId, skinId: cfg.skinId, skillIdx, tier: "finisher", radius: 44, angle: 0.4, color: prof.primary }, 0.45, isMono), true);
+        assert.equal(impCtx.getStats().stackDepth, 0);
+      }
+
+      for (const kind of cfg.slashes) {
+        const sCtx = createStrictCanvasCtx(`xmasSlash:${cfg.skinId}:${kind}:mono=${isMono}`);
+        const slashObj = {
+          x: 320,
+          y: 220,
+          angle: 0.65,
+          radius: 130,
+          length: 185,
+          halfWidth: 42,
+          spread: 1.5,
+          dir: 1,
+          step: 1,
+          empowered: true,
+          heavy: true,
+          color: prof.primary,
+          accentColor: prof.secondary,
+          kind,
+          heroId: cfg.heroId,
+          skinId: cfg.skinId,
+        };
+        assert.equal(drawHeroSkillSlash(sCtx, slashObj, 0.45, 6.2, isMono), true);
+        drawUpgradedSlash(sCtx, slashObj, 0.45, isMono, false, 6.2);
+        assert.ok(sCtx.getStats().calls > 0);
+        assert.equal(sCtx.getStats().stackDepth, 0);
+      }
+
+      for (const proj of cfg.projs) {
+        const pCtx = createStrictCanvasCtx(`xmasProj:${proj.kind}:mono=${isMono}`);
+        drawUpgradedProjectile(pCtx, proj, 6.2, isMono);
+        assert.ok(pCtx.getStats().calls > 0);
+        assert.equal(pCtx.getStats().stackDepth, 0);
+      }
+    }
+
+    const cerbCtx = createStrictCanvasCtx(`xmasCerberus:mono=${isMono}`);
+    drawDungCerberusForm(cerbCtx, 260, 200, 22, 0.4, 6.2, { skinId: "dung_christmas", atkActive: true, skillActive: true, berserkActive: true, ratio: 0.9 }, isMono);
+    drawDungCerberusUlt(cerbCtx, [{ x: 260, y: 200, radius: 185, life: 0.4, maxLife: 1.35, skinId: "dung_christmas" }], 6.2, isMono);
+    assert.ok(cerbCtx.getStats().calls > 0);
+    assert.equal(cerbCtx.getStats().stackDepth, 0);
+
+    const giftCtx = createStrictCanvasCtx(`xmasGiftCrystal:mono=${isMono}`);
+    drawTinChristmasGiftCrystal(giftCtx, { x: 200, y: 200 }, 6.2, isMono);
+    drawTinChristmasGiftCrystal(giftCtx, { x: 240, y: 200 }, 6.2, isMono);
+    assert.ok(giftCtx.getStats().calls > 0);
+    assert.equal(giftCtx.getStats().stackDepth, 0);
+  }
+});
+
 
 

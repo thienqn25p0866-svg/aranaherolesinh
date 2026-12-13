@@ -9,7 +9,61 @@ export const TIN_HASTE_PER_STACK = 0.05;
 export const TIN_BASIC_HIT_CD_REFUND = 0.2;
 export const TIN_RECAST_WINDOW_SEC = 2.0;
 export const TIN_EMPOWERED_SKILL_MULT = 1.15;
+export const TIN_OVERLOAD_SKILL_AMP_MULT = 1.28;
 export const TIN_OVERLOAD_SHIELD_RATIO = 0.07;
+export const TIN_OVERLOAD_AURA_DURATION = 4.0;
+export const TIN_MARK_VULN_BONUS = 0.16;
+export const TIN_MARK_VULN_DURATION = 4.0;
+export const TIN_MONO_REALM_DURATION = 1.85;
+
+export function computeTinResonanceCombatBonuses({
+  stacks = 0,
+  overloadAuraTimer = 0,
+  monoRealmTimer = 0,
+}: {
+  stacks?: number;
+  overloadAuraTimer?: number;
+  monoRealmTimer?: number;
+}): {
+  atkMult: number;
+  asBonus: number;
+  msBonus: number;
+  lifestealBonus: number;
+} {
+  const safeStacks = Math.max(0, Math.min(TIN_RESONANCE_MAX, Math.floor(stacks || 0)));
+  const hasAura = (overloadAuraTimer || 0) > 0;
+  const inMono = (monoRealmTimer || 0) > 0;
+  return {
+    atkMult: Math.round((1 + safeStacks * 0.05 + (hasAura ? 0.18 : 0) + (inMono ? 0.18 : 0)) * 1000) / 1000,
+    asBonus: Math.round((safeStacks * 0.04 + (hasAura ? 0.22 : 0) + (inMono ? 0.28 : 0)) * 1000) / 1000,
+    msBonus: Math.round((safeStacks * 0.03 + (hasAura ? 0.16 : 0) + (inMono ? 0.20 : 0)) * 1000) / 1000,
+    lifestealBonus: Math.round((0.03 + safeStacks * 0.015 + (hasAura ? 0.05 : 0)) * 1000) / 1000,
+  };
+}
+
+export function computeTinC3ExecuteDamage({
+  baseDamage,
+  targetHp,
+  targetMaxHp,
+  isBoss,
+}: {
+  baseDamage: number;
+  targetHp: number;
+  targetMaxHp: number;
+  isBoss: boolean;
+}): { totalDamage: number; bonusDamage: number; executePct: number } {
+  const safeBase = Math.max(0, Number(baseDamage) || 0);
+  const maxHp = Math.max(1, Number(targetMaxHp) || 1);
+  const missingRatio = Math.max(0, Math.min(1, 1 - Math.max(0, Number(targetHp) || 0) / maxHp));
+  const maxBonusRatio = isBoss ? 0.4 : 0.65;
+  const executePct = Math.round(missingRatio * maxBonusRatio * 1000) / 1000;
+  const bonusDamage = Math.round(safeBase * executePct);
+  return {
+    totalDamage: Math.round(safeBase + bonusDamage),
+    bonusDamage,
+    executePct,
+  };
+}
 
 export const LONGHOI_MAX_BURN_STACKS = 100;
 export const LONGHOI_BURN_DURATION = 4.0;
@@ -4409,6 +4463,96 @@ export function computeTuanPortalForce({
   };
 }
 
+export const TUAN_C3_CHAIN_BOLT_INTERVAL = 1.15;
+export const TUAN_C3_OMNIVAMP = 0.15;
+export const TUAN_PASSIVE_COMBAT_STACK_CAP = 12;
+
+export function computeTuanPassiveStackBonuses({
+  stacks = 0,
+  passiveUsed = false,
+}: {
+  stacks?: number;
+  passiveUsed?: boolean;
+}): {
+  effectiveStacks: number;
+  atkMult: number;
+  lifestealBonus: number;
+} {
+  if (passiveUsed || !Number.isFinite(stacks) || stacks <= 0) {
+    return { effectiveStacks: 0, atkMult: 1.0, lifestealBonus: 0 };
+  }
+  const capped = Math.min(TUAN_PASSIVE_COMBAT_STACK_CAP, Math.floor(stacks));
+  return {
+    effectiveStacks: capped,
+    atkMult: Math.round((1 + capped * 0.04) * 1000) / 1000,
+    lifestealBonus: Math.round(capped * 0.006 * 1000) / 1000,
+  };
+}
+
+export function computeTuanPortalWarpStrike({
+  atk,
+  maxHp,
+}: {
+  atk: number;
+  maxHp: number;
+}): {
+  shieldAmt: number;
+  slashDmg: number;
+  msBonus: number;
+  buffDuration: number;
+  slowPct: number;
+} {
+  const safeAtk = Math.max(0, Number(atk) || 0);
+  const safeHp = Math.max(100, Number(maxHp) || 1000);
+  return {
+    shieldAmt: Math.max(60, Math.round(safeHp * 0.10)),
+    slashDmg: Math.round(105 + safeAtk * 0.90),
+    msBonus: 0.30,
+    buffDuration: 2.2,
+    slowPct: 0.35,
+  };
+}
+
+export function computeTuanDimC1StrikeDamage({
+  atk,
+  isSecond,
+  targetHp,
+  targetMaxHp,
+  isBoss,
+}: {
+  atk: number;
+  isSecond: boolean;
+  targetHp: number;
+  targetMaxHp: number;
+  isBoss: boolean;
+}): { totalDamage: number; executePct: number } {
+  const safeAtk = Math.max(0, Number(atk) || 0);
+  const base = isSecond ? 148 + safeAtk * 1.30 : 115 + safeAtk * 1.05;
+  if (!isSecond) {
+    return { totalDamage: Math.round(base), executePct: 0 };
+  }
+  const maxHp = Math.max(1, Number(targetMaxHp) || 1);
+  const missing = Math.max(0, Math.min(1, 1 - Math.max(0, Number(targetHp) || 0) / maxHp));
+  const maxExec = isBoss ? 0.25 : 0.40;
+  const executePct = Math.round(missing * maxExec * 1000) / 1000;
+  return {
+    totalDamage: Math.round(base * (1 + executePct)),
+    executePct,
+  };
+}
+
+export function computeTuanC3CollapseDamage({
+  atk,
+  capturedCount,
+}: {
+  atk: number;
+  capturedCount: number;
+}): number {
+  const safeAtk = Math.max(0, Number(atk) || 0);
+  const countBonus = Math.min(6, Math.max(0, Math.floor(capturedCount || 0))) * 0.06;
+  return Math.round((185 + safeAtk * 1.45) * (1 + countBonus));
+}
+
 /**
  * Zero-GC Spatial Hash Grid for O(N) enemy separation & AoE queries.
  * Uses integer packed cell keys and pooled bucket arrays so no objects or arrays are allocated during steady play.
@@ -4694,3 +4838,246 @@ export function groupShopItemsByRarityColumns<T extends { id?: string; tier: str
   }
   return columns;
 }
+
+export type LobbyFlowBodyState =
+  | "title"
+  | "hero_select"
+  | "skin_select"
+  | "playing"
+  | "paused"
+  | "gameover";
+
+export function mapScreenToBodyState(screen: string): LobbyFlowBodyState {
+  switch (screen) {
+    case "HERO_SELECT":
+      return "hero_select";
+    case "SKIN_SELECT":
+      return "skin_select";
+    case "PLAYING":
+      return "playing";
+    case "PAUSED":
+      return "paused";
+    case "GAME_OVER":
+    case "VICTORY":
+      return "gameover";
+    case "MENU":
+    default:
+      return "title";
+  }
+}
+
+export interface HeroSkinEntry {
+  id: string;
+  heroId: string;
+  name: { vi: string; en: string };
+  tier: { vi: string; en: string };
+  description: { vi: string; en: string };
+  unlocked: boolean;
+  isDefault: boolean;
+  comingSoon: boolean;
+  swatch: string;
+  accent: string;
+  theme?: "default" | "christmas";
+  badge?: { vi: string; en: string };
+  weaponName?: { vi: string; en: string };
+}
+
+export function getHeroSkinsForHero(
+  hero: { id?: string; name?: string; color?: string; accentColor?: string } | null | undefined
+): HeroSkinEntry[] {
+  const heroId = hero?.id || "eohyen";
+  const shortName = String(hero?.name || "Chiến Binh").split("(")[0].trim();
+  const swatch = hero?.color || "#38BDF8";
+  const accent = hero?.accentColor || "#F59E0B";
+
+  const baseDefault: HeroSkinEntry = {
+    id: "default",
+    heroId,
+    name: {
+      vi: "Nguyên Bản · Mặc Định",
+      en: "Original · Default",
+    },
+    tier: {
+      vi: "Mặc Định",
+      en: "Default",
+    },
+    description: {
+      vi: `Ngoại hình nguyên bản cùng toàn bộ hiệu ứng kỹ năng chuẩn của ${shortName}.`,
+      en: `Original signature attire and combat VFX for ${shortName}.`,
+    },
+    unlocked: true,
+    isDefault: true,
+    comingSoon: false,
+    swatch,
+    accent,
+    theme: "default",
+  };
+
+  if (heroId === "dung") {
+    return [
+      baseDefault,
+      {
+        id: "dung_christmas",
+        heroId: "dung",
+        name: {
+          vi: "Thánh Kỵ Giáng Sinh · Bắc Cực Hào Quang",
+          en: "Arctic Santa Paladin · North Star",
+        },
+        tier: {
+          vi: "Giáng Sinh · Tuyệt Phẩm",
+          en: "Christmas · Limited",
+        },
+        badge: {
+          vi: "GIÁNG SINH · SS",
+          en: "HOLIDAY · SS",
+        },
+        weaponName: {
+          vi: "Thương Kẹo Bạc Hà & Sao Bắc Đẩu",
+          en: "Candy-Cane Starlance",
+        },
+        description: {
+          vi: "Khoác chiến bào nhung đỏ viền lông tuyết trắng, giáp lục bảo đính chuông vàng và Thánh Thương Kẹo Bạc Hà gắn Sao Bắc Đẩu. Chiêu cuối hóa Tam Đầu Tuần Lộc Bắc Cực rực rỡ hào quang.",
+          en: "Crimson velvet cloak trimmed with snow-white fur, holly-emerald pauldrons with golden sleigh bells, and a Candy-Cane Bethlehem Lance. Ultimate awakens the Tri-Headed Arctic Reindeer Form.",
+        },
+        unlocked: true,
+        isDefault: false,
+        comingSoon: false,
+        swatch: "#DC2626",
+        accent: "#FBBF24",
+        theme: "christmas",
+      },
+    ];
+  }
+
+  if (heroId === "tin") {
+    return [
+      baseDefault,
+      {
+        id: "tin_christmas",
+        heroId: "tin",
+        name: {
+          vi: "Hắc Tinh Linh Đêm Thánh · Bóng Quà Đông",
+          en: "Winter Gift-Reaper · Silent Night",
+        },
+        tier: {
+          vi: "Giáng Sinh · Tuyệt Phẩm",
+          en: "Christmas · Limited",
+        },
+        badge: {
+          vi: "GIÁNG SINH · SS",
+          en: "HOLIDAY · SS",
+        },
+        weaponName: {
+          vi: "Song Đao Kẹo Băng & Hộp Quà Nguyền",
+          en: "Peppermint Twin-Daggers & Gift Shards",
+        },
+        description: {
+          vi: "Áo choàng sát thủ lục bảo-hồng ngọc kết ruy băng quà tặng, song đao kẹo băng đính chuông vàng. Ném hộp quà Giáng Sinh lấp lánh và trảm chiêu cuối Bát Giác Sao Đêm Thánh.",
+          en: "Emerald and ruby gift-ribbon assassin coat with peppermint twin daggers and sleigh bells. Hurls wrapped Christmas gift boxes and carves an 8-point Bethlehem Star ultimate.",
+        },
+        unlocked: true,
+        isDefault: false,
+        comingSoon: false,
+        swatch: "#059669",
+        accent: "#F43F5E",
+        theme: "christmas",
+      },
+    ];
+  }
+
+  return [
+    baseDefault,
+    {
+      id: `${heroId}_coming_soon`,
+      heroId,
+      name: {
+        vi: "Trang Phục Riêng · Tạm Thời Chưa Có",
+        en: "Custom Skin · Not Yet Available",
+      },
+      tier: {
+        vi: "Tạm Thời Chưa Có",
+        en: "Coming Soon",
+      },
+      description: {
+        vi: `Khu vực trang phục riêng cho ${shortName} tạm thời chưa có, sẽ mở khóa ở bản cập nhật sắp tới.`,
+        en: `Dedicated custom skins for ${shortName} are not yet available and will arrive in a future update.`,
+      },
+      unlocked: false,
+      isDefault: false,
+      comingSoon: true,
+      swatch: "#475569",
+      accent: "#94A3B8",
+      theme: "default",
+    },
+  ];
+}
+
+export function resolveHeroSkinId(heroId?: string | null, skinId?: string | null): string {
+  const cleanHeroId = String(heroId || "").trim();
+  const cleanSkinId = String(skinId || "").trim();
+  if (!cleanHeroId || !cleanSkinId || cleanSkinId === "default") return "default";
+  const skins = getHeroSkinsForHero({ id: cleanHeroId });
+  const match = skins.find((s) => s.id === cleanSkinId && s.unlocked && !s.comingSoon);
+  return match ? match.id : "default";
+}
+
+export interface LobbyFighterConfig {
+  heroId: string;
+  team: "left" | "right";
+  laneIndex: 0 | 1 | 2;
+  phaseOffset: number;
+  baseNormX: number;
+  baseNormY: number;
+}
+
+export interface LobbyFighterPose {
+  normX: number;
+  normY: number;
+  facing: number;
+  lunge: number;
+  isAttacking: boolean;
+  atkProg: number;
+  isSkillBurst: boolean;
+  skillProg: number;
+}
+
+export function computeLobbyBattlePose(
+  elapsedSec: number,
+  fighter: LobbyFighterConfig
+): LobbyFighterPose {
+  const t = Number.isFinite(elapsedSec) ? Math.max(0, elapsedSec) : 0;
+  const dir = fighter.team === "left" ? 1 : -1;
+  const phase = fighter.phaseOffset || 0;
+  const cycleSec = 4.2;
+  const localT = ((t + phase) % cycleSec) / cycleSec;
+
+  // Surge forward toward center clash, clash mid-cycle, then weave back smoothly
+  const surge = Math.sin(localT * Math.PI * 2);
+  const clashPulse = Math.max(0, Math.sin((localT - 0.14) * Math.PI * 2));
+  const weaveY = Math.sin(t * (1.35 + fighter.laneIndex * 0.22) + phase * 1.7) * 0.048;
+  const weaveX = Math.cos(t * 0.95 + phase) * 0.018;
+
+  const lunge = Math.max(0, Math.sin(localT * Math.PI * 2)) * 0.085;
+  const rawX = fighter.baseNormX + dir * (lunge + surge * 0.032) + weaveX;
+  const rawY = fighter.baseNormY + weaveY;
+
+  const atkWindow = localT >= 0.22 && localT <= 0.44;
+  const skillWindow = localT >= 0.48 && localT <= 0.72;
+  const atkProg = atkWindow ? (localT - 0.22) / 0.22 : 0;
+  const skillProg = skillWindow ? (localT - 0.48) / 0.24 : 0;
+
+  const tiltY = Math.sin(t * 1.9 + phase) * 0.16;
+  const facing = fighter.team === "left" ? tiltY : Math.PI - tiltY;
+
+  return {
+    normX: Math.max(0.08, Math.min(0.92, rawX)),
+    normY: Math.max(0.14, Math.min(0.86, rawY)),
+    facing,
+    lunge: clashPulse,
+    isAttacking: atkWindow,
+    atkProg,
+    isSkillBurst: skillWindow,
+    skillProg,
+  };
+}
+

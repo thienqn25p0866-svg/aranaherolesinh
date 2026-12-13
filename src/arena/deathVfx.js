@@ -584,8 +584,8 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     ctx.save();
     ctx.scale(1, 0.65);
     const iceGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, splatR * ease);
-    iceGrad.addColorStop(0, isMono ? "rgba(255,255,255,0.42)" : "rgba(186, 230, 253, 0.48)");
-    iceGrad.addColorStop(0.65, isMono ? "rgba(148,163,184,0.22)" : "rgba(14, 165, 233, 0.24)");
+    iceGrad.addColorStop(0, isMono ? "rgba(15,23,42,0.34)" : "rgba(186, 230, 253, 0.48)");
+    iceGrad.addColorStop(0.65, isMono ? "rgba(51,65,85,0.18)" : "rgba(14, 165, 233, 0.24)");
     iceGrad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = iceGrad;
     ctx.beginPath();
@@ -594,7 +594,7 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
 
     if (prof.loreVariant === "frozen_coffin") {
       // Hollow shattered coffin outline — empty inside
-      ctx.strokeStyle = isMono ? "#FFFFFF" : "#BAE6FD";
+      ctx.strokeStyle = isMono ? "#09090B" : "#BAE6FD";
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-r * 0.9, -r * 0.4);
@@ -627,11 +627,11 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     // Cracked dust crater + settled rubble blocks
     ctx.save();
     ctx.scale(1, 0.68);
-    ctx.fillStyle = isMono ? "rgba(30,41,59,0.5)" : "rgba(28, 25, 23, 0.55)";
+    ctx.fillStyle = isMono ? "rgba(15,23,42,0.42)" : "rgba(28, 25, 23, 0.55)";
     ctx.beginPath();
     ctx.arc(0, 0, splatR * 0.86 * ease, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "#78716C";
+    ctx.strokeStyle = isMono ? "#09090B" : "#78716C";
     ctx.lineWidth = 1.6;
     for (let c = 0; c < 4; c++) {
       const ca = facing + c * 1.55;
@@ -742,7 +742,7 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     ctx.restore();
 
     const twitch = prof.loreVariant === "moving_root" ? Math.sin(corpse.timer * 7) * 5 : 0;
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "#166534";
+    ctx.strokeStyle = isMono ? "#09090B" : "#166534";
     ctx.lineWidth = Math.max(2.5, r * 0.18);
     ctx.lineCap = "round";
     for (let i = 0; i < 3; i++) {
@@ -756,7 +756,7 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     // Fading magic sigil circle + rising golden/arcane prisms
     ctx.save();
     ctx.scale(1, 0.68);
-    ctx.strokeStyle = isMono ? "#FFFFFF" : prof.primary;
+    ctx.strokeStyle = isMono ? "#020617" : prof.primary;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.arc(0, 0, splatR * 0.84 * (0.8 + t * 0.25), 0, Math.PI * 2);
@@ -792,8 +792,8 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     ctx.save();
     ctx.scale(1, 0.66);
     const craterGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, splatR * ease);
-    craterGrad.addColorStop(0, isMono ? "rgba(255,255,255,0.45)" : "rgba(251, 146, 60, 0.58)");
-    craterGrad.addColorStop(0.42, isMono ? "rgba(15,23,42,0.8)" : "rgba(28, 10, 0, 0.82)");
+    craterGrad.addColorStop(0, isMono ? "rgba(9,9,11,0.52)" : "rgba(251, 146, 60, 0.58)");
+    craterGrad.addColorStop(0.42, isMono ? "rgba(30,41,59,0.72)" : "rgba(28, 10, 0, 0.82)");
     craterGrad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = craterGrad;
     ctx.beginPath();
@@ -818,8 +818,8 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     ctx.save();
     ctx.scale(1, 0.65);
     const bileGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, splatR * ease);
-    bileGrad.addColorStop(0, isMono ? "rgba(226,232,240,0.5)" : "rgba(163, 230, 53, 0.52)");
-    bileGrad.addColorStop(0.6, isMono ? "rgba(51,65,85,0.45)" : "rgba(20, 83, 45, 0.62)");
+    bileGrad.addColorStop(0, isMono ? "rgba(9,9,11,0.48)" : "rgba(163, 230, 53, 0.52)");
+    bileGrad.addColorStop(0.6, isMono ? "rgba(30,41,59,0.36)" : "rgba(20, 83, 45, 0.62)");
     bileGrad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = bileGrad;
     ctx.beginPath();
@@ -863,9 +863,9 @@ export function renderDeadCorpse(ctx, corpse, isMono = false) {
     ctx.scale(1 + ease * 0.35, Math.max(0.28, 0.85 - ease * 0.57));
     ctx.beginPath();
     ctx.ellipse(0, 0, r * 0.92, r * 0.65, 0, 0, Math.PI * 2);
-    ctx.fillStyle = isMono ? "#0F172A" : (corpse.color || "#3F3F46");
+    ctx.fillStyle = isMono ? "#020617" : (corpse.color || "#3F3F46");
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#CBD5E1" : prof.shadow;
+    ctx.strokeStyle = isMono ? "#09090B" : prof.shadow;
     ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.restore();

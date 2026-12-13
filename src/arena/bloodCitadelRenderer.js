@@ -107,7 +107,7 @@ function drawCitadelChain(ctx, x1, y1, x2, y2, linkLen = 7.5, colBody = "#78716C
       ctx.ellipse(0, 0, linkLen * 0.56, linkLen * 0.34, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = isMono ? "#FFFFFF" : colSpec;
+      ctx.strokeStyle = isMono ? "#09090B" : colSpec;
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.ellipse(0, -0.35, linkLen * 0.46, linkLen * 0.24, 0, Math.PI * 1.1, Math.PI * 1.9);
@@ -120,14 +120,14 @@ function drawCitadelChain(ctx, x1, y1, x2, y2, linkLen = 7.5, colBody = "#78716C
       ctx.lineTo(linkLen * 0.44, 0.9);
       ctx.stroke();
 
-      ctx.strokeStyle = isMono ? "#CBD5E1" : colBody;
+      ctx.strokeStyle = isMono ? "#334155" : colBody;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(-linkLen * 0.44, 0);
       ctx.lineTo(linkLen * 0.44, 0);
       ctx.stroke();
 
-      ctx.strokeStyle = isMono ? "#FFFFFF" : colSpec;
+      ctx.strokeStyle = isMono ? "#09090B" : colSpec;
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.moveTo(-linkLen * 0.3, -0.65);
@@ -177,8 +177,8 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
   ctx.stroke();
 
   // Riveted iron brazier bowl
-  ctx.fillStyle = isMono ? "#273142" : "#1C1917";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#78716C";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#1C1917";
+  ctx.strokeStyle = isMono ? "#334155" : "#78716C";
   ctx.lineWidth = 1.7;
   ctx.beginPath();
   ctx.arc(0, 0, 9.8 * scale, 0, Math.PI * 2);
@@ -186,7 +186,7 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
   ctx.stroke();
 
   // Iron rim studs
-  ctx.fillStyle = isMono ? "#CBD5E1" : "#A8A29E";
+  ctx.fillStyle = isMono ? "#334155" : "#A8A29E";
   for (let i = 0; i < 4; i++) {
     const a = (Math.PI * 0.5) * i + 0.4;
     ctx.beginPath();
@@ -205,7 +205,7 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
   ctx.fill();
 
   // Outer asymmetric S-curved flame tongue
-  ctx.fillStyle = isMono ? "#CBD5E1" : cMid;
+  ctx.fillStyle = isMono ? "#334155" : cMid;
   ctx.beginPath();
   ctx.moveTo(-5.2 * scale, 1 * scale);
   ctx.bezierCurveTo(-6.8 * scale, -5 * scale, -2.2 * scale + sway2 * 0.6, -11 * scale, sway1, -17 * scale * flicker);
@@ -222,7 +222,7 @@ function drawBraizerFlame(ctx, x, y, time, scale, isMono, colorMode = "crimson",
   ctx.fill();
 
   // Narrow tapered bright inner core
-  ctx.fillStyle = isMono ? "#F8FAFC" : cCore;
+  ctx.fillStyle = isMono ? "#0F172A" : cCore;
   ctx.beginPath();
   ctx.moveTo(-2.4 * scale, 0.4 * scale);
   ctx.bezierCurveTo(-3.0 * scale, -3.8 * scale, sway1 * 0.45 - 0.8 * scale, -7.8 * scale, sway1 * 0.55, -10.5 * scale * flicker);
@@ -258,11 +258,11 @@ function drawCandleFlame(ctx, x, y, time, scale, isMono, color = "#E879F9") {
   ctx.beginPath();
   ctx.ellipse(0, 4 * scale, 4.6 * scale, 2.2 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = isMono ? "#CBD5E1" : "#E2E8F0";
+  ctx.fillStyle = isMono ? "#334155" : "#E2E8F0";
   ctx.fillRect(-2.4 * scale, -4 * scale, 4.8 * scale, 8 * scale);
   ctx.fillRect(-2.8 * scale, -2 * scale, 1.3 * scale, 3.8 * scale);
   // Organic dual-tone teardrop flame
-  ctx.fillStyle = isMono ? "#E2E8F0" : color;
+  ctx.fillStyle = isMono ? "#1E293B" : color;
   ctx.beginPath();
   ctx.moveTo(-2.2 * scale, -4 * scale);
   ctx.bezierCurveTo(-2.6 * scale, -7.2 * scale, -0.6 * scale + sway * 0.5, -10.5 * scale, sway, -12.2 * scale * flicker);
@@ -290,7 +290,7 @@ function drawFloorRelicWeapons(ctx, x, y, angle, isMono) {
   ctx.lineTo(-10, 4);
   ctx.stroke();
   // Tattered crimson war banner rag
-  ctx.fillStyle = isMono ? "rgba(148,163,184,0.28)" : "rgba(136, 19, 55, 0.42)";
+  ctx.fillStyle = isMono ? "rgba(51, 65, 85, 0.28)" : "rgba(136, 19, 55, 0.42)";
   ctx.beginPath();
   ctx.moveTo(-2, 4);
   ctx.lineTo(18, 9);
@@ -314,7 +314,7 @@ function drawTatteredBanner(ctx, x, y, w, h, color, trimColor, isMono, swayOffse
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = isMono ? "#334155" : color;
+  ctx.fillStyle = isMono ? "#CBD5E1" : color;
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(w, 0);
@@ -324,12 +324,12 @@ function drawTatteredBanner(ctx, x, y, w, h, color, trimColor, isMono, swayOffse
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = isMono ? "#CBD5E1" : trimColor;
+  ctx.strokeStyle = isMono ? "#334155" : trimColor;
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
   // Center insignia stripe
-  ctx.strokeStyle = isMono ? "#E2E8F0" : trimColor;
+  ctx.strokeStyle = isMono ? "#1E293B" : trimColor;
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(w * 0.5, 3);
@@ -348,14 +348,14 @@ function drawGargoylePlinth(ctx, x, y, mirrorX, color, eyeColor, isMono, lit = f
   ctx.fillRect(-12, -10, 26, 26);
 
   // Stone base
-  ctx.fillStyle = isMono ? "#2B3444" : "#271E2E";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : color;
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#271E2E";
+  ctx.strokeStyle = isMono ? "#334155" : color;
   ctx.lineWidth = lit ? 2.1 : 1.6;
   ctx.fillRect(-13, -13, 26, 26);
   ctx.strokeRect(-13, -13, 26, 26);
 
   // Carved serpent / gargoyle crest & folded wing ridge
-  ctx.fillStyle = isMono ? "#3F4B5E" : "#3B2846";
+  ctx.fillStyle = isMono ? "#CBD5E1" : "#3B2846";
   ctx.beginPath();
   ctx.moveTo(-8, 7);
   ctx.lineTo(-10, -7);
@@ -367,7 +367,7 @@ function drawGargoylePlinth(ctx, x, y, mirrorX, color, eyeColor, isMono, lit = f
   ctx.stroke();
 
   // Twin glowing serpent eyes
-  ctx.fillStyle = isMono ? "#F8FAFC" : eyeColor;
+  ctx.fillStyle = isMono ? "#0F172A" : eyeColor;
   ctx.beginPath();
   ctx.arc(0, -3, lit ? 2.4 : 2.0, 0, Math.PI * 2);
   ctx.arc(4.5, -1, lit ? 2.1 : 1.7, 0, Math.PI * 2);
@@ -434,7 +434,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
   const drawStaticCitadelPass = (targetCtx, vb) => {
     // 1. Deep Obsidian Base (Ink-noir slate in monochrome mode to eliminate glare)
-    targetCtx.fillStyle = isMono ? "#171C26" : "#08050A";
+    targetCtx.fillStyle = isMono ? "#F8FAFC" : "#08050A";
     targetCtx.fillRect(vb.minX, vb.minY, Math.max(1, vb.maxX - vb.minX), Math.max(1, vb.maxY - vb.minY));
 
     // Subtle ambient gothic warmth centered on Ritual Arena, Secret Vault, Tin Lab & Bao Mirror (baked once into chunks)
@@ -475,8 +475,8 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         const midY = drawY + drawH * 0.5;
 
         if (isMono) {
-          const shade = 29 + Math.floor(hVal * 12);
-          targetCtx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 13})`;
+          const shade = 237 + Math.floor(hVal * 16);
+          targetCtx.fillStyle = `rgb(${shade}, ${shade + 2}, ${shade + 5})`;
         } else {
           const inLabDistrict = midX >= 1200 && midY <= 380;
           const inMirrorDistrict = midX <= 380 && midY >= 1020;
@@ -502,7 +502,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         }
         targetCtx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
 
-        targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.1)" : "rgba(255, 228, 230, 0.045)";
+        targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.1)" : "rgba(255, 228, 230, 0.045)";
         targetCtx.lineWidth = 1;
         targetCtx.beginPath();
         targetCtx.moveTo(drawX + 2, drawY + drawH - 3);
@@ -511,7 +511,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         targetCtx.stroke();
 
         if (hVal > 0.42 && hVal < 0.48 && drawW >= 60 && drawH >= 44) {
-          targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.1)" : "rgba(180, 83, 9, 0.12)";
+          targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.1)" : "rgba(180, 83, 9, 0.12)";
           targetCtx.lineWidth = 1;
           targetCtx.beginPath();
           targetCtx.moveTo(midX, drawY + 12);
@@ -524,7 +524,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
         if (hVal > 0.74 && drawW > 40 && drawH > 30) {
           targetCtx.strokeStyle = isMono
-            ? "rgba(203, 213, 225, 0.16)"
+            ? "rgba(15, 23, 42, 0.16)"
             : hVal > 0.9
               ? "rgba(225, 29, 72, 0.3)"
               : hVal < 0.8
@@ -547,17 +547,17 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     const roadX = 708;
     const roadW = 184;
     if (vb.maxX >= roadX - 30 && vb.minX <= roadX + roadW + 30) {
-      targetCtx.fillStyle = isMono ? "#212836" : "#180C16";
+      targetCtx.fillStyle = isMono ? "#E2E8F0" : "#180C16";
       targetCtx.fillRect(roadX, 330, roadW, 1110);
 
-      targetCtx.fillStyle = isMono ? "rgba(203, 213, 225, 0.08)" : "rgba(136, 19, 55, 0.22)";
+      targetCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.08)" : "rgba(136, 19, 55, 0.22)";
       targetCtx.fillRect(roadX + 26, 330, roadW - 52, 1110);
 
       targetCtx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.56)";
       targetCtx.lineWidth = 2.4;
       targetCtx.strokeRect(roadX, 330, roadW, 1110);
 
-      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.28)" : "rgba(217, 119, 6, 0.34)";
+      targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.28)" : "rgba(217, 119, 6, 0.34)";
       targetCtx.lineWidth = 1.6;
       targetCtx.beginPath();
       targetCtx.moveTo(roadX + 18, 330);
@@ -566,7 +566,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       targetCtx.lineTo(roadX + roadW - 18, 1440);
       targetCtx.stroke();
 
-      targetCtx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.14)" : "rgba(0, 0, 0, 0.45)";
+      targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.45)";
       targetCtx.lineWidth = 1.5;
       targetCtx.beginPath();
       for (let py = 360; py <= 1410; py += 60) {
@@ -579,7 +579,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       for (let cy = 390; cy <= 1350; cy += 120) {
         if (cy > 640 && cy < 1040) continue;
         if (cy < vb.minY - 30 || cy > vb.maxY + 30) continue;
-        targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(225, 29, 72, 0.32)";
+        targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.25)" : "rgba(225, 29, 72, 0.32)";
         targetCtx.lineWidth = 1.4;
         targetCtx.beginPath();
         targetCtx.moveTo(800, cy - 16);
@@ -589,7 +589,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         targetCtx.closePath();
         targetCtx.stroke();
 
-        targetCtx.fillStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(245, 158, 11, 0.32)";
+        targetCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.22)" : "rgba(245, 158, 11, 0.32)";
         targetCtx.beginPath();
         targetCtx.arc(800, cy, 3.2, 0, Math.PI * 2);
         targetCtx.fill();
@@ -601,12 +601,12 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     if (vb.maxY >= crossY - 20 && vb.minY <= crossY + crossH + 20) {
       targetCtx.fillStyle = isMono ? "#1F2634" : "#150C15";
       targetCtx.fillRect(320, crossY, 960, crossH);
-      targetCtx.fillStyle = isMono ? "rgba(203, 213, 225, 0.06)" : "rgba(136, 19, 55, 0.14)";
+      targetCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.08)" : "rgba(136, 19, 55, 0.14)";
       targetCtx.fillRect(320, crossY + 18, 960, crossH - 36);
       targetCtx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.38)";
       targetCtx.lineWidth = 1.8;
       targetCtx.strokeRect(320, crossY, 960, crossH);
-      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.22)" : "rgba(217, 119, 6, 0.22)";
+      targetCtx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.22)" : "rgba(217, 119, 6, 0.22)";
       targetCtx.lineWidth = 1.2;
       targetCtx.beginPath();
       targetCtx.moveTo(320, crossY + 12);
@@ -618,7 +618,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     targetCtx.restore();
   };
 
-  const cacheKey = `citadel:${W}x${H}:${isMono ? "m" : "c"}:${secrets.combinedUnlocked ? "u" : "l"}:${heroId === "tin" || secrets.tinClue ? "t" : "n"}:${heroId === "bao" || secrets.baoClue ? "b" : "n"}`;
+  const cacheKey = `citadel:${W}x${H}:${isMono ? "m2" : "c"}:${secrets.combinedUnlocked ? "u" : "l"}:${heroId === "tin" || secrets.tinClue ? "t" : "n"}:${heroId === "bao" || secrets.baoClue ? "b" : "n"}`;
   if (!renderCachedTerrainChunks(ctx, { mapWidth: W, mapHeight: H, viewBounds, cacheKey, drawChunk: drawStaticCitadelPass })) {
     drawStaticCitadelPass(ctx, viewBounds);
   }
@@ -655,7 +655,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   ctx.stroke();
 
   const veinAlpha = 0.36 + 0.18 * Math.sin(t * 3.4);
-  ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.32)" : `rgba(225, 29, 72, ${veinAlpha})`;
+  ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.32)" : `rgba(225, 29, 72, ${veinAlpha})`;
   ctx.lineWidth = 3.2;
   ctx.beginPath();
   for (const [x1, y1, x2, y2] of bloodChannels) {
@@ -699,7 +699,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       else ctx.lineTo(rx, ry);
     }
     ctx.closePath();
-    ctx.fillStyle = isMono ? "#1E2534" : "#12070F";
+    ctx.fillStyle = isMono ? "#F8FAFC" : "#12070F";
     ctx.fill();
     ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.52)";
     ctx.lineWidth = 2.2;
@@ -715,9 +715,9 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       else ctx.lineTo(rx, ry);
     }
     ctx.closePath();
-    ctx.fillStyle = isMono ? "#242C3D" : "#190A15";
+    ctx.fillStyle = isMono ? "#E2E8F0" : "#190A15";
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "rgba(217, 119, 6, 0.58)";
+    ctx.strokeStyle = isMono ? "#334155" : "rgba(217, 119, 6, 0.58)";
     ctx.lineWidth = 2.8;
     ctx.stroke();
 
@@ -726,21 +726,21 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       const a = (Math.PI * 2 * i) / 8 + Math.PI / 8;
       const px = Math.cos(a) * 230;
       const py = Math.sin(a) * 230;
-      ctx.fillStyle = isMono ? "#334155" : "#27141F";
-      ctx.strokeStyle = isMono ? "#CBD5E1" : i % 2 === 0 ? "#F43F5E" : "#F59E0B";
+      ctx.fillStyle = isMono ? "#CBD5E1" : "#27141F";
+      ctx.strokeStyle = isMono ? "#334155" : i % 2 === 0 ? "#F43F5E" : "#F59E0B";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(px, py, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = isMono ? "#F8FAFC" : i % 2 === 0 ? "#FDA4AF" : "#FDE047";
+      ctx.fillStyle = isMono ? "#0F172A" : i % 2 === 0 ? "#FDA4AF" : "#FDE047";
       ctx.beginPath();
       ctx.arc(px, py, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Outer rune script ring & middle ritual rings
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.25)" : "rgba(225, 29, 72, 0.35)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.25)" : "rgba(225, 29, 72, 0.35)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(0, 0, 218, 0, Math.PI * 2);
@@ -755,13 +755,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.38)" : "rgba(225, 29, 72, 0.5)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.38)" : "rgba(225, 29, 72, 0.5)";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, 0, 202, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.25)" : "rgba(245, 158, 11, 0.32)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.25)" : "rgba(245, 158, 11, 0.32)";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 0, 184, 0, Math.PI * 2);
@@ -770,7 +770,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     // Slow-rotating rune arc ring + cardinal diamond sigils
     ctx.save();
     ctx.rotate(t * 0.16);
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.35)" : "rgba(244, 63, 94, 0.56)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.35)" : "rgba(244, 63, 94, 0.56)";
     ctx.lineWidth = 2.2;
     drawSegmentedArcCircle(ctx, 154, 24, 0.6);
 
@@ -781,7 +781,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(ang);
-      ctx.fillStyle = isMono ? "#CBD5E1" : i % 2 === 0 ? "#FB7185" : "#F59E0B";
+      ctx.fillStyle = isMono ? "#334155" : i % 2 === 0 ? "#FB7185" : "#F59E0B";
       ctx.beginPath();
       ctx.moveTo(8.5, 0);
       ctx.lineTo(0, 5);
@@ -796,13 +796,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     // Counter-rotating inner arcane ring
     ctx.save();
     ctx.rotate(-t * 0.24);
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.3)" : "rgba(251, 191, 36, 0.42)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.3)" : "rgba(251, 191, 36, 0.42)";
     ctx.lineWidth = 1.8;
     drawSegmentedArcCircle(ctx, 130, 24, 0.45);
     ctx.restore();
 
     // Inner sacred 8-point mandala geometry & core ring
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.28)" : "rgba(190, 18, 60, 0.42)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.28)" : "rgba(190, 18, 60, 0.42)";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(0, 0, 112, 0, Math.PI * 2);
@@ -816,7 +816,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.stroke();
 
     // Diamond mandala square
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.25)" : "rgba(244, 63, 94, 0.34)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.25)" : "rgba(244, 63, 94, 0.34)";
     ctx.beginPath();
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI * i) / 2 + Math.PI / 4;
@@ -836,19 +836,19 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       cg.addColorStop(1, "rgba(136, 19, 55, 0)");
       ctx.fillStyle = cg;
     } else {
-      ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.08)" : "rgba(159, 18, 57, 0.26)";
+      ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.08)" : "rgba(159, 18, 57, 0.26)";
     }
     ctx.beginPath();
     ctx.arc(0, 0, 60, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "rgba(251, 113, 133, 0.56)";
+    ctx.strokeStyle = isMono ? "#334155" : "rgba(251, 113, 133, 0.56)";
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
     // Center blood eclipse 8-point crest
     ctx.save();
     ctx.rotate(t * 0.2);
-    ctx.strokeStyle = isMono ? "#E2E8F0" : "rgba(250, 204, 21, 0.55)";
+    ctx.strokeStyle = isMono ? "#1E293B" : "rgba(250, 204, 21, 0.55)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -879,10 +879,10 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     // Stepped crypt descent stairs at southern entrance
     for (let step = 0; step < 3; step++) {
       const sy = vr.y + vr.h - 24 + step * 8;
-      ctx.fillStyle = isMono ? "#293242" : `rgb(${30 - step * 4}, ${14 - step * 2}, ${38 - step * 4})`;
+      ctx.fillStyle = isMono ? "#E2E8F0" : `rgb(${30 - step * 4}, ${14 - step * 2}, ${38 - step * 4})`;
       ctx.fillRect(vr.x + 86, sy, vr.w - 172, 7);
       ctx.strokeStyle = isMono
-        ? "#CBD5E1"
+        ? "#334155"
         : secrets.combinedUnlocked
           ? "rgba(250, 204, 21, 0.5)"
           : "rgba(192, 132, 252, 0.36)";
@@ -891,7 +891,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     }
 
     // Sanctum obsidian mosaic base
-    ctx.fillStyle = isMono ? "#1D2433" : secrets.combinedUnlocked ? "#221028" : "#150B1D";
+    ctx.fillStyle = isMono ? "#F8FAFC" : secrets.combinedUnlocked ? "#221028" : "#150B1D";
     ctx.fillRect(vr.x, vr.y, vr.w, vr.h - 24);
 
     // Interlocking Dual-Seal Mosaic on Vault Floor: Bao Amethyst Left + Tin Crimson Right
@@ -910,7 +910,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
     // Subtle diamond mosaic grid inside vault
     ctx.strokeStyle = isMono
-      ? "rgba(226, 232, 240, 0.14)"
+      ? "rgba(15, 23, 42, 0.14)"
       : secrets.combinedUnlocked
         ? "rgba(250, 204, 21, 0.18)"
         : "rgba(168, 85, 247, 0.16)";
@@ -929,7 +929,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     // Dual Easter-Egg Floor Leyline Conduits linking Vault corners -> Altar (800, 185)
     // Left (Violet -> Bảo's #BS-04 bond)
     ctx.strokeStyle = isMono
-      ? "rgba(226, 232, 240, 0.35)"
+      ? "rgba(15, 23, 42, 0.35)"
       : secrets.baoClue
         ? "rgba(232, 121, 249, 0.78)"
         : "rgba(126, 34, 206, 0.28)";
@@ -942,7 +942,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
     // Right (Crimson -> Tin's #MT-07 bond)
     ctx.strokeStyle = isMono
-      ? "rgba(226, 232, 240, 0.35)"
+      ? "rgba(15, 23, 42, 0.35)"
       : secrets.tinClue
         ? "rgba(251, 113, 133, 0.78)"
         : "rgba(159, 18, 57, 0.28)";
@@ -975,7 +975,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
     // Outer containment trim
     ctx.strokeStyle = isMono
-      ? "#CBD5E1"
+      ? "#334155"
       : secrets.combinedUnlocked
         ? "#FACC15"
         : "rgba(192, 132, 252, 0.7)";
@@ -989,7 +989,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.translate(acx, acy);
     ctx.rotate(t * (secrets.combinedUnlocked ? 0.38 : -0.14));
     ctx.strokeStyle = isMono
-      ? "#E2E8F0"
+      ? "#1E293B"
       : secrets.combinedUnlocked
         ? "rgba(250, 204, 21, 0.75)"
         : "rgba(192, 132, 252, 0.42)";
@@ -1027,10 +1027,10 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     drawBraizerFlame(ctx, vr.x + vr.w - 26, vr.y + vr.h - 46, t, 0.88, isMono, secrets.tinClue ? (secrets.combinedUnlocked ? "gold" : "crimson") : "violet", allowGlows);
 
     // Engraved Title Ribbon
-    ctx.fillStyle = isMono ? "#0F172A" : "rgba(10, 6, 16, 0.9)";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "rgba(10, 6, 16, 0.9)";
     ctx.fillRect(vr.x + vr.w / 2 - 110, vr.y + 8, 220, 20);
     ctx.strokeStyle = isMono
-      ? "#CBD5E1"
+      ? "#334155"
       : secrets.combinedUnlocked
         ? "#FACC15"
         : "rgba(192, 132, 252, 0.6)";
@@ -1038,7 +1038,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.strokeRect(vr.x + vr.w / 2 - 110, vr.y + 8, 220, 20);
     ctx.font = '800 10.5px "JetBrains Mono", monospace';
     ctx.fillStyle = isMono
-      ? "#F8FAFC"
+      ? "#0F172A"
       : secrets.combinedUnlocked
         ? "#FEF08A"
         : "#E9D5FF";
@@ -1056,7 +1056,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   const ga = BLOOD_CITADEL_GATE_ARCH;
   if (isCircleInViewBounds(ga.x + ga.w * 0.5, ga.y + ga.h * 0.5, 240, viewBounds)) {
     ctx.save();
-    ctx.fillStyle = isMono ? "#212836" : "#1C0B0E";
+    ctx.fillStyle = isMono ? "#E2E8F0" : "#1C0B0E";
     ctx.fillRect(ga.x, ga.y, ga.w, ga.h);
     // Heavy wrought-iron portcullis grate bars sunk into stone
     ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(120, 113, 108, 0.56)";
@@ -1070,18 +1070,18 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.lineTo(ga.x + ga.w - 6, ga.y + ga.h * 0.5);
     ctx.stroke();
 
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "#B45309";
+    ctx.strokeStyle = isMono ? "#334155" : "#B45309";
     ctx.lineWidth = 2.6;
     ctx.strokeRect(ga.x, ga.y, ga.w, ga.h);
 
     // Engraved Gate Plaque
-    ctx.fillStyle = isMono ? "#0F172A" : "rgba(17, 7, 9, 0.92)";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "rgba(17, 7, 9, 0.92)";
     ctx.fillRect(ga.x + ga.w / 2 - 110, ga.y + ga.h / 2 - 11, 220, 22);
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "rgba(245, 158, 11, 0.72)";
+    ctx.strokeStyle = isMono ? "#334155" : "rgba(245, 158, 11, 0.72)";
     ctx.lineWidth = 1.2;
     ctx.strokeRect(ga.x + ga.w / 2 - 110, ga.y + ga.h / 2 - 11, 220, 22);
     ctx.font = '800 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = isMono ? "#F8FAFC" : "#FCD34D";
+    ctx.fillStyle = isMono ? "#0F172A" : "#FCD34D";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("CỔNG THÀNH HUYẾT TÁNG", ga.x + ga.w / 2, ga.y + ga.h / 2);
@@ -1099,7 +1099,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       if (!isCircleInViewBounds(tw.x, tw.y, tw.range + 24, viewBounds)) continue;
       ctx.save();
       ctx.translate(tw.x, tw.y);
-      ctx.fillStyle = isMono ? "#232B3A" : "#18111A";
+      ctx.fillStyle = isMono ? "#F1F5F9" : "#18111A";
       ctx.strokeStyle = isMono ? "#94A3B8" : "rgba(159, 18, 57, 0.5)";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1108,7 +1108,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.stroke();
 
       // Buttress radial floor ribs
-      ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.2)" : "rgba(180, 83, 9, 0.35)";
+      ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.2)" : "rgba(180, 83, 9, 0.35)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
@@ -1119,14 +1119,14 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.stroke();
 
       // Inner bronze bevel ring
-      ctx.strokeStyle = isMono ? "#CBD5E1" : "rgba(217, 119, 6, 0.48)";
+      ctx.strokeStyle = isMono ? "#334155" : "rgba(217, 119, 6, 0.48)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(0, 0, tw.radius + 12, 0, Math.PI * 2);
       ctx.stroke();
 
       if (tw.state === "telegraph") {
-        ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.45)" : "rgba(244, 63, 94, 0.28)";
+        ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.45)" : "rgba(244, 63, 94, 0.28)";
         ctx.lineWidth = 1.6;
         drawSegmentedArcCircle(ctx, tw.range, 32, 0.55);
       }
@@ -1141,7 +1141,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       const warnPulse = 0.55 + 0.45 * Math.sin(t * 16);
 
       // Outer stone socket ring + rivets
-      ctx.fillStyle = isMono ? "#212836" : "#140B10";
+      ctx.fillStyle = isMono ? "#E2E8F0" : "#140B10";
       ctx.beginPath();
       ctx.arc(0, 0, tr.radius + 7, 0, Math.PI * 2);
       ctx.fill();
@@ -1150,7 +1150,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.stroke();
 
       // 8 Iron rim rivets
-      ctx.fillStyle = isMono ? "#CBD5E1" : "#78716C";
+      ctx.fillStyle = isMono ? "#334155" : "#78716C";
       for (let rv = 0; rv < 8; rv++) {
         const ra = (Math.PI * 2 * rv) / 8;
         ctx.beginPath();
@@ -1160,13 +1160,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
       if (tr.state === "warning") {
         ctx.fillStyle = isMono
-          ? "rgba(203, 213, 225, 0.28)"
+          ? "rgba(15, 23, 42, 0.28)"
           : `rgba(225, 29, 72, ${0.26 + warnPulse * 0.24})`;
-        ctx.strokeStyle = isMono ? "#F8FAFC" : "#FDA4AF";
+        ctx.strokeStyle = isMono ? "#0F172A" : "#FDA4AF";
         ctx.lineWidth = 3;
       } else if (tr.state === "erupt") {
-        ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.36)" : "rgba(244, 63, 94, 0.48)";
-        ctx.strokeStyle = isMono ? "#FFFFFF" : "#FDE047";
+        ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.36)" : "rgba(244, 63, 94, 0.48)";
+        ctx.strokeStyle = isMono ? "#09090B" : "#FDE047";
         ctx.lineWidth = 3.2;
       } else if (tr.state === "cooldown") {
         ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.45)" : "rgba(28, 25, 23, 0.74)";
@@ -1228,11 +1228,11 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         const prog = Math.max(0.06, Math.min(1, 1 - tr.timer / 0.95));
         ctx.beginPath();
         ctx.arc(0, 0, tr.radius * prog, 0, Math.PI * 2);
-        ctx.strokeStyle = isMono ? "#F8FAFC" : "#FDE047";
+        ctx.strokeStyle = isMono ? "#0F172A" : "#FDE047";
         ctx.lineWidth = 2.6;
         ctx.stroke();
       } else if (tr.state === "erupt") {
-        ctx.fillStyle = isMono ? "#E2E8F0" : "#FDA4AF";
+        ctx.fillStyle = isMono ? "#1E293B" : "#FDA4AF";
         for (let k = 0; k < 6; k++) {
           const ang = (Math.PI * 2 * k) / 6 + t * 2.4;
           const rIn = tr.radius * 0.25;
@@ -1275,7 +1275,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
         ctx.beginPath();
         ctx.arc(0, 0, az.triggerRadius, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = isMono ? "#E2E8F0" : "#E879F9";
+        ctx.strokeStyle = isMono ? "#1E293B" : "#E879F9";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
@@ -1301,13 +1301,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.translate(1440, 175);
 
     // Outer double alchemical sanctuary circle + etched cardinal tick notches
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.35)" : active ? "rgba(244, 63, 94, 0.56)" : "rgba(159, 18, 57, 0.3)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.35)" : active ? "rgba(244, 63, 94, 0.56)" : "rgba(159, 18, 57, 0.3)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, 96, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.25)" : active ? "rgba(251, 191, 36, 0.42)" : "rgba(190, 18, 60, 0.24)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.25)" : active ? "rgba(251, 191, 36, 0.42)" : "rgba(190, 18, 60, 0.24)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(0, 0, 82, 0, Math.PI * 2);
@@ -1324,7 +1324,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     // Rotating Hexagram Transmutation Seal on stone floor
     ctx.save();
     ctx.rotate(t * (tinHere ? 0.38 : 0.09));
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.28)" : active ? "rgba(251, 113, 133, 0.42)" : "rgba(190, 18, 60, 0.24)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.28)" : active ? "rgba(251, 113, 133, 0.42)" : "rgba(190, 18, 60, 0.24)";
     ctx.lineWidth = 1.4;
     for (let tri = 0; tri < 2; tri++) {
       ctx.beginPath();
@@ -1349,7 +1349,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ];
     for (let ci = 0; ci < conduits.length; ci++) {
       const [sx, sy, cx1, cy1, ex, ey] = conduits[ci];
-      ctx.strokeStyle = isMono ? "#475569" : tinHere ? "#FB7185" : active ? "#E11D48" : "#881337";
+      ctx.strokeStyle = isMono ? "#CBD5E1" : tinHere ? "#FB7185" : active ? "#E11D48" : "#881337";
       ctx.lineWidth = tinHere ? 3.4 : 2.6;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
@@ -1379,11 +1379,11 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     }
     // Natural Ma Thach floor crystal clusters sprouting in corner
     drawCrystalShard(ctx, -68, 44, 8, -0.4, isMono ? "#94A3B8" : "#E11D48", isMono ? "#E2E8F0" : "#FDA4AF");
-    drawCrystalShard(ctx, -58, 52, 6, 0.35, isMono ? "#CBD5E1" : "#F43F5E", isMono ? "#F8FAFC" : "#FFE4E6");
+    drawCrystalShard(ctx, -58, 52, 6, 0.35, isMono ? "#334155" : "#F43F5E", isMono ? "#F8FAFC" : "#FFE4E6");
     drawCrystalShard(ctx, 64, -54, 7.5, 0.6, isMono ? "#94A3B8" : "#E11D48", isMono ? "#E2E8F0" : "#FDA4AF");
 
     // Glinting broken glass shards
-    ctx.fillStyle = isMono ? "#CBD5E1" : "rgba(254, 205, 211, 0.55)";
+    ctx.fillStyle = isMono ? "#334155" : "rgba(254, 205, 211, 0.55)";
     for (const [sx, sy, rot] of [
       [-48, 28, 0.4],
       [-34, 42, -0.7],
@@ -1403,13 +1403,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     }
 
     // Etched Stone Code Plaque "#MT-07 · TIN"
-    ctx.fillStyle = isMono ? "#0F172A" : "rgba(18, 7, 13, 0.88)";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "rgba(18, 7, 13, 0.88)";
     ctx.fillRect(-48, 60, 96, 17);
-    ctx.strokeStyle = isMono ? "#CBD5E1" : active ? "rgba(251, 113, 133, 0.72)" : "rgba(159, 18, 57, 0.5)";
+    ctx.strokeStyle = isMono ? "#334155" : active ? "rgba(251, 113, 133, 0.72)" : "rgba(159, 18, 57, 0.5)";
     ctx.lineWidth = 1.1;
     ctx.strokeRect(-48, 60, 96, 17);
     ctx.font = '800 9px "JetBrains Mono", monospace';
-    ctx.fillStyle = isMono ? "#F8FAFC" : tinHere ? "#FFE4E6" : "#FDA4AF";
+    ctx.fillStyle = isMono ? "#0F172A" : tinHere ? "#FFE4E6" : "#FDA4AF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("#MT-07 · TIN", 0, 68.5);
@@ -1428,18 +1428,18 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     ctx.translate(165, 1215);
 
     // Outer double fractured obsidian mosaic perimeter
-    ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.35)" : active ? "rgba(192, 132, 252, 0.56)" : "rgba(126, 34, 206, 0.3)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.35)" : active ? "rgba(192, 132, 252, 0.56)" : "rgba(126, 34, 206, 0.3)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, 94, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.24)" : active ? "rgba(232, 121, 249, 0.42)" : "rgba(147, 51, 234, 0.24)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.24)" : active ? "rgba(232, 121, 249, 0.42)" : "rgba(147, 51, 234, 0.24)";
     ctx.lineWidth = 1.4;
     drawSegmentedArcCircle(ctx, 80, 20, 0.62);
 
     // Radiating spiderweb mirror fracture lines across the flagstones (10 jagged seams)
-    ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.3)" : active ? "rgba(232, 121, 249, 0.38)" : "rgba(147, 51, 234, 0.22)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.3)" : active ? "rgba(232, 121, 249, 0.38)" : "rgba(147, 51, 234, 0.22)";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
     for (let k = 0; k < 10; k++) {
@@ -1460,7 +1460,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.save();
       ctx.translate(fx, fy);
       ctx.rotate(angA + (step % 2 === 0 ? 0.15 : -0.15));
-      ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.26)" : `rgba(232, 121, 249, ${baoHere ? fpPulse + 0.24 : fpPulse})`;
+      ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.26)" : `rgba(232, 121, 249, ${baoHere ? fpPulse + 0.24 : fpPulse})`;
       ctx.beginPath();
       ctx.ellipse(0, 0, 4.8, 2.5, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1472,7 +1472,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
       ctx.save();
       ctx.translate(Math.cos(angB) * distB, Math.sin(angB) * distB);
       ctx.rotate(angB + (step % 2 === 0 ? -0.15 : 0.15));
-      ctx.fillStyle = isMono ? "rgba(148, 163, 184, 0.22)" : `rgba(168, 85, 247, ${(baoHere ? fpPulse + 0.18 : fpPulse) * 0.72})`;
+      ctx.fillStyle = isMono ? "rgba(51, 65, 85, 0.22)" : `rgba(168, 85, 247, ${(baoHere ? fpPulse + 0.18 : fpPulse) * 0.72})`;
       ctx.beginPath();
       ctx.ellipse(0, 0, 4.2, 2.2, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1480,7 +1480,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     }
 
     // Glinting silver mirror shards on stone
-    ctx.fillStyle = isMono ? "#CBD5E1" : "rgba(243, 232, 255, 0.62)";
+    ctx.fillStyle = isMono ? "#334155" : "rgba(243, 232, 255, 0.62)";
     for (const [sx, sy, rot] of [
       [-52, 28, 0.5],
       [50, -24, -0.4],
@@ -1501,13 +1501,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
     }
 
     // Etched Stone Code Plaque "#BS-04 · BẢO"
-    ctx.fillStyle = isMono ? "#0F172A" : "rgba(16, 8, 28, 0.88)";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "rgba(16, 8, 28, 0.88)";
     ctx.fillRect(-48, 60, 96, 17);
-    ctx.strokeStyle = isMono ? "#CBD5E1" : active ? "rgba(232, 121, 249, 0.76)" : "rgba(147, 51, 234, 0.5)";
+    ctx.strokeStyle = isMono ? "#334155" : active ? "rgba(232, 121, 249, 0.76)" : "rgba(147, 51, 234, 0.5)";
     ctx.lineWidth = 1.1;
     ctx.strokeRect(-48, 60, 96, 17);
     ctx.font = '800 9px "JetBrains Mono", monospace';
-    ctx.fillStyle = isMono ? "#F8FAFC" : baoHere ? "#FAE8FF" : "#E9D5FF";
+    ctx.fillStyle = isMono ? "#0F172A" : baoHere ? "#FAE8FF" : "#E9D5FF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("#BS-04 · BẢO", 0, 68.5);
@@ -1517,7 +1517,7 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
 
   // 12. Fortified Outer Citadel Battlements Perimeter + Crenellations & Corner Bastions
   ctx.save();
-  ctx.strokeStyle = isMono ? "#334155" : "#27141C";
+  ctx.strokeStyle = isMono ? "#CBD5E1" : "#27141C";
   ctx.lineWidth = 18;
   ctx.strokeRect(9, 9, W - 18, H - 18);
 
@@ -1540,13 +1540,13 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   ctx.stroke();
 
   // Inner gilded-crimson parapet trim
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#9F1239";
+  ctx.strokeStyle = isMono ? "#334155" : "#9F1239";
   ctx.lineWidth = 3;
   ctx.strokeRect(18, 18, W - 36, H - 36);
 
   // Repeating perimeter stone merlons (culled to visible spans) with bevel outline
-  ctx.fillStyle = isMono ? "#475569" : "#3A1E28";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#6D283A";
+  ctx.fillStyle = isMono ? "#CBD5E1" : "#3A1E28";
+  ctx.strokeStyle = isMono ? "#334155" : "#6D283A";
   ctx.lineWidth = 1;
   const merlonStep = 96;
   for (let mx = 64; mx < W - 64; mx += merlonStep) {
@@ -1571,9 +1571,9 @@ export function renderBloodCitadelFloor(ctx, state, isMono, viewBounds, prof) {
   ];
   for (const [cxp, cyp, fx, fy] of corners) {
     if (!isCircleInViewBounds(cxp + 17, cyp + 17, 56, viewBounds)) continue;
-    ctx.fillStyle = isMono ? "#334155" : "#311B24";
+    ctx.fillStyle = isMono ? "#CBD5E1" : "#311B24";
     ctx.fillRect(cxp, cyp, 34, 34);
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "#B45309";
+    ctx.strokeStyle = isMono ? "#334155" : "#B45309";
     ctx.lineWidth = 2;
     ctx.strokeRect(cxp, cyp, 34, 34);
     drawBraizerFlame(ctx, fx, fy, t, 0.74, isMono, "crimson", allowGlows);
@@ -1601,9 +1601,9 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
   let trimColor = "#44403C";
 
   if (isMono) {
-    topColor = "#2E384B";
-    faceColor = "#161D29";
-    edgeColor = "#CBD5E1";
+    topColor = "#E2E8F0";
+    faceColor = "#F1F5F9";
+    edgeColor = "#334155";
     trimColor = "#64748B";
   } else if (ob.kind === "vault_wall") {
     topColor = secrets?.combinedUnlocked ? "#3B174E" : "#281340";
@@ -1643,7 +1643,7 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
   ctx.fillRect(ob.x + 1, ob.y + 1, Math.max(2, ob.w - 2), Math.max(2, topH));
 
   // Staggered running-bond ashlar masonry stone courses on BOTH top cap AND front vertical facade
-  ctx.strokeStyle = isMono ? "rgba(203, 213, 225, 0.24)" : "rgba(0, 0, 0, 0.45)";
+  ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.24)" : "rgba(0, 0, 0, 0.45)";
   ctx.lineWidth = 1.15;
   ctx.beginPath();
   const rowH = topH > 46 ? 20 : 15;
@@ -1701,7 +1701,7 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
   }
 
   // Top bevel highlight
-  ctx.strokeStyle = isMono ? "rgba(255,255,255,0.22)" : "rgba(255, 241, 242, 0.16)";
+  ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.22)" : "rgba(255, 241, 242, 0.16)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(ob.x + 2, ob.y + 2);
@@ -1718,14 +1718,14 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
     const px = ob.x + ob.w * 0.5;
     const py = ob.y + (ob.h - faceH * 0.4) * 0.5;
     const pr = Math.min(ob.w, ob.h) * 0.36;
-    ctx.fillStyle = isMono ? "#475569" : "#57534E";
+    ctx.fillStyle = isMono ? "#CBD5E1" : "#57534E";
     ctx.beginPath();
     ctx.arc(px, py, pr, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#E2E8F0" : "#D6D3D1";
+    ctx.strokeStyle = isMono ? "#1E293B" : "#D6D3D1";
     ctx.lineWidth = 1.6;
     ctx.stroke();
-    ctx.strokeStyle = isMono ? "#0F172A" : "#1C1917";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : "#1C1917";
     ctx.beginPath();
     ctx.arc(px, py, pr * 0.58, 0, Math.PI * 2);
     ctx.moveTo(px - pr * 0.55, py - pr * 0.35);
@@ -1734,7 +1734,7 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
   } else if (ob.kind === "vault_wall") {
     const pulse = 0.65 + 0.35 * Math.sin(t * 3.5);
     ctx.fillStyle = isMono
-      ? "#E2E8F0"
+      ? "#1E293B"
       : secrets?.combinedUnlocked
         ? "#FDE047"
         : `rgba(216, 180, 254, ${pulse})`;
@@ -1748,7 +1748,7 @@ function drawExtrudedStoneObstacle(ctx, ob, rt, t, isMono, secrets, allowGlows) 
       ctx.fill();
     }
   } else if (ob.kind === "gate_wall") {
-    ctx.fillStyle = isMono ? "#475569" : trimColor;
+    ctx.fillStyle = isMono ? "#CBD5E1" : trimColor;
     for (let bx = ob.x + 20; bx < ob.x + ob.w - 16; bx += 44) {
       ctx.fillRect(bx - 5, ob.y + 5, 10, 8);
     }
@@ -1794,14 +1794,14 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
 
   // Floor alchemical seal circle
   ctx.fillStyle = isMono
-    ? "rgba(226, 232, 240, 0.08)"
+    ? "rgba(15, 23, 42, 0.08)"
     : active
       ? `rgba(244, 63, 94, ${0.25 * pulse})`
       : "rgba(136, 19, 55, 0.16)";
   ctx.beginPath();
   ctx.arc(0, 0, 56, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isMono ? "#CBD5E1" : tinHere ? "#FB7185" : secrets.tinClue ? "#F43F5E" : "#9F1239";
+  ctx.strokeStyle = isMono ? "#334155" : tinHere ? "#FB7185" : secrets.tinClue ? "#F43F5E" : "#9F1239";
   ctx.lineWidth = tinHere ? 3 : 2;
   ctx.stroke();
 
@@ -1816,14 +1816,14 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   // Ornate Alchemist Workbench (shadow + weathered mahogany + riveted iron rim)
   ctx.fillStyle = "rgba(0,0,0,0.52)";
   ctx.fillRect(-32, -10, 66, 31);
-  ctx.fillStyle = isMono ? "#2B3444" : "#2D1E1D";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#2D1E1D";
   ctx.fillRect(-34, -15, 68, 29);
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#A8A29E";
+  ctx.strokeStyle = isMono ? "#334155" : "#A8A29E";
   ctx.lineWidth = 1.7;
   ctx.strokeRect(-34, -15, 68, 29);
 
   // Brass corner rivets on workbench
-  ctx.fillStyle = isMono ? "#E2E8F0" : "#D97706";
+  ctx.fillStyle = isMono ? "#1E293B" : "#D97706";
   for (const [rx, ry] of [
     [-31, -12],
     [28.5, -12],
@@ -1838,17 +1838,17 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   for (let i = 0; i < 4; i++) {
     const vx = -28 + i * 5.6;
     const vh = i === 3 ? 15 : 10 + (i % 2) * 2.5;
-    ctx.fillStyle = isMono ? "#CBD5E1" : i === 3 ? "#FB7185" : `rgba(225, 29, 72, ${vialPulse})`;
+    ctx.fillStyle = isMono ? "#334155" : i === 3 ? "#FB7185" : `rgba(225, 29, 72, ${vialPulse})`;
     ctx.fillRect(vx, -vh + 3, 4.2, vh);
     // Cork & glass meniscus glint
-    ctx.fillStyle = isMono ? "#F8FAFC" : i === 3 ? "#FFE4E6" : "#FDA4AF";
+    ctx.fillStyle = isMono ? "#0F172A" : i === 3 ? "#FFE4E6" : "#FDA4AF";
     ctx.fillRect(vx + 0.5, -vh + 3, 3.0, 2.5);
     ctx.fillStyle = isMono ? "#94A3B8" : "#B45309";
     ctx.fillRect(vx + 0.7, -vh + 1, 2.6, 2);
   }
 
   // Coiled brass alembic distillation tube + rising crimson bubbles into flask
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#F59E0B";
+  ctx.strokeStyle = isMono ? "#334155" : "#F59E0B";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(-8, -9);
@@ -1864,9 +1864,9 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   }
 
   // Right: Open Bloodshade Grimoire + scarlet ribbon + Ma Thach diagram + wax seal
-  ctx.fillStyle = isMono ? "#E2E8F0" : "#FEF3C7";
+  ctx.fillStyle = isMono ? "#1E293B" : "#FEF3C7";
   ctx.fillRect(8, -11, 20, 16);
-  ctx.strokeStyle = isMono ? "#475569" : "#92400E";
+  ctx.strokeStyle = isMono ? "#CBD5E1" : "#92400E";
   ctx.lineWidth = 1;
   ctx.strokeRect(8, -11, 20, 16);
   // Book spine
@@ -1875,7 +1875,7 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   ctx.lineTo(18, 5);
   ctx.stroke();
   // Text lines & Ma Thach diamond diagram
-  ctx.strokeStyle = isMono ? "#1E293B" : "#BE123C";
+  ctx.strokeStyle = isMono ? "#F1F5F9" : "#BE123C";
   ctx.beginPath();
   ctx.moveTo(10, -7);
   ctx.lineTo(16, -7);
@@ -1887,7 +1887,7 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   ctx.lineTo(26, -3);
   ctx.stroke();
   // Scarlet bookmark ribbon & wax seal
-  ctx.fillStyle = isMono ? "#475569" : "#E11D48";
+  ctx.fillStyle = isMono ? "#CBD5E1" : "#E11D48";
   ctx.fillRect(16.5, 4, 3, 6);
   ctx.beginPath();
   ctx.arc(23, 1.5, 2.4, 0, Math.PI * 2);
@@ -1919,15 +1919,15 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
       oy,
       si % 2 === 0 ? 4.4 : 3.5,
       sang + Math.PI * 0.5,
-      isMono ? "#CBD5E1" : "#F43F5E",
-      isMono ? "#F8FAFC" : "#FDE047"
+      isMono ? "#334155" : "#F43F5E",
+      isMono ? "#0F172A" : "#FDE047"
     );
   }
 
   // Dual spinning brass astrolabe gyro rings
   ctx.save();
   ctx.rotate(t * 1.35);
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#FBBF24";
+  ctx.strokeStyle = isMono ? "#334155" : "#FBBF24";
   ctx.lineWidth = 1.25;
   ctx.beginPath();
   ctx.ellipse(0, 0, 16, 6.8, 0.35, 0, Math.PI * 2);
@@ -1943,8 +1943,8 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   ctx.restore();
 
   // Faceted Crimson Ma Thach Core
-  ctx.fillStyle = isMono ? "#E2E8F0" : tinHere ? "#FECDD3" : "#F43F5E";
-  ctx.strokeStyle = isMono ? "#FFFFFF" : "#FB7185";
+  ctx.fillStyle = isMono ? "#1E293B" : tinHere ? "#FECDD3" : "#F43F5E";
+  ctx.strokeStyle = isMono ? "#09090B" : "#FB7185";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(0, -13.5);
@@ -1955,7 +1955,7 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   ctx.fill();
   ctx.stroke();
   // Inner crystal facet lines
-  ctx.strokeStyle = isMono ? "#1E293B" : "#FFF1F2";
+  ctx.strokeStyle = isMono ? "#F1F5F9" : "#FFF1F2";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(0, -11.5);
@@ -1968,7 +1968,7 @@ function drawTinLabShrine(ctx, node, t, isMono, heroId, secrets, allowGlows) {
   // Active Resonance Badge when Tin stands in his lab
   if (tinHere) {
     ctx.font = '800 9.5px "JetBrains Mono", monospace';
-    ctx.fillStyle = isMono ? "#F8FAFC" : "#FFE4E6";
+    ctx.fillStyle = isMono ? "#0F172A" : "#FFE4E6";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("♥ HUYẾT MẠCH TIN · #MT-07", 0, 34);
@@ -1982,14 +1982,14 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
 
   // Floor shadow & aura circle
   ctx.fillStyle = isMono
-    ? "rgba(226, 232, 240, 0.08)"
+    ? "rgba(15, 23, 42, 0.08)"
     : active
       ? "rgba(168, 85, 247, 0.26)"
       : "rgba(88, 28, 135, 0.16)";
   ctx.beginPath();
   ctx.arc(0, 0, 56, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isMono ? "#CBD5E1" : baoHere ? "#E879F9" : "#9333EA";
+  ctx.strokeStyle = isMono ? "#334155" : baoHere ? "#E879F9" : "#9333EA";
   ctx.lineWidth = baoHere ? 3 : 2;
   ctx.stroke();
 
@@ -1997,7 +1997,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.fillStyle = isMono ? "#94A3B8" : "#CBD5E1";
   ctx.fillRect(-32, 13, 15, 11);
   ctx.fillRect(16, 15, 14, 10);
-  ctx.strokeStyle = isMono ? "#F8FAFC" : "#E879F9";
+  ctx.strokeStyle = isMono ? "#0F172A" : "#E879F9";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(-27, 17);
@@ -2015,8 +2015,8 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   // Ornate Gothic Pedestal Base
   ctx.fillStyle = "rgba(0,0,0,0.52)";
   ctx.fillRect(-23, 6, 48, 14);
-  ctx.fillStyle = isMono ? "#2B3444" : "#1E1630";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#A855F7";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#1E1630";
+  ctx.strokeStyle = isMono ? "#334155" : "#A855F7";
   ctx.lineWidth = 1.6;
   ctx.fillRect(-24, 4, 48, 12);
   ctx.strokeRect(-24, 4, 48, 12);
@@ -2032,8 +2032,8 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
       sy,
       si % 2 === 0 ? 4.8 : 3.6,
       ang + phase * 1.4,
-      isMono ? "#E2E8F0" : "rgba(245, 208, 254, 0.78)",
-      isMono ? "#475569" : "#C084FC"
+      isMono ? "#1E293B" : "rgba(245, 208, 254, 0.78)",
+      isMono ? "#CBD5E1" : "#C084FC"
     );
   }
 
@@ -2048,8 +2048,8 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
     ctx.fill();
   }
 
-  ctx.fillStyle = isMono ? "#161D29" : "#150D2E";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#C084FC";
+  ctx.fillStyle = isMono ? "#F1F5F9" : "#150D2E";
+  ctx.strokeStyle = isMono ? "#334155" : "#C084FC";
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.ellipse(0, -10, 20, 29, 0, 0, Math.PI * 2);
@@ -2057,8 +2057,8 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.stroke();
 
   // Twin shadow-raven wing crown atop mirror frame
-  ctx.fillStyle = isMono ? "#2B3444" : "#3B0764";
-  ctx.strokeStyle = isMono ? "#E2E8F0" : "#E879F9";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#3B0764";
+  ctx.strokeStyle = isMono ? "#1E293B" : "#E879F9";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(0, -40);
@@ -2078,10 +2078,10 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.clip();
   const shimmerShift = Math.sin(phase * 1.9) * 8;
   const trackX = baoHere ? Math.max(-7, Math.min(7, -playerRelX * 0.04)) : shimmerShift * 0.45;
-  ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.14)" : "rgba(192, 132, 252, 0.24)";
+  ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.14)" : "rgba(192, 132, 252, 0.24)";
   ctx.fillRect(-17 + shimmerShift, -37, 7, 56);
   // Trapped silhouette reflection inside mirror (misaligned from Bao!)
-  ctx.fillStyle = isMono ? "rgba(203, 213, 225, 0.28)" : "rgba(245, 208, 254, 0.24)";
+  ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.28)" : "rgba(245, 208, 254, 0.24)";
   ctx.beginPath();
   ctx.arc(trackX, -18, 5.2, 0, Math.PI * 2);
   ctx.moveTo(trackX - 8, 9);
@@ -2090,7 +2090,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.closePath();
   ctx.fill();
   // Uncanny glowing reflection eyes inside mirror
-  ctx.fillStyle = isMono ? "#FFFFFF" : "#E879F9";
+  ctx.fillStyle = isMono ? "#09090B" : "#E879F9";
   ctx.beginPath();
   ctx.arc(trackX - 2, -18, 1.3, 0, Math.PI * 2);
   ctx.arc(trackX + 2, -18, 1.3, 0, Math.PI * 2);
@@ -2098,7 +2098,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.restore();
 
   // Glass fracture lines (glow brighter when Bao stands close)
-  ctx.strokeStyle = isMono ? "#F8FAFC" : baoHere ? "#FAE8FF" : "#F3E8FF";
+  ctx.strokeStyle = isMono ? "#0F172A" : baoHere ? "#FAE8FF" : "#F3E8FF";
   ctx.lineWidth = baoHere ? 1.7 : 1.4;
   ctx.beginPath();
   ctx.moveTo(-12, -25);
@@ -2118,7 +2118,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
     ctx.save();
     ctx.globalAlpha = ai === 2 ? 0.14 : 0.26;
     ctx.translate(trailX, trailY);
-    ctx.fillStyle = isMono ? "#475569" : "#9333EA";
+    ctx.fillStyle = isMono ? "#CBD5E1" : "#9333EA";
     ctx.beginPath();
     ctx.moveTo(0, -15);
     ctx.lineTo(12, 9);
@@ -2137,8 +2137,8 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.translate(offX, offY);
 
   // Flowing tattered shadow cape
-  ctx.fillStyle = isMono ? "#1E293B" : "#4C1D95";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#E879F9";
+  ctx.fillStyle = isMono ? "#F1F5F9" : "#4C1D95";
+  ctx.strokeStyle = isMono ? "#334155" : "#E879F9";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(0, -16);
@@ -2152,7 +2152,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.stroke();
 
   // Twin shadow daggers held at ready
-  ctx.strokeStyle = isMono ? "#F8FAFC" : "#F5D0FE";
+  ctx.strokeStyle = isMono ? "#0F172A" : "#F5D0FE";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(-11, 2);
@@ -2162,7 +2162,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   ctx.stroke();
 
   // Piercing phantom eyes
-  ctx.fillStyle = isMono ? "#FFFFFF" : "#F5D0FE";
+  ctx.fillStyle = isMono ? "#09090B" : "#F5D0FE";
   ctx.beginPath();
   ctx.arc(-3.5, -4, 1.9, 0, Math.PI * 2);
   ctx.arc(3.5, -4, 1.9, 0, Math.PI * 2);
@@ -2172,7 +2172,7 @@ function drawBaoMirrorShrine(ctx, node, t, rt, isMono, heroId, secrets, allowGlo
   // Subtle floating whisper when Bao approaches his mirror
   if (baoHere) {
     ctx.font = 'italic 700 9.5px "JetBrains Mono", monospace';
-    ctx.fillStyle = isMono ? "#F8FAFC" : "#F5D0FE";
+    ctx.fillStyle = isMono ? "#0F172A" : "#F5D0FE";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("“Bản thể gốc... #BS-04?”", 0, -52);
@@ -2185,7 +2185,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
 
   // Outer sanctum aura
   ctx.fillStyle = isMono
-    ? "rgba(226, 232, 240, 0.1)"
+    ? "rgba(15, 23, 42, 0.1)"
     : awakened
       ? "rgba(250, 204, 21, 0.28)"
       : ready
@@ -2194,7 +2194,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
   ctx.beginPath();
   ctx.arc(0, 0, 62, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isMono ? "#CBD5E1" : awakened ? "#FACC15" : ready ? "#F472B6" : "#64748B";
+  ctx.strokeStyle = isMono ? "#334155" : awakened ? "#FACC15" : ready ? "#F472B6" : "#64748B";
   ctx.lineWidth = 2.8;
   ctx.stroke();
 
@@ -2215,14 +2215,14 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
     const steleColor = side === -1 ? "#F43F5E" : "#C084FC";
     ctx.fillStyle = "rgba(0,0,0,0.48)";
     ctx.fillRect(sx - 6, -15, 14, 34);
-    ctx.fillStyle = isMono ? "#2B3444" : "#1F1426";
-    ctx.strokeStyle = isMono ? "#CBD5E1" : isLit ? steleColor : "#52525B";
+    ctx.fillStyle = isMono ? "#E2E8F0" : "#1F1426";
+    ctx.strokeStyle = isMono ? "#334155" : isLit ? steleColor : "#52525B";
     ctx.lineWidth = 1.6;
     ctx.fillRect(sx - 7, -18, 14, 34);
     ctx.strokeRect(sx - 7, -18, 14, 34);
 
     // Carved stele crest
-    ctx.fillStyle = isMono ? "#E2E8F0" : isLit ? steleColor : "#3F3F46";
+    ctx.fillStyle = isMono ? "#1E293B" : isLit ? steleColor : "#3F3F46";
     ctx.beginPath();
     ctx.arc(sx, -2, 3.8, 0, Math.PI * 2);
     ctx.fill();
@@ -2238,15 +2238,15 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
   }
 
   // Two-stepped Obsidian Dais
-  ctx.fillStyle = isMono ? "#242C3D" : "#120B18";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#120B18";
   ctx.fillRect(-38, -19, 76, 38);
   ctx.strokeStyle = isMono ? "#94A3B8" : awakened ? "#F59E0B" : "#52525B";
   ctx.lineWidth = 1.4;
   ctx.strokeRect(-38, -19, 76, 38);
 
-  ctx.fillStyle = isMono ? "#1B2230" : "#1A1024";
+  ctx.fillStyle = isMono ? "#F1F5F9" : "#1A1024";
   ctx.fillRect(-32, -14, 64, 28);
-  ctx.strokeStyle = isMono ? "#CBD5E1" : awakened ? "#FDE047" : "#71717A";
+  ctx.strokeStyle = isMono ? "#334155" : awakened ? "#FDE047" : "#71717A";
   ctx.lineWidth = 1.8;
   ctx.strokeRect(-32, -14, 64, 28);
 
@@ -2257,7 +2257,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
     drawCitadelChain(ctx, -35, -16, 35, 16, 6.5, cBody, cSpec, isMono, 3);
     drawCitadelChain(ctx, 35, -16, -35, 16, 6.5, cBody, cSpec, isMono, -3);
     // Corner anchor iron rings
-    ctx.strokeStyle = isMono ? "#E2E8F0" : cSpec;
+    ctx.strokeStyle = isMono ? "#1E293B" : cSpec;
     ctx.lineWidth = 1.6;
     for (const [ax, ay] of [[-35, -16], [35, -16], [-35, 16], [35, 16]]) {
       ctx.beginPath();
@@ -2265,8 +2265,8 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
       ctx.stroke();
     }
     // Central arcane seal padlock over crossed chains
-    ctx.fillStyle = isMono ? "#0F172A" : "#2E1065";
-    ctx.strokeStyle = isMono ? "#FFFFFF" : ready ? "#FACC15" : "#A855F7";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "#2E1065";
+    ctx.strokeStyle = isMono ? "#09090B" : ready ? "#FACC15" : "#A855F7";
     ctx.lineWidth = 1.8;
     ctx.fillRect(-6, -5, 12, 11);
     ctx.strokeRect(-6, -5, 12, 11);
@@ -2287,7 +2287,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
 
   // Converging crackling Dual-Helix leyline arc between Tin & Bao sockets
   ctx.strokeStyle = isMono
-    ? "#F8FAFC"
+    ? "#0F172A"
     : awakened
       ? "#FDE047"
       : ready
@@ -2315,7 +2315,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
   ctx.beginPath();
   ctx.arc(-18, 0, 9.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#FDA4AF";
+  ctx.strokeStyle = isMono ? "#334155" : "#FDA4AF";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -2330,7 +2330,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
   ctx.beginPath();
   ctx.arc(18, 0, 9.5, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#E9D5FF";
+  ctx.strokeStyle = isMono ? "#334155" : "#E9D5FF";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -2342,7 +2342,7 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
 
     ctx.save();
     ctx.rotate(-t * 0.8);
-    ctx.strokeStyle = isMono ? "#F8FAFC" : "rgba(250, 204, 21, 0.78)";
+    ctx.strokeStyle = isMono ? "#0F172A" : "rgba(250, 204, 21, 0.78)";
     ctx.lineWidth = 1.5;
     drawSegmentedArcCircle(ctx, 23, 14, 0.5);
     ctx.restore();
@@ -2362,8 +2362,8 @@ function drawSharedVaultAltarShrine(ctx, t, isMono, secrets, allowGlows) {
 
     ctx.save();
     ctx.rotate(t * 1.2);
-    ctx.fillStyle = isMono ? "#F8FAFC" : "#FEF08A";
-    ctx.strokeStyle = isMono ? "#0F172A" : "#F59E0B";
+    ctx.fillStyle = isMono ? "#0F172A" : "#FEF08A";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : "#F59E0B";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -2409,7 +2409,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
       const rx = cw.x + 10 + ((cw.w - 20) * ((i * 37 + 13) % 100)) / 100;
       const ry = cw.y + 7 + ((cw.h - 14) * ((i * 53 + 7) % 100)) / 100;
       const sz = 4 + (i % 3) * 2.2;
-      ctx.fillStyle = isMono ? "#475569" : i % 2 === 0 ? "#57534E" : "#44403C";
+      ctx.fillStyle = isMono ? "#CBD5E1" : i % 2 === 0 ? "#57534E" : "#44403C";
       ctx.beginPath();
       ctx.rect(rx - sz * 0.6, ry - sz * 0.5, sz * 1.2, sz);
       ctx.fill();
@@ -2434,7 +2434,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
     if (isTele) {
       ctx.save();
       const urgent = tw.timer < 0.35;
-      ctx.strokeStyle = isMono ? "#F8FAFC" : urgent ? "#FDE047" : "rgba(244, 63, 94, 0.9)";
+      ctx.strokeStyle = isMono ? "#0F172A" : urgent ? "#FDE047" : "rgba(244, 63, 94, 0.9)";
       ctx.lineWidth = urgent ? 3.2 : 2.2;
       drawSegmentedLine(ctx, tw.x, tw.y, tw.targetX, tw.targetY, 12, 8);
 
@@ -2477,16 +2477,16 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
       else ctx.lineTo(vx, vy);
     }
     ctx.closePath();
-    ctx.fillStyle = isMono ? "#2B3444" : "#22121A";
+    ctx.fillStyle = isMono ? "#E2E8F0" : "#22121A";
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#CBD5E1" : isTele ? "#FB7185" : "#9F1239";
+    ctx.strokeStyle = isMono ? "#334155" : isTele ? "#FB7185" : "#9F1239";
     ctx.lineWidth = 3;
     ctx.stroke();
 
     // Inner iron ring
     ctx.beginPath();
     ctx.arc(0, 0, tw.radius * 0.65, 0, Math.PI * 2);
-    ctx.fillStyle = isMono ? "#171C26" : "#140A10";
+    ctx.fillStyle = isMono ? "#FFFFFF" : "#140A10";
     ctx.fill();
     ctx.strokeStyle = isMono ? "#94A3B8" : "#B45309";
     ctx.lineWidth = 1.6;
@@ -2494,7 +2494,7 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
 
     // Rotating Twin-Arm Blood Ballista / Crystal Cannon
     ctx.rotate(tw.angle || 0);
-    ctx.strokeStyle = isMono ? "#CBD5E1" : "rgba(253, 164, 175, 0.72)";
+    ctx.strokeStyle = isMono ? "#334155" : "rgba(253, 164, 175, 0.72)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(2, -tw.radius * 0.86);
@@ -2511,18 +2511,18 @@ export function renderBloodCitadelStructuresAndProps(ctx, state, isMono, viewBou
     ctx.quadraticCurveTo(10, tw.radius * 0.65, 2, tw.radius * 0.88);
     ctx.stroke();
 
-    ctx.fillStyle = isMono ? "#E2E8F0" : isTele ? "#FDE047" : "#E11D48";
+    ctx.fillStyle = isMono ? "#1E293B" : isTele ? "#FDE047" : "#E11D48";
     ctx.fillRect(-4, -4.5, tw.radius + 11, 9);
-    ctx.strokeStyle = isMono ? "#0F172A" : "#4C0519";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : "#4C0519";
     ctx.lineWidth = 1.2;
     ctx.strokeRect(-4, -4.5, tw.radius + 11, 9);
 
     // Core crystal
     ctx.beginPath();
     ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
-    ctx.fillStyle = isMono ? "#F8FAFC" : isTele ? "#FDE68A" : "#FDA4AF";
+    ctx.fillStyle = isMono ? "#0F172A" : isTele ? "#FDE68A" : "#FDA4AF";
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#0F172A" : "#E11D48";
+    ctx.strokeStyle = isMono ? "#FFFFFF" : "#E11D48";
     ctx.lineWidth = 1.8;
     ctx.stroke();
     ctx.restore();

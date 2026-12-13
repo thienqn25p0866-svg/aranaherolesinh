@@ -74,10 +74,10 @@ export function colorWithAlpha(col, alpha = 1) {
 export function resolvePalette(primary, highlight, shadow, rim, isMono = false) {
   if (isMono) {
     return {
-      primary: "#0F172A",
-      highlight: "#FFFFFF",
-      shadow: "#000000",
-      rim: "#CBD5E1",
+      primary: "#09090B",
+      highlight: "#020617",
+      shadow: "#1E293B",
+      rim: "#334155",
     };
   }
   return {
@@ -245,7 +245,7 @@ export function drawCachedGlowPool(ctx, x, y, radius, color, alpha = 0.25, tiltY
   const rad = safeRadius(radius, 4);
   const a = clamp(safeNum(alpha, 0.25), 0, 0.85);
   if (a <= 0.01) return;
-  const col = isMono ? "#CBD5E1" : (color || "#38BDF8");
+  const col = isMono ? "#1E293B" : (color || "#38BDF8");
   const cx = safeNum(x, 0);
   const cy = safeNum(y, 0);
   const ty = clamp(safeNum(tiltY, 0.68), 0.35, 1.15);
@@ -307,8 +307,8 @@ export function drawStage4DissipationOverlay(ctx, opts = {}) {
   const f = clamp(safeNum(opts.progress, 0.5), 0, 1);
   const seed = safeNum(opts.seed, 1);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#CBD5E1" : (opts.primary || "#F97316");
-  const secondary = isMono ? "#F8FAFC" : (opts.secondary || "#FDE047");
+  const primary = isMono ? "#09090B" : (opts.primary || "#F97316");
+  const secondary = isMono ? "#334155" : (opts.secondary || "#FDE047");
   const count = Math.max(2, Math.min(8, Math.floor(safeNum(opts.count, 5))));
   const kind = opts.kind || "ember"; // ember | frost | spore | void | spark
 
@@ -384,9 +384,9 @@ export function drawFacetedShard(ctx, opts = {}) {
     ctx.lineTo(w * 0.45, h * 0.52);
     ctx.quadraticCurveTo(0, h * 0.46 - curl, -w * 0.48, h * 0.48);
     ctx.closePath();
-    ctx.fillStyle = isMono ? "#E2E8F0" : (opts.highlight || "#FEFCE8");
+    ctx.fillStyle = isMono ? "#0F172A" : (opts.highlight || "#FEFCE8");
     ctx.fill();
-    ctx.strokeStyle = isMono ? "#0F172A" : (opts.rim || "#CA8A04");
+    ctx.strokeStyle = isMono ? "#020617" : (opts.rim || "#CA8A04");
     ctx.lineWidth = Math.max(0.9, size * 0.12);
     ctx.stroke();
     ctx.restore();
@@ -582,9 +582,9 @@ export function drawVolumetricSmokeLobe(ctx, opts = {}) {
   const alpha = clamp(Math.min(0.24, rawAlpha), 0, 0.24);
   if (alpha <= 0.008) return;
 
-  const baseCol = isMono ? "#475569" : (opts.color || opts.primary || "#64748B");
-  const shadowCol = isMono ? "#1E293B" : (opts.shadowColor || opts.shadow || "#334155");
-  const rimCol = isMono ? "#CBD5E1" : (opts.rimColor || opts.highlight || "#94A3B8");
+  const baseCol = isMono ? "#1E293B" : (opts.color || opts.primary || "#64748B");
+  const shadowCol = isMono ? "#09090B" : (opts.shadowColor || opts.shadow || "#334155");
+  const rimCol = isMono ? "#334155" : (opts.rimColor || opts.highlight || "#94A3B8");
   const swirl = lifeRatio * 2.4 + seed;
 
   ctx.save();
@@ -646,8 +646,8 @@ export function drawViscousDroplet(ctx, opts = {}) {
     ? clamp(safeRadius(opts.length, 6) / Math.max(2, radius * 1.45), 1.05, 3.2)
     : speed > 18 ? clamp(1 + speed / 260, 1.05, 2.35) : 1.05;
 
-  const bodyCol = isMono ? "#0F172A" : (opts.color || opts.primary || "#991B1B");
-  const rimCol = isMono ? "#E2E8F0" : (opts.rimColor || opts.highlight || "#FCA5A5");
+  const bodyCol = isMono ? "#020617" : (opts.color || opts.primary || "#991B1B");
+  const rimCol = isMono ? "#334155" : (opts.rimColor || opts.highlight || "#FCA5A5");
 
   ctx.save();
   ctx.translate(x, y);
@@ -828,9 +828,9 @@ export function drawPerspectiveZoneBase(ctx, opts = {}) {
   const radius = safeRadius(opts.radius, 24);
   const tiltY = clamp(safeNum(opts.tiltY, 0.86), 0.45, 1.0);
   const rot = safeNum(opts.rot !== undefined ? opts.rot : (opts.pulse !== undefined ? opts.pulse * 1.4 : 0), 0);
-  const primary = opts.isMono ? "#E2E8F0" : (opts.primary || "#38BDF8");
-  const secondary = opts.isMono ? "#94A3B8" : (opts.secondary || opts.rim || "#0284C7");
-  const darkRim = opts.isMono ? "#0F172A" : (opts.darkRim || opts.shadow || "#020617");
+  const primary = opts.isMono ? "#09090B" : (opts.primary || "#38BDF8");
+  const secondary = opts.isMono ? "#334155" : (opts.secondary || opts.rim || "#0284C7");
+  const darkRim = opts.isMono ? "#020617" : (opts.darkRim || opts.shadow || "#020617");
   const segments = Math.max(3, Math.min(8, Math.floor(safeNum(opts.segments, 4))));
 
   ctx.save();
@@ -847,8 +847,8 @@ export function drawPerspectiveZoneBase(ctx, opts = {}) {
   ctx.globalAlpha /= 0.55;
 
   // Radial atmospheric wash (stamp-cached in browser, direct gradient fallback in Node)
-  const coreWash = opts.isMono ? "rgba(255,255,255,0.28)" : (opts.coreWash || "rgba(56, 189, 248, 0.34)");
-  const midWash = opts.isMono ? "rgba(148,163,184,0.16)" : (opts.midWash || "rgba(2, 132, 199, 0.18)");
+  const coreWash = opts.isMono ? "rgba(9, 9, 11, 0.22)" : (opts.coreWash || "rgba(56, 189, 248, 0.34)");
+  const midWash = opts.isMono ? "rgba(30, 41, 59, 0.14)" : (opts.midWash || "rgba(2, 132, 199, 0.18)");
   const washStamp =
     typeof document !== "undefined" && typeof ctx?.drawImage === "function"
       ? getCachedStamp(`pzb:${coreWash}:${midWash}`, 128, (sCtx, dim) => {
@@ -1562,8 +1562,8 @@ export function drawArcaneMagicCircle(ctx, opts = {}) {
 
   // Grounding dark ring shadow & subtle inner radiant wash (non-blinding)
   const wash = ctx.createRadialGradient(0, 0, radius * 0.08, 0, 0, radius);
-  wash.addColorStop(0, isMono ? "rgba(255,255,255,0.14)" : colorWithAlpha(pal.primary, 0.18));
-  wash.addColorStop(0.7, isMono ? "rgba(15,23,42,0.14)" : (opts.midWash || "rgba(15, 23, 42, 0.2)"));
+  wash.addColorStop(0, isMono ? "rgba(9, 9, 11, 0.16)" : colorWithAlpha(pal.primary, 0.18));
+  wash.addColorStop(0.7, isMono ? "rgba(30, 41, 59, 0.12)" : (opts.midWash || "rgba(15, 23, 42, 0.2)"));
   wash.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = wash;
   ctx.beginPath();

@@ -5,7 +5,7 @@ import { INFERNO_MAP_WIDTH, INFERNO_MAP_HEIGHT, INFERNO_SPAWN, INFERNO_ZONES, IN
 import { FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT, FROZEN_TOMB_SPAWN, FROZEN_TOMB_ZONES, FROZEN_TOMB_DOCS, createDefaultFrozenTombProgress, normalizeFrozenTombProgress, mergeFrozenTombProgress, createInitialFrozenTombRuntimeState, getFrozenTombZoneAt, getActiveFrozenTombObstacles, damageFrozenTombDestructibleWalls, triggerEohyenFrozenTombReaction, findNearestFrozenTombInteractable, evaluateFrozenTombProximityEvents, buildEndingSequencePayload, evaluateFrozenTombInteraction, getFrozenTombCompassTarget, stepFrozenTombHazards, isPointOnFrozenIcePatch } from "./frozenTombMap";
 import { GRUDGE_FOREST_WIDTH, GRUDGE_FOREST_HEIGHT, GRUDGE_FOREST_SPAWN, GRUDGE_FOREST_DOCS, createDefaultGrudgeForestProgress, normalizeGrudgeForestProgress, mergeGrudgeForestProgress, countGrudgeForestSecrets, createInitialGrudgeForestRuntimeState, getGrudgeForestZoneAt, getActiveGrudgeForestObstacles, damageGrudgeForestVinesAt, findNearestGrudgeForestInteractable, evaluateGrudgeForestProximityEvents, buildGrudgeForestEndingPayload, evaluateGrudgeForestInteraction, getGrudgeForestCompassTarget, stepGrudgeForestHazards } from "./grudgeForestMap";
 import { VOID_CITY_WIDTH, VOID_CITY_HEIGHT, VOID_CITY_SPAWN, VOID_CITY_DOCS, createDefaultVoidCityProgress, normalizeVoidCityProgress, mergeVoidCityProgress, countVoidCityRelics, computeVoidCityRewardStatBonuses, createInitialVoidCityRuntimeState, getVoidCityZoneAt, getVoidCityCompassTarget, getActiveVoidCityObstacles, toggleVoidCityClockReversal, stepVoidCityHazards, findNearestVoidCityInteractable, evaluateVoidCityInteraction, solveVoidCityRelicPuzzle, applyStarShardUpgrade, exchangeStarShardForGold, applyReflectionCoreSubstat, toggleVoidCityCollectiblePerk, buildVoidCityEndingPayload } from "./voidCityMap";
-import { drawHeroWeapon, drawBaoDagger, drawUpgradedProjectile, drawUpgradedSlash, drawCurvedLightning, drawImpactBurst, drawGroundCrack, drawHeroBody, drawMonsterEntity, drawBossWeapon, drawUpgradedBossBody, drawDanhDragonForm, drawTaperedArc, drawLuanPortal, drawLuanRift, drawLuanBeam, drawTaiDuDrone, drawTaiDuTurret, drawNguyenSatellites, drawNguyenSanctuaryWave, drawTaiDuCarpetStrike, drawNguyenSanctuaryField, drawNguyenBastionAura, drawDuyDecoy, drawDuyHealOrb, drawPhongIllusion, drawThienSwords, drawThienTimeZone, drawThienSpatialPortal, drawThienSunJudgement, drawThanhSpiritSnakes, drawThanhDevourSerpents, drawNhiPoisonTethers, drawNhiToxicMist, drawDungCerberusForm, drawDungCerberusUlt, drawMinhSanctuaries, drawMinhPrisons, drawDucAnhMeteorLeaps, drawThaiArenaDomains, drawBachClones, drawKhairMedBeacons, drawBachDashRifts, drawBachWindSeals, drawKhairRailBeams, drawKhairOrbitalStrikes, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects, drawSanyWorldEffects, drawWindRibbon, drawStylizedAfterimage, drawWarpRing, drawUltimateSequence, drawCosmicSpatialTear, drawHeroPassiveAura, drawEnemyStatusVfx } from "./weaponRenderer";
+import { drawHeroWeapon, drawBaoDagger, drawUpgradedProjectile, drawUpgradedSlash, drawCurvedLightning, drawImpactBurst, drawGroundCrack, drawHeroBody, drawMonsterEntity, drawBossWeapon, drawUpgradedBossBody, drawDanhDragonForm, drawTaperedArc, drawLuanPortal, drawLuanRift, drawLuanBeam, drawTaiDuDrone, drawTaiDuTurret, drawNguyenSatellites, drawNguyenSanctuaryWave, drawTaiDuCarpetStrike, drawNguyenSanctuaryField, drawNguyenBastionAura, drawDuyDecoy, drawDuyHealOrb, drawPhongIllusion, drawThienSwords, drawThienTimeZone, drawThienSpatialPortal, drawThienSunJudgement, drawThanhSpiritSnakes, drawThanhDevourSerpents, drawNhiPoisonTethers, drawNhiToxicMist, drawDungCerberusForm, drawDungCerberusUlt, drawTinChristmasGiftCrystal, drawMinhSanctuaries, drawMinhPrisons, drawDucAnhMeteorLeaps, drawThaiArenaDomains, drawBachClones, drawKhairMedBeacons, drawBachDashRifts, drawBachWindSeals, drawKhairRailBeams, drawKhairOrbitalStrikes, drawUyenWorldEffects, drawHauWorldEffects, drawLamWorldEffects, drawSanyWorldEffects, drawWindRibbon, drawStylizedAfterimage, drawWarpRing, drawUltimateSequence, drawCosmicSpatialTear, drawHeroPassiveAura, drawEnemyStatusVfx } from "./weaponRenderer";
 import { drawStructuralExplosion, drawVolumetricSmokeLobe, drawViscousDroplet, drawFacetedShard, drawBranchingArc, drawWindStreamRibbon, drawEnergyVortexPillar, drawImpactCraterDecal, drawCachedGlowPool } from "./vfxMaterials";
 import { spawnEnemyDeathVfx, renderDeadCorpse } from "./deathVfx";
 import { HERO_SKILL_VFX_PROFILES, resolveHeroDamageElement, drawHeroSkillWindup, drawEnemyHitReaction, drawHeroGroundDecal, drawTuanPortal, drawTuanScreenDimensionChains, drawTuanC3RiftPerimeter, drawTuanDim2WorldEnvironment, drawArticulatedChainArc } from "./heroSkillVfx";
@@ -15,7 +15,7 @@ import { renderFrozenTombFloor as drawFrozenTombFloorScene, renderFrozenTombStru
 import { renderGrudgeForestFloor as drawGrudgeForestFloorScene, renderGrudgeForestStructures as drawGrudgeForestStructuresScene, renderGrudgeForestPlayerEffects as drawGrudgeForestPlayerEffectsScene, renderGrudgeForestBossEntity as drawGrudgeForestBossEntityScene, renderGrudgeForestAtmosphere as drawGrudgeForestAtmosphereScene, getGrudgeForestZoneLabel } from "./grudgeForestRenderer";
 import { drawVoidCityFloorScene, drawVoidCityStructuresScene, drawVoidCityHeroAura, drawVoidCityBossEntityScene, renderVoidCityAtmosphere, getVoidCityZoneLabel } from "./voidCityRenderer";
 import { drawClassicArenaFloor, drawClassicArenaAtmosphereScene } from "./classicArenaRenderer";
-import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, LONGHOI_BURN_DURATION, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SHIELD_RATIO, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, computeCanvasBackingDpr, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_SUNDER_MAX_STACKS, THAI_SUNDER_VULN_PER_STACK, computeThaiArmorSunder, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, THAI_FERVOR_TENACITY_BONUS, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, THAI_WALL_SLAM_CD_REFUND_RATIO, THAI_C2_CRATER_DURATION, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage, HERO_GLOBAL_ATTACK_PACE_MULT, computeEffectiveHeroAttackInterval, computeNhatJavelinHitHeal, computeNhatC2ActivateHeal, computeNhatC3ActivateHeal, computeNhatC3TickHeal, computeNhatKillHeal, LONGHOI_FOXFIRE_MAX_PER_CAST, computeLongHoiFoxfireDamage, computeLongHoiC2BlastDamage, DUCCONG_WARP_ARRIVAL_RADIUS, DUCCONG_WARP_SHIELD_RATIO, DUCCONG_WARP_CD_REFUND_SEC, computeDucCongOrbResonance, computeDucCongWarpArrival, EOHYEN_PILLAR_RESONANCE_RANGE, EOHYEN_PILLAR_RESONANCE_MAX, EOHYEN_PILLAR_SHARD_RANGE, computeEohyenPillarResonance, computeEohyenC3DurationAndIcicles, TUAN_C1_CD, TUAN_PORTAL_LIFE, TUAN_PORTAL_EFFECT_DUR, TUAN_PORTAL_RADIUS, TUAN_PORTAL_FORCE_RADIUS, TUAN_PORTAL_WARP_CD, TUAN_DIM_C1_CHARGES, TUAN_C2_CD, TUAN_C2_DIM_DUR, TUAN_C2_C3_KNOCKUP_DUR, TUAN_C3_DURATION, TUAN_C3_RADIUS, TUAN_C3_ENEMY_SLOW, TUAN_PASSIVE_AOE_RADIUS, computeTuanC2AmbushHeal, computeTuanC3EnemyModifiers, computeTuanSelfModifiers, evaluateTuanPassiveRevive, evaluateTuanDimensionVisibility, computeTuanPortalForce } from "./combatLogic";
+import { MAX_WAVES, BOSS_WAVES, getBossStageCcDuration, computeLongHoiBurnApplication, computeLongHoiBurnDps, LONGHOI_BURN_DURATION, getBossCcDuration, getBossPowerModifiers, computeTinStackGain, computeTinCooldownTickRate, applyTinBasicHitCooldownRefund, TIN_EMPOWERED_SKILL_MULT, TIN_OVERLOAD_SKILL_AMP_MULT, TIN_OVERLOAD_SHIELD_RATIO, TIN_OVERLOAD_AURA_DURATION, TIN_MARK_VULN_BONUS, TIN_MARK_VULN_DURATION, TIN_MONO_REALM_DURATION, computeTinResonanceCombatBonuses, computeTinC3ExecuteDamage, computeLuanPortalBeamTransform, computeLuanC1ShardDamage, computeLuanRiftTickDamage, LUAN_RIFT_TICK_INTERVAL, LUAN_RIFT_MAX_SEGMENTS, LUAN_C3_MONOCHROME_DURATION, computeDanhDragonFormModifiers, cycleTaiDuDroneMode, getTaiDuDroneProfile, TAI_DU_DRONE_OVERDRIVE_DURATION, TAI_DU_MAX_TURRETS, computeTaiDuDroneShot, computeNguyenOverhealConversion, computeCameraViewportConfig, screenToWorldWithCamera, DUY_PASSIVE_MAX_MULT, DUY_PASSIVE_RAMP_SEC, DUY_QUIET_REGEN_DELAY, DUY_DECOY_DURATION, DUY_DECOY_BLAST_RADIUS, DUY_C2_STUN_DUR, DUY_C3_HEAL_PER_HIT, computeDuyPassiveMultiplier, computeDuyDecoyBlastDamage, computeDuyC2ShurikenCount, computeDuyC3ShurikenCount, computeDuyC3ShurikenDamage, selectMonsterTargetWithDecoy, PHONG_MAX_ILLUSIONS, PHONG_ILLUSION_DURATION, PHONG_KILL_HEAL_RATIO, PHONG_KILL_CD_REFUND, computePhongIllusionHitHeal, computePhongC3SlashDamage, DANG_RAGE_MAX, DANG_ARMOR_DURATION, DANG_ARMOR_DR, DANG_C3_AS_BONUS, DANG_C3_AS_DURATION, computeDangRageGain, computeDangC1WaveHeal, THIEN_ENERGY_MAX, THIEN_ASCENDED_DURATION, THIEN_GOD_MODE_CDR_MULT, THIEN_GOD_MODE_DMG_MULT, THIEN_GOD_MODE_REGEN_PER_SEC, THIEN_C1_SWORD_COUNT, computeThienPassiveGain, computeThienCooldownTickRate, computeThienAscendedModifiers, computeThienC1SwordDamage, computeThienC2Detonation, computeThienC4JudgementDamage, computeThienDamageBreakdownTotal, THANH_ECHO_DELAY, THANH_ECHO_DMG_RATIO, THANH_ECHO_MAX_QUEUE, THANH_C1_POISON_DURATION, THANH_C2_ZONE_DURATION, THANH_C2_ZONE_SLOW, THANH_C2_HEAL_RATIO_PER_TICK, THANH_C3_GUARD_COUNT, THANH_C3_GUARD_DURATION, THANH_C3_GUARD_DR, evaluateThanhBurstPassive, computeThanhC1SnakeDamage, computeThanhC1BoundedHeal, isThanhC2SwallowEligible, computeThanhC2Damage, computeThanhC3Sacrifice, NHI_PASSIVE_HP_THRESHOLD, NHI_PASSIVE_HEAL_RATIO, NHI_PASSIVE_MIST_DURATION, NHI_PASSIVE_SLOW, NHI_PASSIVE_CD, NHI_C2_MAX_ZONES, NHI_C2_ZONE_DURATION, NHI_C2_TETHER_RANGE, NHI_C2_HEAL_INTERVAL, NHI_C2_HEAL_RATIO_PER_TICK, cycleNhiAmmoType, getNhiAmmoProfile, computeNhiPoisonDps, computeNhiC1LifeHeal, computeNhiPoisonZoneTethers, selectHighestHpTarget, computeNhiC3ArrowDamage, computeNhiC3BoundedHeal, normalizeQualityMode, normalizeFpsCapMode, detectDeviceHardwareTier, resolvePerformanceProfile, computeCanvasBackingDpr, stepAdaptiveQualityGovernor, computeWorldViewBounds, isCircleInViewBounds, isSegmentInViewBounds, swapRemoveAt, computeAdaptiveSyncIntervals, shouldSkipFrameForTargetFps, stepDeadReckoningEntity, DUNG_BASE_CRIT, DUNG_MAX_CRIT, DUNG_BASE_LIFESTEAL, DUNG_C2_DURATION, DUNG_C3_DURATION, DUNG_C3_BOSS_DMG_MULT, computeDungCritProfile, computeDungHealValues, BOSS_CC_IMMUNITY_WINDOW_SEC, HERO_SHIELD_CAP_RATIO, isBossHardCcImmune, evaluateEnemyHardCcApplication, computeBoundedShieldAdd, MINH_PASSIVE_HEAL_RATIO, MINH_PASSIVE_SHIELD_RATIO, MINH_PASSIVE_SHIELD_DUR, MINH_PASSIVE_ICD, MINH_C1_MOB_ROOT, MINH_C1_BOSS_ROOT, MINH_C1_BOSS27_SLOW, MINH_C1_BOSS27_SLOW_DUR, MINH_C1_RANGE, MINH_C1_WIDTH, MINH_C1_CHAIN_COUNT, MINH_C1_HEAL_RATIO, MINH_C1_MAX_HEAL_RATIO, MINH_C2_MOB_FREEZE, MINH_C2_BOSS_FREEZE, MINH_C2_BOSS_SLOW, MINH_C2_BOSS_SLOW_DUR, MINH_C2_ALLY_HEAL_RATIO, MINH_C2_ALLY_SHIELD_RATIO, MINH_C3_MOB_SEAL, MINH_C3_BOSS_SEAL, MINH_C3_ALLY_HEAL_RATIO, MINH_C3_ALLY_SHIELD_RATIO, computeMinhBasicDamage, computeMinhC1Damage, computeMinhC1CcHeal, computeMinhC2TickDamage, computeMinhC3DetonateDamage, DUCANH_PASSIVE_DR, DUCANH_PASSIVE_HP_THRESHOLD, DUCANH_PASSIVE_REGEN_RATIO, DUCANH_PASSIVE_REGEN_DUR, DUCANH_PASSIVE_SHIELD_RATIO, DUCANH_PASSIVE_CD, DUCANH_C1_DURATION, DUCANH_C1_DR, DUCANH_C1_BOSS_STUN, DUCANH_C1_PER_HIT_PCT, DUCANH_C1_MAX_PCT, DUCANH_C2_DURATION, DUCANH_C2_SHIELD_RATIO, DUCANH_C2_DR, DUCANH_C2_REGEN_RATIO, DUCANH_C2_END_ALLY_HEAL, DUCANH_C2_END_ALLY_SHIELD, DUCANH_C3_MOB_KNOCKUP, DUCANH_C3_BOSS_STUN, DUCANH_C3_SELF_HEAL, DUCANH_C3_SELF_SHIELD, DUCANH_C3_ALLY_HEAL, DUCANH_C3_ALLY_SHIELD, DUCANH_MAX_DR_CAP, computeDucAnhDamageReduction, computeDucAnhC1RollGain, computeDucAnhC1RollDamage, computeDucAnhC2ExplosionDamage, computeDucAnhC3ImpactDamage, BACH_DASH_GRACE_SEC, BACH_DASH_DR, BACH_ULT_DR, BACH_PASSIVE_MAX_STACKS, BACH_C1_RECAST_WINDOW, BACH_C3_DURATION, BACH_C3_SLASH_COUNT, computeBachDashProtection, computeBachHealOnHit, computeBachWindMarkBurst, BACH_PHANTOM_REND_STACKS, computeBachPhantomCadence, BACH_MAX_CLONES, BACH_CLONE_DURATION, BACH_C2_RECAST_WINDOW, computeBachCloneMirrorDamage, THAI_ARENA_RADIUS, THAI_ARENA_DURATION, THAI_ARENA_ATK_MULT, THAI_ARENA_AS_BONUS, THAI_ARENA_MS_BONUS, THAI_ARENA_DR_BONUS, THAI_ARENA_REGEN_PCT, THAI_ARENA_CDR_SCALE, THAI_SUNDER_MAX_STACKS, THAI_SUNDER_VULN_PER_STACK, computeThaiArmorSunder, THAI_FERVOR_MAX_STACKS, THAI_FERVOR_DURATION, THAI_FERVOR_ATK_PER_STACK, THAI_FERVOR_AS_PER_STACK, THAI_FERVOR_TENACITY_BONUS, isPointInThaiArena, computeThaiSkillDamage, computeThaiGladiatorFervor, THAI_WALL_SLAM_STUN_SEC, THAI_C1_SHOVE_DIST, THAI_C1_ARENA_SHOVE_DIST, THAI_WALL_SLAM_CD_REFUND_RATIO, THAI_C2_CRATER_DURATION, computeThaiWallSlamOutcome, checkThaiArenaBoundaryBounce, KHAIR_C1_DURATION, KHAIR_C1_RADIUS, KHAIR_C1_HEAL_PER_SEC, KHAIR_C1_AS_BONUS, KHAIR_C1_MS_BONUS, KHAIR_C1_ENEMY_SLOW, KHAIR_C2_MAX_CHARGES, KHAIR_C2_RECHARGE_SEC, KHAIR_C2_FULL_CHARGE_SEC, KHAIR_C2_MAX_RANGE, KHAIR_C3_IMMUNE_SEC, KHAIR_C3_BACKDASH_DIST, KHAIR_PRECISION_INTERVAL, computeKhairSniperZoom, computeKhairC2Damage, computeKhairSniperHeal, evaluateKhairPrecisionCadence, KHAIR_PRISM_REFRACT_RANGE, KHAIR_ORBITAL_STRIKE_COUNT, KHAIR_ORBITAL_STRIKE_INTERVAL, computeKhairPrismRefraction, computeKhairOrbitalStrikeDamage, UYEN_PASSIVE_CDR_RATE, UYEN_DEATH_SAVE_CD, UYEN_DISCORD_DMG_REDUCE, UYEN_DISCORD_DURATION, UYEN_C1_OUT_RANGE, UYEN_C1_RETURN_REFUND_CAP, UYEN_C2_DURATION, UYEN_C2_RADIUS, UYEN_C2_MELEE_DR, UYEN_C2_MAX_CHARGE, UYEN_C3_DURATION, UYEN_C3_RADIUS, UYEN_C3_BEAT_INTERVAL, UYEN_C3_TOTAL_BEATS, computeUyenCooldownTickRate, evaluateUyenDeathSave, computeUyenBoomerangStats, computeUyenDomeBurst, evaluateUyenBasicCadence, UYEN_SOUL_LINK_DURATION, UYEN_SOUL_LINK_SHARE_RATIO, UYEN_SOUL_LINK_MAX_TARGETS, computeUyenSoulLinkSplash, computeUyenReflectedNoteDamage, HAU_VITAL_RANGE, HAU_VITAL_BURST_MS_DUR, HAU_VITAL_BURST_MS_BONUS, HAU_C1_CHAIN_RANGE, HAU_C2_PARRY_WINDOW, HAU_C2_RIPOSTE_RADIUS, HAU_C2_PARRY_STUN_SEC, HAU_C3_DURATION, HAU_C3_RADIUS, HAU_MAX_BLOOD_SEALS, isHitOnVitalFlank, rotateHauVitalAngle, computeHauVitalShatter, evaluateHauC1HookOutcome, evaluateHauParryRiposte, computeHauVitalComboBonus, HAU_CHAIN_COLLISION_STUN_SEC, computeHauChainCollisionDamage, computeHauRiposteTeleportPos, LAM_SEAL_ORDER, LAM_MAX_ANCHORS, LAM_ANCHOR_DURATION, LAM_ANCHOR_LINK_RANGE, LAM_BAGUA_DURATION, LAM_BAGUA_RADIUS, LAM_SCROLL_DURATION, LAM_SCROLL_RADIUS, LAM_SCROLL_CDR_HASTE, LAM_BASIC_SURGE_INTERVAL, cycleLamSeal, evaluateLamSealReaction, computeLamAnchorLinkPairs, computeLamRefractedShardDamage, computeLamAnchorResonanceDmg, computeLamTriangleCentroid, computeLamBaguaEmpoweredStats, evaluateLamBaguaMode, computeLamConstellationBeamDamage, SANY_C1_DURATION, SANY_C1_RADIUS, SANY_C2_RADIUS, SANY_C2_DURATION, SANY_C2_SLOW_FACTOR, SANY_C3_DURATION, SANY_PASSIVE_SHIELD_DUR, SANY_PASSIVE_HOT_RATIO, SANY_PASSIVE_CD, computeSanyC2HealPerSec, evaluateSanyPassiveSave, selectSanyHypnotizedTarget, computeSanyHypnotizedHitDamage, computeSanyDungSummonDamage, STARTING_MATCH_COINS, NHAT_PASSIVE_MAX_BONUS, NHAT_C1_SPLIT_ANGLE_RAD, NHAT_C1_STUN_SEC, NHAT_C1_MAX_SPLIT_DEPTH, NHAT_C1_MAX_CAST_SPAWNS, NHAT_C2_AS_BONUS, NHAT_C2_DURATION, NHAT_C2_PIERCE_TARGETS, NHAT_C2_DASH_DIST, NHAT_C3_DURATION, computeNhatDistanceDamageMult, computeNhatC1SplitAngles, computeNhatC3BonusMaxHpRatio, computeNhatC3TargetBonusDamage, HERO_GLOBAL_ATTACK_PACE_MULT, computeEffectiveHeroAttackInterval, computeNhatJavelinHitHeal, computeNhatC2ActivateHeal, computeNhatC3ActivateHeal, computeNhatC3TickHeal, computeNhatKillHeal, LONGHOI_FOXFIRE_MAX_PER_CAST, computeLongHoiFoxfireDamage, computeLongHoiC2BlastDamage, DUCCONG_WARP_ARRIVAL_RADIUS, DUCCONG_WARP_SHIELD_RATIO, DUCCONG_WARP_CD_REFUND_SEC, computeDucCongOrbResonance, computeDucCongWarpArrival, EOHYEN_PILLAR_RESONANCE_RANGE, EOHYEN_PILLAR_RESONANCE_MAX, EOHYEN_PILLAR_SHARD_RANGE, computeEohyenPillarResonance, computeEohyenC3DurationAndIcicles, TUAN_C1_CD, TUAN_PORTAL_LIFE, TUAN_PORTAL_EFFECT_DUR, TUAN_PORTAL_RADIUS, TUAN_PORTAL_FORCE_RADIUS, TUAN_PORTAL_WARP_CD, TUAN_DIM_C1_CHARGES, TUAN_C2_CD, TUAN_C2_DIM_DUR, TUAN_C2_C3_KNOCKUP_DUR, TUAN_C3_DURATION, TUAN_C3_RADIUS, TUAN_C3_ENEMY_SLOW, TUAN_PASSIVE_AOE_RADIUS, TUAN_C3_CHAIN_BOLT_INTERVAL, TUAN_C3_OMNIVAMP, TUAN_PASSIVE_COMBAT_STACK_CAP, computeTuanC2AmbushHeal, computeTuanC3EnemyModifiers, computeTuanSelfModifiers, evaluateTuanPassiveRevive, evaluateTuanDimensionVisibility, computeTuanPortalForce, computeTuanPassiveStackBonuses, computeTuanPortalWarpStrike, computeTuanDimC1StrikeDamage, computeTuanC3CollapseDamage, resolveHeroSkinId } from "./combatLogic";
 import { mpClient } from "./multiplayerClient";
 import { readDeviceKey, writeDeviceKey, recordDeviceSave, normalizeSavedRun } from "./deviceStorage";
 
@@ -54,7 +54,7 @@ const HERO_VFX_PALETTES = {
 
 export class GameEngine {
   constructor(s) {
-    this.selectedHeroId = "eohyen", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.tuanPortals = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1,    this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), sentBossHazardIds: /* @__PURE__ */ new Set(), _syncServerMap: /* @__PURE__ */ new Map(), _syncLocalIds: /* @__PURE__ */ new Set(), _lastSyncSig: "", _lastSyncAt: 0, vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 },     this._nhiZonesScratch = [], this._cerberusUltScratch = [], this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this._needsStaticMenuRender = true, this.lastTime = performance.now(), this.loop = (a) => {
+    this.selectedHeroId = "eohyen", this.heroSkins = {}, this.selectedSkinId = "default", this.currentLang = "vi", this.gameState = "MENU", this._matchEndedPendingReset = false, this._midMatchExited = false, this.isReadingEasterEgg = false, this.easterEggInvulnGrace = 0, this.easterEggInvulnTextCd = 0, this.founderUnlocked = Boolean(mpClient?.isFounderUnlocked?.()), this.selectedMapId = "classic", this.activeMapId = "classic", this.classicCleared = false, this.bloodCitadelCleared = false, this.infernoCleared = false, this.frozenTombCleared = false, this.grudgeForestCleared = false, this.voidCityCleared = false, this.unlockedMaps = computeUnlockedMaps({ founderUnlocked: this.founderUnlocked }), this.citadelSecrets = createDefaultCitadelSecrets(), this.citadelRuntime = createInitialCitadelRuntimeState("classic"), this.infernoProgress = createDefaultInfernoProgress(), this.infernoRuntime = createInitialInfernoRuntimeState("classic", this.infernoProgress), this.frozenTombProgress = createDefaultFrozenTombProgress(), this.frozenTombRuntime = null, this.grudgeForestProgress = createDefaultGrudgeForestProgress(), this.grudgeForestRuntime = null, this.grudgeForestVisionDim = 0, this.voidCityProgress = createDefaultVoidCityProgress(), this.voidCityRuntime = null, this.voidCityVisionDim = 0, this.mapWidth = Se, this.mapHeight = Ce, this.onCitadelLore = null, this.onInfernoStory = null, this.onFrozenTombStory = null, this.onGrudgeForestStory = null,    this.onVoidCityStory = null, this.onSaveUpdated = null, this.savedRun = null, this.saveRevision = 0, this.playerCoins = STARTING_MATCH_COINS, this.pendingDailyBonusCoins = 0, this.currentWaveNumber = 1, this.highestWaveCleared = 0, this.heroGear = um(), this.inventory = [], this.nextUid = 1, this.comboManager = new Pf(), this.moveInput = { x: 0, y: 0 }, this.tapDestination = null, this.tapRipple = null, this.aimState = { active: false, skillIdx: null, aimType: null, angle: 0, targetX: 0, targetY: 0, cancelled: false, range: 0, radius: 0, width: 0, hasTargetInRange: false }, this.wave = 1, this.waveTotal = 10, this.waveSpawned = 0, this.waveKilled = 0, this.waveKilledThisWave = 0, this.waveBossKilledThisWave = false, this.waveElapsedTime = 0, this.waveRewardClaimed = false, this.totalKilled = 0, this.spawnTimer = 0, this.elapsedTime = 0, this.nextEntityId = 1, this.camera = { x: this.mapWidth / 2, y: this.mapHeight / 2 }, this.shakeTimer = 0, this.shakeMagnitude = 0, this.screenFlashWhite = 0, this.waveCleared = false, this.waitingReward = false, this.enemies = [], this.projectiles = [], this.zones = [], this.icePillars = [], this.groundCracks = [], this.scorchMarks = [], this.frostTracks = [], this.spatialTears = [], this.frostBarrages = [], this.lavaPools = [], this.bossWarnings = [], this.bossBeams = [], this.bossShockRings = [], this.afterimages = [], this.lightnings = [], this.slashes = [], this.impactBursts = [], this.particles = [], this.floatingTexts = [], this.xpOrbs = [], this.deadCorpses = [], this.bloodParticles = [], this.redCrystals = [], this.flameParticles = [], this.smokePuffs = [], this.rocketProjectiles = [], this.giantMeteors = [], this.galaxyVortices = [], this.cataclysmicExplosions = [], this.tinCrystals = [], this.shadowClones = [], this.dragonWaves = [], this.skyDragons = [], this.luanPortals = [], this.luanRifts = [], this.luanBeams = [], this.taiduTurrets = [], this.taiduCarpetStrikes = [], this.nguyenSanctuaryFields = [], this.nguyenSanctuaryWaves = [], this.duyDecoys = [], this.duyHealOrbs = [], this.duyC2Queues = [], this.duyC3Barrages = [], this.phongIllusions = [], this.phongSkillQueue = [], this.dangFlurryQueue = [], this.thienSwords = [], this.thienTimeZones = [], this.thienPortals = [], this.thienSunJudgements = [], this.thanhEchoQueue = [], this.thanhGuardSnakes = [], this.thanhDevourSerpents = [], this.nhiToxicMists = [], this.cerberusUltWaves = [], this.minhSanctuaries = [], this.minhPrisons = [], this.ducanhMeteorLeaps = [], this.thaiArenas = [], this.khairBeacons = [], this.bachDashRifts = [], this.bachWindSeals = [], this.bachClones = [], this.khairRailBeams = [], this.khairOrbitalStrikes = [], this.uyenSoulLinks = [], this.hau_execZones = [], this.lam_anchors = [], this.lam_baguaRings = [], this.lam_scrollDomains = [], this.sanyHypnosisZones = [], this.sanyForceFields = [], this.sanyDungSummons = [], this.tuanPortals = [], this.itemActiveZones = [], this.itemDecoys = [], this.itemFlyingSwords = [], this.lastWaveClearTime = 0, this.gameSettings = { soundEnabled: true, volume: 0.45, screenShake: true, showDamageNumbers: true, particles: true, layoutMode: "auto", portraitFov: "balanced", qualityMode: "auto", fpsCapMode: "auto" }, this._hardwareProfile = detectDeviceHardwareTier(), this._adaptiveQualityStep = 0, this._adaptiveCooldownSec = 0, this._frameTimeEmaMs = 12, this._perfProfile = null, this._lastPerfRefresh = 0, this.currentDpr = 1,    this.multiplayer = { active: false, isHost: false, roomId: null, playerCount: 1, powerMultiplier: 1, localDowned: false, remotePlayers: /* @__PURE__ */ new Map(), playerSyncTimer: 0, worldSyncTimer: 0, vfxSyncTimer: 0, worldSyncSeq: 0, knownEnemyMetaIds: /* @__PURE__ */ new Set(), sentBossHazardIds: /* @__PURE__ */ new Set(), _syncServerMap: /* @__PURE__ */ new Map(), _syncLocalIds: /* @__PURE__ */ new Set(), _lastSyncSig: "", _lastSyncAt: 0, vfxQueue: [], burnSyncMap: /* @__PURE__ */ new Map(), burnSyncTimer: 0, seenBossHazardIds: /* @__PURE__ */ new Set(), pendingSyncMessages: [], reviveTargetId: null, reviveProgress: 0, reviveSendCooldown: 0, _lastRemoteDrawTime: 0 },     this._nhiZonesScratch = [], this._cerberusUltScratch = [], this.canvasRect = null, this.viewW = window.innerWidth, this.viewH = window.innerHeight, this.animFrameId = null, this.uiModalCovering = false, this._needsStaticMenuRender = true, this.lastTime = performance.now(), this.loop = (a) => {
       if (this.uiModalCovering && !this.multiplayer.active) {
         this.animFrameId = null;
         return;
@@ -309,10 +309,20 @@ export class GameEngine {
     if (typeof a.highestWave === "number") {
       this.highestWaveCleared = Math.max(overwriteHigherOnly ? (this.highestWaveCleared || 0) : 0, Math.max(0, a.highestWave));
     }
+    if (a.heroSkins && typeof a.heroSkins === "object") {
+      const nextSkins = overwriteHigherOnly ? { ...(this.heroSkins || {}) } : {};
+      for (const [hid, sid] of Object.entries(a.heroSkins)) {
+        nextSkins[hid] = resolveHeroSkinId(hid, sid);
+      }
+      this.heroSkins = nextSkins;
+    } else if (!overwriteHigherOnly) {
+      this.heroSkins = {};
+    }
     if (!lockLiveEconomy && typeof a.selectedHeroId === "string") {
       let l = Mi.find((m) => m.id === a.selectedHeroId);
       l && !(l.isSecretFounder && !mpClient.isFounderUnlocked()) && (this.selectedHeroId = l.id, this.currentHero = l);
     }
+    this.selectedSkinId = resolveHeroSkinId(this.selectedHeroId, this.heroSkins?.[this.selectedHeroId] || a.selectedSkinId);
     if (canRestoreIncomingRun) {
       if (a.heroGear && typeof a.heroGear === "object") {
         for (let l of Mi.map((m) => m.id)) {
@@ -426,6 +436,7 @@ export class GameEngine {
       wave: targetWave,
       mapId: this.activeMapId || this.selectedMapId || "classic",
       heroId: this.currentHero?.id || this.selectedHeroId || "eohyen",
+      skinId: resolveHeroSkinId(this.currentHero?.id || this.selectedHeroId || "eohyen", this.player?.skinId || this.selectedSkinId),
       level: this.player.level || 1,
       xp: this.player.xp || 0,
       xpToNext: this.player.xpToNext || 100,
@@ -487,6 +498,8 @@ export class GameEngine {
         currentWave: hasActiveMatchEconomy ? this.currentWaveNumber : 1,
         highestWave: this.highestWaveCleared,
         selectedHeroId: this.selectedHeroId,
+        selectedSkinId: this.selectedSkinId || "default",
+        heroSkins: { ...(this.heroSkins || {}) },
         heroGear: hasActiveMatchEconomy ? this.heroGear : um(),
         inventory: hasActiveMatchEconomy ? this.inventory : [],
         nextUid: hasActiveMatchEconomy ? this.nextUid : 1,
@@ -510,6 +523,19 @@ export class GameEngine {
     } catch (s) {
       console.warn("Failed saving game:", s);
     }
+  }
+  setHeroSkin(heroId, skinId) {
+    const hid = heroId || this.selectedHeroId || this.currentHero?.id || "dung";
+    const resolved = resolveHeroSkinId(hid, skinId);
+    this.heroSkins = { ...(this.heroSkins || {}), [hid]: resolved };
+    if ((this.currentHero?.id || this.selectedHeroId) === hid) {
+      this.selectedSkinId = resolved;
+      if (this.player && this.player.heroId === hid) {
+        this.player.skinId = resolved;
+      }
+    }
+    this.saveGame();
+    return resolved;
   }
   setFounderUnlocked(unlocked) {
     this.founderUnlocked = Boolean(unlocked);
@@ -2598,7 +2624,7 @@ export class GameEngine {
     l.parryChance = Math.min(0.35, l.parryChance);
     l.bossShredPct = Math.min(0.1, l.bossShredPct);
     let asCapBonus = hasActiveBuff ? 0.95 : 0;
-    s === "dung" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.6, l.crit + 0.1)) : s === "taidu" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.45, l.crit + 0.08)) : s === "nguyen" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.38 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.68, l.crit + 0.20)) : s === "thai" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.64, l.crit + 0.18)) : s === "khair" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : s === "nhat" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.74, l.crit)) : (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
+    s === "dung" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : DUNG_MAX_CRIT, l.crit + DUNG_BASE_CRIT)) : s === "kin" ? (l.as = Math.min(1.75 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.92, l.crit * 1.65 + 0.35), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 2)) : s === "longhoi" ? (l.as = Math.min(1.2 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.6, l.crit + 0.1)) : s === "taidu" ? (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.56, l.crit + 0.12)) : s === "tin" ? (l.as = Math.min(1.45 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.62, l.crit + 0.16)) : s === "tuan" ? (l.as = Math.min(1.52 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.74, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.25)) : s === "nguyen" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.4, l.crit + 0.08)) : s === "duy" ? (l.as = Math.min(1.38 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.65, l.crit + 0.16), l.critExtraDmg = (l.critExtraDmg || 0) + Math.round((l.atk || 0) * 0.45)) : s === "bach" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.68, l.crit + 0.20)) : s === "thai" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.64, l.crit + 0.18)) : s === "khair" ? (l.as = Math.min(1.25 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.85, l.crit + 0.25)) : s === "nhat" ? (l.as = Math.min(1.48 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.74, l.crit)) : (l.as = Math.min(1.35 + asCapBonus, l.as), l.crit = Math.min(hasActiveBuff ? 1.0 : 0.5, l.crit));
     return l;
   }
   getDungEffectiveCrit() {
@@ -2617,7 +2643,7 @@ export class GameEngine {
     this.killStreakCount = 0;
     this.killStreakTimer = 0;
     this._lastComboRank = "D";
-    this.player = { heroId: this.currentHero.id, x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_empoweredShots: 0, longhoi_basicHitCount: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_basicCount: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, nhat_healTextCd: 0, nhat_c3RegenTick: 0, tuan_passiveStacks: 0, tuan_passiveUsed: false, tuan_dim2Timer: 0, tuan_c3Timer: 0, tuan_inDim2ByAllyTimer: 0, tuan_dimC1Charges: 0, tuan_c1PendingCast2: false, tuan_c1RecastLock: 0, tuan_c2AmbushReady: false, tuan_c2AmbushBoosted: false, tuan_portalWarpCd: 0, tuan_reviveGraceTimer: 0, tuan_draggedIds: null, tuan_pendingDoubleSlashes: [], frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
+    this.player = { heroId: this.currentHero.id, skinId: resolveHeroSkinId(this.currentHero.id, this.selectedSkinId || this.heroSkins?.[this.currentHero.id]), x: spawnX, y: spawnY, vx: 0, vy: 0, radius: 22, facing: 0, hp: a, maxHp: a, shield: 0, shieldTimer: 0, shieldExplodeDmg: 0, shieldExplodeRadius: 0, shieldDmgRed: 0, xp: 0, xpToNext: 100, level: 1, damageMultiplier: 1, attackSpeedBonus: 0, attackTimer: 0, attackAnimTimer: 0, attackAnimAngle: 0, weaponAttackDuration: 0.22, weaponSkillTimer: 0, weaponSkillDur: 0.46, weaponSkillIdx: -1, weaponCritTimer: 0, walkCyclePhase: 0, moveSpeedFactor: 0, attackSwingParity: 1, bowRecoilTimer: 0, cooldowns: [0, 0, 0, 0], itemActiveCooldowns: {}, itemActiveMaxCds: {}, itemActiveBuffs: [], itemPassiveState: { attackRamp: 0, attackRampTimer: 0, hitCounter: 0, skillHitShieldCd: 0, reviveCd: 0, autoShield25Timer: 0, skillMsTimer: 0, skillMsBonus: 0, wispTimer: 0, orbitalHitMap: {}, orbitalAngle: 0, slowAuraTick: 0, thornsBurstCd: 0 }, dung_passive: 0, dung_c3_buff_timer: 0, dung_c1_healed: false, berserkTimer: 0, berserkHealPerHit: 45, tin_c1_charges: 0, tin_c1_recast_timer: 0, tin_c1_refunded_c2: false, tin_c1_shieldGranted: false, tin_monochrome_realm_timer: 0, tin_overloadAuraTimer: 0, tin_markCrystalCd: 0, tin_moveAccumulator: 0, tin_resonance_stacks: 0, tin_resonance_timer: 0, tin_empowered: false, tin_basicCount: 0, tin_afterSlashes: [], kin_passive: 0, kin_asBuffTimer: 0, kin_c2_lifestealTimer: 0, trung_passive: 0, trung_orbs: null, eohyen_passive: 0, eohyen_heal_cd: 0, longhoi_msBuffTimer: 0, longhoi_nextAtkBonus: 0, longhoi_empoweredShots: 0, longhoi_basicHitCount: 0, longhoi_sustain_sec_timer: 0, longhoi_sustain_pool: 0, duccong_passive: 0, duccong_basicCount: 0, duccong_regen_timer: 5, skillRefundAccumulated: [0, 0, 0, 0], bonusLevelHp: 0, bonusLevelAtk: 0, bonusLevelAp: 0, armor: 0, gau_rage: 0, gau_cuongHungTimer: 0, gau_noDmgTimer: 0, gau_basicStep: 0, gau_basicResetTimer: 0, gau_c1_step: 0, gau_c1_windowTimer: 0, gau_c1_basicCancelPrimed: false, gau_c1_comboHits: {}, gau_c1_afterStep3Timer: 0, gau_c2_guardTimer: 0, gau_c2_stacks: 0, gau_c2_recastLock: 0, gau_c3_pendingImpact: null, gau_animTimer: 0, gau_animDur: 0.22, gau_animAngle: 0, gau_animKind: "none", gau_c2_counterWaveTimer: 0, gau_leapElapsed: 0, gau_leapDur: 0.24, gau_landBounceTimer: 0, bao_basicStep: 0, bao_basicResetTimer: 0, bao_c1_recastTimer: 0, bao_c1_awaitingSecond: false, bao_c1_refundedThisCycle: false, bao_stealthTimer: 0, bao_stealthLockTimer: 0, bao_queuedC1Hits: [], bao_queuedC3Finisher: null, bao_basicDir: 1, bao_glideTimer: 0, bao_stealthFade: 0, bao_emergeTimer: 0, danh_basicStep: 0, danh_basicResetTimer: 0, danh_basicHitCount: 0, danh_khaiSonTimer: 0, danh_c1_step: 0, danh_c1_windowTimer: 0, danh_c1_hitSteps: 0, danh_longNgamTimer: 0, danh_thienPhatTimer: 0, danh_dragonTimer: 0, danh_swingDir: 1, danh_animKind: "none", danh_animTimer: 0, danh_animDur: 0.22, luan_c2_recastLock: 0, luan_c3Charge: null, luan_lastRiftPt: null, luan_vampTextCd: 0, taidu_droneMode: "attack", taidu_droneAngle: 0, taidu_droneX: spawnX - 42, taidu_droneY: spawnY - 30, taidu_droneFacing: 0, taidu_droneFireTimer: 0, taidu_droneHealTimer: 0, taidu_droneMuzzleTimer: 0, taidu_droneShieldAccum: 0, taidu_droneOverdriveTimer: 0, taidu_droneTargetX: null, taidu_droneTargetY: null, taidu_barrelParity: 1, taidu_basicCount: 0, nguyen_rescueCd: 0, nguyen_rescueFlashTimer: 0, nguyen_satellitesTimer: 0, nguyen_satellitesRot: 0, nguyen_satellitesHealTimer: 0, nguyen_hotQueue: [], duy_idleTime: 0, duy_quietHealTimer: 0, duy_healTextCd: 0, phong_basicStep: 0, phong_dashProtectTimer: 0, phong_c3_flurryTimer: 0, phong_afterimageCd: 0, phong_illHealCd: 0, dang_rage: 0, dang_rageReady: false, dang_c2_timer: 0, dang_c2_recastLock: 0, dang_c2_counterCd: 0, dang_c3_asTimer: 0, dang_c3_flurryTimer: 0, dang_basicStep: 0, thien_energy: 0, thien_ascendedTimer: 0, thien_godMode: false, thien_godInvulnTextCd: 0, thien_regenTimer: 0, thien_c2ZoneId: null, thien_c2RecastLock: 0, thien_c3PortalTimer: 0, thien_c3RecastLock: 0, thien_c3Origin: null, thien_swordHealCd: 0, thien_damageBreakdown: { atk: 0, c1: 0, c2: 0, c3: 0, c4: 0 }, thanh_passiveCd: 0, thanh_dmgEvents: [], thanh_c3Timer: 0, thanh_sacrificeIcd: 0, thanh_c2HealCd: 0, thanh_companionAngle: 0, nhi_passiveCd: 0, nhi_passiveIdx: 0, nhi_ammoType: "purple", nhi_c2HealCd: 0, minh_passiveIcd: 0, ducanh_passiveCd: 0, ducanh_passiveHotTimer: 0, ducanh_passiveHotTick: 0, ducanh_c1Timer: 0, ducanh_c1HitCds: /* @__PURE__ */ new Map(), ducanh_c1GainPct: 0, ducanh_c2Timer: 0, ducanh_c2HotTick: 0, ducanh_c2EndPending: false, ducanh_leapActive: false, bach_dashProtectTimer: 0, bach_c1_recastTimer: 0, bach_c1_awaitingSecond: false, bach_c2_recastTimer: 0, bach_c3Timer: 0, bach_c3SlashesLeft: 0, bach_c3SlashTick: 0, bach_c3Center: null, bach_basicStep: 0, bach_passiveStacks: 0, bach_empoweredBasic: false, thai_passiveCd: 0, thai_inArena: false, thai_arenaRegenTick: 0, thai_c2DrTimer: 0, thai_c2SecondStrike: null, thai_basicStep: 0, thai_fervorStacks: 0, thai_fervorTimer: 0, khair_inBeacon: false, khair_beaconHealTick: 0, khair_c2Charges: KHAIR_C2_MAX_CHARGES, khair_c2RechargeTimer: 0, khair_aimZoomBlend: 0, khair_c3ImmuneTimer: 0, khair_shotCount: 0, uyen_deathSaveCd: 0, uyen_domeTimer: 0, uyen_domeCharge: 0, uyen_domeRadius: UYEN_C2_RADIUS, uyen_domeRecastLock: 0, uyen_c3Timer: 0, uyen_c3BeatTick: 0, uyen_c3BeatsLeft: 0, uyen_c3Radius: UYEN_C3_RADIUS, uyen_msBuffTimer: 0, uyen_noteStep: 0, hau_parryTimer: 0, hau_parryTriggered: false, hau_parryRecastLock: 0, hau_vitalMsTimer: 0, hau_basicStep: 0, hau_bloodSeals: 0, hau_grappleDrTimer: 0, lam_queuedSeal: "hoa", lam_basicCount: 0, lam_triPulseTick: 0, lam_inLoiBagua: false, sany_passiveCd: 0, sany_immuneTimer: 0, sany_hotTimer: 0, sany_hotTick: 0, sany_shieldTextCd: 0, nhat_c2BuffTimer: 0, nhat_c3Timer: 0, nhat_healTextCd: 0, nhat_c3RegenTick: 0, tuan_passiveStacks: 0, tuan_passiveUsed: false, tuan_dim2Timer: 0, tuan_c3Timer: 0, tuan_c3ChainTick: 0, tuan_warpBuffTimer: 0, tuan_inDim2ByAllyTimer: 0, tuan_dimC1Charges: 0, tuan_c1PendingCast2: false, tuan_c1RecastLock: 0, tuan_c2AmbushReady: false, tuan_c2AmbushBoosted: false, tuan_portalWarpCd: 0, tuan_reviveGraceTimer: 0, tuan_draggedIds: null, tuan_pendingDoubleSlashes: [], frozenTombFrostBuildup: 0, frozenTombStillTimer: 0, frozenTombOnIce: false, frozenTombSlipVx: 0, frozenTombSlipVy: 0, chargeState: { active: false, skillIdx: 0, kind: null, elapsed: 0, maxDur: 2.5, angle: 0, targetX: spawnX, targetY: spawnY }, dashBuffAsTimer: 0, autoShield20Timer: 0, autoShield30Timer: 0, autoHeal20Timer: 0, hpRegenTick: 0, dashActive: false, dashVx: 0, dashVy: 0, dashTimer: 0, dashDamage: 0, dashHitIds: /* @__PURE__ */ new Set(), dashKind: "none", hitFlash: 0, totalDamage: 0, stunTimer: 0, rootTimer: 0, slowTimer: 0, slowFactor: 0, burnTimer: 0, burnDps: 0, burnTickTimer: 0, poisonTimer: 0, poisonDps: 0, poisonTickTimer: 0, ccResistTimer: 0 };
     this.resolveEntityObstacles(this.player, 14);
   }
   computeHeroStats() {
@@ -2629,9 +2655,10 @@ export class GameEngine {
     let s = this.getHeroGearStats(this.currentHero.id), a = this.currentHero.stats.damage + (this.player.bonusLevelAtk || 0) + s.atk;
     let thienMult = this.currentHero.id === "thien" ? computeThienAscendedModifiers({ isAscended: (this.player.thien_ascendedTimer || 0) > 0, godMode: Boolean(this.player.thien_godMode) }).dmgMult : 1;
     let thaiMult = this.currentHero.id === "thai" ? (this.player.thai_inArena ? THAI_ARENA_ATK_MULT : 1) * (1 + (this.player.thai_fervorStacks || 0) * THAI_FERVOR_ATK_PER_STACK) : 1;
+    let tinMult = this.currentHero.id === "tin" ? computeTinResonanceCombatBonuses({ stacks: this.player.tin_resonance_stacks || 0, overloadAuraTimer: this.player.tin_overloadAuraTimer || 0, monoRealmTimer: this.player.tin_monochrome_realm_timer || 0 }).atkMult : 1;
     let ab = this.getItemActiveBuffTotals();
-    let tuanMult = this.currentHero.id === "tuan" ? computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).dmgMult : 1;
-    return Math.round(a * this.player.damageMultiplier * thienMult * thaiMult * tuanMult * (ab.damageMult || 1));
+    let tuanMult = this.currentHero.id === "tuan" ? computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).dmgMult * computeTuanPassiveStackBonuses({ stacks: this.player.tuan_passiveStacks || 0, passiveUsed: Boolean(this.player.tuan_passiveUsed) }).atkMult : 1;
+    return Math.round(a * this.player.damageMultiplier * thienMult * thaiMult * tinMult * tuanMult * (ab.damageMult || 1));
   }
   getEffectiveAP() {
     let s = this.getHeroGearStats(this.currentHero.id);
@@ -2641,7 +2668,7 @@ export class GameEngine {
   }
   getEffectiveAttackInterval() {
     let s = this.getHeroGearStats(this.currentHero.id), a = 1.0 + this.player.attackSpeedBonus + s.as;
-    this.player.berserkTimer > 0 && (a += 0.25), this.player.dung_c3_buff_timer > 0 && (a += 0.55), this.player.kin_asBuffTimer > 0 && (a += 0.35), this.player.dashBuffAsTimer > 0 && (a += 0.2), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (a += 0.18), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (a += 0.15), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (a += computeDanhDragonFormModifiers(true).attackSpeedMult - 1), this.currentHero.id === "dang" && this.player.dang_c3_asTimer > 0 && (a += DANG_C3_AS_BONUS), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 && (a += 0.35), this.player.thien_godMode && (a += 0.65)), this.currentHero.id === "thai" && (this.player.thai_inArena && (a += THAI_ARENA_AS_BONUS), (this.player.thai_fervorStacks || 0) > 0 && (a += this.player.thai_fervorStacks * THAI_FERVOR_AS_PER_STACK)), this.currentHero.id === "khair" && this.player.khair_inBeacon && (a += KHAIR_C1_AS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (a += 0.25), this.currentHero.id === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 && (a += NHAT_C2_AS_BONUS);
+    this.player.berserkTimer > 0 && (a += 0.25), this.player.dung_c3_buff_timer > 0 && (a += 0.55), this.player.kin_asBuffTimer > 0 && (a += 0.35), this.player.dashBuffAsTimer > 0 && (a += 0.2), this.currentHero.id === "tin" && (a += computeTinResonanceCombatBonuses({ stacks: this.player.tin_resonance_stacks || 0, overloadAuraTimer: this.player.tin_overloadAuraTimer || 0, monoRealmTimer: this.player.tin_monochrome_realm_timer || 0 }).asBonus), this.currentHero.id === "tuan" && ((this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0) && (a += 0.30), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (a += 0.15), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (a += computeDanhDragonFormModifiers(true).attackSpeedMult - 1), this.currentHero.id === "dang" && this.player.dang_c3_asTimer > 0 && (a += DANG_C3_AS_BONUS), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 && (a += 0.35), this.player.thien_godMode && (a += 0.65)), this.currentHero.id === "thai" && (this.player.thai_inArena && (a += THAI_ARENA_AS_BONUS), (this.player.thai_fervorStacks || 0) > 0 && (a += this.player.thai_fervorStacks * THAI_FERVOR_AS_PER_STACK)), this.currentHero.id === "khair" && this.player.khair_inBeacon && (a += KHAIR_C1_AS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (a += 0.25), this.currentHero.id === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 && (a += NHAT_C2_AS_BONUS);
     let l = this.currentHero.stats.attackInterval || 0.5;
     let minInt = this.currentHero.id === "khair" ? 1 / (this.currentHero.maxAtkRate || 3.0) : 0.048;
     return computeEffectiveHeroAttackInterval({ baseInterval: l, attackSpeedMultiplier: a, minInterval: minInt });
@@ -2650,7 +2677,7 @@ export class GameEngine {
     if (this.player.stunTimer > 0 || this.player.rootTimer > 0 || this.player.ducanh_leapActive) return 0;
     let s = 1 + this.getHeroGearStats(this.currentHero.id).ms, tdSpeed = this.currentHero.id === "taidu" ? getTaiDuDroneProfile(this.player.taidu_droneMode || "attack").pursuitSpeedBonus || 0 : 0;
     let bachProt = this.currentHero.id === "bach" ? computeBachDashProtection({ dashActive: this.player.dashActive && String(this.player.dashKind || "").startsWith("bach"), dashGraceTimer: this.player.bach_dashProtectTimer || 0, ultActive: (this.player.bach_c3Timer || 0) > 0 }) : null;
-    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.18), this.currentHero.id === "tin" && this.player.tin_monochrome_realm_timer > 0 && (s += 0.12), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.currentHero.id === "tuan" && (s += computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).moveSpeedBonus), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
+    return this.player.berserkTimer > 0 && (s += this.currentHero.id === "dung" ? 0.14 : 0.15), this.player.longhoi_msBuffTimer > 0 && (s += 0.18), this.currentHero.id === "tin" && (s += computeTinResonanceCombatBonuses({ stacks: this.player.tin_resonance_stacks || 0, overloadAuraTimer: this.player.tin_overloadAuraTimer || 0, monoRealmTimer: this.player.tin_monochrome_realm_timer || 0 }).msBonus), this.currentHero.id === "bao" && this.player.bao_stealthTimer > 0 && (s += 0.25), this.currentHero.id === "danh" && this.player.danh_dragonTimer > 0 && (s += 0.2), this.currentHero.id === "danh" && this.player.chargeState.active && (s *= 0.55), this.currentHero.id === "duy" && (this.player.duy_idleTime || 0) >= DUY_QUIET_REGEN_DELAY && (s += 0.18), this.currentHero.id === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) && (s += 0.25), this.currentHero.id === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0 && (s *= 1.65), this.currentHero.id === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0 && (s *= 0.6), bachProt && (s += bachProt.msBonus), this.currentHero.id === "thai" && this.player.thai_inArena && (s += THAI_ARENA_MS_BONUS), this.currentHero.id === "khair" && (this.player.khair_inBeacon && (s += KHAIR_C1_MS_BONUS), this.player.chargeState?.active && this.player.chargeState.kind === "khair_c2" && (s *= 0.62)), this.currentHero.id === "uyen" && (this.player.uyen_msBuffTimer || 0) > 0 && (s += 0.25), this.currentHero.id === "hau" && (this.player.hau_vitalMsTimer || 0) > 0 && (s += HAU_VITAL_BURST_MS_BONUS), this.currentHero.id === "lam" && this.player.lam_inLoiBagua && (s += 0.18), this.currentHero.id === "tuan" && (s += computeTuanSelfModifiers({ inTuanC3: (this.player.tuan_c3Timer || 0) > 0 }).moveSpeedBonus + ((this.player.tuan_dim2Timer || 0) > 0 && (this.player.tuan_c3Timer || 0) <= 0 ? 0.22 : 0) + ((this.player.tuan_warpBuffTimer || 0) > 0 ? 0.30 : 0)), this.player.slowTimer > 0 && (s *= Math.max(0.35, 1 - this.player.slowFactor)), (this.currentHero.stats.speed + tdSpeed) * 2.15 * s;
   }
   isBossImmune(s) {
     return false;
@@ -2766,6 +2793,7 @@ export class GameEngine {
       this.player.ccResistTimer <= 0 && (this.player.ccResistTimer = 0.4, this.addFloatingText(this.player.x, this.player.y - 30, "⚔️ KHÔNG THỂ CẢN PHÁ!", "#FDE047", 14));
       return;
     }
+    if (this.currentHero.id === "tuan" && (this.player.tuan_reviveGraceTimer || 0) > 0 && s !== "burn") return;
     if (s !== "burn" && this.getItemActiveBuffTotals().ccImmune) {
       this.player.ccResistTimer <= 0 && (this.player.ccResistTimer = 0.5, this.addFloatingText(this.player.x, this.player.y - 30, "🛡️ MIỄN KHỐNG TRANG BỊ!", "#FACC15", 13));
       return;
@@ -2857,10 +2885,11 @@ export class GameEngine {
       : (tierOrIsCrit ? "heavy" : "light");
     let isFinisher = tier === "finisher", isHeavy = tier === "heavy" || isFinisher;
     let heroId = opts?.heroId || this.currentHero?.id || null;
+    let skinId = opts?.skinId ?? (heroId === this.currentHero?.id ? this.player?.skinId || "default" : "default");
     let skillIdx = opts?.skillIdx ?? (this.player?.weaponSkillIdx >= 0 ? this.player.weaponSkillIdx + 1 : 0);
     if (this.impactBursts.length < prof.maxImpactBursts) {
       this.impactBursts.push({
-        x, y, color, tier, isCrit: isHeavy, angle, heroId, skillIdx,
+        x, y, color, tier, isCrit: isHeavy, angle, heroId, skillIdx, skinId,
         radius: isFinisher ? 40 : isHeavy ? 28 : 16,
         life: 0,
         maxLife: isFinisher ? 0.52 : isHeavy ? 0.42 : 0.28,
@@ -2878,6 +2907,7 @@ export class GameEngine {
   spawnSkillWindup(opts = {}, sync = true) {
     if (!this.heroCastWindups) this.heroCastWindups = [];
     let hid = opts.heroId || this.currentHero?.id || "dung";
+    let skinId = opts.skinId ?? (hid === this.currentHero?.id ? this.player?.skinId || "default" : "default");
     let hProf = HERO_SKILL_VFX_PROFILES[hid] || HERO_SKILL_VFX_PROFILES.dung;
     let perf = this.getPerformanceProfile();
     let maxCap = perf.effectiveTier === "saver" ? 8 : 18;
@@ -2888,6 +2918,7 @@ export class GameEngine {
       radius: opts.radius || 76,
       angle: opts.angle || 0,
       heroId: hid,
+      skinId,
       skillIdx: opts.skillIdx || 1,
       color: opts.color || hProf.primary,
       secondaryColor: opts.secondaryColor || hProf.secondary,
@@ -2896,7 +2927,7 @@ export class GameEngine {
       maxLife: opts.maxLife || 0.24,
     };
     this.heroCastWindups.push(rec);
-    sync && this.queueVfx("skill_windup", { x: rec.x, y: rec.y, radius: rec.radius, angle: rec.angle, heroId: rec.heroId, skillIdx: rec.skillIdx, color: rec.color, secondaryColor: rec.secondaryColor, maxLife: rec.maxLife });
+    sync && this.queueVfx("skill_windup", { x: rec.x, y: rec.y, radius: rec.radius, angle: rec.angle, heroId: rec.heroId, skinId: rec.skinId, skillIdx: rec.skillIdx, color: rec.color, secondaryColor: rec.secondaryColor, maxLife: rec.maxLife });
   }
   spawnSkillDecal(optsOrX = {}, ...rest) {
     if (!this.heroSkillDecals) this.heroSkillDecals = [];
@@ -2957,14 +2988,15 @@ export class GameEngine {
     if (this.warpRings.length >= maxRings) swapRemoveAt(this.warpRings, 0);
     this.warpRings.push({ id: this.nextEntityId++, x, y, maxRadius, color, accentColor, life: 0, maxLife, angle, tiltY, alpha: 0.88 });
   }
-  spawnUltimateSequence(heroId, x, y, angle = 0, radius = 150, maxLife = 2.45, sync = true) {
+  spawnUltimateSequence(heroId, x, y, angle = 0, radius = 150, maxLife = 2.45, sync = true, skinId = null) {
     if (!this.ultimateSequences) this.ultimateSequences = [];
     let prof = this.getPerformanceProfile();
+    let effSkin = resolveHeroSkinId(heroId, skinId ?? (heroId === this.currentHero?.id ? this.player?.skinId || "default" : "default"));
     let pal = HERO_VFX_PALETTES[heroId] || [this.currentHero?.color || "#FACC15", this.currentHero?.accentColor || "#38BDF8"];
     let rCap = Math.min(155, radius || 150);
     let durCap = Math.min(2.45, maxLife || 2.45);
     if (this.ultimateSequences.length >= 4) swapRemoveAt(this.ultimateSequences, 0);
-    this.ultimateSequences.push({ id: this.nextEntityId++, heroId, x, y, angle, radius: rCap, color: pal[0], accentColor: pal[1], life: 0, maxLife: durCap, s3Done: false });
+    this.ultimateSequences.push({ id: this.nextEntityId++, heroId, skinId: effSkin, x, y, angle, radius: rCap, color: pal[0], accentColor: pal[1], life: 0, maxLife: durCap, s3Done: false });
     this.spawnWarpRing(x, y, Math.min(130, rCap * 0.85), pal[0], pal[1], 0.42, angle, 0.72);
     if (this.gameSettings.particles && prof.effectiveTier !== "saver") {
       let count = prof.effectiveTier === "balanced" ? 4 : 6;
@@ -2983,7 +3015,7 @@ export class GameEngine {
         }));
       }
     }
-    sync && this.queueVfx("ult_seq", { heroId, x, y, angle, radius: rCap, maxLife: durCap });
+    sync && this.queueVfx("ult_seq", { heroId, skinId: effSkin, x, y, angle, radius: rCap, maxLife: durCap });
   }
   spawnParticles(s, a, l, m, c = 40, g = 150, p = 3.5, h = 0.45, shape = "circle", opts = null) {
     if (!this.gameSettings.particles) return;
@@ -3250,11 +3282,13 @@ export class GameEngine {
     } else {
       let critProb = isDung ? dungCrit.critChance : h.crit;
       let critMult = isDung ? dungCrit.critDmgRatio : (this.currentHero.critDmgRatio || 1.5);
-      if (v = Math.random() < critProb, v && (f = Math.round(f * critMult), h.critExtraDmg > 0 && (f += h.critExtraDmg), this.player.weaponCritTimer = 0.32, this.spawnRedCrystals(s.x, s.y, 2, 55, 130), this.spawnImpactBurst(s.x, s.y, isDung && (this.player.dung_c3_buff_timer || 0) > 0 ? "#FDE047" : "#F59E0B", true, Math.atan2(s.y - this.player.y, s.x - this.player.x), { heroId: killerId, skillIdx: impactSkillIdx })), h.lightningChance > 0 && !p?.fromItemPassive && Math.random() < h.lightningChance) {
+      if (v = Boolean(p?.forceCrit) || Math.random() < critProb, v && (f = Math.round(f * critMult), h.critExtraDmg > 0 && (f += h.critExtraDmg), this.player.weaponCritTimer = 0.32, this.spawnRedCrystals(s.x, s.y, 2, 55, 130), this.spawnImpactBurst(s.x, s.y, isDung && (this.player.dung_c3_buff_timer || 0) > 0 ? "#FDE047" : "#F59E0B", true, Math.atan2(s.y - this.player.y, s.x - this.player.x), { heroId: killerId, skillIdx: impactSkillIdx })), h.lightningChance > 0 && !p?.fromItemPassive && Math.random() < h.lightningChance) {
         let H = h.lightningDmg || 35;
         f += H, R.playElectricZap(), this.createBranchingLightning(this.player.x, this.player.y, s.x, s.y, "#FCD34D", 2.8), this.queueVfx("lightning", { x1: this.player.x, y1: this.player.y, x2: s.x, y2: s.y, color: "#FCD34D", width: 2.8 }), this.addFloatingText(s.x, s.y - 20, `SẤM +${H}`, "#FCD34D", 13);
       }
-      let C = (h.lifesteal + (this.currentHero.id === "tin" ? 0.05 : isDung ? DUNG_BASE_LIFESTEAL : 0)) * (isDung && this.player.dung_c3_buff_timer > 0 ? 1.5 : 1);
+      let tinLs = this.currentHero.id === "tin" ? 0.05 + computeTinResonanceCombatBonuses({ stacks: this.player.tin_resonance_stacks || 0, overloadAuraTimer: this.player.tin_overloadAuraTimer || 0, monoRealmTimer: this.player.tin_monochrome_realm_timer || 0 }).lifestealBonus : 0;
+      let tuanLs = this.currentHero.id === "tuan" ? 0.06 + computeTuanPassiveStackBonuses({ stacks: this.player.tuan_passiveStacks || 0, passiveUsed: Boolean(this.player.tuan_passiveUsed) }).lifestealBonus : 0;
+      let C = (h.lifesteal + (this.currentHero.id === "tin" ? tinLs : this.currentHero.id === "tuan" ? tuanLs : isDung ? DUNG_BASE_LIFESTEAL : 0)) * (isDung && this.player.dung_c3_buff_timer > 0 ? 1.5 : 1);
       if (C > 0) {
         let H = Math.min(s.hp, f);
         this.healPlayer(Math.round(H * C), "LIFESTEAL");
@@ -3310,7 +3344,11 @@ export class GameEngine {
         showText && healed > 0 && (this.player.luan_vampTextCd = 0.4);
       }
     }
-    (s.taidu_empTimer || 0) > 0 && (f = Math.round(f * 1.1)), (s.thai_sunderStacks || 0) > 0 && (s.thai_sunderTimer || 0) > 0 && (f = Math.round(f * (1 + Math.min(THAI_SUNDER_MAX_STACKS, s.thai_sunderStacks) * THAI_SUNDER_VULN_PER_STACK))), s._inTuanDim2 && (f = Math.round(f * computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: s.kind === "boss" }).dmgTakenMult)), s.kind === "boss" && (h.bossDmgBonus || 0) > 0 && (f = Math.round(f * (1 + h.bossDmgBonus))), s.kind === "boss" && c && (h.bossSkillExtraDmg || 0) > 0 && (f += Math.round(h.bossSkillExtraDmg)), s.kind === "boss" && (h.bossShredPct || 0) > 0 && !p?.fromItemPassive && (f += Math.min(Math.round(s.hp * h.bossShredPct), Math.max(40, Math.round((this.getEffectiveDamage() + this.getEffectiveAP()) * 1.35)))), isDung && this.player.dung_c3_buff_timer > 0 && s.kind === "boss" && (f = Math.round(f * DUNG_C3_BOSS_DMG_MULT)), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (f = Math.round(f * 1.25));
+    if (this.currentHero.id === "tuan" && (this.player.tuan_c3Timer || 0) > 0 && s._inTuanDim2 && !p?.fromItemPassive && !p?.fromTuanPassive && this.player.hp > 0) {
+      let tVamp = Math.round(Math.min(s.hp, f) * TUAN_C3_OMNIVAMP);
+      tVamp > 0 && this.healPlayer(tVamp, "LIFESTEAL_QUIET");
+    }
+    (s.taidu_empTimer || 0) > 0 && (f = Math.round(f * 1.1)), (s.tin_vulnTimer || 0) > 0 && (f = Math.round(f * (1 + TIN_MARK_VULN_BONUS))), (s.thai_sunderStacks || 0) > 0 && (s.thai_sunderTimer || 0) > 0 && (f = Math.round(f * (1 + Math.min(THAI_SUNDER_MAX_STACKS, s.thai_sunderStacks) * THAI_SUNDER_VULN_PER_STACK))), s._inTuanDim2 && (f = Math.round(f * computeTuanC3EnemyModifiers({ inTuanC3: true, isBoss: s.kind === "boss" }).dmgTakenMult)), s.kind === "boss" && (h.bossDmgBonus || 0) > 0 && (f = Math.round(f * (1 + h.bossDmgBonus))), s.kind === "boss" && c && (h.bossSkillExtraDmg || 0) > 0 && (f += Math.round(h.bossSkillExtraDmg)), s.kind === "boss" && (h.bossShredPct || 0) > 0 && !p?.fromItemPassive && (f += Math.min(Math.round(s.hp * h.bossShredPct), Math.max(40, Math.round((this.getEffectiveDamage() + this.getEffectiveAP()) * 1.35)))), isDung && this.player.dung_c3_buff_timer > 0 && s.kind === "boss" && (f = Math.round(f * DUNG_C3_BOSS_DMG_MULT)), this.currentHero.id === "gau" && this.player.gau_cuongHungTimer > 0 && (f = Math.round(f * 1.25));
     this.currentHero.id === "dang" && !(p && p.fromDangPassive) && this.grantDangRage(c ? 8 : 12);
     if (this.currentHero.id === "hau" && !p?.fromHauVital && (typeof s.hau_vitalAngle === "number" || s.hau_allVitalsOpen)) {
       let ax = p?.vitalOriginX ?? this.player.x, ay = p?.vitalOriginY ?? this.player.y;
@@ -3603,11 +3641,26 @@ export class GameEngine {
         this.player.cooldowns[1] = Math.max(0, this.player.cooldowns[1] - res.c2c3RefundSec);
         this.player.cooldowns[2] = Math.max(0, this.player.cooldowns[2] - res.c2c3RefundSec);
       }
-      this.addPlayerShield(Math.round(this.player.maxHp * TIN_OVERLOAD_SHIELD_RATIO), 2.5);
+      this.player.tin_overloadAuraTimer = TIN_OVERLOAD_AURA_DURATION;
+      this.addPlayerShield(Math.round(this.player.maxHp * TIN_OVERLOAD_SHIELD_RATIO), 3.0);
       R.playElectricZap();
-      this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 84, spread: Math.PI * 2, color: "#FB7185", life: 0, maxLife: 0.3, kind: "tin_resonance_surge", heroId: "tin" });
-      this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 84, spread: Math.PI * 2, color: "#FB7185", maxLife: 0.3, kind: "tin_resonance_surge", heroId: "tin" });
-      this.addFloatingText(this.player.x, this.player.y - 42, "\u26A1 QU\u00C1 T\u1EA2I! KHI\u00CAN +7% \xB7 L\u01AF\u1EDAT C1 FREE (+15% ST)", "#FB7185", 15);
+      this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 122, spread: Math.PI * 2, color: "#FB7185", life: 0, maxLife: 0.32, kind: "tin_resonance_surge", heroId: "tin" });
+      this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 122, spread: Math.PI * 2, color: "#FB7185", maxLife: 0.32, kind: "tin_resonance_surge", heroId: "tin" });
+      this.spawnRedCrystals(this.player.x, this.player.y, 8, 50, 165);
+      let surgeDmg = Math.round(72 + this.getEffectiveDamage() * 0.85);
+      for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+        let se = this.enemies[_ei];
+        if (!se || se.hp <= 0) continue;
+        let sd = Math.hypot(se.x - this.player.x, se.y - this.player.y);
+        if (sd <= 125 + (se.radius || 20)) {
+          if (se.kind !== "boss" && sd > 28) {
+            let pAng = Math.atan2(this.player.y - se.y, this.player.x - se.x);
+            this.moveEntityWithObstacles(se, se.x + Math.cos(pAng) * 20, se.y + Math.sin(pAng) * 20, 14, true);
+          }
+          this.damageEnemy(se, surgeDmg, 0, 0, true, null, { heroId: "tin", skillKey: "c1" });
+        }
+      }
+      this.addFloatingText(this.player.x, this.player.y - 42, "\u26A1 QU\u00C1 T\u1EA2I! +18% C\xD4NG & L\u01AF\u1EDAT C1 FREE (+28% ST)", "#FB7185", 15);
     }
   }
   damagePlayer(s, a = null) {
@@ -3918,6 +3971,10 @@ export class GameEngine {
         this.player.tuan_passiveUsed = true;
         this.player.tuan_passiveStacks = 0;
         this.player.tuan_reviveGraceTimer = 0.65;
+        this.player.tuan_dim2Timer = Math.max(this.player.tuan_dim2Timer || 0, 2.2);
+        this.player.tuan_dimC1Charges = TUAN_DIM_C1_CHARGES;
+        this.player.cooldowns[0] = 0;
+        this.player.cooldowns[1] = 0;
         this.player.hp = Math.min(this.player.maxHp, tuanRev.healAmount);
         this.player.stunTimer = 0; this.player.rootTimer = 0; this.player.slowTimer = 0; this.player.slowFactor = 0; this.player.burnTimer = 0; this.player.poisonTimer = 0;
         R.playTuanPassiveRevive();
@@ -3931,7 +3988,7 @@ export class GameEngine {
           if (pe.hp > 0 && Math.hypot(pe.x - this.player.x, pe.y - this.player.y) <= TUAN_PASSIVE_AOE_RADIUS + pe.radius) {
             pHits++;
             let pbAng = Math.atan2(pe.y - this.player.y, pe.x - this.player.x);
-            this.damageEnemy(pe, tuanRev.aoeDamage, Math.cos(pbAng) * 28, Math.sin(pbAng) * 28, true, null, { heroId: "tuan", skillKey: "c3" });
+            this.damageEnemy(pe, tuanRev.aoeDamage, Math.cos(pbAng) * 28, Math.sin(pbAng) * 28, true, null, { heroId: "tuan", skillKey: "c3", fromTuanPassive: true });
           }
         }
         this.addFloatingText(this.player.x, this.player.y - 46, `⛓️ KHẾ ƯỚC NHỊ GIỚI! +${tuanRev.healAmount} HP · NỔ ${tuanRev.aoeDamage} ST!`, "#38BDF8", 18);
@@ -4676,7 +4733,7 @@ export class GameEngine {
       let fade = Math.max(0.15, Math.min(1, ((z.duration || 4) - (z.life || 0)) / 0.45));
       ctx.save();
       ctx.globalAlpha = fade;
-      let zCol = isMono ? "#E2E8F0" : (z.color || "#38BDF8");
+      let zCol = isMono ? "#09090B" : (z.color || "#38BDF8");
       ctx.strokeStyle = zCol;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -4701,15 +4758,15 @@ export class GameEngine {
       ctx.save();
       ctx.globalAlpha = 0.78;
       ctx.translate(d.x, d.y);
-      let dCol = isMono ? "#FFFFFF" : (d.color || "#C084FC");
-      ctx.fillStyle = isMono ? "#1E293B" : "#3B0764";
+      let dCol = isMono ? "#020617" : (d.color || "#C084FC");
+      ctx.fillStyle = isMono ? "#09090B" : "#3B0764";
       ctx.strokeStyle = dCol;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = dCol;
+      ctx.fillStyle = isMono ? "#1E293B" : dCol;
       ctx.beginPath();
       ctx.arc(Math.cos(d.facing || 0) * 8, Math.sin(d.facing || 0) * 8, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -4727,8 +4784,8 @@ export class GameEngine {
           ctx.save();
           ctx.translate(bx, by);
           ctx.rotate(ang + Math.PI * 0.5);
-          ctx.fillStyle = isMono ? "#FFFFFF" : "#38BDF8";
-          ctx.strokeStyle = isMono ? "#0F172A" : "#E0F2FE";
+          ctx.fillStyle = isMono ? "#09090B" : "#38BDF8";
+          ctx.strokeStyle = isMono ? "#020617" : "#E0F2FE";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(14, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-5, 0); ctx.lineTo(-8, 4.5);
@@ -4743,11 +4800,11 @@ export class GameEngine {
           let wx = this.player.x + Math.cos(ang) * 46, wy = this.player.y + Math.sin(ang) * 46;
           if (!Number.isFinite(wx) || !Number.isFinite(wy)) continue;
           ctx.save();
-          ctx.fillStyle = isMono ? "#E2E8F0" : "#2DD4BF";
+          ctx.fillStyle = isMono ? "#09090B" : "#2DD4BF";
           ctx.beginPath();
           ctx.arc(wx, wy, 5.2, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "#FFFFFF";
+          ctx.fillStyle = isMono ? "#1E293B" : "#FFFFFF";
           ctx.beginPath();
           ctx.arc(wx, wy, 2.2, 0, Math.PI * 2);
           ctx.fill();
@@ -4761,9 +4818,9 @@ export class GameEngine {
       ctx.save();
       ctx.translate(sw.x, sw.y);
       ctx.rotate(sw.angle || 0);
-      let sCol = isMono ? "#FFFFFF" : (sw.color || "#38BDF8");
+      let sCol = isMono ? "#09090B" : (sw.color || "#38BDF8");
       ctx.fillStyle = sCol;
-      ctx.strokeStyle = isMono ? "#0F172A" : "#FFFFFF";
+      ctx.strokeStyle = isMono ? "#020617" : "#FFFFFF";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(18, 0);
@@ -7169,6 +7226,7 @@ export class GameEngine {
     this.player.tuan_dim2Timer = Math.max(this.player.tuan_dim2Timer || 0, durationSec);
     if (isC3) {
       this.player.tuan_c3Timer = Math.max(this.player.tuan_c3Timer || 0, durationSec);
+      this.player.tuan_c3ChainTick = 0.75;
     }
     if (!this.player.tuan_passiveUsed) {
       this.player.tuan_passiveStacks = (this.player.tuan_passiveStacks || 0) + 1;
@@ -7177,22 +7235,20 @@ export class GameEngine {
   }
   executeTuanDimSlashStep(angle, isSecond = false) {
     let atk = this.getEffectiveDamage();
-    let v = atk / Math.max(1, this.currentHero.stats.damage || 100);
-    let r = isSecond ? 118 : 104;
-    let dmg = Math.round((isSecond ? 105 + atk * 0.96 : 86 + atk * 0.82) * 1);
+    let r = isSecond ? 128 : 112;
     R.playTuanSlash();
     this.slashes.push({
       x: this.player.x,
       y: this.player.y,
       angle,
       radius: r,
-      spread: isSecond ? 2.15 : 1.75,
+      spread: isSecond ? 2.22 : 1.82,
       dir: isSecond ? -1 : 1,
       crossed: isSecond,
       color: isSecond ? "#38BDF8" : "#818CF8",
       accentColor: "#E0F2FE",
       life: 0,
-      maxLife: 0.24,
+      maxLife: 0.25,
       kind: "tuan_c1_dim_double_slash",
       heroId: "tuan",
     });
@@ -7201,26 +7257,38 @@ export class GameEngine {
       y: this.player.y,
       angle,
       radius: r,
-      spread: isSecond ? 2.15 : 1.75,
+      spread: isSecond ? 2.22 : 1.82,
       dir: isSecond ? -1 : 1,
       crossed: isSecond,
       color: isSecond ? "#38BDF8" : "#818CF8",
       accentColor: "#E0F2FE",
-      maxLife: 0.24,
+      maxLife: 0.25,
       kind: "tuan_c1_dim_double_slash",
       heroId: "tuan",
     });
-    this.spawnParticles(this.player.x + Math.cos(angle) * 28, this.player.y + Math.sin(angle) * 28, isSecond ? "#38BDF8" : "#818CF8", 7, 45, 165, 2.6, 0.24);
-    let hits = 0;
+    this.spawnParticles(this.player.x + Math.cos(angle) * 28, this.player.y + Math.sin(angle) * 28, isSecond ? "#38BDF8" : "#818CF8", 8, 45, 175, 2.7, 0.24);
+    let hits = 0, totalDmg = 0;
     for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
       let en = this.enemies[_ei];
       if (en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
       if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= r + en.radius) {
         hits++;
-        this.damageEnemy(en, dmg, Math.cos(angle) * (isSecond ? 22 : 12), Math.sin(angle) * (isSecond ? 22 : 12), true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+        let dmgRes = computeTuanDimC1StrikeDamage({ atk, isSecond, targetHp: en.hp, targetMaxHp: en.maxHp, isBoss: en.kind === "boss" });
+        totalDmg += dmgRes.totalDamage;
+        this.damageEnemy(en, dmgRes.totalDamage, Math.cos(angle) * (isSecond ? 22 : 12), Math.sin(angle) * (isSecond ? 22 : 12), true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1", forceCrit: isSecond });
+        if (en.hp > 0 && !isSecond && !this.isBossImmune(en)) {
+          en.slowFactor = Math.max(en.slowFactor || 0, 0.30);
+          en.slowTimer = Math.max(en.slowTimer || 0, 1.2);
+        }
+        if (isSecond && dmgRes.executePct >= 0.15) {
+          this.addFloatingText(en.x, en.y - (en.radius || 20) - 22, `⚡ TRẢM +${Math.round(dmgRes.executePct * 100)}%`, "#38BDF8", 13);
+        }
       }
     }
-    this.comboManager.record({ heroId: "tuan", action: "c1", hitCount: Math.max(1, hits), empowered: isSecond, damageDealt: dmg * Math.max(1, hits) });
+    if (isSecond && hits > 0) {
+      this.player.cooldowns[1] = Math.max(0, (this.player.cooldowns[1] || 0) - 0.5);
+    }
+    this.comboManager.record({ heroId: "tuan", action: "c1", hitCount: Math.max(1, hits), empowered: isSecond, damageDealt: totalDmg || Math.round(115 + atk * 1.05) });
   }
   executeTuanDimC1DoubleSlash(angle) {
     this.executeTuanDimSlashStep(angle, false);
@@ -7229,8 +7297,8 @@ export class GameEngine {
   }
   executeTuanC2C3KnockupSlash(angle) {
     let atk = this.getEffectiveDamage();
-    let dmg = Math.round(138 + atk * 1.28);
-    let hitR = 132;
+    let dmg = Math.round(165 + atk * 1.45);
+    let hitR = 144;
     R.playTuanSlash();
     this.addShake(11, 0.28);
     this.slashes.push({
@@ -7268,7 +7336,7 @@ export class GameEngine {
       if (en.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(en)) continue;
       if (dragged.has(en.id) || Math.hypot(en.x - this.player.x, en.y - this.player.y) <= hitR + en.radius) {
         hits++;
-        this.damageEnemy(en, dmg, Math.cos(angle) * 18, Math.sin(angle) * 18, true, null, { heroId: "tuan", skillIdx: 2, skillKey: "c2" });
+        this.damageEnemy(en, dmg, Math.cos(angle) * 18, Math.sin(angle) * 18, true, null, { heroId: "tuan", skillIdx: 2, skillKey: "c2", forceCrit: true });
         if (en.hp > 0) {
           this.applyEnemyHardCC(en, "knockup", TUAN_C2_C3_KNOCKUP_DUR);
         }
@@ -7277,7 +7345,11 @@ export class GameEngine {
     this.player.tuan_draggedIds = null;
     this.player.tuan_c2AmbushReady = true;
     this.player.tuan_c2AmbushBoosted = true;
-    this.addFloatingText(this.player.x, this.player.y - 38, "⛓️ HẤT TUNG 0.75s · +20% HỒI ĐỘT KÍCH!", "#38BDF8", 16);
+    if (hits > 0) {
+      this.player.tuan_dimC1Charges = Math.min(TUAN_DIM_C1_CHARGES, (this.player.tuan_dimC1Charges || 0) + 1);
+      this.grantBoundedPlayerShield(Math.max(40, Math.round(this.player.maxHp * 0.08)), 2.5, HERO_SHIELD_CAP_RATIO, "+GIÁP ĐOẠT HỒN", "#38BDF8");
+    }
+    this.addFloatingText(this.player.x, this.player.y - 38, "⛓️ HẤT TUNG 0.75s · +20% HỒI & +1 C1 NHỊ GIỚI!", "#38BDF8", 16);
     this.comboManager.record({ heroId: "tuan", action: "c2", hitCount: Math.max(1, hits), empowered: true, damageDealt: dmg * Math.max(1, hits) });
   }
   updateTuanSystems(a) {
@@ -7294,6 +7366,9 @@ export class GameEngine {
     if ((this.player.tuan_portalWarpCd || 0) > 0) {
       this.player.tuan_portalWarpCd = Math.max(0, this.player.tuan_portalWarpCd - a);
     }
+    if ((this.player.tuan_warpBuffTimer || 0) > 0) {
+      this.player.tuan_warpBuffTimer = Math.max(0, this.player.tuan_warpBuffTimer - a);
+    }
     if (this.player.tuan_pendingDoubleSlashes && this.player.tuan_pendingDoubleSlashes.length > 0) {
       for (let i = this.player.tuan_pendingDoubleSlashes.length - 1; i >= 0; i--) {
         let ds = this.player.tuan_pendingDoubleSlashes[i];
@@ -7308,7 +7383,46 @@ export class GameEngine {
       let prevC3 = this.player.tuan_c3Timer || 0;
       if (prevC3 > 0) {
         this.player.tuan_c3Timer = Math.max(0, prevC3 - a);
+        this.player.tuan_c3ChainTick = (this.player.tuan_c3ChainTick ?? 0.75) - a;
+        if (this.player.tuan_c3ChainTick <= 0 && this.player.tuan_c3Timer > 0) {
+          this.player.tuan_c3ChainTick += TUAN_C3_CHAIN_BOLT_INTERVAL;
+          let atk = this.getEffectiveDamage();
+          let boltDmg = Math.round(58 + atk * 0.55);
+          let originX = this.player.tuan_c3OriginX ?? this.player.x;
+          let originY = this.player.tuan_c3OriginY ?? this.player.y;
+          let struck = 0;
+          for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length && struck < 3; _ei++) {
+            let en = this.enemies[_ei];
+            if (!en || en.hp <= 0 || !en._inTuanDim2) continue;
+            if (Math.hypot(en.x - originX, en.y - originY) <= TUAN_C3_RADIUS + 90) {
+              struck++;
+              this.spawnSpatialTear(this.player.x, this.player.y, en.x, en.y, "#38BDF8", 7);
+              this.createBranchingLightning(this.player.x, this.player.y, en.x, en.y, "#818CF8", 2.4);
+              this.damageEnemy(en, boltDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 3, skillKey: "c3" });
+              if (en.hp > 0 && !this.isBossImmune(en)) {
+                en.slowFactor = Math.max(en.slowFactor || 0, 0.25);
+                en.slowTimer = Math.max(en.slowTimer || 0, 0.8);
+              }
+            }
+          }
+          if (struck > 0) {
+            let tickHeal = Math.max(20, Math.round(this.player.maxHp * 0.025));
+            this.healPlayer(tickHeal, "LIFESTEAL_QUIET");
+          }
+        }
         if (this.player.tuan_c3Timer === 0) {
+          let capturedList = this.enemies.filter((en) => en && en.hp > 0 && en._inTuanDim2);
+          if (capturedList.length > 0 && this.player.hp > 0) {
+            let collapseDmg = computeTuanC3CollapseDamage({ atk: this.getEffectiveDamage(), capturedCount: capturedList.length });
+            let cx = this.player.tuan_c3OriginX ?? this.player.x;
+            let cy = this.player.tuan_c3OriginY ?? this.player.y;
+            this.slashes.push({ x: cx, y: cy, angle: 0, radius: TUAN_C3_RADIUS * 0.92, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", life: 0, maxLife: 0.42, kind: "tuan_c3_domain_cast", heroId: "tuan" });
+            this.spawnParticles(cx, cy, "#38BDF8", 14, 55, 210, 3.0, 0.36);
+            this.addFloatingText(this.player.x, this.player.y - 38, `💥 SỤP ĐỔ NHỊ GIỚI (+${collapseDmg})!`, "#38BDF8", 16);
+            for (let ce of capturedList) {
+              this.damageEnemy(ce, collapseDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 3, skillKey: "c3", forceCrit: true });
+            }
+          }
           for (let en of this.enemies) {
             if (en._inTuanDim2) en._inTuanDim2 = false;
           }
@@ -7374,8 +7488,25 @@ export class GameEngine {
             this.moveEntityWithObstacles(this.player, dstP.x, dstP.y, 14, false);
             this.tapDestination = null;
             R.playTuanPortal();
-            this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 74, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", life: 0, maxLife: 0.26, kind: "tuan_c1_portal_cast", heroId: "tuan" });
-            this.addFloatingText(this.player.x, this.player.y - 34, "🌀 DỊCH CHUYỂN CỔNG!", "#38BDF8", 14);
+            R.playTuanSlash();
+            let warpRes = computeTuanPortalWarpStrike({ atk: this.getEffectiveDamage(), maxHp: this.player.maxHp });
+            this.player.tuan_warpBuffTimer = Math.max(this.player.tuan_warpBuffTimer || 0, warpRes.buffDuration);
+            this.player.cooldowns[1] = Math.max(0, (this.player.cooldowns[1] || 0) - 0.8);
+            this.grantBoundedPlayerShield(warpRes.shieldAmt, warpRes.buffDuration, HERO_SHIELD_CAP_RATIO, `+${warpRes.shieldAmt} GIÁP CỔNG`, "#38BDF8");
+            this.slashes.push({ x: this.player.x, y: this.player.y, angle: this.player.facing, radius: 118, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", life: 0, maxLife: 0.28, kind: "tuan_c1_dim_double_slash", heroId: "tuan" });
+            this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: this.player.facing, radius: 118, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#818CF8", maxLife: 0.28, kind: "tuan_c1_dim_double_slash", heroId: "tuan" });
+            for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+              let we = this.enemies[_ei];
+              if (!we || we.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(we)) continue;
+              if (Math.hypot(we.x - this.player.x, we.y - this.player.y) <= 118 + (we.radius || 20)) {
+                this.damageEnemy(we, warpRes.slashDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+                if (we.hp > 0 && !this.isBossImmune(we)) {
+                  we.slowFactor = Math.max(we.slowFactor || 0, warpRes.slowPct);
+                  we.slowTimer = Math.max(we.slowTimer || 0, 1.5);
+                }
+              }
+            }
+            this.addFloatingText(this.player.x, this.player.y - 34, "🌀 PHỤC KÍCH CỔNG · +30% TỐC!", "#38BDF8", 14);
           }
         }
         for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
@@ -7537,7 +7668,8 @@ export class GameEngine {
         let f = dungHeals.passiveHeal;
         this.healPlayer(f, "HEAL", `+${f} HP (${p ? "CHI\u1EBEN TH\u1EA6N S\xC9T" : "CHI\u1EBEN \xDD"})`), p ? R.playThunderStrike() : R.playElectricZap(), p || this.addFloatingText(this.player.x, this.player.y - 20, "\u26A1 S\u1EA4M S\xC9T LAN (122% + LAN 4 QU\xC1I)", "#38BDF8", 15);
       }
-      R.playSpear(), this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + (p ? 38 : 24), spread: p ? 1.35 : 1.15, empowered: g, cerberus: p, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", life: 0, maxLife: p ? 0.25 : 0.22, kind: "spear" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + (p ? 38 : 24), spread: p ? 1.35 : 1.15, empowered: g, cerberus: p, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", maxLife: p ? 0.25 : 0.22, kind: "spear" }), this.spawnParticles(this.player.x + s * 0.7 * Math.cos(l), this.player.y + s * 0.7 * Math.sin(l), p ? "#FDE047" : "#818CF8", p ? 9 : 6, 40, 125, 2.8, 0.28);
+      let skinId = this.player.skinId || "default";
+      R.playSpear(), this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + (p ? 38 : 24), spread: p ? 1.35 : 1.15, empowered: g, cerberus: p, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", life: 0, maxLife: p ? 0.25 : 0.22, kind: "spear", heroId: "dung", skinId }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + (p ? 38 : 24), spread: p ? 1.35 : 1.15, empowered: g, cerberus: p, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", maxLife: p ? 0.25 : 0.22, kind: "spear", heroId: "dung", skinId }), this.spawnParticles(this.player.x + s * 0.7 * Math.cos(l), this.player.y + s * 0.7 * Math.sin(l), p ? "#FDE047" : "#818CF8", p ? 9 : 6, 40, 125, 2.8, 0.28);
       let h = [];
       for (let f of [...this.enemies]) {
         let v = f.x - this.player.x, T = f.y - this.player.y, b = Math.hypot(v, T) - f.radius;
@@ -7546,14 +7678,14 @@ export class GameEngine {
       for (let f of h) {
         let v = g ? Math.round(m * 1.22 + c) : m + c;
         let hitAng = Math.atan2(f.y - this.player.y, f.x - this.player.x);
-        if (this.damageEnemy(f, v, Math.cos(l) * 14, Math.sin(l) * 14), this.createBranchingLightning(this.player.x, this.player.y, f.x, f.y, p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", p ? 3.2 : 2.8), this.queueVfx("lightning", { x1: this.player.x, y1: this.player.y, x2: f.x, y2: f.y, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", width: p ? 3.2 : 2.8 }), g && (this.slashes.push({ x: f.x, y: f.y, angle: hitAng, radius: p ? 68 : 54, spread: 1.5, color: p ? "#FDE047" : "#38BDF8", life: 0, maxLife: 0.24, kind: "dung_cerberus_bite" }), this.queueVfx("slash", { x: f.x, y: f.y, angle: hitAng, radius: p ? 68 : 54, spread: 1.5, color: p ? "#FDE047" : "#38BDF8", maxLife: 0.24, kind: "dung_cerberus_bite" }), this.spawnImpactBurst(f.x, f.y, p ? "#FDE047" : "#38BDF8", p, hitAng)), g) {
+        if (this.damageEnemy(f, v, Math.cos(l) * 14, Math.sin(l) * 14), this.createBranchingLightning(this.player.x, this.player.y, f.x, f.y, p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", p ? 3.2 : 2.8), this.queueVfx("lightning", { x1: this.player.x, y1: this.player.y, x2: f.x, y2: f.y, color: p ? "#FDE047" : g ? "#FCD34D" : "#38BDF8", width: p ? 3.2 : 2.8 }), g && (this.slashes.push({ x: f.x, y: f.y, angle: hitAng, radius: p ? 68 : 54, spread: 1.5, color: p ? "#FDE047" : "#38BDF8", life: 0, maxLife: 0.24, kind: "dung_cerberus_bite", heroId: "dung", skinId }), this.queueVfx("slash", { x: f.x, y: f.y, angle: hitAng, radius: p ? 68 : 54, spread: 1.5, color: p ? "#FDE047" : "#38BDF8", maxLife: 0.24, kind: "dung_cerberus_bite", heroId: "dung", skinId }), this.spawnImpactBurst(f.x, f.y, p ? "#FDE047" : "#38BDF8", p, hitAng, { heroId: "dung", skinId })), g) {
           let T = 0;
           for (let b of this.enemies) {
             if (T >= 4) break;
             if (!(b.id === f.id || b.hp <= 0) && Math.hypot(b.x - f.x, b.y - f.y) <= 260) {
               T++;
               let x = Math.round(m * 0.65);
-              this.damageEnemy(b, x, 0, 0, true), this.createBranchingLightning(f.x, f.y, b.x, b.y, p ? "#F43F5E" : "#38BDF8", 2.5), this.queueVfx("lightning", { x1: f.x, y1: f.y, x2: b.x, y2: b.y, color: p ? "#F43F5E" : "#38BDF8", width: 2.5 }), this.spawnImpactBurst(b.x, b.y, p ? "#FDE047" : "#38BDF8", false, Math.atan2(b.y - f.y, b.x - f.x)), this.addFloatingText(b.x, b.y - 18, `S\u1EA4M LAN ${x}`, p ? "#FDE047" : "#38BDF8", 13);
+              this.damageEnemy(b, x, 0, 0, true), this.createBranchingLightning(f.x, f.y, b.x, b.y, p ? "#F43F5E" : "#38BDF8", 2.5), this.queueVfx("lightning", { x1: f.x, y1: f.y, x2: b.x, y2: b.y, color: p ? "#F43F5E" : "#38BDF8", width: 2.5 }), this.spawnImpactBurst(b.x, b.y, p ? "#FDE047" : "#38BDF8", false, Math.atan2(b.y - f.y, b.x - f.x), { heroId: "dung", skinId }), this.addFloatingText(b.x, b.y - 18, `S\u1EA4M LAN ${x}`, p ? "#FDE047" : "#38BDF8", 13);
             }
           }
         }
@@ -7561,20 +7693,21 @@ export class GameEngine {
       h.length > 0 && this.player.berserkTimer > 0 && this.healPlayer(dungHeals.c2HitHeal, "HEAL", `+${dungHeals.c2HitHeal} HP (CU\u1ED2NG CHI\u1EBEN)`);
     } else if (this.currentHero.id === "tin") {
       R.playSlash();
+      let skinId = this.player.skinId || "default";
       this.player.tin_basicCount = (this.player.tin_basicCount || 0) + 1;
       let isWaveAtk = this.player.tin_basicCount >= 3;
       if (isWaveAtk) {
         this.player.tin_basicCount = 0;
-        let wx = this.player.x + Math.cos(l) * 26, wy = this.player.y + Math.sin(l) * 26, wDmg = Math.round(m * 0.95);
-        this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "tin_slash_wave", x: wx, y: wy, vx: Math.cos(l) * 780, vy: Math.sin(l) * 780, radius: 20, damage: wDmg, color: "#F43F5E", angle: l, distanceTraveled: 0, maxDistance: s + 140, pierceLeft: 99, hitIds: /* @__PURE__ */ new Set() });
-        this.queueVfx("proj_vis", { kind: "tin_slash_wave", x: wx, y: wy, vx: Math.cos(l) * 780, vy: Math.sin(l) * 780, radius: 20, color: "#F43F5E", angle: l, maxDistance: s + 140, pierceLeft: 99 });
+        let wx = this.player.x + Math.cos(l) * 26, wy = this.player.y + Math.sin(l) * 26, wDmg = Math.round(m * 1.15);
+        this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "tin_slash_wave", skinId, x: wx, y: wy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 24, damage: wDmg, color: "#F43F5E", angle: l, distanceTraveled: 0, maxDistance: s + 175, pierceLeft: 99, hitIds: /* @__PURE__ */ new Set() });
+        this.queueVfx("proj_vis", { kind: "tin_slash_wave", skinId, x: wx, y: wy, vx: Math.cos(l) * 840, vy: Math.sin(l) * 840, radius: 24, color: "#F43F5E", angle: l, maxDistance: s + 175, pierceLeft: 99 });
         this.addFloatingText(this.player.x, this.player.y - 26, "\u{1FA78} KI\u1EBEM KH\u00CD H\u01AF KH\u00D4NG!", "#FB7185", 14);
       }
-      this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + 22, spread: 1.75, dir: this.player.attackSwingParity, color: "#FB7185", life: 0, maxLife: 0.22, crossed: true, kind: "tin_spatial_slash" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + 22, spread: 1.75, dir: this.player.attackSwingParity, color: "#FB7185", maxLife: 0.22, crossed: true, kind: "tin_spatial_slash" }), this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, "#FB7185", 6, 55, 165, 2.5, 0.22, "spark"), this.spawnSpatialTear(this.player.x + Math.cos(l - 0.45) * 35, this.player.y + Math.sin(l - 0.45) * 35, this.player.x + Math.cos(l + 0.45) * (s + 38), this.player.y + Math.sin(l + 0.45) * (s + 38), "#F43F5E", 9), this.queueVfx("tear", { x1: this.player.x + Math.cos(l - 0.45) * 35, y1: this.player.y + Math.sin(l - 0.45) * 35, x2: this.player.x + Math.cos(l + 0.45) * (s + 38), y2: this.player.y + Math.sin(l + 0.45) * (s + 38), color: "#F43F5E", width: 9 });
+      this.slashes.push({ x: this.player.x, y: this.player.y, angle: l, radius: s + 26, spread: 1.85, dir: this.player.attackSwingParity, color: "#FB7185", life: 0, maxLife: 0.22, crossed: true, kind: "tin_spatial_slash", heroId: "tin", skinId }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: l, radius: s + 26, spread: 1.85, dir: this.player.attackSwingParity, color: "#FB7185", maxLife: 0.22, crossed: true, kind: "tin_spatial_slash", heroId: "tin", skinId }), this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, "#FB7185", 6, 55, 165, 2.5, 0.22, "spark"), this.spawnSpatialTear(this.player.x + Math.cos(l - 0.45) * 35, this.player.y + Math.sin(l - 0.45) * 35, this.player.x + Math.cos(l + 0.45) * (s + 42), this.player.y + Math.sin(l + 0.45) * (s + 42), "#F43F5E", 9), this.queueVfx("tear", { x1: this.player.x + Math.cos(l - 0.45) * 35, y1: this.player.y + Math.sin(l - 0.45) * 35, x2: this.player.x + Math.cos(l + 0.45) * (s + 42), y2: this.player.y + Math.sin(l + 0.45) * (s + 42), color: "#F43F5E", width: 9 });
       let hitAny = false, effScale = m / Math.max(1, this.currentHero.stats.damage);
       for (let c of [...this.enemies]) {
         let g = c.x - this.player.x, p = c.y - this.player.y, h = Math.hypot(g, p) - c.radius;
-        if (h <= s + 18 && (Math.abs(Math.atan2(Math.sin(Math.atan2(p, g) - l), Math.cos(Math.atan2(p, g) - l))) <= 1.0 || h < 34)) {
+        if (h <= s + 22 && (Math.abs(Math.atan2(Math.sin(Math.atan2(p, g) - l), Math.cos(Math.atan2(p, g) - l))) <= 1.05 || h < 36)) {
           hitAny = true;
           let f = 0;
           if (this.isBossImmune(c)) {
@@ -7582,22 +7715,30 @@ export class GameEngine {
           } else {
             c.tin_hits = (c.tin_hits || 0) + 1;
             if (c.tin_hasMark) {
-              let burstDmg = Math.round(48 * effScale), splashDmg = Math.round(30 * effScale), markHeal = Math.max(16, Math.round(this.player.maxHp * 0.015));
+              let burstDmg = Math.round(68 * effScale), splashDmg = Math.round(42 * effScale), markHeal = Math.max(22, Math.round(this.player.maxHp * 0.022));
               f += burstDmg;
               c.tin_hasMark = false, c.tin_hits = 0;
+              c.tin_vulnTimer = Math.max(c.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION);
               this.addFloatingText(c.x, c.y - 22, `\u{1F4A5} HUY\u1EBET \u1EA4N B\u1ED8C PH\u00C1T +${burstDmg}!`, "#F43F5E", 15);
-              this.slashes.push({ x: c.x, y: c.y, angle: 0, radius: 72, spread: Math.PI * 2, color: "#F43F5E", life: 0, maxLife: 0.25, kind: "tin_resonance_surge", heroId: "tin" });
-              this.queueVfx("slash", { x: c.x, y: c.y, angle: 0, radius: 72, spread: Math.PI * 2, color: "#F43F5E", maxLife: 0.25, kind: "tin_resonance_surge", heroId: "tin" });
+              this.slashes.push({ x: c.x, y: c.y, angle: 0, radius: 84, spread: Math.PI * 2, color: "#F43F5E", life: 0, maxLife: 0.26, kind: "tin_resonance_surge", heroId: "tin", skinId });
+              this.queueVfx("slash", { x: c.x, y: c.y, angle: 0, radius: 84, spread: Math.PI * 2, color: "#F43F5E", maxLife: 0.26, kind: "tin_resonance_surge", heroId: "tin", skinId });
               this.spawnRedCrystals(c.x, c.y, 10, 80, 210);
               this.healPlayer(markHeal, "HEAL", `+${markHeal} HP (HUY\u1EBET \u1EA4N)`);
-              this.player.cooldowns[0] = Math.max(0, this.player.cooldowns[0] - 0.5);
-              this.player.cooldowns[1] = Math.max(0, this.player.cooldowns[1] - 0.5);
+              this.player.cooldowns[0] = Math.max(0, this.player.cooldowns[0] - 0.65);
+              this.player.cooldowns[1] = Math.max(0, this.player.cooldowns[1] - 0.65);
               this.grantTinResonance(1, false);
+              if ((this.player.tin_markCrystalCd || 0) <= 0) {
+                this.player.tin_markCrystalCd = 1.8;
+                let rx = Math.max(40, Math.min(this.mapWidth - 40, c.x + Math.cos(l) * 30));
+                let ry = Math.max(40, Math.min(this.mapHeight - 40, c.y + Math.sin(l) * 30));
+                this.tinCrystals.push({ id: this.nextEntityId++, x: rx, y: ry, radius: 44, life: 0, maxLife: 4.5, pulse: 0, skinId });
+                this.queueVfx("tin_crystal_vis", { x: rx, y: ry, radius: 44, maxLife: 4.5, skinId });
+              }
               for (let spl of [...this.enemies]) {
-                if (spl !== c && spl.hp > 0 && Math.hypot(spl.x - c.x, spl.y - c.y) <= 72 + spl.radius) this.damageEnemy(spl, splashDmg, 0, 0, true);
+                if (spl !== c && spl.hp > 0 && Math.hypot(spl.x - c.x, spl.y - c.y) <= 84 + spl.radius) this.damageEnemy(spl, splashDmg, 0, 0, true);
               }
             } else if (c.tin_hits >= 3) {
-              c.tin_hasMark = true, this.addFloatingText(c.x, c.y - 20, "HUY\u1EBET \u1EA2NH \u1EA4N!", "#F43F5E", 14), this.spawnRedCrystals(c.x, c.y, 4, 40, 100);
+              c.tin_hasMark = true, c.tin_vulnTimer = Math.max(c.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION), this.addFloatingText(c.x, c.y - 20, "HUY\u1EBET \u1EA2NH \u1EA4N!", "#F43F5E", 14), this.spawnRedCrystals(c.x, c.y, 4, 40, 100);
             }
           }
           this.damageEnemy(c, m + f);
@@ -8134,7 +8275,7 @@ export class GameEngine {
     } else if (this.currentHero.id === "tuan") {
       let isAmbush = Boolean(this.player.tuan_c2AmbushReady);
       let inDim2 = this.isLocalPlayerInTuanDim2();
-      let ambushTarget = isAmbush ? this.findNearestEnemy(260) : null;
+      let ambushTarget = isAmbush ? this.findNearestEnemy(340) : null;
       if (isAmbush && ambushTarget) {
         let ox = this.player.x, oy = this.player.y;
         let aAng = Math.atan2(ambushTarget.y - this.player.y, ambushTarget.x - this.player.x);
@@ -8146,9 +8287,9 @@ export class GameEngine {
       }
       R.playTuanSlash();
       this.player.tuan_basicParity = -(this.player.tuan_basicParity || 1);
-      let dmg = isAmbush ? Math.round(m * 1.48) : m;
-      let hitRadius = isAmbush ? s + 52 : s + 34;
-      let hitAngleSpan = isAmbush ? 1.95 : 1.5;
+      let baseDmg = isAmbush ? Math.round(m * 1.62) : m;
+      let hitRadius = isAmbush ? s + 64 : s + 38;
+      let hitAngleSpan = isAmbush ? 2.05 : 1.58;
       this.slashes.push({
         x: this.player.x,
         y: this.player.y,
@@ -8180,8 +8321,8 @@ export class GameEngine {
         kind: isAmbush ? "tuan_c1_dim_double_slash" : "tuan_phase_slash",
         heroId: "tuan",
       });
-      this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, inDim2 || isAmbush ? "#38BDF8" : "#818CF8", 5, 35, 130, 2.4, 0.22);
-      let h = 0;
+      this.spawnParticles(this.player.x + Math.cos(l) * 32, this.player.y + Math.sin(l) * 32, inDim2 || isAmbush ? "#38BDF8" : "#818CF8", 6, 35, 130, 2.4, 0.22);
+      let h = 0, dealtTotal = 0;
       for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
         let p = this.enemies[_ei];
         if (p.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(p)) continue;
@@ -8189,7 +8330,12 @@ export class GameEngine {
         let b = Math.abs(Math.atan2(Math.sin(Math.atan2(v, f) - l), Math.cos(Math.atan2(v, f) - l)));
         if (T <= hitRadius && (b <= hitAngleSpan || T < 24)) {
           h++;
-          this.damageEnemy(p, dmg, Math.cos(l) * (isAmbush ? 18 : 8), Math.sin(l) * (isAmbush ? 18 : 8), isAmbush, null, { heroId: "tuan", skillKey: isAmbush ? "c2" : "atk" });
+          let missingRatio = p.kind === "boss" ? 0.05 : 0.07;
+          let execBonus = isAmbush ? Math.min(Math.round(m * 1.5), Math.round(Math.max(0, (p.maxHp || p.hp) - p.hp) * missingRatio)) : 0;
+          let dimEcho = inDim2 && !isAmbush ? Math.round(m * 0.28) : 0;
+          let hitDmg = baseDmg + execBonus + dimEcho;
+          dealtTotal += hitDmg;
+          this.damageEnemy(p, hitDmg, Math.cos(l) * (isAmbush ? 18 : 8), Math.sin(l) * (isAmbush ? 18 : 8), isAmbush, null, { heroId: "tuan", skillKey: isAmbush ? "c2" : "atk", forceCrit: isAmbush });
         }
       }
       if (isAmbush) {
@@ -8198,9 +8344,10 @@ export class GameEngine {
         this.player.tuan_c2AmbushBoosted = false;
         let healAmt = computeTuanC2AmbushHeal({ attackDamage: m, boostedByC3: boosted });
         this.healPlayer(healAmt, "HEAL", `+${healAmt} HP (ĐỘT KÍCH${boosted ? " +20%" : ""})`);
+        this.player.cooldowns[0] = Math.max(0, (this.player.cooldowns[0] || 0) - 1.5);
         this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 10, 40, 150, 2.8, 0.28);
       }
-      this.comboManager.record({ heroId: "tuan", action: "basic", hitCount: Math.max(1, h), empowered: isAmbush, damageDealt: dmg * Math.max(1, h) });
+      this.comboManager.record({ heroId: "tuan", action: "basic", hitCount: Math.max(1, h), empowered: isAmbush || inDim2, damageDealt: dealtTotal || baseDmg * Math.max(1, h) });
     }
     if (this.projectiles.length > prevProjLen && (basicGear.pierceBonus > 0 || basicGear.projSpeedBonus > 0 || basicGear.ricochetCount > 0 || basicGear.splitCount > 0)) {
       let spdMult = 1 + Math.min(0.8, basicGear.projSpeedBonus || 0);
@@ -8423,16 +8570,17 @@ export class GameEngine {
     };
     this.spawnSkillWindup({ x: this.player.x, y: this.player.y, radius: Math.max(54, Math.min(126, (g.radius || 82) * 0.72)), angle: a, heroId: this.currentHero.id, skillIdx: s + 1, maxLife: s >= 2 ? 0.34 : 0.24 });
     if (this.currentHero.id === "dung") {
+      let skinId = this.player.skinId || "default";
       let dungHeals = computeDungHealValues({ maxHp: this.player.maxHp, c3Active: this.player.dung_c3_buff_timer > 0 });
       if (s === 0) {
         R.playDash(), R.playElectricZap(), T(), this.player.dashActive = true, this.player.dashKind = "dung_c1", this.player.dashTimer = 0.22, this.player.dung_c1_healed = false;
         let b = g.range / 0.22;
-        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.dashDamage = 90 * v, this.player.dashHitIds.clear(), this.scorchMarks.push({ x: this.player.x, y: this.player.y, angle: a, len: g.range, life: 0, maxLife: 3.5 }), this.spawnGroundCrack(this.player.x, this.player.y, a, g.range * 0.9, "#F97316", "#FDE047"), this.queueVfx("crack", { x: this.player.x, y: this.player.y, angle: a, len: g.range * 0.9, color: "#F97316", glowColor: "#FDE047" }), this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: g.range * 0.92, spread: 1.15, color: "#38BDF8", life: 0, maxLife: 0.28, kind: "dung_c1_charge", heroId: "dung" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: g.range * 0.92, spread: 1.15, color: "#38BDF8", maxLife: 0.28, kind: "dung_c1_charge", heroId: "dung" }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 58, angle: a, heroId: "dung", maxLife: 2.2, sync: true }), this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 60, 190, 3.2, 0.42), this.queueVfx("particles", { x: this.player.x, y: this.player.y, color: "#38BDF8", count: 14, minSpd: 60, maxSpd: 190, size: 3.2, life: 0.42 });
+        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.dashDamage = 90 * v, this.player.dashHitIds.clear(), this.scorchMarks.push({ x: this.player.x, y: this.player.y, angle: a, len: g.range, life: 0, maxLife: 3.5 }), this.spawnGroundCrack(this.player.x, this.player.y, a, g.range * 0.9, "#F97316", "#FDE047"), this.queueVfx("crack", { x: this.player.x, y: this.player.y, angle: a, len: g.range * 0.9, color: "#F97316", glowColor: "#FDE047" }), this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: g.range * 0.92, spread: 1.15, color: "#38BDF8", life: 0, maxLife: 0.28, kind: "dung_c1_charge", heroId: "dung", skinId }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: g.range * 0.92, spread: 1.15, color: "#38BDF8", maxLife: 0.28, kind: "dung_c1_charge", heroId: "dung", skinId }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 58, angle: a, heroId: "dung", skinId, maxLife: 2.2, sync: true }), this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 60, 190, 3.2, 0.42), this.queueVfx("particles", { x: this.player.x, y: this.player.y, color: "#38BDF8", count: 14, minSpd: 60, maxSpd: 190, size: 3.2, life: 0.42 });
         this.spawnWindRibbon(this.player.x, this.player.y, this.player.x + Math.cos(a) * g.range, this.player.y + Math.sin(a) * g.range, "#38BDF8", "#FDE047", 11, 0.36, 1);
       } else if (s === 1) {
         R.playLevelUp(), R.playElectricZap(), this.addShake(8, 0.22), this.player.berserkTimer = DUNG_C2_DURATION, this.player.berserkHealPerHit = 22;
         this.healPlayer(dungHeals.c2CastHeal, "HEAL", `+${dungHeals.c2CastHeal} HP (CU\u1ED2NG CHI\u1EBEN)`);
-        this.spawnFlameParticles(this.player.x, this.player.y, "red", 18, 55, 165), this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 112, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.34, kind: "dung_c2_awaken", heroId: "dung" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 112, spread: Math.PI * 2, color: "#F97316", maxLife: 0.34, kind: "dung_c2_awaken", heroId: "dung" }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 74, angle: a, heroId: "dung", maxLife: 2.6, sync: true }), this.queueVfx("particles", { x: this.player.x, y: this.player.y, flame: true, flameColor: "red", count: 18, minSpd: 55, maxSpd: 165 });
+        this.spawnFlameParticles(this.player.x, this.player.y, "red", 18, 55, 165), this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 112, spread: Math.PI * 2, color: "#F97316", life: 0, maxLife: 0.34, kind: "dung_c2_awaken", heroId: "dung", skinId }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 112, spread: Math.PI * 2, color: "#F97316", maxLife: 0.34, kind: "dung_c2_awaken", heroId: "dung", skinId }), this.spawnSkillDecal({ x: this.player.x, y: this.player.y, radius: 74, angle: a, heroId: "dung", skinId, maxLife: 2.6, sync: true }), this.queueVfx("particles", { x: this.player.x, y: this.player.y, flame: true, flameColor: "red", count: 18, minSpd: 55, maxSpd: 165 });
         for (let ci = 0; ci < 4; ci++) {
           let ca = Math.PI / 2 * ci + 0.38;
           this.createBranchingLightning(this.player.x, this.player.y, this.player.x + Math.cos(ca) * 105, this.player.y + Math.sin(ca) * 105, ci % 2 === 0 ? "#F59E0B" : "#FDE047", 2.6);
@@ -8442,10 +8590,10 @@ export class GameEngine {
       } else if (s === 2) {
         R.playCerberusRoar(), R.playThunderStrike(), this.addShake(16, 0.45), this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.1);
         let b = g.radius || 185;
-        this.cerberusUltWaves.push({ id: this.nextEntityId++, x: this.player.x, y: this.player.y, angle: a, radius: b, life: 0, maxLife: 1.35 });
-        this.spawnUltimateSequence("dung", this.player.x, this.player.y, a, b);
-        this.queueVfx("dung_cerberus_vis", { x: this.player.x, y: this.player.y, angle: a, radius: b, maxLife: 1.35 });
-        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: b * 1.08, spread: Math.PI * 2, color: "#FDE047", life: 0, maxLife: 0.45, kind: "dung_c3_howl_ring", heroId: "dung" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: b * 1.08, spread: Math.PI * 2, color: "#FDE047", maxLife: 0.45, kind: "dung_c3_howl_ring", heroId: "dung" });
+        this.cerberusUltWaves.push({ id: this.nextEntityId++, x: this.player.x, y: this.player.y, angle: a, radius: b, life: 0, maxLife: 1.35, skinId });
+        this.spawnUltimateSequence("dung", this.player.x, this.player.y, a, b, 2.45, true, skinId);
+        this.queueVfx("dung_cerberus_vis", { x: this.player.x, y: this.player.y, angle: a, radius: b, maxLife: 1.35, skinId });
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: b * 1.08, spread: Math.PI * 2, color: "#FDE047", life: 0, maxLife: 0.45, kind: "dung_c3_howl_ring", heroId: "dung", skinId }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: b * 1.08, spread: Math.PI * 2, color: "#FDE047", maxLife: 0.45, kind: "dung_c3_howl_ring", heroId: "dung", skinId });
         for (let ki = 0; ki < 4; ki++) {
           let ka = Math.PI / 4 * ki;
           this.spawnGroundCrack(this.player.x, this.player.y, ka, b * 0.92, "#38BDF8", "#FDE047"), this.queueVfx("crack", { x: this.player.x, y: this.player.y, angle: ka, len: b * 0.92, color: "#38BDF8", glowColor: "#FDE047" });
@@ -8459,39 +8607,41 @@ export class GameEngine {
           x = true;
           let hitAng = Math.atan2(C.y - this.player.y, C.x - this.player.x);
           this.damageEnemy(C, 195 * v, Math.cos(hitAng) * 22, Math.sin(hitAng) * 22, true);
-          this.slashes.push({ x: C.x, y: C.y, angle: hitAng, radius: 74, spread: 1.6, color: "#FDE047", life: 0, maxLife: 0.28, kind: "dung_cerberus_bite", heroId: "dung" });
-          this.queueVfx("slash", { x: C.x, y: C.y, angle: hitAng, radius: 74, spread: 1.6, color: "#FDE047", maxLife: 0.28, kind: "dung_cerberus_bite", heroId: "dung" });
+          this.slashes.push({ x: C.x, y: C.y, angle: hitAng, radius: 74, spread: 1.6, color: "#FDE047", life: 0, maxLife: 0.28, kind: "dung_cerberus_bite", heroId: "dung", skinId });
+          this.queueVfx("slash", { x: C.x, y: C.y, angle: hitAng, radius: 74, spread: 1.6, color: "#FDE047", maxLife: 0.28, kind: "dung_cerberus_bite", heroId: "dung", skinId });
         }
         let totalC3Heal = dungHeals.c3CastHeal + (x ? dungHeals.c3HitBonusHeal : 0);
         this.healPlayer(totalC3Heal, "HEAL", `+${totalC3Heal} HP (TAM \u0110\u1EA6U KHUY\u1EC2N)`), this.addPlayerShield(340, DUNG_C3_DURATION), this.player.stunTimer = 0, this.player.rootTimer = 0, this.player.slowTimer = 0, this.player.slowFactor = 0, this.player.dung_c3_buff_timer = DUNG_C3_DURATION, this.addFloatingText(this.player.x, this.player.y - 38, "\u{1F43A} TAM \u0110\u1EA6U KHUY\u1EC2N \xB7 CHI\u1EBEN TH\u1EA6N 8.0s! KHI\xCAN 340", "#FDE047", 15);
       }
     } else if (this.currentHero.id === "tin") {
-      let empMult = this.player.tin_empowered ? (this.player.tin_empowered = false, TIN_EMPOWERED_SKILL_MULT) : 1;
+      let skinId = this.player.skinId || "default";
+      let empMult = this.player.tin_empowered ? (this.player.tin_empowered = false, TIN_OVERLOAD_SKILL_AMP_MULT) : 1;
       if (s === 0) {
         R.playDash(), T(), this.player.dashActive = true, this.player.dashKind = "tin_c1", this.player.dashTimer = 0.2;
         let b = g.range / 0.2, sx = this.player.x, sy = this.player.y, ex = Math.max(40, Math.min(this.mapWidth - 40, sx + Math.cos(a) * g.range)), ey = Math.max(40, Math.min(this.mapHeight - 40, sy + Math.sin(a) * g.range));
-        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.dashDamage = 72 * v * empMult, this.player.dashHitIds.clear(), this.player.tin_c1_refunded_c2 = false, this.player.tin_c1_shieldGranted = false, this.player.tin_c1_charges = 0, this.player.tin_c1_recast_timer = 0;
-        isTinFreeRecast ? this.addFloatingText(this.player.x, this.player.y - 26, "\u26A1 \u1EA2NH B\u1ED8 MI\u1EC4N PH\u00CD!", "#FB7185", 14) : (this.player.cooldowns[0] = f, this.grantTinResonance(1, false));
+        this.player.dashVx = Math.cos(a) * b, this.player.dashVy = Math.sin(a) * b, this.player.dashDamage = 98 * v * empMult, this.player.dashForceCrit = Boolean(isTinFreeRecast), this.player.dashHitIds.clear(), this.player.tin_c1_refunded_c2 = false, this.player.tin_c1_shieldGranted = false, this.player.tin_c1_charges = 0, this.player.tin_c1_recast_timer = 0;
+        isTinFreeRecast ? this.addFloatingText(this.player.x, this.player.y - 26, "\u26A1 \u1EA2NH B\u1ED8 CH\xCD M\u1EA0NG!", "#FB7185", 14) : (this.player.cooldowns[0] = f, this.grantTinResonance(1, false));
         this.player.tin_afterSlashes = this.player.tin_afterSlashes || [];
-        this.player.tin_afterSlashes.push({ kind: "rift", timer: 0.24, x1: sx, y1: sy, x2: ex, y2: ey, damage: Math.round(38 * v * empMult) });
-        this.spawnSpatialTear(sx, sy, ex, ey, "#F43F5E", 13), this.queueVfx("tear", { x1: sx, y1: sy, x2: ex, y2: ey, color: "#F43F5E", width: 13 });
-        this.slashes.push({ x: sx, y: sy, angle: a, radius: Math.max(85, g.range || 160), spread: 1.0, color: "#F43F5E", life: 0, maxLife: 0.3, kind: "tin_c1_blood_rift", heroId: "tin" });
-        this.queueVfx("slash", { x: sx, y: sy, angle: a, radius: Math.max(85, g.range || 160), spread: 1.0, color: "#F43F5E", maxLife: 0.3, kind: "tin_c1_blood_rift", heroId: "tin" });
-        this.spawnSkillDecal({ x: (sx + ex) * 0.5, y: (sy + ey) * 0.5, radius: 54, angle: a, heroId: "tin", maxLife: 2.3, sync: true });
+        this.player.tin_afterSlashes.push({ kind: "rift", timer: 0.16, x1: sx, y1: sy, x2: ex, y2: ey, damage: Math.round(52 * v * empMult) });
+        this.player.tin_afterSlashes.push({ kind: "rift", timer: 0.30, x1: sx, y1: sy, x2: ex, y2: ey, damage: Math.round(42 * v * empMult) });
+        this.spawnSpatialTear(sx, sy, ex, ey, "#F43F5E", 14), this.queueVfx("tear", { x1: sx, y1: sy, x2: ex, y2: ey, color: "#F43F5E", width: 14 });
+        this.slashes.push({ x: sx, y: sy, angle: a, radius: Math.max(95, g.range || 175), spread: 1.05, color: "#F43F5E", life: 0, maxLife: 0.3, kind: "tin_c1_blood_rift", heroId: "tin", skinId });
+        this.queueVfx("slash", { x: sx, y: sy, angle: a, radius: Math.max(95, g.range || 175), spread: 1.05, color: "#F43F5E", maxLife: 0.3, kind: "tin_c1_blood_rift", heroId: "tin", skinId });
+        this.spawnSkillDecal({ x: (sx + ex) * 0.5, y: (sy + ey) * 0.5, radius: 54, angle: a, heroId: "tin", skinId, maxLife: 2.3, sync: true });
         this.spawnWindRibbon(sx, sy, ex, ey, "#F43F5E", "#E879F9", 10, 0.34, 1);
         this.comboManager.record({ heroId: "tin", action: "c1", hitCount: 1, empowered: empMult > 1 });
       } else if (s === 1) {
         R.playSlash(), R.playOrb();
-        let b = g.range || 290, c2Heal = Math.max(85, Math.round(this.player.maxHp * 0.07));
+        let b = g.range || 315, c2Heal = Math.max(115, Math.round(this.player.maxHp * 0.09));
         this.healPlayer(c2Heal, "HEAL", `+${c2Heal} HP (MA TH\u1EA0CH)`), this.grantTinResonance(1, false);
-        for (let shard of [{ angOff: -0.1, dmg: 92 * v * empMult, rad: 16, spd: 920, primary: true }, { angOff: 0.1, dmg: 50 * v * empMult, rad: 13, spd: 890, primary: false }]) {
+        for (let shard of [{ angOff: -0.14, dmg: 72 * v * empMult, rad: 14, spd: 920, primary: false }, { angOff: 0, dmg: 115 * v * empMult, rad: 18, spd: 960, primary: true }, { angOff: 0.14, dmg: 72 * v * empMult, rad: 14, spd: 920, primary: false }]) {
           let ang = a + shard.angOff, sx = this.player.x + Math.cos(ang) * 18, sy = this.player.y + Math.sin(ang) * 18;
-          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "tin_crystal_throw", isPrimaryCrystal: shard.primary, droppedFirstCrystal: true, x: sx, y: sy, vx: Math.cos(ang) * shard.spd, vy: Math.sin(ang) * shard.spd, radius: shard.rad, damage: shard.dmg, color: "#EF4444", angle: ang, distanceTraveled: 0, maxDistance: b, pierceLeft: 99, hitIds: /* @__PURE__ */ new Set(), hasHealedPlayer: false });
-          this.queueVfx("proj_vis", { kind: "tin_crystal_throw", x: sx, y: sy, vx: Math.cos(ang) * shard.spd, vy: Math.sin(ang) * shard.spd, radius: shard.rad, color: "#EF4444", angle: ang, maxDistance: b, pierceLeft: 99 });
+          this.projectiles.push({ id: this.nextEntityId++, fromPlayer: true, kind: "tin_crystal_throw", skinId, isPrimaryCrystal: shard.primary, droppedFirstCrystal: true, x: sx, y: sy, vx: Math.cos(ang) * shard.spd, vy: Math.sin(ang) * shard.spd, radius: shard.rad, damage: shard.dmg, color: "#EF4444", angle: ang, distanceTraveled: 0, maxDistance: b, pierceLeft: 99, hitIds: /* @__PURE__ */ new Set(), hasHealedPlayer: false });
+          this.queueVfx("proj_vis", { kind: "tin_crystal_throw", skinId, x: sx, y: sy, vx: Math.cos(ang) * shard.spd, vy: Math.sin(ang) * shard.spd, radius: shard.rad, color: "#EF4444", angle: ang, maxDistance: b, pierceLeft: 99 });
         }
-        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: 1.35, color: "#F43F5E", life: 0, maxLife: 0.28, kind: "tin_c2_twin_shard_cast", heroId: "tin" });
-        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 96, spread: 1.35, color: "#F43F5E", maxLife: 0.28, kind: "tin_c2_twin_shard_cast", heroId: "tin" });
-        this.spawnRedCrystals(this.player.x, this.player.y, 8, 55, 160), this.queueVfx("particles", { x: this.player.x, y: this.player.y, color: "#F43F5E", count: 10, minSpd: 55, maxSpd: 155, size: 3.4, life: 0.36 });
+        this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 108, spread: 1.48, color: "#F43F5E", life: 0, maxLife: 0.3, kind: "tin_c2_twin_shard_cast", heroId: "tin", skinId });
+        this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 108, spread: 1.48, color: "#F43F5E", maxLife: 0.3, kind: "tin_c2_twin_shard_cast", heroId: "tin", skinId });
+        this.spawnRedCrystals(this.player.x, this.player.y, 10, 55, 175), this.queueVfx("particles", { x: this.player.x, y: this.player.y, color: "#F43F5E", count: 10, minSpd: 55, maxSpd: 155, size: 3.4, life: 0.36 });
         this.comboManager.record({ heroId: "tin", action: "c2", hitCount: 1, empowered: empMult > 1 });
       } else if (s === 2) {
         let b = this.findTargetForTinC3(a, g.range);
@@ -8499,9 +8649,9 @@ export class GameEngine {
           this.player.cooldowns[2] = 0, empMult > 1 && (this.player.tin_empowered = true), this.addFloatingText(this.player.x, this.player.y - 24, "KH\u00D4NG C\u00D3 M\u1EE4C TI\xCAU", "#94A3B8", 13);
           return;
         }
-        this.player.tin_monochrome_realm_timer = 1.3, this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.15), R.playRealmSlash(), this.addShake(16, 0.48), this.grantTinResonance(1, false);
+        this.player.tin_monochrome_realm_timer = TIN_MONO_REALM_DURATION, this.screenFlashWhite = Math.max(this.screenFlashWhite, 0.15), R.playRealmSlash(), this.addShake(16, 0.48), this.grantTinResonance(1, false);
         let x = this.player.x, C = this.player.y;
-        this.spawnUltimateSequence("tin", b.x, b.y, Math.atan2(b.y - C, b.x - x), 165);
+        this.spawnUltimateSequence("tin", b.x, b.y, Math.atan2(b.y - C, b.x - x), 175, 2.45, true, skinId);
         for (let P = 0; P < 7; P++) {
           let N = P / 7;
           this.afterimages.push({ x: x + (b.x - x) * N, y: C + (b.y - C) * N, facing: a, color: "#000000", alpha: 0.95, life: 0, maxLife: 0.65, radius: this.player.radius }), P % 2 === 0 && this.queueVfx("afterimage", { x: x + (b.x - x) * N, y: C + (b.y - C) * N, facing: a, color: "#000000", alpha: 0.95, maxLife: 0.65 });
@@ -8510,27 +8660,32 @@ export class GameEngine {
         let tinBlink = this.moveEntityWithObstacles(this.player, b.x - Math.cos(H) * (b.radius + 20), b.y - Math.sin(H) * (b.radius + 20), 14, true);
         this.player.facing = H;
         this.createBranchingLightning(x, C, b.x, b.y, "#F43F5E", 4.5), this.queueVfx("lightning", { x1: x, y1: C, x2: b.x, y2: b.y, color: "#F43F5E", width: 4.5 });
-        this.spawnRedCrystals(b.x, b.y, 20, 95, 270), this.spawnSpatialTear(b.x - 125, b.y - 125, b.x + 125, b.y + 125, "#F43F5E", 16), this.spawnSpatialTear(b.x + 125, b.y - 125, b.x - 125, b.y + 125, "#F43F5E", 16);
-        this.queueVfx("tear", { x1: b.x - 125, y1: b.y - 125, x2: b.x + 125, y2: b.y + 125, color: "#F43F5E", width: 16 }), this.queueVfx("tear", { x1: b.x + 125, y1: b.y - 125, x2: b.x - 125, y2: b.y + 125, color: "#F43F5E", width: 16 });
-        this.slashes.push({ x: b.x, y: b.y, angle: H, radius: 145, spread: Math.PI * 2, color: "#F43F5E", life: 0, maxLife: 0.38, kind: "tin_c3_monochrome_cross", heroId: "tin" }), this.queueVfx("slash", { x: b.x, y: b.y, angle: H, radius: 145, spread: Math.PI * 2, color: "#F43F5E", maxLife: 0.38, kind: "tin_c3_monochrome_cross", heroId: "tin" });
-        this.spawnGroundCrack(b.x, b.y, H, 100, "#BE123C", "#FDA4AF"), this.queueVfx("crack", { x: b.x, y: b.y, angle: H, len: 100, color: "#BE123C", glowColor: "#FDA4AF" });
+        this.spawnRedCrystals(b.x, b.y, 20, 95, 270), this.spawnSpatialTear(b.x - 135, b.y - 135, b.x + 135, b.y + 135, "#F43F5E", 16), this.spawnSpatialTear(b.x + 135, b.y - 135, b.x - 135, b.y + 135, "#F43F5E", 16);
+        this.queueVfx("tear", { x1: b.x - 135, y1: b.y - 135, x2: b.x + 135, y2: b.y + 135, color: "#F43F5E", width: 16 }), this.queueVfx("tear", { x1: b.x + 135, y1: b.y - 135, x2: b.x - 135, y2: b.y + 135, color: "#F43F5E", width: 16 });
+        this.slashes.push({ x: b.x, y: b.y, angle: H, radius: 165, spread: Math.PI * 2, color: "#F43F5E", life: 0, maxLife: 0.42, kind: "tin_c3_monochrome_cross", heroId: "tin", skinId }), this.queueVfx("slash", { x: b.x, y: b.y, angle: H, radius: 165, spread: Math.PI * 2, color: "#F43F5E", maxLife: 0.42, kind: "tin_c3_monochrome_cross", heroId: "tin", skinId });
+        this.spawnGroundCrack(b.x, b.y, H, 110, "#BE123C", "#FDA4AF"), this.queueVfx("crack", { x: b.x, y: b.y, angle: H, len: 110, color: "#BE123C", glowColor: "#FDA4AF" });
         let cx = tinBlink.blocked ? this.player.x : Math.max(40, Math.min(this.mapWidth - 40, b.x + Math.cos(H) * 52)), cy = tinBlink.blocked ? this.player.y : Math.max(40, Math.min(this.mapHeight - 40, b.y + Math.sin(H) * 52));
-        this.tinCrystals.push({ id: this.nextEntityId++, x: cx, y: cy, radius: 44, life: 0, maxLife: 4.5, pulse: 0 }), this.queueVfx("tin_crystal_vis", { x: cx, y: cy, radius: 44, maxLife: 4.5 });
+        this.tinCrystals.push({ id: this.nextEntityId++, x: cx, y: cy, radius: 44, life: 0, maxLife: 4.5, pulse: 0, skinId }), this.queueVfx("tin_crystal_vis", { x: cx, y: cy, radius: 44, maxLife: 4.5, skinId });
+        let cx2 = Math.max(40, Math.min(this.mapWidth - 40, b.x - Math.cos(H) * 58)), cy2 = Math.max(40, Math.min(this.mapHeight - 40, b.y - Math.sin(H) * 58));
+        this.tinCrystals.push({ id: this.nextEntityId++, x: cx2, y: cy2, radius: 44, life: 0, maxLife: 4.5, pulse: 0, skinId }), this.queueVfx("tin_crystal_vis", { x: cx2, y: cy2, radius: 44, maxLife: 4.5, skinId });
         this.player.tin_afterSlashes = this.player.tin_afterSlashes || [];
-        let slashDmg = Math.round(45 * v);
-        for (let k = 1; k <= 3; k++) {
-          this.player.tin_afterSlashes.push({ kind: "domain", timer: k * 0.3, targetId: b.id, x: b.x, y: b.y, radius: 130, damage: slashDmg, ang: H + k * 0.9 });
+        let slashDmg = Math.round(58 * v);
+        for (let k = 1; k <= 4; k++) {
+          this.player.tin_afterSlashes.push({ kind: "domain", timer: k * 0.25, targetId: b.id, x: b.x, y: b.y, radius: 155, damage: slashDmg, ang: H + k * 0.85, skinId });
         }
-        let D = 215 * v * empMult, aoeDmg = Math.round(105 * v * empMult);
-        b.hp <= b.maxHp * 0.35 && (D += 80 * v, this.addFloatingText(b.x, b.y - 28, "K\u1EBET LI\u1EC4U +80 DMG", "#F43F5E", 18));
-        this.healPlayer(Math.round(this.player.maxHp * 0.05), "HEAL", "+5% HP (L\u00C3NH \u0110\u1ECAA)");
-        let killed = this.damageEnemy(b, D, 0, 0, true);
+        let exec = computeTinC3ExecuteDamage({ baseDamage: 245 * v * empMult, targetHp: b.hp, targetMaxHp: b.maxHp, isBoss: b.kind === "boss" });
+        let D = exec.totalDamage, aoeDmg = Math.round(140 * v * empMult);
+        exec.executePct >= 0.2 && this.addFloatingText(b.x, b.y - 30, `K\u1EBET LI\u1EC4U +${Math.round(exec.executePct * 100)}% ST!`, "#F43F5E", 18);
+        this.healPlayer(Math.round(this.player.maxHp * 0.07), "HEAL", "+7% HP (L\u00C3NH \u0110\u1ECAA)");
+        let hitBoss = b.kind === "boss";
+        let killed = this.damageEnemy(b, D, 0, 0, true, null, { heroId: "tin", skillIdx: 3, skillKey: "c3", forceCrit: true });
         for (let other of [...this.enemies]) {
-          if (other !== b && other.hp > 0 && Math.hypot(other.x - b.x, other.y - b.y) <= 145 + other.radius) {
+          if (other !== b && other.hp > 0 && Math.hypot(other.x - b.x, other.y - b.y) <= 165 + other.radius) {
+            if (other.kind === "boss") hitBoss = true;
             this.damageEnemy(other, aoeDmg, 0, 0, true) && (killed = true);
           }
         }
-        killed && (this.player.cooldowns[0] *= 0.7, this.player.cooldowns[1] *= 0.7, this.healPlayer(Math.round(this.player.maxHp * 0.06), "HEAL", "+6% MAX HP"), R.playLevelUp(), this.addFloatingText(this.player.x, this.player.y - 36, "\u26A1 HO\u00C0N 30% C1/C2 & +6% HP!", "#F43F5E", 17));
+        (killed || hitBoss) && (this.player.cooldowns[0] *= 0.6, this.player.cooldowns[1] *= 0.6, this.healPlayer(Math.round(this.player.maxHp * 0.08), "HEAL", "+8% MAX HP"), R.playLevelUp(), this.addFloatingText(this.player.x, this.player.y - 38, "\u26A1 HO\u00C0N 40% C1/C2 & +8% HP!", "#F43F5E", 17));
         this.comboManager.record({ heroId: "tin", action: "c3", hitCount: 1, empowered: true, damageDealt: D });
       }
     } else if (this.currentHero.id === "kin") {
@@ -10029,12 +10184,13 @@ export class GameEngine {
           }
           R.playDash();
           T();
-          let dashDur = 0.16, dashDist = 225, dashSpd = dashDist / dashDur;
+          let dashDur = 0.16, dashDist = 255, dashSpd = dashDist / dashDur;
           this.player.dashActive = true;
           this.player.dashKind = "tuan_dim_c1";
           this.player.dashTimer = dashDur;
           this.player.dashVx = Math.cos(a) * dashSpd;
           this.player.dashVy = Math.sin(a) * dashSpd;
+          this.player.dashDamage = Math.round(48 + atk * 0.45);
           this.player.tuan_dimDashAngle = a;
           this.player.dashHitIds.clear();
           this.afterimages.push({ x: this.player.x, y: this.player.y, facing: a, color: "#38BDF8", alpha: 0.78, life: 0, maxLife: 0.28, radius: this.player.radius });
@@ -10103,7 +10259,7 @@ export class GameEngine {
             heroId: "tuan",
           });
           this.spawnParticles(px, py, mode === "push" ? "#38BDF8" : "#A855F7", 12, 40, 175, 2.8, 0.32);
-          let castDmg = Math.round((mode === "pull" ? 92 + atk * 0.88 : 78 + atk * 0.78) * 1);
+          let castDmg = Math.round(mode === "pull" ? 125 + atk * 1.15 : 105 + atk * 0.95);
           let cHits = 0;
           for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
             let en = this.enemies[_ei];
@@ -10123,6 +10279,10 @@ export class GameEngine {
                 this.moveEntityWithObstacles(en, en.x + Math.cos(pAng) * pullStep, en.y + Math.sin(pAng) * pullStep, 14, true);
               }
               this.damageEnemy(en, castDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+              if (en.hp > 0 && !this.isBossImmune(en)) {
+                en.slowFactor = Math.max(en.slowFactor || 0, 0.30);
+                en.slowTimer = Math.max(en.slowTimer || 0, 1.6);
+              }
             }
           }
           this.addFloatingText(px, py - 38, mode === "push" ? "🌀 CỔNG ĐẨY! BẤM C1 ĐỂ MỞ CỔNG HÚT" : "🌀 CỔNG HÚT! DỊCH CHUYỂN HAI CHIỀU!", mode === "push" ? "#38BDF8" : "#A855F7", 15);
@@ -10132,12 +10292,13 @@ export class GameEngine {
         if (inC3) {
           R.playDash();
           T();
-          let dashDur = 0.24, dashDist = 385, dashSpd = dashDist / dashDur;
+          let dashDur = 0.24, dashDist = 420, dashSpd = dashDist / dashDur;
           this.player.dashActive = true;
           this.player.dashKind = "tuan_c2_c3_drag";
           this.player.dashTimer = dashDur;
           this.player.dashVx = Math.cos(a) * dashSpd;
           this.player.dashVy = Math.sin(a) * dashSpd;
+          this.player.dashDamage = Math.round(65 + atk * 0.60);
           this.player.tuan_dragAngle = a;
           this.player.tuan_draggedIds = /* @__PURE__ */ new Set();
           this.player.dashHitIds.clear();
@@ -10150,17 +10311,23 @@ export class GameEngine {
           this.enterTuanSecondDimension(TUAN_C2_DIM_DUR, { isC3: false });
           this.player.tuan_c2AmbushReady = true;
           this.player.tuan_c2AmbushBoosted = false;
-          for (let en of this.enemies) {
+          let shieldAmt = Math.max(60, Math.round(this.player.maxHp * 0.09));
+          this.grantBoundedPlayerShield(shieldAmt, TUAN_C2_DIM_DUR, HERO_SHIELD_CAP_RATIO, `+${shieldAmt} GIÁP NHỊ GIỚI`, "#38BDF8");
+          let waveDmg = Math.round(68 + atk * 0.65);
+          for (let en of [...this.enemies]) {
             if (en.hp > 0) {
               en.tuan_c2FreezeTimer = Math.max(en.tuan_c2FreezeTimer || 0, TUAN_C2_DIM_DUR);
+              if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 165 + (en.radius || 20)) {
+                this.damageEnemy(en, waveDmg, 0, 0, true, null, { heroId: "tuan", skillIdx: 2, skillKey: "c2" });
+              }
             }
           }
-          this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 148, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", life: 0, maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
-          this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 148, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
+          this.slashes.push({ x: this.player.x, y: this.player.y, angle: a, radius: 165, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", life: 0, maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
+          this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: a, radius: 165, spread: Math.PI * 2, color: "#38BDF8", accentColor: "#4338CA", maxLife: 0.34, kind: "tuan_c2_dim_shift", heroId: "tuan" });
           this.spawnParticles(this.player.x, this.player.y, "#38BDF8", 14, 45, 175, 3.0, 0.36);
           this.addShake(8, 0.22);
-          this.addFloatingText(this.player.x, this.player.y - 40, `⛓️ NHỊ GIỚI (${TUAN_C2_DIM_DUR}s) · ĐỘT KÍCH SẴN SÀNG!`, "#38BDF8", 16);
-          this.comboManager.record({ heroId: "tuan", action: "c2", hitCount: 1, empowered: true });
+          this.addFloatingText(this.player.x, this.player.y - 40, `⛓️ NHỊ GIỚI (${TUAN_C2_DIM_DUR}s) · +GIÁP & ĐỘT KÍCH!`, "#38BDF8", 16);
+          this.comboManager.record({ heroId: "tuan", action: "c2", hitCount: 1, empowered: true, damageDealt: waveDmg });
         }
       } else if (s === 2) {
         R.playTuanC3Domain();
@@ -10170,7 +10337,7 @@ export class GameEngine {
         this.enterTuanSecondDimension(TUAN_C3_DURATION, { isC3: true });
         this.player.cooldowns[1] = 0;
         let pullCnt = 0;
-        let initDmg = Math.round(125 + atk * 1.15);
+        let initDmg = Math.round(155 + atk * 1.40);
         for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
           let en = this.enemies[_ei];
           if (en.hp <= 0) continue;
@@ -10920,8 +11087,11 @@ export class GameEngine {
     if (heroObj?.isSecretFounder && !this.founderUnlocked) {
       heroObj = Mi[4];
     }
+    const restoredSkin = resolveHeroSkinId(heroObj.id, run.skinId || this.heroSkins?.[heroObj.id] || "default");
     this.currentHero = heroObj;
     this.selectedHeroId = heroObj.id;
+    this.heroSkins = { ...(this.heroSkins || {}), [heroObj.id]: restoredSkin };
+    this.selectedSkinId = restoredSkin;
     let mapId = isMapUnlocked(run.mapId, this.unlockedMaps, this.founderUnlocked) ? run.mapId : "classic";
     this.selectedMapId = mapId;
     this.applyMapLayout(mapId, true);
@@ -11161,6 +11331,10 @@ export class GameEngine {
       this.currentHero = s;
       this.selectedHeroId = s.id;
     }
+    const activeHid = (s || this.currentHero)?.id || this.selectedHeroId || "eohyen";
+    const resolvedSkin = resolveHeroSkinId(activeHid, opts?.skinId ?? this.heroSkins?.[activeHid] ?? this.selectedSkinId);
+    this.heroSkins = { ...(this.heroSkins || {}), [activeHid]: resolvedSkin };
+    this.selectedSkinId = resolvedSkin;
     if (opts?.preserveMatchLoadout !== true) {
       this.resetMatchEconomy({ includePendingBonus: true });
       this.clearSavedRun(false);
@@ -11245,6 +11419,8 @@ export class GameEngine {
     for (let m = 0; m < this.player.cooldowns.length; m++) this.player.cooldowns[m] > 0 && (this.player.cooldowns[m] = Math.max(0, this.player.cooldowns[m] - cdTick));
     if (this.currentHero.id === "tin") {
       this.player.tin_c1_recast_timer > 0 && (this.player.tin_c1_recast_timer = Math.max(0, this.player.tin_c1_recast_timer - a));
+      this.player.tin_overloadAuraTimer > 0 && (this.player.tin_overloadAuraTimer = Math.max(0, this.player.tin_overloadAuraTimer - a));
+      this.player.tin_markCrystalCd > 0 && (this.player.tin_markCrystalCd = Math.max(0, this.player.tin_markCrystalCd - a));
       this.player.tin_resonance_timer > 0 && (this.player.tin_resonance_timer = Math.max(0, this.player.tin_resonance_timer - a), this.player.tin_resonance_timer === 0 && (this.player.tin_resonance_stacks = 0));
       if (this.player.tin_afterSlashes && this.player.tin_afterSlashes.length > 0) {
         for (let i = this.player.tin_afterSlashes.length - 1; i >= 0; i--) {
@@ -11271,8 +11447,9 @@ export class GameEngine {
               let rSpan = 105;
               this.spawnSpatialTear(cx - Math.cos(ang) * rSpan, cy - Math.sin(ang) * rSpan, cx + Math.cos(ang) * rSpan, cy + Math.sin(ang) * rSpan, "#F43F5E", 14);
               this.queueVfx("tear", { x1: cx - Math.cos(ang) * rSpan, y1: cy - Math.sin(ang) * rSpan, x2: cx + Math.cos(ang) * rSpan, y2: cy + Math.sin(ang) * rSpan, color: "#F43F5E", width: 14 });
-              this.slashes.push({ x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", life: 0, maxLife: 0.24, kind: "tin_spatial_slash" });
-              this.queueVfx("slash", { x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", maxLife: 0.24, kind: "tin_spatial_slash" });
+              let slSkin = sl.skinId || this.player.skinId || "default";
+              this.slashes.push({ x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", life: 0, maxLife: 0.24, kind: "tin_spatial_slash", heroId: "tin", skinId: slSkin });
+              this.queueVfx("slash", { x: cx, y: cy, angle: ang, radius: sl.radius || 160, spread: 1.9, crossed: true, color: "#FB7185", maxLife: 0.24, kind: "tin_spatial_slash", heroId: "tin", skinId: slSkin });
               for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
                 let e = this.enemies[_ei];
                 if (e.hp > 0 && Math.hypot(e.x - cx, e.y - cy) <= (sl.radius || 160) + e.radius) this.damageEnemy(e, sl.damage, 0, 0, true);
@@ -11296,8 +11473,9 @@ export class GameEngine {
     }
     if (this.player.weaponSkillTimer > 0 && (this.player.weaponSkillTimer = Math.max(0, this.player.weaponSkillTimer - a)), this.player.weaponCritTimer > 0 && (this.player.weaponCritTimer = Math.max(0, this.player.weaponCritTimer - a)), this.player.bowRecoilTimer > 0 && (this.player.bowRecoilTimer = Math.max(0, this.player.bowRecoilTimer - a)), this.player.attackTimer > 0 && (this.player.attackTimer = Math.max(0, this.player.attackTimer - a)), this.player.attackAnimTimer > 0 && (this.player.attackAnimTimer = Math.max(0, this.player.attackAnimTimer - a)), this.player.hitFlash > 0 && (this.player.hitFlash = Math.max(0, this.player.hitFlash - a)), this.shakeTimer > 0 && (this.shakeTimer = Math.max(0, this.shakeTimer - a), this.shakeTimer === 0 && (this.shakeMagnitude = 0)), this.screenFlashWhite > 0 && (this.screenFlashWhite = Math.max(0, this.screenFlashWhite - a * 2.8)), this.player.berserkTimer > 0 && (this.player.berserkTimer = Math.max(0, this.player.berserkTimer - a), this.player.berserkTimer === 0 && this.currentHero.id === "dung")) {
       let dungBurstDmg = Math.round(75 * (this.getEffectiveDamage() / Math.max(1, this.currentHero.stats.damage)));
-      this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 132, spread: Math.PI * 2, color: "#F59E0B", life: 0, maxLife: 0.32, kind: "dung_c2_awaken" });
-      this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 132, spread: Math.PI * 2, color: "#F59E0B", maxLife: 0.32, kind: "dung_c2_awaken" });
+      let dungSkin = this.player.skinId || "default";
+      this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: 132, spread: Math.PI * 2, color: "#F59E0B", life: 0, maxLife: 0.32, kind: "dung_c2_awaken", heroId: "dung", skinId: dungSkin });
+      this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: 132, spread: Math.PI * 2, color: "#F59E0B", maxLife: 0.32, kind: "dung_c2_awaken", heroId: "dung", skinId: dungSkin });
       for (let bi = 0; bi < 4; bi++) {
         let ba = Math.PI / 2 * bi;
         this.createBranchingLightning(this.player.x, this.player.y, this.player.x + Math.cos(ba) * 125, this.player.y + Math.sin(ba) * 125, "#FDE047", 2.5);
@@ -11678,7 +11856,22 @@ export class GameEngine {
           if (!this.player.dashHitIds.has(g.id) && Math.hypot(g.x - this.player.x, g.y - this.player.y) <= this.player.radius + g.radius + 20) {
           this.player.dashHitIds.add(g.id);
           let p = Math.atan2(this.player.dashVy, this.player.dashVx), h = this.player.dashDamage, hadMark = !!g.tin_hasMark;
-          this.player.dashKind === "tin_c1" && hadMark && (h += Math.round(34 * (this.getEffectiveDamage() / this.currentHero.stats.damage)), g.tin_hasMark = false), this.damageEnemy(g, h, this.player.dashKind === "dung_c1" ? Math.cos(p) * 32 : this.player.dashKind === "duy_c2" ? Math.cos(p) * 20 : 0, this.player.dashKind === "dung_c1" ? Math.sin(p) * 32 : this.player.dashKind === "duy_c2" ? Math.sin(p) * 20 : 0, true), this.player.dashKind === "dung_c1" && (this.slashes.push({ x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", life: 0, maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung" }), this.queueVfx("slash", { x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung" }), this.spawnImpactBurst(g.x, g.y, "#38BDF8", true, p, { heroId: "dung", skillIdx: 1 }), (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, 0.5)), !this.player.dung_c1_healed && ((() => { this.player.dung_c1_healed = true; let dh = computeDungHealValues({ maxHp: this.player.maxHp, c3Active: this.player.dung_c3_buff_timer > 0 }).c1HitHeal; this.healPlayer(dh, "HEAL", `+${dh} HP (XUNG PHONG)`); })())), this.player.dashKind === "duy_c2" && (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, DUY_C2_STUN_DUR), this.spawnDuyHealOrb(g.x, g.y, Math.max(18, Math.round(this.player.maxHp * 0.025)), 1)), this.player.dashKind === "tin_c1" && hadMark && !this.player.tin_c1_refunded_c2 && (this.player.tin_c1_refunded_c2 = true, this.player.cooldowns[1] *= 0.55, this.grantTinResonance(1, false), this.addFloatingText(this.player.x, this.player.y - 34, "⚡ PHÁ ẤN -45% C2!", "#FB7185", 15));
+          let tinForceCrit = this.player.dashKind === "tin_c1" && Boolean(this.player.dashForceCrit);
+          this.player.dashKind === "tin_c1" && hadMark && (h += Math.round(58 * (this.getEffectiveDamage() / this.currentHero.stats.damage)), g.tin_hasMark = false, g.tin_vulnTimer = Math.max(g.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION));
+          this.damageEnemy(g, h, this.player.dashKind === "dung_c1" ? Math.cos(p) * 32 : this.player.dashKind === "duy_c2" ? Math.cos(p) * 20 : 0, this.player.dashKind === "dung_c1" ? Math.sin(p) * 32 : this.player.dashKind === "duy_c2" ? Math.sin(p) * 20 : 0, true, null, tinForceCrit ? { heroId: "tin", skillKey: "c1", forceCrit: true } : null);
+          this.player.dashKind === "dung_c1" && (this.slashes.push({ x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", life: 0, maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung", skinId: this.player.skinId || "default" }), this.queueVfx("slash", { x: g.x, y: g.y, angle: p, radius: 66, spread: 1.5, color: "#38BDF8", maxLife: 0.25, kind: "dung_cerberus_bite", heroId: "dung", skinId: this.player.skinId || "default" }), this.spawnImpactBurst(g.x, g.y, "#38BDF8", true, p, { heroId: "dung", skillIdx: 1, skinId: this.player.skinId || "default" }), (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, 0.5)), !this.player.dung_c1_healed && ((() => { this.player.dung_c1_healed = true; let dh = computeDungHealValues({ maxHp: this.player.maxHp, c3Active: this.player.dung_c3_buff_timer > 0 }).c1HitHeal; this.healPlayer(dh, "HEAL", `+${dh} HP (XUNG PHONG)`); })())), this.player.dashKind === "duy_c2" && (this.isBossImmune(g) ? this.notifyBossImmune(g, "MIỄN NHIỄM CHOÁNG") : g.stunTimer = Math.max(g.stunTimer, DUY_C2_STUN_DUR), this.spawnDuyHealOrb(g.x, g.y, Math.max(18, Math.round(this.player.maxHp * 0.025)), 1));
+          if (this.player.dashKind === "tin_c1") {
+            if (!this.player.tin_c1_shieldGranted) {
+              this.player.tin_c1_shieldGranted = true;
+              this.grantBoundedPlayerShield(Math.max(45, Math.round(this.player.maxHp * 0.12)), 3.0, HERO_SHIELD_CAP_RATIO, "+GIÁP ẢNH BỘ", "#FB7185");
+            }
+            if (hadMark && !this.player.tin_c1_refunded_c2) {
+              this.player.tin_c1_refunded_c2 = true;
+              this.player.cooldowns[1] *= 0.5;
+              this.grantTinResonance(1, false);
+              this.addFloatingText(this.player.x, this.player.y - 34, "⚡ PHÁ ẤN -50% C2!", "#FB7185", 15);
+            }
+          }
           }
         }
       }
@@ -11749,17 +11942,31 @@ export class GameEngine {
         for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
           let g = this.enemies[_ei];
           if (!g || g.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(g)) continue;
-          if (this.player.tuan_draggedIds.has(g.id) || this.pointToSegmentDist(g.x, g.y, prevPlayerX, prevPlayerY, this.player.x, this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 38) {
+          if (this.player.tuan_draggedIds.has(g.id) || this.pointToSegmentDist(g.x, g.y, prevPlayerX, prevPlayerY, this.player.x, this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 42) {
+            if (!this.player.tuan_draggedIds.has(g.id) && (this.player.dashDamage || 0) > 0) {
+              this.damageEnemy(g, this.player.dashDamage, 0, 0, true, null, { heroId: "tuan", skillIdx: 2, skillKey: "c2" });
+            }
             this.player.tuan_draggedIds.add(g.id);
-            let scale = g.kind === "boss" ? 0.4 : 1.0;
+            let scale = g.kind === "boss" ? 0.45 : 1.0;
             this.moveEntityWithObstacles(g, g.x + m * scale, g.y + c * scale, 14, true);
           }
         }
       } else if (this.player.dashKind === "tuan_dim_c1") {
         if (Math.random() < 0.65) this.spawnParticles(this.player.x, this.player.y, "#818CF8", 2, 22, 85, 2.2, 0.2);
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) {
+          let g = this.enemies[_ei];
+          if (!g || g.hp <= 0 || !this.isEnemyVisibleOnLocalPlane(g) || this.player.dashHitIds.has(g.id)) continue;
+          if (this.pointToSegmentDist(g.x, g.y, prevPlayerX, prevPlayerY, this.player.x, this.player.y) <= (this.player.radius || 22) + (g.radius || 20) + 30) {
+            this.player.dashHitIds.add(g.id);
+            if ((this.player.dashDamage || 0) > 0) {
+              this.damageEnemy(g, this.player.dashDamage, 0, 0, true, null, { heroId: "tuan", skillIdx: 1, skillKey: "c1" });
+            }
+          }
+        }
       }
       if (this.player.dashTimer <= 0) {
         let g = this.player.dashKind;
+        this.player.dashForceCrit = false;
         if (this.player.dashActive = false, this.player.dashKind = "none", g === "gau_c3_leap" && this.player.gau_c3_pendingImpact) {
           let p = this.player.gau_c3_pendingImpact;
           this.player.gau_c3_pendingImpact = null, this.player.gau_landBounceTimer = 0.28, this.moveEntityWithObstacles(this.player, p.targetX, p.targetY, 14, false), R.playEarthSlam(), this.addShake(16, 0.4), this.createCataclysmicExplosion(this.player.x, this.player.y, p.radius, "#F59E0B"), this.queueVfx("explosion", { x: this.player.x, y: this.player.y, radius: p.radius, color: "#F59E0B" }), this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: p.radius * 1.12, spread: Math.PI * 2, color: "#FBBF24", life: 0, maxLife: 0.4, kind: "gau_shockring", heroId: "gau", heavy: true }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: p.radius * 1.12, spread: Math.PI * 2, color: "#FBBF24", maxLife: 0.4, kind: "gau_shockring", heroId: "gau", heavy: true }), this.slashes.push({ x: this.player.x, y: this.player.y, angle: 0, radius: p.radius * 0.72, spread: Math.PI * 2, color: "#FEF08A", life: 0, maxLife: 0.28, kind: "gau_c3_quake_crater", heroId: "gau" }), this.queueVfx("slash", { x: this.player.x, y: this.player.y, angle: 0, radius: p.radius * 0.72, spread: Math.PI * 2, color: "#FEF08A", maxLife: 0.28, kind: "gau_c3_quake_crater", heroId: "gau" });
@@ -11851,17 +12058,17 @@ export class GameEngine {
       let c = this.tinCrystals[m];
       c.life += a, c.pulse += a * 6;
       let dx = this.player.x - c.x, dy = this.player.y - c.y, dist = Math.hypot(dx, dy);
-      if (!c.visualOnly && dist > 8 && dist <= 115) {
-        c.x += dx / dist * 140 * a, c.y += dy / dist * 140 * a;
+      if (!c.visualOnly && dist > 8 && dist <= 160) {
+        c.x += dx / dist * 195 * a, c.y += dy / dist * 195 * a;
       }
-      let isDashPick = this.player.dashActive && this.player.dashKind === "tin_c1" && dist <= c.radius + this.player.radius + 26;
-      let isFootPick = dist <= c.radius + this.player.radius + 8;
+      let isDashPick = this.player.dashActive && this.player.dashKind === "tin_c1" && dist <= c.radius + this.player.radius + 28;
+      let isFootPick = dist <= c.radius + this.player.radius + 10;
       if (!c.visualOnly && (isDashPick || isFootPick)) {
-        let crystalHeal = Math.max(55, Math.round(this.player.maxHp * 0.06)), blastDmg = Math.round(42 * (this.getEffectiveDamage() / Math.max(1, this.currentHero.stats.damage)));
-        this.player.cooldowns[0] = 0, this.player.cooldowns[1] *= 0.7, this.player.tin_c1_charges = 0, this.grantTinResonance(1, true);
-        this.healPlayer(crystalHeal, "HEAL", `+${crystalHeal} HP (TINH TH\u1EC2 \u0110\u1ECE)`) === 0 ? this.addFloatingText(c.x, c.y - 22, `+${crystalHeal} HP \xB7 H\u1ED2I C1 & -30% C2!`, "#FB7185", 15) : this.addFloatingText(c.x, c.y - 36, "\u26A1 H\u1ED2I C1 & -30% C2!", "#F43F5E", 15);
-        this.slashes.push({ x: c.x, y: c.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#FB7185", life: 0, maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin" }), this.queueVfx("slash", { x: c.x, y: c.y, angle: 0, radius: 90, spread: Math.PI * 2, color: "#FB7185", maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin" });
-        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) { let e = this.enemies[_ei]; if (e.hp > 0 && Math.hypot(e.x - c.x, e.y - c.y) <= 90 + e.radius) this.damageEnemy(e, blastDmg, 0, 0, true); }
+        let crystalHeal = Math.max(78, Math.round(this.player.maxHp * 0.085)), blastDmg = Math.round(78 * (this.getEffectiveDamage() / Math.max(1, this.currentHero.stats.damage)));
+        this.player.cooldowns[0] = 0, this.player.cooldowns[1] *= 0.65, this.player.tin_c1_charges = 0, this.grantTinResonance(1, true);
+        this.healPlayer(crystalHeal, "HEAL", `+${crystalHeal} HP (TINH TH\u1EC2 \u0110\u1ECE)`) === 0 ? this.addFloatingText(c.x, c.y - 22, `+${crystalHeal} HP \xB7 H\u1ED2I C1 & -35% C2!`, "#FB7185", 15) : this.addFloatingText(c.x, c.y - 36, "\u26A1 H\u1ED2I C1 & -35% C2!", "#F43F5E", 15);
+        this.slashes.push({ x: c.x, y: c.y, angle: 0, radius: 108, spread: Math.PI * 2, color: "#FB7185", life: 0, maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin", skinId: this.player.skinId || "default" }), this.queueVfx("slash", { x: c.x, y: c.y, angle: 0, radius: 108, spread: Math.PI * 2, color: "#FB7185", maxLife: 0.28, kind: "tin_resonance_surge", heroId: "tin", skinId: this.player.skinId || "default" });
+        for (let _ei = 0, _eLen = this.enemies.length; _ei < _eLen && _ei < this.enemies.length; _ei++) { let e = this.enemies[_ei]; if (e.hp > 0 && Math.hypot(e.x - c.x, e.y - c.y) <= 108 + e.radius) { this.damageEnemy(e, blastDmg, 0, 0, true); e.hp > 0 && !this.isBossImmune(e) && e.kind !== "boss" && (e.stunTimer = Math.max(e.stunTimer || 0, 0.45)); } }
         this.spawnRedCrystals(c.x, c.y, 14, 70, 210), this.spawnSpatialTear(c.x - 45, c.y - 45, c.x + 45, c.y + 45, "#F43F5E", 10), this.queueVfx("tin_crystal_pop_vis", { x: c.x, y: c.y }), R.playLevelUp(), swapRemoveAt(this.tinCrystals, m);
       } else c.life >= c.maxLife && swapRemoveAt(this.tinCrystals, m);
     }
@@ -12330,18 +12537,37 @@ export class GameEngine {
               }
               this.spawnParticles(p.x, p.y, "#38BDF8", 6, 35, 110, 2.5, 0.24);
             } else if (l.kind === "tin_slash_wave") {
-              this.damageEnemy(p, h, Math.cos(l.angle) * 10, Math.sin(l.angle) * 10, true);
+              let effScale = this.getEffectiveDamage() / Math.max(1, this.currentHero.stats.damage || 44);
+              let waveBonus = 0;
               if (!this.isBossImmune(p) && p.hp > 0) {
                 p.tin_hits = (p.tin_hits || 0) + 1;
-                p.tin_hits >= 3 && !p.tin_hasMark && (p.tin_hasMark = true, this.addFloatingText(p.x, p.y - 20, "HUY\u1EBET \u1EA2NH \u1EA4N!", "#F43F5E", 14));
+                if (p.tin_hasMark) {
+                  p.tin_hasMark = false, p.tin_hits = 0;
+                  p.tin_vulnTimer = Math.max(p.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION);
+                  waveBonus = Math.round(52 * effScale);
+                  this.addFloatingText(p.x, p.y - 22, `\u{1F4A5} KI\u1EBEM KH\u00CD PH\u00C1 \u1EA4N +${waveBonus}!`, "#F43F5E", 15);
+                  this.grantTinResonance(1, false);
+                } else if (p.tin_hits >= 3) {
+                  p.tin_hasMark = true, p.tin_vulnTimer = Math.max(p.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION), this.addFloatingText(p.x, p.y - 20, "HUY\u1EBET \u1EA2NH \u1EA4N!", "#F43F5E", 14);
+                }
               }
+              this.damageEnemy(p, h + waveBonus, Math.cos(l.angle) * 10, Math.sin(l.angle) * 10, true);
               this.spawnRedCrystals(p.x, p.y, 4, 45, 130);
             } else if (l.kind === "tin_crystal_throw") {
               this.damageEnemy(p, h, 0, 0, true);
+              if (!this.isBossImmune(p) && p.hp > 0) {
+                p.tin_hits = (p.tin_hits || 0) + 1;
+                p.tin_vulnTimer = Math.max(p.tin_vulnTimer || 0, TIN_MARK_VULN_DURATION);
+                if (p.tin_hits >= 3 && !p.tin_hasMark) {
+                  p.tin_hasMark = true;
+                  this.addFloatingText(p.x, p.y - 20, "HUY\u1EBET \u1EA2NH \u1EA4N!", "#F43F5E", 14);
+                }
+              }
               if (l.isPrimaryCrystal && !l.droppedFirstCrystal) {
                 l.droppedFirstCrystal = true;
                 let cx = Math.max(40, Math.min(this.mapWidth - 40, p.x)), cy = Math.max(40, Math.min(this.mapHeight - 40, p.y));
-                this.tinCrystals.push({ id: this.nextEntityId++, x: cx, y: cy, radius: 44, life: 0, maxLife: 4.5, pulse: 0 }), this.queueVfx("tin_crystal_vis", { x: cx, y: cy, radius: 44, maxLife: 4.5 }), this.spawnRedCrystals(cx, cy, 8, 50, 145);
+                let cSkin = l.skinId || this.player?.skinId || "default";
+                this.tinCrystals.push({ id: this.nextEntityId++, x: cx, y: cy, radius: 44, life: 0, maxLife: 4.5, pulse: 0, skinId: cSkin }), this.queueVfx("tin_crystal_vis", { x: cx, y: cy, radius: 44, maxLife: 4.5, skinId: cSkin }), this.spawnRedCrystals(cx, cy, 8, 50, 145);
               }
             } else if (l.kind === "duy_atk_shuriken" || l.kind === "duy_shuriken") {
               this.damageEnemy(p, h, Math.cos(l.angle) * 6, Math.sin(l.angle) * 6, l.kind === "duy_shuriken");
@@ -12862,7 +13088,8 @@ export class GameEngine {
         if (!g && (l.kind !== "uyen_boomerang" && l.distanceTraveled >= l.maxDistance || l.kind === "tin_crystal_throw" && (l.x <= 36 || l.x >= this.mapWidth - 36 || l.y <= 36 || l.y >= this.mapHeight - 36)) && (g = true), g) {
           if (l.kind === "tin_crystal_throw" && l.isPrimaryCrystal && !l.visualOnly) {
             let p = Math.max(40, Math.min(this.mapWidth - 40, l.x)), h = Math.max(40, Math.min(this.mapHeight - 40, l.y));
-            this.tinCrystals.push({ id: this.nextEntityId++, x: p, y: h, radius: 44, life: 0, maxLife: 4.5, pulse: 0 }), this.queueVfx("tin_crystal_vis", { x: p, y: h, radius: 44, maxLife: 4.5 }), this.spawnRedCrystals(p, h, 10, 50, 160), this.spawnGroundCrack(p, h, l.angle, 44, "#E11D48", "#FDA4AF"), this.queueVfx("crack", { x: p, y: h, angle: l.angle, len: 44, color: "#E11D48", glowColor: "#FDA4AF" }), R.playTone(520, 920, 0.14, "triangle", 0.22);
+            let cSkin = l.skinId || this.player?.skinId || "default";
+            this.tinCrystals.push({ id: this.nextEntityId++, x: p, y: h, radius: 44, life: 0, maxLife: 4.5, pulse: 0, skinId: cSkin }), this.queueVfx("tin_crystal_vis", { x: p, y: h, radius: 44, maxLife: 4.5, skinId: cSkin }), this.spawnRedCrystals(p, h, 10, 50, 160), this.spawnGroundCrack(p, h, l.angle, 44, "#E11D48", "#FDA4AF"), this.queueVfx("crack", { x: p, y: h, angle: l.angle, len: 44, color: "#E11D48", glowColor: "#FDA4AF" }), R.playTone(520, 920, 0.14, "triangle", 0.22);
           } else if (l.kind === "khair_c3_shell" && !l.visualOnly) {
             R.playExplosion();
             let rad = l.aoeRadius || 195;
@@ -13205,7 +13432,7 @@ export class GameEngine {
       if (a.hp <= 0) continue;
       let prevEx = a.x, prevEy = a.y;
       a._prevEx = prevEx, a._prevEy = prevEy, a._vxSkip = false;
-      a.hitFlash > 0 && (a.hitFlash = Math.max(0, a.hitFlash - s)), a.attackCooldown > 0 && (a.attackCooldown = Math.max(0, a.attackCooldown - s)), a.attackAnimTimer > 0 && (a.attackAnimTimer = Math.max(0, a.attackAnimTimer - s)), a.immuneTextCd && a.immuneTextCd > 0 && (a.immuneTextCd = Math.max(0, a.immuneTextCd - s)), a.bossCcImmunityTimer && a.bossCcImmunityTimer > 0 && (a.bossCcImmunityTimer = Math.max(0, a.bossCcImmunityTimer - s)), a.luan_warpCd && a.luan_warpCd > 0 && (a.luan_warpCd = Math.max(0, a.luan_warpCd - s)), a.taidu_empTimer && a.taidu_empTimer > 0 && (a.taidu_empTimer = Math.max(0, a.taidu_empTimer - s)), (a.phong_c3_marked || 0) > 0 && (a.phong_c3_marked = Math.max(0, a.phong_c3_marked - s)), (a.uyen_discordTimer || 0) > 0 && (a.uyen_discordTimer = Math.max(0, a.uyen_discordTimer - s)), (a.thai_bounceCd || 0) > 0 && (a.thai_bounceCd = Math.max(0, a.thai_bounceCd - s)), (a.thai_sunderTimer || 0) > 0 && (a.thai_sunderTimer = Math.max(0, a.thai_sunderTimer - s), a.thai_sunderTimer === 0 && (a.thai_sunderStacks = 0)), (a.lam_huyenWeakenTimer || 0) > 0 && (a.lam_huyenWeakenTimer = Math.max(0, a.lam_huyenWeakenTimer - s)), (a.lam_sealTimer || 0) > 0 && (a.lam_sealTimer = Math.max(0, a.lam_sealTimer - s), a.lam_sealTimer === 0 && delete a.lam_seal), (a.sany_fieldSlowTimer || 0) > 0 && (a.sany_fieldSlowTimer = Math.max(0, a.sany_fieldSlowTimer - s)), (a.tuan_portalWarpCd || 0) > 0 && (a.tuan_portalWarpCd = Math.max(0, a.tuan_portalWarpCd - s)), (a.tuan_c2FreezeTimer || 0) > 0 && (a.tuan_c2FreezeTimer = Math.max(0, a.tuan_c2FreezeTimer - s));
+      a.hitFlash > 0 && (a.hitFlash = Math.max(0, a.hitFlash - s)), a.attackCooldown > 0 && (a.attackCooldown = Math.max(0, a.attackCooldown - s)), a.attackAnimTimer > 0 && (a.attackAnimTimer = Math.max(0, a.attackAnimTimer - s)), a.immuneTextCd && a.immuneTextCd > 0 && (a.immuneTextCd = Math.max(0, a.immuneTextCd - s)), a.bossCcImmunityTimer && a.bossCcImmunityTimer > 0 && (a.bossCcImmunityTimer = Math.max(0, a.bossCcImmunityTimer - s)), a.luan_warpCd && a.luan_warpCd > 0 && (a.luan_warpCd = Math.max(0, a.luan_warpCd - s)), a.taidu_empTimer && a.taidu_empTimer > 0 && (a.taidu_empTimer = Math.max(0, a.taidu_empTimer - s)), (a.phong_c3_marked || 0) > 0 && (a.phong_c3_marked = Math.max(0, a.phong_c3_marked - s)), (a.uyen_discordTimer || 0) > 0 && (a.uyen_discordTimer = Math.max(0, a.uyen_discordTimer - s)), (a.thai_bounceCd || 0) > 0 && (a.thai_bounceCd = Math.max(0, a.thai_bounceCd - s)), (a.thai_sunderTimer || 0) > 0 && (a.thai_sunderTimer = Math.max(0, a.thai_sunderTimer - s), a.thai_sunderTimer === 0 && (a.thai_sunderStacks = 0)), (a.lam_huyenWeakenTimer || 0) > 0 && (a.lam_huyenWeakenTimer = Math.max(0, a.lam_huyenWeakenTimer - s)), (a.lam_sealTimer || 0) > 0 && (a.lam_sealTimer = Math.max(0, a.lam_sealTimer - s), a.lam_sealTimer === 0 && delete a.lam_seal), (a.sany_fieldSlowTimer || 0) > 0 && (a.sany_fieldSlowTimer = Math.max(0, a.sany_fieldSlowTimer - s)), (a.tuan_portalWarpCd || 0) > 0 && (a.tuan_portalWarpCd = Math.max(0, a.tuan_portalWarpCd - s)), (a.tuan_c2FreezeTimer || 0) > 0 && (a.tuan_c2FreezeTimer = Math.max(0, a.tuan_c2FreezeTimer - s)), (a.tin_vulnTimer || 0) > 0 && (a.tin_vulnTimer = Math.max(0, a.tin_vulnTimer - s));
       if (a.kind === "boss") {
         a.animWalkPhase = (a.animWalkPhase || 0) + s * 6;
         a.skillReleaseTimer > 0 && (a.skillReleaseTimer = Math.max(0, a.skillReleaseTimer - s));
@@ -14601,83 +14828,83 @@ export class GameEngine {
     a.save(), a.translate(s.x, s.y);
     let l = s.hitFlash > 0, m = this.elapsedTime, p2 = (s.phase || 1) >= 2, p3 = (s.phase || 1) >= 3;
     a.save(), a.rotate(m * (p2 ? 0.85 : 0.45));
-    let outerCol = isMono ? "rgba(255, 255, 255, 0.65)" : p3 ? "rgba(251, 191, 36, 0.78)" : "rgba(239, 68, 68, 0.64)";
+    let outerCol = isMono ? "rgba(9, 9, 11, 0.72)" : p3 ? "rgba(251, 191, 36, 0.78)" : "rgba(239, 68, 68, 0.64)";
     for (let seg = 0; seg < 4; seg++) {
       let a0 = (Math.PI * 0.5) * seg + 0.14, a1 = (Math.PI * 0.5) * (seg + 1) - 0.14;
       a.beginPath(), a.arc(0, 0, safeR * 1.55, a0, a1);
-      a.strokeStyle = "#090D16", a.lineWidth = 5.2, a.lineCap = "round", a.stroke();
+      a.strokeStyle = isMono ? "#020617" : "#090D16", a.lineWidth = 5.2, a.lineCap = "round", a.stroke();
       a.strokeStyle = outerCol, a.lineWidth = 2.6, a.stroke();
     }
     for (let c = 0; c < 8; c++) {
       let g = Math.PI * 2 / 8 * c, p = Math.cos(g) * (safeR * 1.55), h = Math.sin(g) * (safeR * 1.55);
       drawFacetedShard(a, { x: p, y: h, size: 5.2, rot: g + Math.PI * 0.5, shape: "crystal", primary: c % 2 === 0 ? "#FBBF24" : "#EF4444", highlight: "#FFFFFF", shadow: "#1E1B4B", rim: "#FEF08A", isMono });
     }
-    if (a.restore(), a.beginPath(), a.ellipse(0, safeR * 0.78, safeR * 1.05, safeR * 0.45, 0, 0, Math.PI * 2), a.fillStyle = "rgba(0, 0, 0, 0.55)", a.fill(), s.bossWave === 3) {
+    if (a.restore(), a.beginPath(), a.ellipse(0, safeR * 0.78, safeR * 1.05, safeR * 0.45, 0, 0, Math.PI * 2), a.fillStyle = isMono ? "rgba(9, 9, 11, 0.24)" : "rgba(0, 0, 0, 0.55)", a.fill(), s.bossWave === 3) {
       let c = s.radius, sg = a.createRadialGradient(-c * 0.25, -c * 0.25, 4, 0, 0, c * 1.1);
-      sg.addColorStop(0, l ? "#E2E8F0" : isMono ? "#555555" : "#78716C"), sg.addColorStop(0.55, l ? "#CBD5E1" : isMono ? "#2B2B2B" : p3 ? "#44403C" : "#57534E"), sg.addColorStop(1, isMono ? "#0B0B0B" : "#1C1917");
+      sg.addColorStop(0, isMono ? (l ? "#334155" : "#18181B") : l ? "#E2E8F0" : "#78716C"), sg.addColorStop(0.55, isMono ? (l ? "#1E293B" : "#09090B") : l ? "#CBD5E1" : p3 ? "#44403C" : "#57534E"), sg.addColorStop(1, isMono ? "#020617" : "#1C1917");
       a.beginPath();
-      a.moveTo(-c * 0.75, -c * 0.8), a.lineTo(c * 0.75, -c * 0.8), a.lineTo(c * 1.05, 0), a.lineTo(c * 0.8, c * 0.95), a.lineTo(-c * 0.8, c * 0.95), a.lineTo(-c * 1.05, 0), a.closePath(), a.fillStyle = sg, a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#10B981", a.lineWidth = 3.5, a.stroke();
-      a.fillStyle = isMono ? "#333333" : "#15803D", a.beginPath(), a.arc(-c * 0.35, -c * 0.45, c * 0.28, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(c * 0.4, c * 0.35, c * 0.22, 0, Math.PI * 2), a.fill();
+      a.moveTo(-c * 0.75, -c * 0.8), a.lineTo(c * 0.75, -c * 0.8), a.lineTo(c * 1.05, 0), a.lineTo(c * 0.8, c * 0.95), a.lineTo(-c * 0.8, c * 0.95), a.lineTo(-c * 1.05, 0), a.closePath(), a.fillStyle = sg, a.fill(), a.strokeStyle = isMono ? "#020617" : "#10B981", a.lineWidth = 3.5, a.stroke();
+      a.fillStyle = isMono ? "#020617" : "#15803D", a.beginPath(), a.arc(-c * 0.35, -c * 0.45, c * 0.28, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(c * 0.4, c * 0.35, c * 0.22, 0, Math.PI * 2), a.fill();
       if (p2) {
-        a.strokeStyle = isMono ? "#FFFFFF" : "#6EE7B7", a.lineWidth = p3 ? 2.4 : 1.6, a.beginPath(), a.moveTo(-c * 0.65, -c * 0.15), a.lineTo(-c * 0.25, c * 0.1), a.lineTo(-c * 0.4, c * 0.55), a.moveTo(c * 0.65, -c * 0.15), a.lineTo(c * 0.25, c * 0.1), a.lineTo(c * 0.4, c * 0.55), a.stroke();
+        a.strokeStyle = isMono ? "#1E293B" : "#6EE7B7", a.lineWidth = p3 ? 2.4 : 1.6, a.beginPath(), a.moveTo(-c * 0.65, -c * 0.15), a.lineTo(-c * 0.25, c * 0.1), a.lineTo(-c * 0.4, c * 0.55), a.moveTo(c * 0.65, -c * 0.15), a.lineTo(c * 0.25, c * 0.1), a.lineTo(c * 0.4, c * 0.55), a.stroke();
       }
-      for (let p of [-1, 1]) a.save(), a.translate(p * c * 0.95, -c * 0.35), a.fillStyle = isMono ? "#1A1A1A" : "#292524", a.beginPath(), a.arc(0, 0, c * 0.48, 0, Math.PI * 2), a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#78716C", a.lineWidth = 3, a.stroke(), a.fillStyle = isMono ? "#CCCCCC" : "#10B981", a.beginPath(), a.moveTo(0, -c * 0.4), a.lineTo(p * c * 0.3, -c * 0.85), a.lineTo(p * c * 0.5, -c * 0.3), a.closePath(), a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#6EE7B7", a.lineWidth = 1.8, a.stroke(), a.restore();
+      for (let p of [-1, 1]) a.save(), a.translate(p * c * 0.95, -c * 0.35), a.fillStyle = isMono ? "#09090B" : "#292524", a.beginPath(), a.arc(0, 0, c * 0.48, 0, Math.PI * 2), a.fill(), a.strokeStyle = isMono ? "#020617" : "#78716C", a.lineWidth = 3, a.stroke(), a.fillStyle = isMono ? "#1E293B" : "#10B981", a.beginPath(), a.moveTo(0, -c * 0.4), a.lineTo(p * c * 0.3, -c * 0.85), a.lineTo(p * c * 0.5, -c * 0.3), a.closePath(), a.fill(), a.strokeStyle = isMono ? "#020617" : "#6EE7B7", a.lineWidth = 1.8, a.stroke(), a.restore();
       let g = 0.82 + 0.24 * Math.sin(m * 5);
-      a.beginPath(), a.arc(0, 0, c * 0.38 * g, 0, Math.PI * 2), a.fillStyle = isMono ? "#CCCCCC" : "#10B981", a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#A7F3D0", a.lineWidth = 3, a.stroke(), a.beginPath(), a.arc(0, 0, c * 0.18, 0, Math.PI * 2), a.fillStyle = "#FFFFFF", a.fill(), a.fillStyle = isMono ? "#FFFFFF" : "#34D399", a.fillRect(-c * 0.42, -c * 0.6, c * 0.26, 6), a.fillRect(c * 0.16, -c * 0.6, c * 0.26, 6);
+      a.beginPath(), a.arc(0, 0, c * 0.38 * g, 0, Math.PI * 2), a.fillStyle = isMono ? "#18181B" : "#10B981", a.fill(), a.strokeStyle = isMono ? "#020617" : "#A7F3D0", a.lineWidth = 3, a.stroke(), a.beginPath(), a.arc(0, 0, c * 0.18, 0, Math.PI * 2), a.fillStyle = isMono ? "#020617" : "#FFFFFF", a.fill(), a.fillStyle = "#FFFFFF", a.fillRect(-c * 0.42, -c * 0.6, c * 0.26, 6), a.fillRect(c * 0.16, -c * 0.6, c * 0.26, 6);
     } else if (s.bossWave === 6) {
       let c = Math.sin(m * 7) * 0.38;
       for (let g of [-1, 1]) {
         a.save(), a.translate(g * s.radius * 0.55, -s.radius * 0.15), a.rotate(g * (0.45 + c)), a.beginPath(), a.moveTo(0, 0), a.lineTo(g * s.radius * 1.6, -s.radius * 1.25), a.lineTo(g * s.radius * 1.2, -s.radius * 0.1), a.lineTo(g * s.radius * 1.45, s.radius * 0.55), a.closePath();
         let p = a.createLinearGradient(0, 0, g * s.radius * 1.6, -s.radius * 1.2);
-        p.addColorStop(0, isMono ? "#222222" : "#991B1B"), p.addColorStop(0.5, isMono ? "#666666" : "#EA580C"), p.addColorStop(1, isMono ? "#FFFFFF" : "#FEF08A"), a.fillStyle = p, a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#EF4444", a.lineWidth = 3, a.stroke(), a.restore();
+        p.addColorStop(0, isMono ? "#020617" : "#991B1B"), p.addColorStop(0.5, isMono ? "#09090B" : "#EA580C"), p.addColorStop(1, isMono ? "#1E293B" : "#FEF08A"), a.fillStyle = p, a.fill(), a.strokeStyle = isMono ? "#020617" : "#EF4444", a.lineWidth = 3, a.stroke(), a.restore();
       }
       let fg = a.createRadialGradient(-s.radius * 0.24, -s.radius * 0.26, 4, 0, 0, s.radius);
-      fg.addColorStop(0, l ? "#E2E8F0" : isMono ? "#555555" : "#DC2626"), fg.addColorStop(0.55, l ? "#CBD5E1" : isMono ? "#2B2B2B" : "#7F1D1D"), fg.addColorStop(1, isMono ? "#090909" : "#2D0606");
-      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fillStyle = fg, a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#F97316", a.lineWidth = 4, a.stroke();
-      a.fillStyle = isMono ? "#AAAAAA" : "#F59E0B", a.beginPath(), a.ellipse(0, s.radius * 0.15, s.radius * 0.45, s.radius * 0.65, 0, 0, Math.PI * 2), a.fill();
+      fg.addColorStop(0, isMono ? (l ? "#334155" : "#18181B") : l ? "#E2E8F0" : "#DC2626"), fg.addColorStop(0.55, isMono ? (l ? "#1E293B" : "#09090B") : l ? "#CBD5E1" : "#7F1D1D"), fg.addColorStop(1, isMono ? "#020617" : "#2D0606");
+      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fillStyle = fg, a.fill(), a.strokeStyle = isMono ? "#020617" : "#F97316", a.lineWidth = 4, a.stroke();
+      a.fillStyle = isMono ? "#18181B" : "#F59E0B", a.beginPath(), a.ellipse(0, s.radius * 0.15, s.radius * 0.45, s.radius * 0.65, 0, 0, Math.PI * 2), a.fill();
       if (p2) {
-        a.strokeStyle = isMono ? "#FFFFFF" : "#FEF08A", a.lineWidth = p3 ? 2.4 : 1.7, a.beginPath(), a.moveTo(-s.radius * 0.65, -s.radius * 0.12), a.lineTo(-s.radius * 0.35, s.radius * 0.1), a.moveTo(s.radius * 0.65, -s.radius * 0.12), a.lineTo(s.radius * 0.35, s.radius * 0.1), a.stroke();
+        a.strokeStyle = isMono ? "#1E293B" : "#FEF08A", a.lineWidth = p3 ? 2.4 : 1.7, a.beginPath(), a.moveTo(-s.radius * 0.65, -s.radius * 0.12), a.lineTo(-s.radius * 0.35, s.radius * 0.1), a.moveTo(s.radius * 0.65, -s.radius * 0.12), a.lineTo(s.radius * 0.35, s.radius * 0.1), a.stroke();
       }
-      for (let g of [-1, 1]) a.strokeStyle = isMono ? "#FFFFFF" : "#FDE047", a.lineWidth = 4.5, a.beginPath(), a.moveTo(g * s.radius * 0.4, -s.radius * 0.65), a.quadraticCurveTo(g * s.radius * 1.05, -s.radius * 1.35, g * s.radius * 0.75, -s.radius * 1.7), a.stroke();
-      a.fillStyle = isMono ? "#FFFFFF" : "#FEF08A", a.beginPath(), a.arc(-s.radius * 0.28, -s.radius * 0.35, 5.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(s.radius * 0.28, -s.radius * 0.35, 5.8, 0, Math.PI * 2), a.fill(), a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(-s.radius * 0.28, -s.radius * 0.35, 2.2, 0, Math.PI * 2), a.arc(s.radius * 0.28, -s.radius * 0.35, 2.2, 0, Math.PI * 2), a.fill();
-      a.fillStyle = isMono ? "#CCCCCC" : "#EA580C", a.beginPath(), a.arc(0, s.radius * 0.35, 8.5, 0, Math.PI * 2), a.fill();
+      for (let g of [-1, 1]) a.strokeStyle = isMono ? "#020617" : "#FDE047", a.lineWidth = 4.5, a.beginPath(), a.moveTo(g * s.radius * 0.4, -s.radius * 0.65), a.quadraticCurveTo(g * s.radius * 1.05, -s.radius * 1.35, g * s.radius * 0.75, -s.radius * 1.7), a.stroke();
+      a.fillStyle = isMono ? "#020617" : "#FEF08A", a.beginPath(), a.arc(-s.radius * 0.28, -s.radius * 0.35, 5.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(s.radius * 0.28, -s.radius * 0.35, 5.8, 0, Math.PI * 2), a.fill(), a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(-s.radius * 0.28, -s.radius * 0.35, 2.2, 0, Math.PI * 2), a.arc(s.radius * 0.28, -s.radius * 0.35, 2.2, 0, Math.PI * 2), a.fill();
+      a.fillStyle = isMono ? "#020617" : "#EA580C", a.beginPath(), a.arc(0, s.radius * 0.35, 8.5, 0, Math.PI * 2), a.fill();
     } else if (s.bossWave === 9) {
       let c = Math.sin(m * 3) * 5;
       a.translate(0, c);
       for (let p = 0; p < 4; p++) {
         let h = m * 2.2 + Math.PI * 2 / 4 * p, f = Math.cos(h) * (s.radius * 1.55), v = Math.sin(h) * (s.radius * 1.55) * 0.6;
-        a.save(), a.translate(f, v), a.rotate(m * 4), a.fillStyle = isMono ? "#CCCCCC" : "#BAE6FD", a.beginPath(), a.moveTo(0, -7.5), a.lineTo(7.5, 0), a.lineTo(0, 7.5), a.lineTo(-7.5, 0), a.closePath(), a.fill(), a.strokeStyle = "#FFFFFF", a.lineWidth = 1.8, a.stroke(), a.restore();
+        a.save(), a.translate(f, v), a.rotate(m * 4), a.fillStyle = isMono ? "#09090B" : "#BAE6FD", a.beginPath(), a.moveTo(0, -7.5), a.lineTo(7.5, 0), a.lineTo(0, 7.5), a.lineTo(-7.5, 0), a.closePath(), a.fill(), a.strokeStyle = isMono ? "#020617" : "#FFFFFF", a.lineWidth = 1.8, a.stroke(), a.restore();
       }
       a.beginPath(), a.moveTo(0, -s.radius * 0.5), a.lineTo(s.radius * 0.95, s.radius * 0.85), a.lineTo(s.radius * 0.45, s.radius * 1.15), a.lineTo(0, s.radius * 0.9), a.lineTo(-s.radius * 0.45, s.radius * 1.15), a.lineTo(-s.radius * 0.95, s.radius * 0.85), a.closePath();
       if (l) {
-        a.fillStyle = "#CBD5E1";
+        a.fillStyle = isMono ? "#334155" : "#CBD5E1";
       } else if (this.getPerformanceProfile().enableSecondaryGradients) {
         let g = a.createLinearGradient(0, -s.radius, 0, s.radius);
-        g.addColorStop(0, isMono ? "#DDDDDD" : "#E0F2FE"), g.addColorStop(0.5, isMono ? "#555555" : "#38BDF8"), g.addColorStop(1, isMono ? "#111111" : "#0284C7"), a.fillStyle = g;
+        g.addColorStop(0, isMono ? "#1E293B" : "#E0F2FE"), g.addColorStop(0.5, isMono ? "#09090B" : "#38BDF8"), g.addColorStop(1, isMono ? "#020617" : "#0284C7"), a.fillStyle = g;
       } else {
-        a.fillStyle = isMono ? "#555555" : "#0284C7";
+        a.fillStyle = isMono ? "#09090B" : "#0284C7";
       }
-      a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#E0F2FE", a.lineWidth = 3.5, a.stroke();
-      a.beginPath(), a.arc(0, -s.radius * 0.25, s.radius * 0.42, 0, Math.PI * 2), a.fillStyle = l ? "#CBD5E1" : isMono ? "#888888" : "#BAE6FD", a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#38BDF8", a.lineWidth = 2.5, a.stroke(), a.fillStyle = "#FFFFFF";
+      a.fill(), a.strokeStyle = isMono ? "#020617" : "#E0F2FE", a.lineWidth = 3.5, a.stroke();
+      a.beginPath(), a.arc(0, -s.radius * 0.25, s.radius * 0.42, 0, Math.PI * 2), a.fillStyle = isMono ? (l ? "#334155" : "#09090B") : l ? "#CBD5E1" : "#BAE6FD", a.fill(), a.strokeStyle = isMono ? "#020617" : "#38BDF8", a.lineWidth = 2.5, a.stroke(), a.fillStyle = isMono ? "#020617" : "#FFFFFF";
       for (let p = -2; p <= 2; p++) a.beginPath(), a.moveTo(p * 7, -s.radius * 0.6), a.lineTo(p * 7, -s.radius * 0.6 - (15 - Math.abs(p) * 3)), a.lineTo(p * 7 + 4.2, -s.radius * 0.6), a.closePath(), a.fill();
       if (p2) {
-        a.strokeStyle = isMono ? "#FFFFFF" : "#E0F2FE", a.lineWidth = 1.8, a.beginPath(), a.moveTo(0, 0), a.lineTo(0, s.radius * 0.78), a.moveTo(-s.radius * 0.3, s.radius * 0.35), a.lineTo(s.radius * 0.3, s.radius * 0.35), a.stroke();
+        a.strokeStyle = isMono ? "#1E293B" : "#E0F2FE", a.lineWidth = 1.8, a.beginPath(), a.moveTo(0, 0), a.lineTo(0, s.radius * 0.78), a.moveTo(-s.radius * 0.3, s.radius * 0.35), a.lineTo(s.radius * 0.3, s.radius * 0.35), a.stroke();
       }
-      a.fillStyle = isMono ? "#000000" : "#0284C7", a.fillRect(-8, -s.radius * 0.28, 4.5, 3.2), a.fillRect(3.5, -s.radius * 0.28, 4.5, 3.2);
+      a.fillStyle = isMono ? "#FFFFFF" : "#0284C7", a.fillRect(-8, -s.radius * 0.28, 4.5, 3.2), a.fillRect(3.5, -s.radius * 0.28, 4.5, 3.2);
     }
     if (s.isFrozenTombEntityBoss || (s.bossWave === 27 && this.activeMapId === "frozen_tomb")) {
       a.restore();
-      drawFrozenTombEntityBossScene(a, s, m);
+      drawFrozenTombEntityBossScene(a, s, m, isMono);
       return;
     }
     if (s.isGrudgeForestBoss || (s.bossWave === 27 && this.activeMapId === "grudge_forest")) {
       a.restore();
-      drawGrudgeForestBossEntityScene(a, s, m);
+      drawGrudgeForestBossEntityScene(a, s, m, isMono);
       return;
     }
     if (s.isVoidCityBoss || (s.bossWave === 27 && this.activeMapId === "void_city")) {
       a.restore();
-      drawVoidCityBossEntityScene(a, s, m);
+      drawVoidCityBossEntityScene(a, s, m, isMono);
       return;
     }
     if ((s.bossWave || 3) >= 15) {
@@ -14689,34 +14916,34 @@ export class GameEngine {
     if (s.bossWave === 12) {
       for (let c = 0; c < 6; c++) {
         let g = Math.PI * 2 / 6 * c, p = Math.sin(m * 4.5 + c * 1.2) * 16;
-        a.save(), a.rotate(g), a.strokeStyle = isMono ? "#CCCCCC" : "#A855F7", a.lineWidth = 3.5, a.beginPath(), a.moveTo(s.radius * 0.6, 0), a.bezierCurveTo(s.radius * 1.1, p, s.radius * 1.4, -p, s.radius * 1.75, p * 0.5), a.stroke(), a.fillStyle = isMono ? "#FFFFFF" : "#E9D5FF", a.beginPath(), a.arc(s.radius * 1.75, p * 0.5, 4.2, 0, Math.PI * 2), a.fill(), a.restore();
+        a.save(), a.rotate(g), a.strokeStyle = isMono ? "#09090B" : "#A855F7", a.lineWidth = 3.5, a.beginPath(), a.moveTo(s.radius * 0.6, 0), a.bezierCurveTo(s.radius * 1.1, p, s.radius * 1.4, -p, s.radius * 1.75, p * 0.5), a.stroke(), a.fillStyle = isMono ? "#020617" : "#E9D5FF", a.beginPath(), a.arc(s.radius * 1.75, p * 0.5, 4.2, 0, Math.PI * 2), a.fill(), a.restore();
       }
       if (this.getPerformanceProfile().enableRadialGlows) {
         let vg = a.createRadialGradient(-s.radius * 0.24, -s.radius * 0.24, 4, 0, 0, s.radius);
-        vg.addColorStop(0, l ? "#E2E8F0" : isMono ? "#444444" : "#4C1D95"), vg.addColorStop(0.55, l ? "#CBD5E1" : isMono ? "#222222" : "#1E1B4B"), vg.addColorStop(1, "#090717");
+        vg.addColorStop(0, isMono ? (l ? "#334155" : "#18181B") : l ? "#E2E8F0" : "#4C1D95"), vg.addColorStop(0.55, isMono ? (l ? "#1E293B" : "#09090B") : l ? "#CBD5E1" : "#1E1B4B"), vg.addColorStop(1, isMono ? "#020617" : "#090717");
         a.fillStyle = vg;
       } else {
-        a.fillStyle = l ? "#CBD5E1" : isMono ? "#222222" : "#1E1B4B";
+        a.fillStyle = isMono ? (l ? "#334155" : "#09090B") : l ? "#CBD5E1" : "#1E1B4B";
       }
-      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fill(), a.strokeStyle = isMono ? "#FFFFFF" : "#9333EA", a.lineWidth = 4, a.stroke();
-      a.beginPath(), a.arc(0, 0, s.radius * 0.55, 0, Math.PI * 2), a.fillStyle = isMono ? "#111111" : "#3B0764", a.fill(), a.strokeStyle = isMono ? "#CCCCCC" : "#C084FC", a.lineWidth = 2.5, a.stroke();
-      a.fillStyle = "#F8FAFC", a.beginPath(), a.ellipse(0, -s.radius * 0.1, s.radius * 0.38, s.radius * 0.5, 0, 0, Math.PI * 2), a.fill();
-      a.strokeStyle = isMono ? "#333333" : "#38BDF8", a.lineWidth = 1.6, a.beginPath(), a.moveTo(-6, -s.radius * 0.35), a.lineTo(3, 0), a.lineTo(-2, s.radius * 0.2), a.stroke();
-      a.fillStyle = isMono ? "#000000" : "#06B6D4", a.beginPath(), a.arc(-8, -s.radius * 0.12, 3.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(8, -s.radius * 0.12, 3.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(0, -s.radius * 0.3, 4.2, 0, Math.PI * 2), a.fill();
+      a.beginPath(), a.arc(0, 0, s.radius, 0, Math.PI * 2), a.fill(), a.strokeStyle = isMono ? "#020617" : "#9333EA", a.lineWidth = 4, a.stroke();
+      a.beginPath(), a.arc(0, 0, s.radius * 0.55, 0, Math.PI * 2), a.fillStyle = isMono ? "#020617" : "#3B0764", a.fill(), a.strokeStyle = isMono ? "#1E293B" : "#C084FC", a.lineWidth = 2.5, a.stroke();
+      a.fillStyle = isMono ? "#09090B" : "#F8FAFC", a.beginPath(), a.ellipse(0, -s.radius * 0.1, s.radius * 0.38, s.radius * 0.5, 0, 0, Math.PI * 2), a.fill();
+      a.strokeStyle = isMono ? "#1E293B" : "#38BDF8", a.lineWidth = 1.6, a.beginPath(), a.moveTo(-6, -s.radius * 0.35), a.lineTo(3, 0), a.lineTo(-2, s.radius * 0.2), a.stroke();
+      a.fillStyle = isMono ? "#FFFFFF" : "#06B6D4", a.beginPath(), a.arc(-8, -s.radius * 0.12, 3.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(8, -s.radius * 0.12, 3.8, 0, Math.PI * 2), a.fill(), a.beginPath(), a.arc(0, -s.radius * 0.3, 4.2, 0, Math.PI * 2), a.fill();
     }
     drawBossWeapon(a, s, m, isMono);
     a.restore();
   }
   render() {
     let prof = this.getPerformanceProfile(), s = this.currentDpr || Math.min(window.devicePixelRatio || 1, prof.maxDpr || 1.75), a = this.ctx;
-    a.save(), a.setTransform(s, 0, 0, s, 0, 0), a.fillStyle = "#070B14", a.fillRect(0, 0, this.viewW, this.viewH);
+    let c = Boolean(this.player && this.player.tin_monochrome_realm_timer > 0);
+    a.save(), a.setTransform(s, 0, 0, s, 0, 0), a.globalAlpha = 1, a.fillStyle = c ? "#F8FAFC" : "#070B14", a.fillRect(0, 0, this.viewW, this.viewH);
     let l = this.shakeTimer > 0 ? (Math.random() - 0.5) * this.shakeMagnitude * 2 : 0, m = this.shakeTimer > 0 ? (Math.random() - 0.5) * this.shakeMagnitude * 2 : 0;
     let vp = this.getCameraViewport();
     let viewBounds = computeWorldViewBounds(this.camera.x, this.camera.y, vp, 160);
     a.translate(Math.round(vp.focusX + l), Math.round(vp.focusY + m));
     if (vp.zoom !== 1) a.scale(vp.zoom, vp.zoom);
     a.translate(-this.camera.x, -this.camera.y);
-    let c = this.player.tin_monochrome_realm_timer > 0;
     let enableAdd = !c && prof.effectiveTier !== "saver";
     if (this.activeMapId === "blood_citadel") {
       this.renderBloodCitadelFloor(a, c, viewBounds, prof);
@@ -14743,12 +14970,12 @@ export class GameEngine {
       let hl = h.len || 80;
       a.save(), a.globalAlpha = f * 0.82, a.translate(h.x, h.y), a.rotate(h.angle);
       if (prof?.enableRadialGlows) {
-        a.fillStyle = c ? "rgba(255,255,255,0.12)" : "rgba(249, 115, 22, 0.14)", a.fillRect(-4, -15, hl + 8, 30);
-        a.fillStyle = c ? "rgba(255,255,255,0.16)" : "rgba(249, 115, 22, 0.22)", a.fillRect(-2, -9, hl + 4, 18);
+        a.fillStyle = c ? "rgba(9,9,11,0.12)" : "rgba(249, 115, 22, 0.14)", a.fillRect(-4, -15, hl + 8, 30);
+        a.fillStyle = c ? "rgba(9,9,11,0.18)" : "rgba(249, 115, 22, 0.22)", a.fillRect(-2, -9, hl + 4, 18);
       }
-      a.fillStyle = c ? "#0F172A" : "#1C1917", a.beginPath(), a.moveTo(0, 0), a.lineTo(hl * 0.25, -11), a.lineTo(hl * 0.72, -9), a.lineTo(hl, 0), a.lineTo(hl * 0.72, 9), a.lineTo(hl * 0.25, 11), a.closePath(), a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : "#F97316", a.lineWidth = 2, a.stroke();
-      a.strokeStyle = c ? "#E2E8F0" : "#FEF08A", a.lineWidth = 1.4, a.beginPath(), a.moveTo(hl * 0.08, 0), a.lineTo(hl * 0.38, -3), a.lineTo(hl * 0.65, 3), a.lineTo(hl * 0.92, 0), a.stroke();
+      a.fillStyle = c ? "#09090B" : "#1C1917", a.beginPath(), a.moveTo(0, 0), a.lineTo(hl * 0.25, -11), a.lineTo(hl * 0.72, -9), a.lineTo(hl, 0), a.lineTo(hl * 0.72, 9), a.lineTo(hl * 0.25, 11), a.closePath(), a.fill();
+      a.strokeStyle = c ? "#020617" : "#F97316", a.lineWidth = 2, a.stroke();
+      a.strokeStyle = c ? "#334155" : "#FEF08A", a.lineWidth = 1.4, a.beginPath(), a.moveTo(hl * 0.08, 0), a.lineTo(hl * 0.38, -3), a.lineTo(hl * 0.65, 3), a.lineTo(hl * 0.92, 0), a.stroke();
       a.restore();
     }
     for (let h of this.groundCracks) if (isCircleInViewBounds(h.x, h.y, (h.len || 120) + 40, viewBounds)) drawGroundCrack(a, h, this.elapsedTime, c);
@@ -14775,18 +15002,18 @@ export class GameEngine {
       a.scale(1, 0.74);
       if (prof.enableRadialGlows) {
         let f = a.createRadialGradient(0, 0, 8, 0, 0, h.radius * 0.92);
-        c ? (f.addColorStop(0, "rgba(255,255,255,0.45)"), f.addColorStop(0.55, "rgba(148,163,184,0.28)"), f.addColorStop(1, "rgba(0,0,0,0)")) : (f.addColorStop(0, "rgba(254, 240, 138, 0.88)"), f.addColorStop(0.35, "rgba(249, 115, 22, 0.72)"), f.addColorStop(0.75, "rgba(220, 38, 38, 0.48)"), f.addColorStop(1, "rgba(69, 26, 3, 0)"));
+        c ? (f.addColorStop(0, "rgba(2,6,23,0.48)"), f.addColorStop(0.55, "rgba(15,23,42,0.28)"), f.addColorStop(1, "rgba(0,0,0,0)")) : (f.addColorStop(0, "rgba(254, 240, 138, 0.88)"), f.addColorStop(0.35, "rgba(249, 115, 22, 0.72)"), f.addColorStop(0.75, "rgba(220, 38, 38, 0.48)"), f.addColorStop(1, "rgba(69, 26, 3, 0)"));
         a.fillStyle = f;
       } else {
-        a.fillStyle = c ? "rgba(255,255,255,0.25)" : "rgba(220, 38, 38, 0.4)";
+        a.fillStyle = c ? "rgba(9,9,11,0.28)" : "rgba(220, 38, 38, 0.4)";
       }
       a.beginPath(), a.arc(0, 0, h.radius * 0.92, 0, Math.PI * 2), a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : "#EA580C", a.lineWidth = 3.0, a.stroke();
+      a.strokeStyle = c ? "#020617" : "#EA580C", a.lineWidth = 3.0, a.stroke();
       // Rotating volcanic magma crust arc segments (zero setLineDash)
       for (let seg = 0; seg < 4; seg++) {
         let sAng = this.elapsedTime * 0.7 + (Math.PI * 0.5) * seg;
         a.beginPath(), a.arc(0, 0, Math.max(4, h.radius * 0.64 * pulse), sAng, sAng + 0.92);
-        a.strokeStyle = c ? "#CBD5E1" : "rgba(254, 240, 138, 0.65)", a.lineWidth = 2.0, a.lineCap = "round", a.stroke();
+        a.strokeStyle = c ? "#1E293B" : "rgba(254, 240, 138, 0.65)", a.lineWidth = 2.0, a.lineCap = "round", a.stroke();
       }
       if (prof.effectiveTier !== "saver") {
         for (let bi = 0; bi < 5; bi++) {
@@ -14794,8 +15021,8 @@ export class GameEngine {
           let ph = (this.elapsedTime * 0.75 + bi * 0.2) % 1;
           let br = h.radius * (0.26 + 0.45 * ph);
           let bx = Math.cos(ba) * br, by = Math.sin(ba) * br;
-          a.fillStyle = c ? "#CBD5E1" : "#FB923C", a.beginPath(), a.moveTo(bx - 3.2, by + 2), a.quadraticCurveTo(bx - 1, by - 7, bx, by - 10 * (1 - ph * 0.4)), a.quadraticCurveTo(bx + 2, by - 5, bx + 3.2, by + 2), a.closePath(), a.fill();
-          a.fillStyle = c ? "#FFFFFF" : "#FEF08A", a.beginPath(), a.arc(bx, by, 2.0, 0, Math.PI * 2), a.fill();
+          a.fillStyle = c ? "#09090B" : "#FB923C", a.beginPath(), a.moveTo(bx - 3.2, by + 2), a.quadraticCurveTo(bx - 1, by - 7, bx, by - 10 * (1 - ph * 0.4)), a.quadraticCurveTo(bx + 2, by - 5, bx + 3.2, by + 2), a.closePath(), a.fill();
+          a.fillStyle = c ? "#1E293B" : "#FEF08A", a.beginPath(), a.arc(bx, by, 2.0, 0, Math.PI * 2), a.fill();
         }
       }
       a.restore();
@@ -14810,18 +15037,18 @@ export class GameEngine {
         let x = Math.sin(this.elapsedTime * 8 + h.x * 0.1) * 4;
         v = h.y - h.levitateHeight + x, h.levitateTarget && (b = Math.atan2(h.levitateTarget.y - h.y, h.levitateTarget.x - h.x) + Math.PI / 2);
       } else h.state === "launching" && (b = Math.atan2(h.launchVy || 0, h.launchVx || 1) + Math.PI / 2);
-      a.save(), a.translate(h.x, h.y), a.beginPath(), a.ellipse(0, 3, h.size * 1.25, h.size * 0.48, 0, 0, Math.PI * 2), a.fillStyle = "rgba(0, 0, 0, 0.42)", a.fill(), a.strokeStyle = (h.resonanceFlash || 0) > 0 ? (c ? "#FFFFFF" : "#E0F2FE") : c ? "rgba(255,255,255,0.55)" : "rgba(56, 189, 248, 0.58)", a.lineWidth = (h.resonanceFlash || 0) > 0 ? 2.6 : 1.6, a.beginPath(), a.arc(0, 0, h.size * ((h.resonanceFlash || 0) > 0 ? 1.85 : 1.35), 0, Math.PI * 2), a.stroke();
+      a.save(), a.translate(h.x, h.y), a.beginPath(), a.ellipse(0, 3, h.size * 1.25, h.size * 0.48, 0, 0, Math.PI * 2), a.fillStyle = c ? "rgba(9, 9, 11, 0.24)" : "rgba(0, 0, 0, 0.42)", a.fill(), a.strokeStyle = (h.resonanceFlash || 0) > 0 ? (c ? "#020617" : "#E0F2FE") : c ? "rgba(9,9,11,0.58)" : "rgba(56, 189, 248, 0.58)", a.lineWidth = (h.resonanceFlash || 0) > 0 ? 2.6 : 1.6, a.beginPath(), a.arc(0, 0, h.size * ((h.resonanceFlash || 0) > 0 ? 1.85 : 1.35), 0, Math.PI * 2), a.stroke();
       for (let x = 0; x < 6; x++) {
         let C = Math.PI / 3 * x;
         a.beginPath(), a.moveTo(0, 0), a.lineTo(Math.cos(C) * h.size * 1.25, Math.sin(C) * h.size * 1.25), a.stroke();
       }
-      if (a.restore(), a.translate(f, v), a.rotate(b), a.scale(1, T), h.state === "plunging") a.strokeStyle = c ? "rgba(255,255,255,0.65)" : "rgba(186, 230, 253, 0.72)", a.lineWidth = 3.2, a.beginPath(), a.moveTo(0, 0), a.lineTo(0, -68), a.stroke();
+      if (a.restore(), a.translate(f, v), a.rotate(b), a.scale(1, T), h.state === "plunging") a.strokeStyle = c ? "rgba(9,9,11,0.68)" : "rgba(186, 230, 253, 0.72)", a.lineWidth = 3.2, a.beginPath(), a.moveTo(0, 0), a.lineTo(0, -68), a.stroke();
       else if (h.state === "launching") {
         if (prof.enableSecondaryGradients) {
           let x = a.createLinearGradient(0, 0, 0, h.size * 3.8);
-          x.addColorStop(0, c ? "rgba(255,255,255,0.85)" : "rgba(56, 189, 248, 0.88)"), x.addColorStop(1, "rgba(255, 255, 255, 0)"), a.fillStyle = x;
+          x.addColorStop(0, c ? "rgba(9,9,11,0.85)" : "rgba(56, 189, 248, 0.88)"), x.addColorStop(1, "rgba(255, 255, 255, 0)"), a.fillStyle = x;
         } else {
-          a.fillStyle = c ? "rgba(255,255,255,0.52)" : "rgba(56, 189, 248, 0.56)";
+          a.fillStyle = c ? "rgba(9,9,11,0.52)" : "rgba(56, 189, 248, 0.56)";
         }
         a.beginPath(), a.moveTo(-h.size * 0.45, 0), a.lineTo(h.size * 0.45, 0), a.lineTo(0, h.size * 3.8), a.closePath(), a.fill();
       } else if (h.state === "levitating") {
@@ -14829,17 +15056,17 @@ export class GameEngine {
         for (let lb = 0; lb < 3; lb++) {
           let la = (Math.PI * 2 / 3) * lb;
           a.beginPath(), a.arc(0, -h.size * 0.5, h.size * 1.25, la, la + 1.15);
-          a.strokeStyle = "#082F49", a.lineWidth = 3.8, a.lineCap = "round", a.stroke();
-          a.strokeStyle = c ? "#FFFFFF" : "#BAE6FD", a.lineWidth = 2.0, a.stroke();
+          a.strokeStyle = c ? "#020617" : "#082F49", a.lineWidth = 3.8, a.lineCap = "round", a.stroke();
+          a.strokeStyle = c ? "#1E293B" : "#BAE6FD", a.lineWidth = 2.0, a.stroke();
         }
         a.restore();
       }
       if (prof?.enableRadialGlows) {
         let ig = a.createRadialGradient(0, -h.size * 0.7, 2, 0, -h.size * 0.7, h.size * 1.7);
-        ig.addColorStop(0, c ? "rgba(255,255,255,0.34)" : "rgba(186, 230, 253, 0.42)"), ig.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ig.addColorStop(0, c ? "rgba(9,9,11,0.34)" : "rgba(186, 230, 253, 0.42)"), ig.addColorStop(1, "rgba(56, 189, 248, 0)");
         a.fillStyle = ig, a.beginPath(), a.arc(0, -h.size * 0.7, h.size * 1.7, 0, Math.PI * 2), a.fill();
       }
-      a.fillStyle = c ? "#333333" : "#0284C7", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(-h.size * 0.74, -h.size * 0.2), a.lineTo(-h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.closePath(), a.fill(), a.fillStyle = c ? "#111111" : "#38BDF8", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.74, -h.size * 0.2), a.lineTo(h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.closePath(), a.fill(), a.fillStyle = c ? "#666666" : "#BAE6FD", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.28, -h.size * 0.1), a.lineTo(0, h.size * 0.82), a.lineTo(-h.size * 0.28, -h.size * 0.1), a.closePath(), a.fill(), a.strokeStyle = c ? "#FFFFFF" : "#E0F2FE", a.lineWidth = 1.9, a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.74, -h.size * 0.2), a.lineTo(h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.lineTo(-h.size * 0.52, h.size * 0.6), a.lineTo(-h.size * 0.74, -h.size * 0.2), a.closePath(), a.stroke(), a.strokeStyle = "#FFFFFF", a.lineWidth = 1.6, a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(0, h.size * 0.82), a.moveTo(-h.size * 0.35, -h.size * 0.55), a.lineTo(h.size * 0.35, -h.size * 0.15), a.stroke(), a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(0, -h.size * 2.3, 2.8, 0, Math.PI * 2), a.fill(), a.restore();
+      a.fillStyle = c ? "#09090B" : "#0284C7", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(-h.size * 0.74, -h.size * 0.2), a.lineTo(-h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.closePath(), a.fill(), a.fillStyle = c ? "#020617" : "#38BDF8", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.74, -h.size * 0.2), a.lineTo(h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.closePath(), a.fill(), a.fillStyle = c ? "#1E293B" : "#BAE6FD", a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.28, -h.size * 0.1), a.lineTo(0, h.size * 0.82), a.lineTo(-h.size * 0.28, -h.size * 0.1), a.closePath(), a.fill(), a.strokeStyle = c ? "#020617" : "#E0F2FE", a.lineWidth = 1.9, a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(h.size * 0.74, -h.size * 0.2), a.lineTo(h.size * 0.52, h.size * 0.6), a.lineTo(0, h.size * 0.82), a.lineTo(-h.size * 0.52, h.size * 0.6), a.lineTo(-h.size * 0.74, -h.size * 0.2), a.closePath(), a.stroke(), a.strokeStyle = c ? "#334155" : "#FFFFFF", a.lineWidth = 1.6, a.beginPath(), a.moveTo(0, -h.size * 2.3), a.lineTo(0, h.size * 0.82), a.moveTo(-h.size * 0.35, -h.size * 0.55), a.lineTo(h.size * 0.35, -h.size * 0.15), a.stroke(), a.fillStyle = c ? "#020617" : "#FFFFFF", a.beginPath(), a.arc(0, -h.size * 2.3, 2.8, 0, Math.PI * 2), a.fill(), a.restore();
     }
     for (let h of this.spatialTears) {
       if (isSegmentInViewBounds(h.x1, h.y1, h.x2, h.y2, 50, viewBounds)) {
@@ -14907,6 +15134,10 @@ export class GameEngine {
     }
     for (let h of this.tinCrystals) {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 44) + 30, viewBounds)) continue;
+      if ((h.skinId || (this.currentHero?.id === "tin" && !h.visualOnly ? this.player?.skinId : "default")) === "tin_christmas") {
+        drawTinChristmasGiftCrystal(a, h, this.elapsedTime, c);
+        continue;
+      }
       let f = Math.min(1, (h.maxLife - h.life) / 1.2), v = Math.sin(h.pulse) * 4, T = h.radius + Math.sin(h.pulse * 1.5) * 4;
       a.save(), a.globalAlpha = f, a.translate(h.x, h.y);
       if (prof.enableRadialGlows) {
@@ -14920,10 +15151,10 @@ export class GameEngine {
       for (let ts = 0; ts < 6; ts++) {
         let ta = (Math.PI / 3) * ts;
         a.beginPath(), a.arc(0, 0, h.radius, ta + 0.08, ta + 0.72);
-        a.strokeStyle = c ? "#FFFFFF" : "#1F040C", a.lineWidth = 3.8, a.lineCap = "round", a.stroke();
-        a.strokeStyle = c ? "#000000" : "rgba(251, 113, 133, 0.9)", a.lineWidth = 2.0, a.stroke();
+        a.strokeStyle = c ? "#020617" : "#1F040C", a.lineWidth = 3.8, a.lineCap = "round", a.stroke();
+        a.strokeStyle = c ? "#09090B" : "rgba(251, 113, 133, 0.9)", a.lineWidth = 2.0, a.stroke();
       }
-      a.strokeStyle = c ? "#444444" : "rgba(254, 205, 211, 0.55)", a.lineWidth = 1.6, a.beginPath();
+      a.strokeStyle = c ? "#1E293B" : "rgba(254, 205, 211, 0.55)", a.lineWidth = 1.6, a.beginPath();
       for (let hi = 0; hi < 6; hi++) {
         let ha = (Math.PI / 3) * hi, hx = Math.cos(ha) * h.radius * 0.68, hy = Math.sin(ha) * h.radius * 0.68;
         hi === 0 ? a.moveTo(hx, hy) : a.lineTo(hx, hy);
@@ -14931,13 +15162,13 @@ export class GameEngine {
       a.closePath(), a.stroke(), a.restore();
       for (let si = 0; si < 3; si++) {
         let sa = -this.elapsedTime * 2.8 + (Math.PI * 2 / 3) * si;
-        a.fillStyle = c ? "#FFFFFF" : "#FDA4AF", a.beginPath(), a.arc(Math.cos(sa) * 26, Math.sin(sa) * 14 - 4, 2.6, 0, Math.PI * 2), a.fill();
+        a.fillStyle = c ? "#09090B" : "#FDA4AF", a.beginPath(), a.arc(Math.cos(sa) * 26, Math.sin(sa) * 14 - 4, 2.6, 0, Math.PI * 2), a.fill();
       }
-      a.fillStyle = "rgba(0, 0, 0, 0.5)", a.beginPath(), a.ellipse(0, 8, 12, 5, 0, 0, Math.PI * 2), a.fill(), a.translate(0, v - 4);
-      a.fillStyle = c ? "#000000" : "#E11D48", a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(7, 10), a.lineTo(0, 14), a.lineTo(-7, 10), a.lineTo(-12, -4), a.closePath(), a.fill();
-      a.fillStyle = c ? "#444444" : "#FB7185", a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(0, 14), a.closePath(), a.fill();
-      a.strokeStyle = "#FFE4E6", a.lineWidth = 1.8, a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(7, 10), a.lineTo(0, 14), a.lineTo(-7, 10), a.lineTo(-12, -4), a.closePath(), a.stroke();
-      a.beginPath(), a.moveTo(0, -20), a.lineTo(0, 10), a.strokeStyle = "#FFFFFF", a.lineWidth = 1.6, a.stroke(), a.restore();
+      a.fillStyle = c ? "rgba(9, 9, 11, 0.26)" : "rgba(0, 0, 0, 0.5)", a.beginPath(), a.ellipse(0, 8, 12, 5, 0, 0, Math.PI * 2), a.fill(), a.translate(0, v - 4);
+      a.fillStyle = c ? "#020617" : "#E11D48", a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(7, 10), a.lineTo(0, 14), a.lineTo(-7, 10), a.lineTo(-12, -4), a.closePath(), a.fill();
+      a.fillStyle = c ? "#1E293B" : "#FB7185", a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(0, 14), a.closePath(), a.fill();
+      a.strokeStyle = c ? "#020617" : "#FFE4E6", a.lineWidth = 1.8, a.beginPath(), a.moveTo(0, -24), a.lineTo(12, -4), a.lineTo(7, 10), a.lineTo(0, 14), a.lineTo(-7, 10), a.lineTo(-12, -4), a.closePath(), a.stroke();
+      a.beginPath(), a.moveTo(0, -20), a.lineTo(0, 10), a.strokeStyle = c ? "#334155" : "#FFFFFF", a.lineWidth = 1.6, a.stroke(), a.restore();
     }
     for (let h of this.frostBarrages) {
       if (!isCircleInViewBounds(h.x, h.y, h.radius + 20, viewBounds)) continue;
@@ -14946,15 +15177,15 @@ export class GameEngine {
       a.save(), a.translate(h.x, h.y), a.scale(1, 0.74);
       if (prof.enableRadialGlows) {
         let fbGrad = a.createRadialGradient(0, 0, Math.max(4, h.radius * 0.12), 0, 0, Math.max(12, h.radius));
-        fbGrad.addColorStop(0, c ? "rgba(255,255,255,0.24)" : "rgba(224, 242, 254, 0.28)");
-        fbGrad.addColorStop(0.7, c ? "rgba(148,163,184,0.12)" : "rgba(56, 189, 248, 0.14)");
+        fbGrad.addColorStop(0, c ? "rgba(9,9,11,0.22)" : "rgba(224, 242, 254, 0.28)");
+        fbGrad.addColorStop(0.7, c ? "rgba(30,41,59,0.14)" : "rgba(56, 189, 248, 0.14)");
         fbGrad.addColorStop(1, "rgba(0,0,0,0)");
         a.fillStyle = fbGrad;
       } else {
-        a.fillStyle = c ? "rgba(255,255,255,0.14)" : "rgba(56, 189, 248, 0.16)";
+        a.fillStyle = c ? "rgba(9,9,11,0.14)" : "rgba(56, 189, 248, 0.16)";
       }
       a.beginPath(), a.arc(0, 0, Math.max(12, h.radius), 0, Math.PI * 2), a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : "#7DD3FC", a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius * 0.96), 0, Math.PI * 2), a.stroke();
+      a.strokeStyle = c ? "#020617" : "#7DD3FC", a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, h.radius * 0.96), 0, Math.PI * 2), a.stroke();
       a.restore();
       for (let wi = 0; wi < 3; wi++) {
         let wa = et * 3.0 + (Math.PI * 2 * wi) / 3;
@@ -14965,13 +15196,13 @@ export class GameEngine {
       for (let ii = 0; ii < (prof.effectiveTier === "saver" ? 5 : 10); ii++) {
         let ix = Math.sin(step + ii * 31) * 0.78 * h.radius, iy = Math.cos(step * 1.3 + ii * 19) * 0.78 * h.radius;
         // Sculpted plunging ice spear + frost burst impact ring
-        a.fillStyle = c ? "#FFFFFF" : "#E0F2FE";
-        a.strokeStyle = c ? "#000000" : "#38BDF8";
+        a.fillStyle = c ? "#09090B" : "#E0F2FE";
+        a.strokeStyle = c ? "#020617" : "#38BDF8";
         a.lineWidth = 1.1;
         a.beginPath(), a.moveTo(ix, iy), a.lineTo(ix - 13, iy - 34), a.lineTo(ix - 6, iy - 37), a.closePath(), a.fill(), a.stroke();
-        a.strokeStyle = c ? "#CBD5E1" : "rgba(186, 230, 253, 0.75)", a.lineWidth = 1.5;
+        a.strokeStyle = c ? "#1E293B" : "rgba(186, 230, 253, 0.75)", a.lineWidth = 1.5;
         a.beginPath(), a.ellipse(ix, iy, 9, 4.5, 0, 0, Math.PI * 2), a.stroke();
-        a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(ix, iy, 2.5, 0, Math.PI * 2), a.fill();
+        a.fillStyle = c ? "#020617" : "#FFFFFF", a.beginPath(), a.arc(ix, iy, 2.5, 0, Math.PI * 2), a.fill();
       }
       a.restore();
     }
@@ -15023,9 +15254,9 @@ export class GameEngine {
       let r = Math.max(1.5, h.radius);
       let ang = Math.atan2(h.vy || -60, h.vx || 0) + Math.PI * 0.5;
       let isBlue = h.colorMode === "blue";
-      let outerCol = c ? "#1E293B" : isBlue ? "#0284C7" : "#DC2626";
-      let midCol = c ? "#475569" : isBlue ? "#38BDF8" : "#F97316";
-      let coreCol = c ? "#CBD5E1" : isBlue ? "#E0F2FE" : "#FEF08A";
+      let outerCol = c ? "#020617" : isBlue ? "#0284C7" : "#DC2626";
+      let midCol = c ? "#09090B" : isBlue ? "#38BDF8" : "#F97316";
+      let coreCol = c ? "#1E293B" : isBlue ? "#E0F2FE" : "#FEF08A";
       a.save();
       a.globalAlpha = f * 0.9;
       a.translate(h.x, h.y);
@@ -15071,15 +15302,15 @@ export class GameEngine {
       a.save(), a.translate(h.x, h.y), a.scale(1, 0.78);
       if (prof.enableRadialGlows) {
         let gxGrad = a.createRadialGradient(0, 0, Math.max(6, h.radius * 0.14), 0, 0, Math.max(16, h.radius));
-        gxGrad.addColorStop(0, c ? "rgba(15,23,42,0.55)" : h.isGalaxy ? "rgba(88, 28, 135, 0.45)" : "rgba(59, 7, 100, 0.4)");
-        gxGrad.addColorStop(0.68, c ? "rgba(148,163,184,0.16)" : "rgba(192, 132, 252, 0.18)");
+        gxGrad.addColorStop(0, c ? "rgba(2,6,23,0.48)" : h.isGalaxy ? "rgba(88, 28, 135, 0.45)" : "rgba(59, 7, 100, 0.4)");
+        gxGrad.addColorStop(0.68, c ? "rgba(15,23,42,0.18)" : "rgba(192, 132, 252, 0.18)");
         gxGrad.addColorStop(1, "rgba(0,0,0,0)");
         a.fillStyle = gxGrad;
       } else {
-        a.fillStyle = c ? "rgba(15,23,42,0.28)" : h.isGalaxy ? "rgba(88, 28, 135, 0.24)" : "rgba(59, 7, 100, 0.22)";
+        a.fillStyle = c ? "rgba(9,9,11,0.28)" : h.isGalaxy ? "rgba(88, 28, 135, 0.24)" : "rgba(59, 7, 100, 0.22)";
       }
       a.beginPath(), a.arc(0, 0, Math.max(16, h.radius), 0, Math.PI * 2), a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : gxRim, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(14, h.radius * 0.94), 0, Math.PI * 2), a.stroke();
+      a.strokeStyle = c ? "#020617" : gxRim, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(14, h.radius * 0.94), 0, Math.PI * 2), a.stroke();
       a.restore();
       drawTaperedArc(a, h.x, h.y, Math.max(16, h.radius * 0.82), h.rotation, h.rotation + 1.9, 4.6, gxPrimary, gxRim, c);
       drawTaperedArc(a, h.x, h.y, Math.max(16, h.radius * 0.82), h.rotation + Math.PI, h.rotation + Math.PI + 1.9, 4.6, gxPrimary, gxRim, c);
@@ -15099,14 +15330,14 @@ export class GameEngine {
       });
       a.translate(h.x, h.y), a.rotate(h.rotation);
       let v = h.isGalaxy ? 5 : 3;
-      for (let T = 0; T < v; T++) a.save(), a.rotate(Math.PI * 2 / v * T), a.beginPath(), a.moveTo(0, 0), a.bezierCurveTo(h.radius * 0.4, h.radius * 0.32, h.radius * 0.72, -h.radius * 0.22, h.radius * 0.96, h.radius * 0.12), a.strokeStyle = c ? (T % 2 === 0 ? "#FFFFFF" : "#94A3B8") : T % 2 == 0 ? "#E9D5FF" : "#38BDF8", a.lineWidth = h.isGalaxy ? 3.8 : 2.8, a.stroke(), a.restore();
+      for (let T = 0; T < v; T++) a.save(), a.rotate(Math.PI * 2 / v * T), a.beginPath(), a.moveTo(0, 0), a.bezierCurveTo(h.radius * 0.4, h.radius * 0.32, h.radius * 0.72, -h.radius * 0.22, h.radius * 0.96, h.radius * 0.12), a.strokeStyle = c ? (T % 2 === 0 ? "#020617" : "#1E293B") : T % 2 == 0 ? "#E9D5FF" : "#38BDF8", a.lineWidth = h.isGalaxy ? 3.8 : 2.8, a.stroke(), a.restore();
       let starStep = prof.effectiveTier === "saver" ? 2 : 1;
       for (let si = 0; si < h.stars.length; si += starStep) {
         let T = h.stars[si], b = h.radius * T.distRatio, x = T.angle + h.rotation * 0.6, C = Math.cos(x) * b, H = Math.sin(x) * b;
-        a.beginPath(), a.arc(C, H, T.size, 0, Math.PI * 2), a.fillStyle = c ? "#FFFFFF" : T.color, a.fill();
+        a.beginPath(), a.arc(C, H, T.size, 0, Math.PI * 2), a.fillStyle = c ? "#09090B" : T.color, a.fill();
       }
-      a.beginPath(), a.arc(0, 0, 22, 0, Math.PI * 2), a.fillStyle = c ? "#000000" : "#030712", a.fill(), a.strokeStyle = c ? "#FFFFFF" : h.isGalaxy ? "#F472B6" : "#C084FC", a.lineWidth = 3.0, a.stroke();
-      a.beginPath(), a.arc(0, 0, 28, 0.3, 2.5), a.strokeStyle = c ? "#CBD5E1" : "#67E8F9", a.lineWidth = 1.8, a.stroke(), a.beginPath(), a.arc(0, 0, 28, Math.PI + 0.3, Math.PI + 2.5), a.stroke(), a.restore();
+      a.beginPath(), a.arc(0, 0, 22, 0, Math.PI * 2), a.fillStyle = c ? "#020617" : "#030712", a.fill(), a.strokeStyle = c ? "#1E293B" : h.isGalaxy ? "#F472B6" : "#C084FC", a.lineWidth = 3.0, a.stroke();
+      a.beginPath(), a.arc(0, 0, 28, 0.3, 2.5), a.strokeStyle = c ? "#09090B" : "#67E8F9", a.lineWidth = 1.8, a.stroke(), a.beginPath(), a.arc(0, 0, 28, Math.PI + 0.3, Math.PI + 2.5), a.stroke(), a.restore();
     }
     for (let h of this.zones) {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 140) + 40, viewBounds)) continue;
@@ -15118,15 +15349,15 @@ export class GameEngine {
         a.save(), a.translate(h.x, h.y), a.scale(1, 0.72);
         if (prof.enableRadialGlows) {
           let zg = a.createRadialGradient(0, 0, Math.max(4, zr * 0.1), 0, 0, Math.max(12, zr));
-          zg.addColorStop(0, c ? "rgba(255,255,255,0.22)" : coreWash);
-          zg.addColorStop(0.7, c ? "rgba(148,163,184,0.14)" : midWash);
+          zg.addColorStop(0, c ? "rgba(9,9,11,0.22)" : coreWash);
+          zg.addColorStop(0.7, c ? "rgba(30,41,59,0.14)" : midWash);
           zg.addColorStop(1, "rgba(0,0,0,0)");
           a.fillStyle = zg;
         } else {
-          a.fillStyle = c ? "rgba(255,255,255,0.14)" : midWash;
+          a.fillStyle = c ? "rgba(9,9,11,0.14)" : midWash;
         }
         a.beginPath(), a.arc(0, 0, Math.max(12, zr), 0, Math.PI * 2), a.fill();
-        a.strokeStyle = c ? "#FFFFFF" : rimCol, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, zr * 0.96), 0, Math.PI * 2), a.stroke();
+        a.strokeStyle = c ? "#020617" : rimCol, a.lineWidth = 2.0, a.beginPath(), a.arc(0, 0, Math.max(12, zr * 0.96), 0, Math.PI * 2), a.stroke();
         a.restore();
       };
       if (h.kind === "arrow_rain") {
@@ -15139,7 +15370,7 @@ export class GameEngine {
         for (let H = 0; H < 12; H++) {
           let dx = Math.sin(b + H * 41) * 0.78 * zr, dy = Math.cos(b * 1.4 + H * 29) * 0.56 * zr;
           let ax = h.x + dx, ay = h.y + dy;
-          a.strokeStyle = c ? "#FFFFFF" : "#FDE68A", a.lineWidth = 2.4, a.beginPath(), a.moveTo(ax - 12, ay - 38), a.lineTo(ax, ay), a.stroke();
+          a.strokeStyle = c ? "#020617" : "#FDE68A", a.lineWidth = 2.4, a.beginPath(), a.moveTo(ax - 12, ay - 38), a.lineTo(ax, ay), a.stroke();
           drawFacetedShard(a, { x: ax, y: ay, size: 5.2, rot: 0.25, aspect: 1.5, primary: "#10B981", highlight: "#FEF08A", shadow: "#064E3B", rim: "#ECFDF5", isMono: c });
         }
       } else if (h.kind === "fox_king_rain") {
@@ -15151,7 +15382,7 @@ export class GameEngine {
         let v = Math.floor(f * 20);
         for (let T = 0; T < 12; T++) {
           let bx = h.x + Math.sin(v + T * 37) * 0.78 * zr, by = h.y + Math.cos(v * 1.5 + T * 23) * 0.56 * zr;
-          a.strokeStyle = c ? "#FFFFFF" : "#FDE68A", a.lineWidth = 2.6, a.beginPath(), a.moveTo(bx + 10, by - 36), a.lineTo(bx, by), a.stroke();
+          a.strokeStyle = c ? "#020617" : "#FDE68A", a.lineWidth = 2.6, a.beginPath(), a.moveTo(bx + 10, by - 36), a.lineTo(bx, by), a.stroke();
           drawFacetedShard(a, { x: bx, y: by, size: 5.5, rot: f * 3 + T, shape: "rock", primary: "#EA580C", highlight: "#FEF08A", shadow: "#431407", rim: "#FB923C", isMono: c });
         }
       } else if (h.kind === "blizzard_vortex") {
@@ -15165,7 +15396,7 @@ export class GameEngine {
         drawCleanZonePool("#F59E0B", "rgba(245, 158, 11, 0.28)", "rgba(180, 83, 9, 0.14)");
         for (let ci = 0; ci < 6; ci++) {
           let ca = (Math.PI / 3) * ci + h.x * 0.02;
-          a.strokeStyle = c ? "#E2E8F0" : "rgba(254, 240, 138, 0.78)", a.lineWidth = 2.2;
+          a.strokeStyle = c ? "#09090B" : "rgba(254, 240, 138, 0.78)", a.lineWidth = 2.2;
           a.beginPath(), a.moveTo(h.x + Math.cos(ca) * 14, h.y + Math.sin(ca) * 10), a.lineTo(h.x + Math.cos(ca + 0.14) * zr * 0.5, h.y + Math.sin(ca + 0.14) * zr * 0.36), a.lineTo(h.x + Math.cos(ca - 0.06) * zr * 0.86, h.y + Math.sin(ca - 0.06) * zr * 0.62), a.stroke();
           drawFacetedShard(a, { x: h.x + Math.cos(ca) * zr * 0.62, y: h.y + Math.sin(ca) * zr * 0.44 - Math.abs(Math.sin(f * 6 + ci)) * 11, size: 7.2, rot: ca + ci, shape: "rock", primary: "#92400E", highlight: "#FEF08A", shadow: "#1C1917", rim: "#F59E0B", isMono: c });
         }
@@ -15178,8 +15409,8 @@ export class GameEngine {
         for (let T = 0; T < 8; T++) {
           let b = f * 2.8 + (Math.PI * 2 / 8) * T, d = zr * (0.28 + 0.56 * ((f * 0.75 + T * 0.14) % 1));
           let fx = h.x + Math.cos(b) * d, fy = h.y + Math.sin(b) * d * 0.72, sway = Math.sin(f * 11 + T) * 4.2;
-          a.fillStyle = c ? "#94A3B8" : "#EA580C", a.beginPath(), a.moveTo(fx - 6, fy + 2), a.bezierCurveTo(fx - 6.5, fy - 8, fx + sway, fy - 18, fx + sway, fy - 22), a.bezierCurveTo(fx + 4, fy - 12, fx + 6.5, fy - 5, fx + 6, fy + 2), a.closePath(), a.fill();
-          a.fillStyle = c ? "#FFFFFF" : "#FEF08A", a.beginPath(), a.moveTo(fx - 2.4, fy + 1), a.quadraticCurveTo(fx + sway * 0.5, fy - 13, fx + 2.4, fy + 1), a.closePath(), a.fill();
+          a.fillStyle = c ? "#09090B" : "#EA580C", a.beginPath(), a.moveTo(fx - 6, fy + 2), a.bezierCurveTo(fx - 6.5, fy - 8, fx + sway, fy - 18, fx + sway, fy - 22), a.bezierCurveTo(fx + 4, fy - 12, fx + 6.5, fy - 5, fx + 6, fy + 2), a.closePath(), a.fill();
+          a.fillStyle = c ? "#1E293B" : "#FEF08A", a.beginPath(), a.moveTo(fx - 2.4, fy + 1), a.quadraticCurveTo(fx + sway * 0.5, fy - 13, fx + 2.4, fy + 1), a.closePath(), a.fill();
           if (T % 2 === 0) {
             drawFacetedShard(a, { x: fx, y: fy - 14 - ((f * 18 + T * 5) % 12), size: 3.8, rot: b, shape: "crystal", primary: "#EF4444", highlight: "#FEF08A", shadow: "#450A0A", rim: "#FACC15", isMono: c });
           }
@@ -15271,28 +15502,28 @@ export class GameEngine {
       for (let seg = 0; seg < 4; seg++) {
         let sa = this.elapsedTime * (ready ? 2.4 : 0.6) + (Math.PI * 0.5) * seg;
         a.beginPath(), a.arc(0, 0, pr, sa + 0.14, sa + 1.24);
-        a.strokeStyle = c ? "#0F172A" : "#1E1B4B", a.lineWidth = 4.2, a.lineCap = "round", a.stroke();
-        a.strokeStyle = c ? "#FFFFFF" : seg % 2 === 0 ? padColor : "#38BDF8", a.lineWidth = 2.0, a.stroke();
+        a.strokeStyle = c ? "#020617" : "#1E1B4B", a.lineWidth = 4.2, a.lineCap = "round", a.stroke();
+        a.strokeStyle = c ? "#1E293B" : seg % 2 === 0 ? padColor : "#38BDF8", a.lineWidth = 2.0, a.stroke();
       }
       a.restore();
       if (ready) {
         a.save(), a.rotate(this.elapsedTime * 2.4);
-        a.strokeStyle = c ? "#E2E8F0" : "rgba(56, 189, 248, 0.78)", a.lineWidth = 1.8, a.beginPath();
+        a.strokeStyle = c ? "#09090B" : "rgba(56, 189, 248, 0.78)", a.lineWidth = 1.8, a.beginPath();
         for (let ri = 0; ri < 4; ri++) {
           let ra = (Math.PI / 2) * ri, rx = Math.cos(ra) * pad.radius * 0.72, ry = Math.sin(ra) * pad.radius * 0.72;
           ri === 0 ? a.moveTo(rx, ry) : a.lineTo(rx, ry);
         }
         a.closePath(), a.stroke();
         a.rotate(-this.elapsedTime * 3.8);
-        a.strokeStyle = c ? "#000000" : "rgba(244, 114, 182, 0.85)", a.lineWidth = 1.6, a.beginPath();
+        a.strokeStyle = c ? "#020617" : "rgba(244, 114, 182, 0.85)", a.lineWidth = 1.6, a.beginPath();
         for (let ti = 0; ti < 3; ti++) {
           let ta = (Math.PI * 2 / 3) * ti, tx = Math.cos(ta) * pad.radius * 0.52, ty = Math.sin(ta) * pad.radius * 0.52;
           ti === 0 ? a.moveTo(tx, ty) : a.lineTo(tx, ty);
         }
         a.closePath(), a.stroke(), a.restore();
       }
-      a.beginPath(), a.arc(0, 0, 12, 0, Math.PI * 2), a.fillStyle = c ? "#0F172A" : ready ? "#090418" : "#475569", a.fill(), a.strokeStyle = c ? "#FFFFFF" : ready ? "#67E8F9" : "#94A3B8", a.lineWidth = 2, a.stroke();
-      a.font = '800 10px "JetBrains Mono", monospace', a.textAlign = "center", a.fillStyle = c ? "#FFFFFF" : "#F5D0FE", a.fillText(ready ? `D\u1ECACH C${m + 1}` : `${pad.teleportCd.toFixed(1)}s`, 0, -pad.radius - 6), a.restore();
+      a.beginPath(), a.arc(0, 0, 12, 0, Math.PI * 2), a.fillStyle = c ? "#020617" : ready ? "#090418" : "#475569", a.fill(), a.strokeStyle = c ? "#1E293B" : ready ? "#67E8F9" : "#94A3B8", a.lineWidth = 2, a.stroke();
+      a.font = '800 10px "JetBrains Mono", monospace', a.textAlign = "center", a.fillStyle = c ? "#09090B" : "#F5D0FE", a.fillText(ready ? `D\u1ECACH C${m + 1}` : `${pad.teleportCd.toFixed(1)}s`, 0, -pad.radius - 6), a.restore();
     }
     for (let h of this.bossWarnings) {
       if (!isCircleInViewBounds(h.x, h.y, (h.radius || 80) + 30, viewBounds)) continue;
@@ -15301,20 +15532,20 @@ export class GameEngine {
       a.save();
       // Clean tactical hazard warning perimeter + contracting impact ring (no magic circle)
       a.beginPath(), a.ellipse(h.x, h.y, Math.max(6, h.radius), Math.max(5, h.radius * 0.78), 0, 0, Math.PI * 2);
-      a.fillStyle = c ? "rgba(255,255,255,0.12)" : isIce ? `rgba(56, 189, 248, ${0.14 * v})` : isVenom ? `rgba(34, 197, 94, ${0.14 * v})` : `rgba(239, 68, 68, ${0.14 * v})`, a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : T, a.globalAlpha = 0.86, a.lineWidth = isApoc ? 3.2 : 2.4, a.stroke();
+      a.fillStyle = c ? "rgba(9,9,11,0.14)" : isIce ? `rgba(56, 189, 248, ${0.14 * v})` : isVenom ? `rgba(34, 197, 94, ${0.14 * v})` : `rgba(239, 68, 68, ${0.14 * v})`, a.fill();
+      a.strokeStyle = c ? "#020617" : T, a.globalAlpha = 0.86, a.lineWidth = isApoc ? 3.2 : 2.4, a.stroke();
       a.globalAlpha = 0.95;
-      a.beginPath(), a.ellipse(h.x, h.y, Math.max(4, h.radius * (1 - f)), Math.max(3, h.radius * (1 - f) * 0.78), 0, 0, Math.PI * 2), a.strokeStyle = c ? "#FFFFFF" : "#FEF08A", a.lineWidth = 3.2, a.stroke();
+      a.beginPath(), a.ellipse(h.x, h.y, Math.max(4, h.radius * (1 - f)), Math.max(3, h.radius * (1 - f) * 0.78), 0, 0, Math.PI * 2), a.strokeStyle = c ? "#09090B" : "#FEF08A", a.lineWidth = 3.2, a.stroke();
       for (let seg = 0; seg < 4; seg++) {
         let sa = (Math.PI * 0.5) * seg - h.timer * 2.2;
         a.beginPath(), a.arc(h.x, h.y, Math.max(6, h.radius * 0.52), sa, sa + 0.95);
-        a.strokeStyle = c ? "#CBD5E1" : T, a.globalAlpha = 0.65 * v, a.lineWidth = 2.0, a.stroke();
+        a.strokeStyle = c ? "#1E293B" : T, a.globalAlpha = 0.65 * v, a.lineWidth = 2.0, a.stroke();
       }
       a.globalAlpha = 0.95;
       if (h.kind === "sword_strike") {
-        a.strokeStyle = c ? "#FFFFFF" : "rgba(253, 224, 71, 0.65)", a.lineWidth = 3.4, a.beginPath(), a.moveTo(h.x, h.y - h.radius * 2.2 * (1 - f * 0.4)), a.lineTo(h.x, h.y), a.stroke();
+        a.strokeStyle = c ? "#020617" : "rgba(253, 224, 71, 0.65)", a.lineWidth = 3.4, a.beginPath(), a.moveTo(h.x, h.y - h.radius * 2.2 * (1 - f * 0.4)), a.lineTo(h.x, h.y), a.stroke();
       }
-      a.strokeStyle = c ? "#FFFFFF" : T, a.lineWidth = 1.6, a.beginPath(), a.moveTo(h.x - 16, h.y), a.lineTo(h.x + 16, h.y), a.moveTo(h.x, h.y - 16), a.lineTo(h.x, h.y + 16), a.stroke(), a.restore();
+      a.strokeStyle = c ? "#020617" : T, a.lineWidth = 1.6, a.beginPath(), a.moveTo(h.x - 16, h.y), a.lineTo(h.x + 16, h.y), a.moveTo(h.x, h.y - 16), a.lineTo(h.x, h.y + 16), a.stroke(), a.restore();
     }
     for (let h of this.bossShockRings) {
       if (!isCircleInViewBounds(h.x, h.y, (h.currentRadius || 60) + 30, viewBounds)) continue;
@@ -15325,16 +15556,16 @@ export class GameEngine {
       a.scale(1, 0.76);
       // Dark contrast outer shock band
       a.globalAlpha = f * 0.55;
-      a.beginPath(), a.arc(0, 0, sr, 0, Math.PI * 2), a.strokeStyle = c ? "#000000" : "#090D16", a.lineWidth = (h.ringWidth || 10) * 1.45, a.stroke();
+      a.beginPath(), a.arc(0, 0, sr, 0, Math.PI * 2), a.strokeStyle = c ? "#020617" : "#090D16", a.lineWidth = (h.ringWidth || 10) * 1.45, a.stroke();
       // Main elemental pressure band
       a.globalAlpha = f * 0.85;
-      a.beginPath(), a.arc(0, 0, sr, 0, Math.PI * 2), a.strokeStyle = c ? "#94A3B8" : h.color, a.lineWidth = (h.ringWidth || 10) * 0.85, a.stroke();
+      a.beginPath(), a.arc(0, 0, sr, 0, Math.PI * 2), a.strokeStyle = c ? "#09090B" : h.color, a.lineWidth = (h.ringWidth || 10) * 0.85, a.stroke();
       // Asymmetric leading crest & specular highlight crescent
       a.globalAlpha = f;
       a.beginPath(), a.arc(0, 0, Math.max(4, sr - 5), -0.6, Math.PI + 0.4);
-      a.strokeStyle = c ? "#FFFFFF" : h.accentColor, a.lineWidth = 4.2, a.lineCap = "round", a.stroke();
+      a.strokeStyle = c ? "#1E293B" : h.accentColor, a.lineWidth = 4.2, a.lineCap = "round", a.stroke();
       a.beginPath(), a.arc(0, 0, Math.max(2, sr - 3), 0.2, Math.PI * 1.35);
-      a.strokeStyle = "#FFFFFF", a.lineWidth = 1.6, a.stroke();
+      a.strokeStyle = c ? "#020617" : "#FFFFFF", a.lineWidth = 1.6, a.stroke();
       a.restore();
     }
     for (let h of this.bossBeams) {
@@ -15342,20 +15573,20 @@ export class GameEngine {
       if (a.save(), h.triggered) {
         let f = Math.max(0, h.fadeTimer / 0.38);
         a.lineCap = "round";
-        a.globalAlpha = f * 0.58, a.strokeStyle = "#090D16", a.lineWidth = h.width * (1.38 + 0.4 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
-        a.globalAlpha = f * 0.9, a.strokeStyle = h.color, a.lineWidth = h.width * (0.9 + 0.45 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
-        a.strokeStyle = h.glowColor, a.lineWidth = h.width * 0.55 * f, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
-        a.strokeStyle = "#FFFFFF", a.lineWidth = Math.max(3, h.width * 0.24 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.globalAlpha = f * 0.58, a.strokeStyle = c ? "#020617" : "#090D16", a.lineWidth = h.width * (1.38 + 0.4 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.globalAlpha = f * 0.9, a.strokeStyle = c ? "#09090B" : h.color, a.lineWidth = h.width * (0.9 + 0.45 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.strokeStyle = c ? "#1E293B" : h.glowColor, a.lineWidth = h.width * 0.55 * f, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.strokeStyle = c ? "#020617" : "#FFFFFF", a.lineWidth = Math.max(3, h.width * 0.24 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
       } else {
         // Dark-backed beam telegraph corridor + animated danger chevrons (zero setLineDash)
         let f = Math.min(1, h.timer / Math.max(0.05, h.duration || 1)), v = 0.45 + 0.45 * Math.sin(h.timer * 24);
         let bdx = h.x2 - h.x1, bdy = h.y2 - h.y1, bLen = Math.hypot(bdx, bdy) || 1, bAng = Math.atan2(bdy, bdx);
         a.lineCap = "round";
-        a.strokeStyle = "#090D16", a.globalAlpha = 0.42, a.lineWidth = h.width * 1.08, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
-        a.strokeStyle = h.color, a.globalAlpha = 0.28 * v, a.lineWidth = h.width * 0.92, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
-        a.globalAlpha = 0.88, a.strokeStyle = h.glowColor, a.lineWidth = Math.max(2, h.width * 0.24 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.strokeStyle = c ? "#020617" : "#090D16", a.globalAlpha = 0.42, a.lineWidth = h.width * 1.08, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.strokeStyle = c ? "#09090B" : h.color, a.globalAlpha = 0.28 * v, a.lineWidth = h.width * 0.92, a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
+        a.globalAlpha = 0.88, a.strokeStyle = c ? "#1E293B" : h.glowColor, a.lineWidth = Math.max(2, h.width * 0.24 * f), a.beginPath(), a.moveTo(h.x1, h.y1), a.lineTo(h.x2, h.y2), a.stroke();
         let chevCount = Math.min(10, Math.max(3, Math.floor(bLen / 75))), chevW = Math.max(6, h.width * 0.34);
-        a.save(), a.translate(h.x1, h.y1), a.rotate(bAng), a.strokeStyle = c ? "#FFFFFF" : h.glowColor, a.lineWidth = 2.2;
+        a.save(), a.translate(h.x1, h.y1), a.rotate(bAng), a.strokeStyle = c ? "#020617" : h.glowColor, a.lineWidth = 2.2;
         for (let ci = 0; ci < chevCount; ci++) {
           let cx = ((ci + (this.elapsedTime * 3.5) % 1) / chevCount) * bLen;
           if (cx > 12 && cx < bLen - 12) {
@@ -15371,9 +15602,9 @@ export class GameEngine {
         if (!isCircleInViewBounds(h.x, h.y, (h.radius || 8) + 12, viewBounds)) continue;
         let xr = Math.max(4, h.radius || 6);
         a.save(), a.translate(h.x, h.y);
-        a.fillStyle = c ? "#0F172A" : "#0D9488", a.strokeStyle = c ? "#FFFFFF" : "#CCFBF1", a.lineWidth = 1.4;
+        a.fillStyle = c ? "#09090B" : "#0D9488", a.strokeStyle = c ? "#020617" : "#CCFBF1", a.lineWidth = 1.4;
         a.beginPath(), a.moveTo(0, -xr * 1.25), a.lineTo(xr * 0.95, 0), a.lineTo(0, xr * 1.25), a.lineTo(-xr * 0.95, 0), a.closePath(), a.fill(), a.stroke();
-        a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(0, -xr * 0.22, Math.max(1.2, xr * 0.28), 0, Math.PI * 2), a.fill();
+        a.fillStyle = c ? "#1E293B" : "#FFFFFF", a.beginPath(), a.arc(0, -xr * 0.22, Math.max(1.2, xr * 0.28), 0, Math.PI * 2), a.fill();
         a.restore();
       }
     }
@@ -15399,77 +15630,77 @@ export class GameEngine {
         }
         a.closePath();
         let x = a.createLinearGradient(-T, -T, T, T);
-        x.addColorStop(0, "rgba(224, 242, 254, 0.72)"), x.addColorStop(0.5, "rgba(56, 189, 248, 0.52)"), x.addColorStop(1, "rgba(2, 132, 199, 0.65)"), a.fillStyle = c ? "rgba(0, 0, 0, 0.45)" : x, a.fill(), a.strokeStyle = c ? "#000000" : "#E0F2FE", a.lineWidth = f ? 3.5 : 2.2, a.stroke(), a.strokeStyle = "rgba(255, 255, 255, 0.75)", a.lineWidth = f ? 2.4 : 1.4, a.beginPath(), a.moveTo(-T * 0.45, -T * 0.55), a.lineTo(T * 0.1, T * 0.35), a.moveTo(-T * 0.15, -T * 0.7), a.lineTo(T * 0.4, 0), a.stroke();
+        x.addColorStop(0, "rgba(224, 242, 254, 0.72)"), x.addColorStop(0.5, "rgba(56, 189, 248, 0.52)"), x.addColorStop(1, "rgba(2, 132, 199, 0.65)"), a.fillStyle = c ? "rgba(9, 9, 11, 0.45)" : x, a.fill(), a.strokeStyle = c ? "#020617" : "#E0F2FE", a.lineWidth = f ? 3.5 : 2.2, a.stroke(), a.strokeStyle = c ? "#1E293B" : "rgba(255, 255, 255, 0.75)", a.lineWidth = f ? 2.4 : 1.4, a.beginPath(), a.moveTo(-T * 0.45, -T * 0.55), a.lineTo(T * 0.1, T * 0.35), a.moveTo(-T * 0.15, -T * 0.7), a.lineTo(T * 0.4, 0), a.stroke();
         for (let C = 0; C < (f ? 6 : 3); C++) {
           let H = this.elapsedTime * 2.5 + Math.PI * 2 / (f ? 6 : 3) * C, D = T * 1.08 * Math.cos(H), P = T * 0.65 * Math.sin(H);
-          a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(D, P, f ? 3.5 : 2.2, 0, Math.PI * 2), a.fill();
+          a.fillStyle = c ? "#020617" : "#FFFFFF", a.beginPath(), a.arc(D, P, f ? 3.5 : 2.2, 0, Math.PI * 2), a.fill();
         }
         a.restore();
       }
       if ((h.longhoiBurnStacks || 0) > 0 || h.tin_hasMark || (h.tin_hits || 0) > 0 || typeof h.hau_vitalAngle === "number" || h.hau_allVitalsOpen || Boolean(h.lam_seal) || (h.uyen_discordTimer || 0) > 0 || (h.sany_hypnosisLockTimer || 0) > 0 || (h.sany_hypnotizedTimer || 0) > 0 || ((h.thai_sunderStacks || 0) > 0 && (h.thai_sunderTimer || 0) > 0) || (h.tuan_c2FreezeTimer || 0) > 0 || Boolean(h._inTuanDim2)) {
         drawEnemyStatusVfx(a, h, this.elapsedTime, c, enableAdd);
       }
-      if (h.taidu_empTimer && h.taidu_empTimer > 0) a.fillStyle = "#38BDF8", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1EMP", h.x, h.y - h.radius - 13);
-      else if (h.gau_quakeTimer && h.gau_quakeTimer > 0) a.fillStyle = "#FBBF24", a.font = '800 12px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1 CH\u1EA4N", h.x, h.y - h.radius - 13);
+      if (h.taidu_empTimer && h.taidu_empTimer > 0) a.fillStyle = c ? "#09090B" : "#38BDF8", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1EMP", h.x, h.y - h.radius - 13);
+      else if (h.gau_quakeTimer && h.gau_quakeTimer > 0) a.fillStyle = c ? "#09090B" : "#FBBF24", a.font = '800 12px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText("\u26A1 CH\u1EA4N", h.x, h.y - h.radius - 13);
       else if (h.bao_marks && h.bao_marks > 0) {
-        let f = h.bao_marks, v = h.y - h.radius - 17, T = f >= 2 ? "#F43F5E" : "#E879F9", b = this.elapsedTime * 2.4;
+        let f = h.bao_marks, v = h.y - h.radius - 17, T = c ? "#09090B" : f >= 2 ? "#F43F5E" : "#E879F9", b = this.elapsedTime * 2.4;
         a.save(), a.translate(h.x, v);
         a.strokeStyle = T, a.lineWidth = 1.6, a.beginPath(), a.arc(0, 0, 7.5, b, b + Math.PI * 1.45), a.stroke();
-        a.fillStyle = f >= 3 ? "#FFFFFF" : T, a.beginPath(), a.moveTo(0, -5.5), a.lineTo(4.8, 0), a.lineTo(0, 5.5), a.lineTo(-4.8, 0), a.closePath(), a.fill();
-        a.strokeStyle = "#581C87", a.lineWidth = 1, a.stroke();
+        a.fillStyle = c ? "#020617" : f >= 3 ? "#FFFFFF" : T, a.beginPath(), a.moveTo(0, -5.5), a.lineTo(4.8, 0), a.lineTo(0, 5.5), a.lineTo(-4.8, 0), a.closePath(), a.fill();
+        a.strokeStyle = c ? "#1E293B" : "#581C87", a.lineWidth = 1, a.stroke();
         for (let x = 0; x < f; x++) {
           let C = -Math.PI / 2 + Math.PI * 2 / 3 * x;
           a.beginPath(), a.arc(Math.cos(C) * 10.5, Math.sin(C) * 10.5, 2.3, 0, Math.PI * 2), a.fillStyle = T, a.fill();
         }
         a.restore();
       } else if ((h.thai_sunderStacks || 0) > 0 && (h.thai_sunderTimer || 0) > 0) {
-        a.fillStyle = h.thai_sunderStacks >= THAI_SUNDER_MAX_STACKS ? "#FDE047" : "#F59E0B", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`⚔️-${h.thai_sunderStacks * 5}%`, h.x, h.y - h.radius - 12);
-      } else (h.longhoiBurnStacks || 0) > 0 && (a.fillStyle = (h.longhoiBurnAmpTimer || 0) > 0 || (h.longhoiBurnStacks || 0) >= 25 ? "#FEF08A" : (h.longhoiBurnStacks || 0) >= 10 ? "#F87171" : "#FB923C", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`🔥x${h.longhoiBurnStacks}`, h.x, h.y - h.radius - 12));
+        a.fillStyle = c ? "#09090B" : h.thai_sunderStacks >= THAI_SUNDER_MAX_STACKS ? "#FDE047" : "#F59E0B", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`⚔️-${h.thai_sunderStacks * 5}%`, h.x, h.y - h.radius - 12);
+      } else (h.longhoiBurnStacks || 0) > 0 && (a.fillStyle = c ? "#09090B" : (h.longhoiBurnAmpTimer || 0) > 0 || (h.longhoiBurnStacks || 0) >= 25 ? "#FEF08A" : (h.longhoiBurnStacks || 0) >= 10 ? "#F87171" : "#FB923C", a.font = '800 11px "JetBrains Mono", monospace', a.textAlign = "center", a.fillText(`🔥x${h.longhoiBurnStacks}`, h.x, h.y - h.radius - 12));
       if (h.duy_marks && h.duy_marks > 0) {
-        let dm = h.duy_marks, dy = h.y - h.radius - 18, dc = dm >= 2 ? "#F43F5E" : "#14B8A6";
+        let dm = h.duy_marks, dy = h.y - h.radius - 18, dc = c ? "#09090B" : dm >= 2 ? "#F43F5E" : "#14B8A6";
         a.save(), a.translate(h.x, dy);
         for (let di = 0; di < 3; di++) {
           let ox = (di - 1) * 9;
           a.beginPath(), a.arc(ox, 0, di < dm ? 3.5 : 2.5, 0, Math.PI * 2);
           a.fillStyle = di < dm ? dc : "rgba(15, 23, 42, 0.7)";
-          a.fill(), a.strokeStyle = "#FDE68A", a.lineWidth = 1.1, a.stroke();
+          a.fill(), a.strokeStyle = c ? "#020617" : "#FDE68A", a.lineWidth = 1.1, a.stroke();
         }
         a.restore();
       }
       if ((h.bach_windMarks || 0) > 0) {
-        let bm = h.bach_windMarks, by = h.y - h.radius - 18, bc = bm >= 2 ? "#E879F9" : "#22D3EE";
+        let bm = h.bach_windMarks, by = h.y - h.radius - 18, bc = c ? "#09090B" : bm >= 2 ? "#E879F9" : "#22D3EE";
         a.save(), a.translate(h.x, by);
         for (let bi = 0; bi < 3; bi++) {
           let ox = (bi - 1) * 9.5;
           a.beginPath(), a.moveTo(ox, -4.5), a.lineTo(ox + 4, 0), a.lineTo(ox, 4.5), a.lineTo(ox - 4, 0), a.closePath();
           a.fillStyle = bi < bm ? bc : "rgba(15, 23, 42, 0.72)";
-          a.fill(), a.strokeStyle = "#FFFFFF", a.lineWidth = 1.0, a.stroke();
+          a.fill(), a.strokeStyle = c ? "#020617" : "#FFFFFF", a.lineWidth = 1.0, a.stroke();
         }
         a.restore();
       }
       if ((h.phong_c3_marked || 0) > 0) {
         let pr = h.radius + 10 + Math.sin(this.elapsedTime * 14) * 2.5;
         a.save(), a.translate(h.x, h.y), a.rotate(this.elapsedTime * 3.5);
-        a.strokeStyle = c ? "#FFFFFF" : "#22D3EE", a.lineWidth = 2.2;
+        a.strokeStyle = c ? "#020617" : "#22D3EE", a.lineWidth = 2.2;
         a.beginPath(), a.arc(0, 0, pr, 0, Math.PI * 2), a.stroke();
-        a.strokeStyle = c ? "#000000" : "#F43F5E", a.lineWidth = 2.4;
+        a.strokeStyle = c ? "#1E293B" : "#F43F5E", a.lineWidth = 2.4;
         a.beginPath(), a.moveTo(-pr * 0.58, -pr * 0.58), a.lineTo(pr * 0.58, pr * 0.58), a.moveTo(-pr * 0.58, pr * 0.58), a.lineTo(pr * 0.58, -pr * 0.58), a.stroke();
         for (let k = 0; k < 4; k++) {
           let ma = (Math.PI / 2) * k;
-          a.fillStyle = c ? "#FFFFFF" : "#22D3EE";
+          a.fillStyle = c ? "#020617" : "#22D3EE";
           a.beginPath(), a.arc(Math.cos(ma) * pr, Math.sin(ma) * pr, 2.4, 0, Math.PI * 2), a.fill();
         }
         a.restore();
       }
       if ((h.rootTimer || 0) > 0) {
         a.save(), a.translate(h.x, h.y + h.radius * 0.45), a.scale(1, 0.48);
-        a.strokeStyle = c ? "#FFFFFF" : "#FACC15", a.lineWidth = 2.6, a.beginPath(), a.arc(0, 0, h.radius * 1.18, 0, Math.PI * 2), a.stroke();
+        a.strokeStyle = c ? "#020617" : "#FACC15", a.lineWidth = 2.6, a.beginPath(), a.arc(0, 0, h.radius * 1.18, 0, Math.PI * 2), a.stroke();
         a.restore();
       }
       if ((h.sealTimer || 0) > 0) {
         a.save(), a.translate(h.x, h.y);
         let sr = h.radius + 10;
-        a.strokeStyle = c ? "#FFFFFF" : "#FDE047", a.lineWidth = 2.4;
+        a.strokeStyle = c ? "#020617" : "#FDE047", a.lineWidth = 2.4;
         a.beginPath(), a.arc(0, 0, sr, 0, Math.PI * 2), a.stroke();
         for (let bi = 0; bi < 4; bi++) {
           let bx = Math.cos((Math.PI / 2) * bi + this.elapsedTime * 1.2) * sr * 0.85;
@@ -15479,7 +15710,7 @@ export class GameEngine {
       }
       if ((h.knockupTimer || 0) > 0) {
         a.save(), a.translate(h.x, h.y - h.radius - 14);
-        a.strokeStyle = c ? "#FFFFFF" : "#F97316", a.lineWidth = 2.2;
+        a.strokeStyle = c ? "#020617" : "#F97316", a.lineWidth = 2.2;
         a.beginPath(), a.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2), a.stroke();
         a.restore();
       }
@@ -15488,8 +15719,8 @@ export class GameEngine {
         for (let ws = 0; ws < 4; ws++) {
           let wa = (Math.PI * 0.5) * ws;
           a.beginPath(), a.arc(0, 0, h.radius + 14, wa + 0.1, wa + 1.1);
-          a.strokeStyle = "#422006", a.lineWidth = 3.6, a.lineCap = "round", a.stroke();
-          a.strokeStyle = c ? "#FFFFFF" : "#FDE047", a.lineWidth = 2.0, a.stroke();
+          a.strokeStyle = c ? "#020617" : "#422006", a.lineWidth = 3.6, a.lineCap = "round", a.stroke();
+          a.strokeStyle = c ? "#1E293B" : "#FDE047", a.lineWidth = 2.0, a.stroke();
         }
         a.restore();
       }
@@ -15510,12 +15741,12 @@ export class GameEngine {
       a.save(), a.globalAlpha = T * 0.9, a.translate(h.x, h.y), a.rotate(h.facing), a.scale(0.85 + f * 0.15, 0.85 + f * 0.15);
       // Flowing phantom cloak behind Bao's shadow clone
       let wv = Math.sin(this.elapsedTime * 14 + (h.cloneIdx || 0)) * 5;
-      a.fillStyle = "rgba(88, 28, 135, 0.72)", a.strokeStyle = "#E879F9", a.lineWidth = 1.6;
+      a.fillStyle = c ? "rgba(9, 9, 11, 0.86)" : "rgba(88, 28, 135, 0.72)", a.strokeStyle = c ? "#020617" : "#E879F9", a.lineWidth = 1.6;
       a.beginPath(), a.moveTo(-4, -18), a.quadraticCurveTo(-24, -16 + wv, -34, -4 + wv * 0.5), a.lineTo(-28, 0), a.lineTo(-34, 4 - wv * 0.5), a.quadraticCurveTo(-24, 16 - wv, -4, 18), a.closePath(), a.fill(), a.stroke();
-      a.beginPath(), a.arc(0, 0, 23, 0, Math.PI * 2), a.strokeStyle = "rgba(232, 121, 249, 0.5)", a.lineWidth = 2, a.stroke();
-      a.beginPath(), a.arc(0, 0, 18.5, 0, Math.PI * 2), a.fillStyle = "#3B0764", a.fill(), a.strokeStyle = "#E879F9", a.lineWidth = 2.5, a.stroke();
-      a.beginPath(), a.arc(0, 0, 8, 0, Math.PI * 2), a.fillStyle = "#A855F7", a.fill();
-      a.fillStyle = "#F5D0FE", a.beginPath(), a.ellipse(11, -5, 3, 1.8, -0.25, 0, Math.PI * 2), a.ellipse(11, 5, 3, 1.8, 0.25, 0, Math.PI * 2), a.fill();
+      a.beginPath(), a.arc(0, 0, 23, 0, Math.PI * 2), a.strokeStyle = c ? "rgba(9, 9, 11, 0.55)" : "rgba(232, 121, 249, 0.5)", a.lineWidth = 2, a.stroke();
+      a.beginPath(), a.arc(0, 0, 18.5, 0, Math.PI * 2), a.fillStyle = c ? "#09090B" : "#3B0764", a.fill(), a.strokeStyle = c ? "#020617" : "#E879F9", a.lineWidth = 2.5, a.stroke();
+      a.beginPath(), a.arc(0, 0, 8, 0, Math.PI * 2), a.fillStyle = c ? "#1E293B" : "#A855F7", a.fill();
+      a.fillStyle = c ? "#FFFFFF" : "#F5D0FE", a.beginPath(), a.ellipse(11, -5, 3, 1.8, -0.25, 0, Math.PI * 2), a.ellipse(11, 5, 3, 1.8, 0.25, 0, Math.PI * 2), a.fill();
       let b = h.struck ? 0.55 : h.timer > 0 ? 0.28 : 0;
       for (let x of [-1, 1]) a.save(), a.translate(10, x * 15), a.rotate(x * (0.38 + b)), drawBaoDagger(a, x, true, h.struck ? 0.65 : 0.25, 0, c), a.restore();
       a.restore();
@@ -15550,7 +15781,7 @@ export class GameEngine {
       a.scale(f, f);
       if (prof?.enableRadialGlows) {
         let dg = a.createRadialGradient(-10, 0, 4, -10, 0, 62);
-        dg.addColorStop(0, c ? "rgba(255,255,255,0.44)" : h.empowered ? "rgba(254, 240, 138, 0.55)" : "rgba(249, 115, 22, 0.48)");
+        dg.addColorStop(0, c ? "rgba(9,9,11,0.44)" : h.empowered ? "rgba(254, 240, 138, 0.55)" : "rgba(249, 115, 22, 0.48)");
         dg.addColorStop(1, "rgba(220, 38, 38, 0)");
         a.fillStyle = dg, a.beginPath(), a.arc(-10, 0, 62, 0, Math.PI * 2), a.fill();
       }
@@ -15564,8 +15795,8 @@ export class GameEngine {
       let dwFlap = Math.sin(this.elapsedTime * 16) * 0.24;
       for (let ws of [-1, 1]) {
         a.save(), a.translate(-6, ws * 10), a.rotate(ws * (0.25 + dwFlap));
-        a.fillStyle = c ? "rgba(82, 82, 82, 0.85)" : "rgba(153, 27, 27, 0.88)";
-        a.strokeStyle = c ? "#FFFFFF" : h.empowered ? "#FEF08A" : "#F59E0B";
+        a.fillStyle = c ? "rgba(9, 9, 11, 0.88)" : "rgba(153, 27, 27, 0.88)";
+        a.strokeStyle = c ? "#020617" : h.empowered ? "#FEF08A" : "#F59E0B";
         a.lineWidth = 1.9;
         a.beginPath();
         a.moveTo(6, 0);
@@ -15575,7 +15806,7 @@ export class GameEngine {
         a.quadraticCurveTo(-30, ws * 16, -46, ws * 20);
         a.lineTo(-16, -ws * 2);
         a.closePath(), a.fill(), a.stroke();
-        a.strokeStyle = "#FEF08A", a.lineWidth = 1.6;
+        a.strokeStyle = c ? "#1E293B" : "#FEF08A", a.lineWidth = 1.6;
         a.beginPath(), a.moveTo(4, 0), a.lineTo(-10, ws * 32), a.lineTo(-28, ws * 52), a.stroke();
         a.restore();
       }
@@ -15594,19 +15825,19 @@ export class GameEngine {
         a.lineTo(pt.x, pt.y + pt.halfW);
       }
       a.closePath();
-      a.fillStyle = c ? "#1E293B" : "#7C2D12", a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : h.empowered ? "#FEF08A" : "#F97316", a.lineWidth = 2.4, a.stroke();
+      a.fillStyle = c ? "#09090B" : "#7C2D12", a.fill();
+      a.strokeStyle = c ? "#020617" : h.empowered ? "#FEF08A" : "#F97316", a.lineWidth = 2.4, a.stroke();
       // Glowing dorsal scales & inner fire core spinal curve
       a.beginPath();
       for (let i = 0; i < spinePts.length; i++) {
         let pt = spinePts[i];
         i === 0 ? a.moveTo(pt.x, pt.y) : a.lineTo(pt.x, pt.y);
       }
-      a.strokeStyle = c ? "#FFFFFF" : h.empowered ? "#FEF08A" : "#FB923C", a.lineWidth = 6.8, a.lineCap = "round", a.lineJoin = "round", a.stroke();
-      a.strokeStyle = "#FFFFFF", a.lineWidth = 2.4, a.stroke();
+      a.strokeStyle = c ? "#1E293B" : h.empowered ? "#FEF08A" : "#FB923C", a.lineWidth = 6.8, a.lineCap = "round", a.lineJoin = "round", a.stroke();
+      a.strokeStyle = c ? "#020617" : "#FFFFFF", a.lineWidth = 2.4, a.stroke();
       for (let i = 1; i < spinePts.length; i += 2) {
         let pt = spinePts[i];
-        a.fillStyle = c ? "#FFFFFF" : "#FACC15";
+        a.fillStyle = c ? "#1E293B" : "#FACC15";
         a.beginPath(), a.moveTo(pt.x + 4, pt.y), a.lineTo(pt.x - 4, pt.y - pt.halfW * 0.6), a.lineTo(pt.x - 6, pt.y), a.lineTo(pt.x - 4, pt.y + pt.halfW * 0.6), a.closePath(), a.fill();
       }
       for (let ei = 1; ei <= 3; ei++) {
@@ -15616,22 +15847,22 @@ export class GameEngine {
       // Forward molten breath cone ahead of jaws
       if (prof.enableSecondaryGradients) {
         let jetG = a.createLinearGradient(20, 0, 56, 0);
-        jetG.addColorStop(0, c ? "#FFFFFF" : "#FEF08A");
+        jetG.addColorStop(0, c ? "#09090B" : "#FEF08A");
         jetG.addColorStop(1, "rgba(239, 68, 68, 0)");
         a.fillStyle = jetG;
       } else {
-        a.fillStyle = c ? "rgba(255,255,255,0.6)" : "rgba(249, 115, 22, 0.58)";
+        a.fillStyle = c ? "rgba(9,9,11,0.58)" : "rgba(249, 115, 22, 0.58)";
       }
       a.beginPath(), a.moveTo(22, -6), a.lineTo(58, -14), a.lineTo(58, 14), a.lineTo(22, 6), a.closePath(), a.fill();
       // Articulated Dragon Skull, Roaring Jaws, Whiskers & Crown Antlers
-      a.fillStyle = c ? "#FFFFFF" : h.empowered ? "#FEF08A" : "#DC2626";
+      a.fillStyle = c ? "#09090B" : h.empowered ? "#FEF08A" : "#DC2626";
       a.beginPath(), a.moveTo(35, 0), a.lineTo(14, -13), a.lineTo(-2, -17), a.lineTo(-12, -9), a.lineTo(-12, 9), a.lineTo(-2, 17), a.lineTo(14, 13), a.closePath(), a.fill();
-      a.strokeStyle = c ? "#000000" : "#FDE047", a.lineWidth = 2.4, a.stroke();
+      a.strokeStyle = c ? "#020617" : "#FDE047", a.lineWidth = 2.4, a.stroke();
       // Snout nose ridge & roaring fangs
-      a.fillStyle = c ? "#000000" : "#FEF08A";
+      a.fillStyle = c ? "#1E293B" : "#FEF08A";
       a.beginPath(), a.moveTo(34, 0), a.lineTo(15, -4), a.lineTo(10, 0), a.lineTo(15, 4), a.closePath(), a.fill();
       // Sweeping antlers & glowing draconic whiskers
-      a.strokeStyle = c ? "#FFFFFF" : "#FEF08A", a.lineWidth = 3.0, a.beginPath();
+      a.strokeStyle = c ? "#020617" : "#FEF08A", a.lineWidth = 3.0, a.beginPath();
       for (let hs of [-1, 1]) {
         a.moveTo(-2, hs * 12), a.quadraticCurveTo(-14, hs * 24, -30, hs * 22);
         a.moveTo(-10, hs * 19), a.lineTo(-18, hs * 30);
@@ -15647,10 +15878,10 @@ export class GameEngine {
       // Blazing draconic descent target perimeter ring (no magic circle)
       a.save(), a.translate(h.x, h.y), a.scale(1, 0.76);
       a.beginPath(), a.arc(0, 0, Math.max(6, h.radius), 0, Math.PI * 2);
-      a.fillStyle = c ? "rgba(255,255,255,0.12)" : h.empowered ? "rgba(254, 240, 138, 0.18)" : "rgba(239, 68, 68, 0.16)", a.fill();
-      a.strokeStyle = c ? "#FFFFFF" : h.empowered ? "#FBBF24" : "#EF4444", a.lineWidth = 3.2, a.stroke();
+      a.fillStyle = c ? "rgba(9,9,11,0.14)" : h.empowered ? "rgba(254, 240, 138, 0.18)" : "rgba(239, 68, 68, 0.16)", a.fill();
+      a.strokeStyle = c ? "#020617" : h.empowered ? "#FBBF24" : "#EF4444", a.lineWidth = 3.2, a.stroke();
       a.beginPath(), a.arc(0, 0, Math.max(4, h.radius * (1 - f * 0.85)), 0, Math.PI * 2);
-      a.strokeStyle = c ? "#CBD5E1" : "#FEF08A", a.lineWidth = 2.4, a.stroke();
+      a.strokeStyle = c ? "#1E293B" : "#FEF08A", a.lineWidth = 2.4, a.stroke();
       a.restore();
       if (h.impacted || f > 0.85) {
         let impP = h.impacted ? Math.min(1, (h.timer - h.duration) / 0.45) : (f - 0.85) / 0.15 * 0.2;
@@ -15688,11 +15919,11 @@ export class GameEngine {
         if (prof.enableSecondaryGradients) {
           let cometGrad = a.createLinearGradient(h.x, v - 175, h.x, v);
           cometGrad.addColorStop(0, "rgba(249, 115, 22, 0)");
-          cometGrad.addColorStop(0.7, c ? "rgba(255,255,255,0.48)" : "rgba(249, 115, 22, 0.68)");
-          cometGrad.addColorStop(1, c ? "#FFFFFF" : "#FEF08A");
+          cometGrad.addColorStop(0.7, c ? "rgba(9,9,11,0.48)" : "rgba(249, 115, 22, 0.68)");
+          cometGrad.addColorStop(1, c ? "#020617" : "#FEF08A");
           a.fillStyle = cometGrad;
         } else {
-          a.fillStyle = c ? "rgba(255,255,255,0.48)" : "rgba(249, 115, 22, 0.56)";
+          a.fillStyle = c ? "rgba(9,9,11,0.48)" : "rgba(249, 115, 22, 0.56)";
         }
         a.beginPath(), a.moveTo(h.x, v - 175), a.lineTo(h.x - 32, v - 6), a.lineTo(h.x + 32, v - 6), a.closePath(), a.fill();
         a.save(), a.translate(h.x, v);
@@ -15700,26 +15931,26 @@ export class GameEngine {
         a.scale(x, x);
         // Sinuous coiled tail & flame mantle behind diving dragon
         let wSway = Math.sin(this.elapsedTime * 18) * 7;
-        a.fillStyle = c ? "#94A3B8" : "#9A3412", a.beginPath(), a.moveTo(0, -82), a.quadraticCurveTo(-20 + wSway, -42, -11, -10), a.lineTo(11, -10), a.quadraticCurveTo(20 + wSway, -42, 0, -82), a.closePath(), a.fill();
-        a.fillStyle = c ? "#FFFFFF" : "#FEF08A", a.beginPath(), a.moveTo(0, -66), a.quadraticCurveTo(-8 + wSway * 0.5, -36, -5, -12), a.lineTo(5, -12), a.quadraticCurveTo(8 + wSway * 0.5, -36, 0, -66), a.closePath(), a.fill();
+        a.fillStyle = c ? "#1E293B" : "#9A3412", a.beginPath(), a.moveTo(0, -82), a.quadraticCurveTo(-20 + wSway, -42, -11, -10), a.lineTo(11, -10), a.quadraticCurveTo(20 + wSway, -42, 0, -82), a.closePath(), a.fill();
+        a.fillStyle = c ? "#09090B" : "#FEF08A", a.beginPath(), a.moveTo(0, -66), a.quadraticCurveTo(-8 + wSway * 0.5, -36, -5, -12), a.lineTo(5, -12), a.quadraticCurveTo(8 + wSway * 0.5, -36, 0, -66), a.closePath(), a.fill();
         // Broad webbed dragon wings spread wide while diving
         for (let ws of [-1, 1]) {
-          a.fillStyle = c ? "rgba(64,64,64,0.88)" : "rgba(185, 28, 28, 0.9)";
-          a.strokeStyle = c ? "#FFFFFF" : "#FACC15";
+          a.fillStyle = c ? "rgba(9,9,11,0.88)" : "rgba(185, 28, 28, 0.9)";
+          a.strokeStyle = c ? "#020617" : "#FACC15";
           a.lineWidth = 2.2;
           a.beginPath(), a.moveTo(ws * 9, -12), a.lineTo(ws * 48, -38), a.lineTo(ws * 38, -14), a.lineTo(ws * 42, -2), a.lineTo(ws * 14, -4), a.closePath(), a.fill(), a.stroke();
         }
         // Diving horned dragon skull & blazing open maw
-        a.fillStyle = c ? "#0F172A" : "#DC2626", a.beginPath(), a.moveTo(0, 42), a.lineTo(-18, 8), a.lineTo(-23, -12), a.lineTo(-10, -28), a.lineTo(10, -28), a.lineTo(23, -12), a.lineTo(18, 8), a.closePath(), a.fill(), a.strokeStyle = c ? "#FFFFFF" : "#FEF08A", a.lineWidth = 2.8, a.stroke();
+        a.fillStyle = c ? "#09090B" : "#DC2626", a.beginPath(), a.moveTo(0, 42), a.lineTo(-18, 8), a.lineTo(-23, -12), a.lineTo(-10, -28), a.lineTo(10, -28), a.lineTo(23, -12), a.lineTo(18, 8), a.closePath(), a.fill(), a.strokeStyle = c ? "#020617" : "#FEF08A", a.lineWidth = 2.8, a.stroke();
         // Sweeping crown antlers
-        a.strokeStyle = c ? "#FFFFFF" : "#FEF08A", a.lineWidth = 3.0, a.beginPath(), a.moveTo(-11, -24), a.quadraticCurveTo(-28, -42, -24, -56), a.moveTo(11, -24), a.quadraticCurveTo(28, -42, 24, -56), a.stroke();
+        a.strokeStyle = c ? "#020617" : "#FEF08A", a.lineWidth = 3.0, a.beginPath(), a.moveTo(-11, -24), a.quadraticCurveTo(-28, -42, -24, -56), a.moveTo(11, -24), a.quadraticCurveTo(28, -42, 24, -56), a.stroke();
         // Snout ridge + molten throat maw + eyes
-        a.fillStyle = "#FEF08A", a.beginPath(), a.moveTo(0, 38), a.lineTo(-6, 20), a.lineTo(0, 14), a.lineTo(6, 20), a.closePath(), a.fill();
+        a.fillStyle = c ? "#1E293B" : "#FEF08A", a.beginPath(), a.moveTo(0, 38), a.lineTo(-6, 20), a.lineTo(0, 14), a.lineTo(6, 20), a.closePath(), a.fill();
         a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(-7.5, 6, 3.0, 0, Math.PI * 2), a.arc(7.5, 6, 3.0, 0, Math.PI * 2), a.fill(), a.restore();
       }
       a.restore();
     }
-    for (let h of this.rocketProjectiles) if (isCircleInViewBounds(h.x, h.y, 40, viewBounds)) a.save(), a.translate(h.x, h.y), a.rotate(h.angle), a.fillStyle = c ? "#0F172A" : "#1E293B", a.strokeStyle = c ? "#FFFFFF" : "#94A3B8", a.lineWidth = 1.2, a.beginPath(), a.roundRect(-12, -4, 20, 8, 2), a.fill(), a.stroke(), a.fillStyle = c ? "#E2E8F0" : h.color, a.beginPath(), a.moveTo(8, -4.5), a.lineTo(17, 0), a.lineTo(8, 4.5), a.closePath(), a.fill(), a.fillStyle = c ? "#CBD5E1" : "#F97316", a.beginPath(), a.moveTo(-12, -3.5), a.lineTo(-24, 0), a.lineTo(-12, 3.5), a.closePath(), a.fill(), a.fillStyle = "#FEF08A", a.beginPath(), a.moveTo(-12, -1.8), a.lineTo(-18, 0), a.lineTo(-12, 1.8), a.closePath(), a.fill(), a.restore();
+    for (let h of this.rocketProjectiles) if (isCircleInViewBounds(h.x, h.y, 40, viewBounds)) a.save(), a.translate(h.x, h.y), a.rotate(h.angle), a.fillStyle = c ? "#020617" : "#1E293B", a.strokeStyle = c ? "#1E293B" : "#94A3B8", a.lineWidth = 1.2, a.beginPath(), a.roundRect(-12, -4, 20, 8, 2), a.fill(), a.stroke(), a.fillStyle = c ? "#09090B" : h.color, a.beginPath(), a.moveTo(8, -4.5), a.lineTo(17, 0), a.lineTo(8, 4.5), a.closePath(), a.fill(), a.fillStyle = c ? "#1E293B" : "#F97316", a.beginPath(), a.moveTo(-12, -3.5), a.lineTo(-24, 0), a.lineTo(-12, 3.5), a.closePath(), a.fill(), a.fillStyle = c ? "#334155" : "#FEF08A", a.beginPath(), a.moveTo(-12, -1.8), a.lineTo(-18, 0), a.lineTo(-12, 1.8), a.closePath(), a.fill(), a.restore();
     for (let h of this.giantMeteors) {
       if (!isCircleInViewBounds(h.currentX, h.currentY, (h.meteorSize || 50) + 180, viewBounds)) continue;
       let ms = Math.max(12, h.meteorSize || 42);
@@ -15728,33 +15959,33 @@ export class GameEngine {
       a.rotate(f);
       if (prof?.enableRadialGlows) {
         let mh = a.createRadialGradient(0, 0, ms * 0.4, 0, 0, ms * 2.1);
-        mh.addColorStop(0, c ? "rgba(255,255,255,0.42)" : "rgba(249, 115, 22, 0.5)");
+        mh.addColorStop(0, c ? "rgba(9,9,11,0.42)" : "rgba(249, 115, 22, 0.5)");
         mh.addColorStop(1, "rgba(234, 88, 12, 0)");
         a.fillStyle = mh, a.beginPath(), a.arc(0, 0, ms * 2.1, 0, Math.PI * 2), a.fill();
       }
       if (prof.enableSecondaryGradients) {
         let v = a.createLinearGradient(-180, 0, 0, 0);
-        v.addColorStop(0, "rgba(249, 115, 22, 0)"), v.addColorStop(0.6, c ? "rgba(255,255,255,0.35)" : "rgba(239, 68, 68, 0.45)"), v.addColorStop(1, c ? "#FFFFFF" : "#FEF08A"), a.fillStyle = v;
+        v.addColorStop(0, "rgba(249, 115, 22, 0)"), v.addColorStop(0.6, c ? "rgba(9,9,11,0.35)" : "rgba(239, 68, 68, 0.45)"), v.addColorStop(1, c ? "#020617" : "#FEF08A"), a.fillStyle = v;
       } else {
-        a.fillStyle = c ? "rgba(255,255,255,0.35)" : "rgba(239, 68, 68, 0.42)";
+        a.fillStyle = c ? "rgba(9,9,11,0.35)" : "rgba(239, 68, 68, 0.42)";
       }
       a.beginPath(), a.moveTo(0, -ms * 0.72), a.lineTo(-220, 0), a.lineTo(0, ms * 0.72), a.closePath(), a.fill();
       // Atmospheric Mach shock-cone chevron around meteor nose
       a.beginPath(), a.moveTo(-ms * 0.85, -ms * 1.18), a.quadraticCurveTo(ms * 1.35, 0, -ms * 0.85, ms * 1.18);
-      a.strokeStyle = c ? "#FFFFFF" : "rgba(254, 240, 138, 0.88)", a.lineWidth = 3.2, a.lineCap = "round", a.stroke();
+      a.strokeStyle = c ? "#020617" : "rgba(254, 240, 138, 0.88)", a.lineWidth = 3.2, a.lineCap = "round", a.stroke();
       // Trailing faceted magma debris shards
       for (let mi = 0; mi < 3; mi++) {
         drawFacetedShard(a, { x: -ms * (1.2 + mi * 0.8), y: Math.sin(this.elapsedTime * 12 + mi * 2.1) * ms * 0.35, size: Math.max(4, ms * 0.16), rot: this.elapsedTime * 5 + mi, shape: "rock", primary: "#EA580C", highlight: "#FEF08A", shadow: "#1C0A00", rim: "#F97316", isMono: c });
       }
       if (prof.enableRadialGlows) {
         let mg = a.createRadialGradient(-ms * 0.25, -ms * 0.25, 3, 0, 0, ms);
-        c ? (mg.addColorStop(0, "#E2E8F0"), mg.addColorStop(0.6, "#334155"), mg.addColorStop(1, "#000000")) : (mg.addColorStop(0, "#9A3412"), mg.addColorStop(0.6, "#451A03"), mg.addColorStop(1, "#1C0A00"));
+        c ? (mg.addColorStop(0, "#1E293B"), mg.addColorStop(0.6, "#09090B"), mg.addColorStop(1, "#020617")) : (mg.addColorStop(0, "#9A3412"), mg.addColorStop(0.6, "#451A03"), mg.addColorStop(1, "#1C0A00"));
         a.fillStyle = mg;
       } else {
-        a.fillStyle = c ? "#334155" : "#451A03";
+        a.fillStyle = c ? "#09090B" : "#451A03";
       }
-      a.beginPath(), a.arc(0, 0, ms, 0, Math.PI * 2), a.fill(), a.strokeStyle = c ? "#FFFFFF" : "#F97316", a.lineWidth = 4, a.stroke();
-      a.strokeStyle = c ? "#FFFFFF" : "#FDE047", a.lineWidth = 2, a.beginPath(), a.moveTo(-ms * 0.55, -ms * 0.2), a.lineTo(0, 0), a.lineTo(ms * 0.45, ms * 0.35), a.stroke(), a.restore();
+      a.beginPath(), a.arc(0, 0, ms, 0, Math.PI * 2), a.fill(), a.strokeStyle = c ? "#020617" : "#F97316", a.lineWidth = 4, a.stroke();
+      a.strokeStyle = c ? "#1E293B" : "#FDE047", a.lineWidth = 2, a.beginPath(), a.moveTo(-ms * 0.55, -ms * 0.2), a.lineTo(0, 0), a.lineTo(ms * 0.45, ms * 0.35), a.stroke(), a.restore();
     }
     for (let h of this.cataclysmicExplosions) {
       if (!isCircleInViewBounds(h.x, h.y, (h.maxRadius || h.radius || 140) + 30, viewBounds)) continue;
@@ -15780,7 +16011,7 @@ export class GameEngine {
       let ex = this.player.x + Math.cos(ch.angle) * bLen, ey = this.player.y + Math.sin(ch.angle) * bLen;
       let mx = this.player.x + Math.cos(ch.angle) * 24, my = this.player.y + Math.sin(ch.angle) * 24;
       a.save();
-      a.strokeStyle = c ? "rgba(0,0,0,0.68)" : "rgba(30, 10, 60, 0.72)", a.lineWidth = 10 + prog * 18, a.lineCap = "round";
+      a.strokeStyle = c ? "rgba(2,6,23,0.72)" : "rgba(30, 10, 60, 0.72)", a.lineWidth = 10 + prog * 18, a.lineCap = "round";
       a.beginPath(), a.moveTo(this.player.x, this.player.y), a.lineTo(ex, ey), a.stroke();
       drawBranchingArc(a, {
         x1: mx,
@@ -15796,10 +16027,10 @@ export class GameEngine {
       a.save(), a.translate(mx, my), a.rotate(this.elapsedTime * 6);
       for (let rs = 0; rs < 3; rs++) {
         let ra = (Math.PI * 2 / 3) * rs;
-        a.strokeStyle = c ? "#FFFFFF" : "#E879F9", a.lineWidth = 2.4, a.beginPath(), a.arc(0, 0, 14 + prog * 12, ra, ra + 1.25), a.stroke();
+        a.strokeStyle = c ? "#020617" : "#E879F9", a.lineWidth = 2.4, a.beginPath(), a.arc(0, 0, 14 + prog * 12, ra, ra + 1.25), a.stroke();
       }
       a.restore();
-      a.fillStyle = c ? "#FFFFFF" : "#F5D0FE", a.beginPath(), a.arc(mx, my, 8 + prog * 10, 0, Math.PI * 2), a.fill();
+      a.fillStyle = c ? "#09090B" : "#F5D0FE", a.beginPath(), a.arc(mx, my, 8 + prog * 10, 0, Math.PI * 2), a.fill();
       a.restore();
     }
     for (let h of this.projectiles) {
@@ -15831,10 +16062,10 @@ export class GameEngine {
       for (let h of this.particles) {
         if (!isCircleInViewBounds(h.x, h.y, (h.radius || 6) + 20, viewBounds)) continue;
         let alpha = Math.min(1, Math.max(0, (1 - h.life / h.maxLife) * 1.4));
-        let col = c ? "#E2E8F0" : h.color;
+        let col = c ? "#09090B" : h.color;
         if (h.shape === "circle" && !h.additive) {
           a.globalAlpha = alpha;
-          a.fillStyle = c ? "#CBD5E1" : h.color;
+          a.fillStyle = c ? "#1E293B" : h.color;
           a.beginPath(), a.arc(h.x, h.y, h.radius, 0, Math.PI * 2), a.fill();
           continue;
         }
@@ -15849,13 +16080,13 @@ export class GameEngine {
           a.strokeStyle = col;
           a.lineWidth = Math.max(1.3, (h.radius || 2.5) * 0.95);
           a.beginPath(), a.moveTo(h.x - nx * len, h.y - ny * len), a.lineTo(h.x + nx * len, h.y + ny * len), a.stroke();
-          a.strokeStyle = "#FFFFFF";
+          a.strokeStyle = c ? "#020617" : "#FFFFFF";
           a.lineWidth = Math.max(0.7, (h.radius || 2.5) * 0.42);
           a.beginPath(), a.moveTo(h.x - nx * len * 0.45, h.y - ny * len * 0.45), a.lineTo(h.x + nx * len * 0.65, h.y + ny * len * 0.65), a.stroke();
         } else if (h.shape === "shard") {
           let sr = Math.max(2.5, (h.radius || 3.5) * 1.45);
           a.translate(h.x, h.y), a.rotate(h.angle || 0);
-          a.fillStyle = col, a.strokeStyle = "#FFFFFF", a.lineWidth = 1;
+          a.fillStyle = col, a.strokeStyle = c ? "#020617" : "#FFFFFF", a.lineWidth = 1;
           a.beginPath(), a.moveTo(0, -sr * 1.3), a.lineTo(sr * 0.72, 0), a.lineTo(0, sr * 1.3), a.lineTo(-sr * 0.72, 0), a.closePath(), a.fill(), a.stroke();
         } else if (h.shape === "star") {
           let sr = Math.max(3, (h.radius || 3.5) * 1.8), ir = sr * 0.28;
@@ -15863,7 +16094,7 @@ export class GameEngine {
           a.fillStyle = col;
           a.beginPath();
           a.moveTo(0, -sr), a.lineTo(ir, -ir), a.lineTo(sr, 0), a.lineTo(ir, ir), a.lineTo(0, sr), a.lineTo(-ir, ir), a.lineTo(-sr, 0), a.lineTo(-ir, -ir), a.closePath(), a.fill();
-          a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(0, 0, Math.max(1, sr * 0.26), 0, Math.PI * 2), a.fill();
+          a.fillStyle = c ? "#020617" : "#FFFFFF", a.beginPath(), a.arc(0, 0, Math.max(1, sr * 0.26), 0, Math.PI * 2), a.fill();
         } else if (h.shape === "ring") {
           let rr = Math.max(2, h.radius * (0.6 + 0.8 * (h.life / h.maxLife)));
           a.strokeStyle = col, a.lineWidth = Math.max(1, 2.2 * alpha);
@@ -15882,7 +16113,7 @@ export class GameEngine {
           // orb or additive circle
           a.fillStyle = col, a.beginPath(), a.arc(h.x, h.y, h.radius, 0, Math.PI * 2), a.fill();
           if (h.shape === "orb") {
-            a.fillStyle = "#FFFFFF", a.beginPath(), a.arc(h.x, h.y, Math.max(0.8, h.radius * 0.45), 0, Math.PI * 2), a.fill();
+            a.fillStyle = c ? "#020617" : "#FFFFFF", a.beginPath(), a.arc(h.x, h.y, Math.max(0.8, h.radius * 0.45), 0, Math.PI * 2), a.fill();
           }
         }
         a.restore();
@@ -15900,11 +16131,11 @@ export class GameEngine {
           a.font = `800 ${h.size}px "JetBrains Mono", monospace`;
         }
         if (typeof a.strokeText === "function") {
-          a.strokeStyle = "rgba(5, 8, 17, 0.92)", a.lineWidth = Math.max(2.8, h.size * 0.22), a.strokeText(h.text, h.x, h.y);
+          a.strokeStyle = c ? "rgba(255, 255, 255, 0.94)" : "rgba(5, 8, 17, 0.92)", a.lineWidth = Math.max(2.8, h.size * 0.22), a.strokeText(h.text, h.x, h.y);
         } else {
-          a.fillStyle = "#070B14", a.fillText(h.text, h.x + 1, h.y + 1);
+          a.fillStyle = c ? "#FFFFFF" : "#070B14", a.fillText(h.text, h.x + 1, h.y + 1);
         }
-        a.fillStyle = c ? "#F8FAFC" : h.color, a.fillText(h.text, h.x, h.y);
+        a.fillStyle = c ? "#09090B" : h.color, a.fillText(h.text, h.x, h.y);
       }
       a.globalAlpha = 1;
     }
@@ -15924,7 +16155,7 @@ export class GameEngine {
       a.setTransform(1, 0, 0, 1, 0, 0);
       let fw = this.canvas.width, fh = this.canvas.height;
       let edgeAlpha = Math.min(0.035, this.screenFlashWhite * 0.22);
-      a.fillStyle = `rgba(226, 232, 240, ${edgeAlpha})`;
+      a.fillStyle = c ? `rgba(2, 6, 23, ${edgeAlpha})` : `rgba(226, 232, 240, ${edgeAlpha})`;
       a.fillRect(0, 0, fw, fh);
       a.restore();
     }
@@ -16096,12 +16327,12 @@ export class GameEngine {
     if (!a && this.getPerformanceProfile().enableRadialGlows) {
       drawCachedGlowPool(s, this.player.x, this.player.y + this.player.radius * 0.65, (this.player.radius + 18) * shadowScale, "#020617", 0.45, 0.56, false);
     }
-    if (s.beginPath(), s.ellipse(this.player.x + 2, this.player.y + this.player.radius * 0.74, this.player.radius * 1.18 * shadowScale, this.player.radius * 0.54 * shadowScale, 0, 0, Math.PI * 2), s.fillStyle = "rgba(0, 0, 0, 0.58)", s.fill(), s.beginPath(), s.arc(vx, vy, (this.player.radius + 7) * l, 0, Math.PI * 2), s.strokeStyle = hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#F97316" : ringStroke, s.lineWidth = 2.6, s.stroke(), drawHeroPassiveAura(s, { heroId: hid, x: vx, y: vy, radius: this.player.radius, facing: this.player.facing, elapsedTime: this.elapsedTime, isMono: a, enableAdditive: this.getPerformanceProfile().enableAdditiveVfx !== false, player: this.player }), hid === "trung" && this.player.trung_orbs && this.player.trung_orbs.active) {
+    if (s.beginPath(), s.ellipse(this.player.x + 2, this.player.y + this.player.radius * 0.74, this.player.radius * 1.18 * shadowScale, this.player.radius * 0.54 * shadowScale, 0, 0, Math.PI * 2), s.fillStyle = a ? "rgba(9, 9, 11, 0.26)" : "rgba(0, 0, 0, 0.58)", s.fill(), s.beginPath(), s.arc(vx, vy, (this.player.radius + 7) * l, 0, Math.PI * 2), s.strokeStyle = a ? "#020617" : (hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#F97316" : ringStroke), s.lineWidth = 2.6, s.stroke(), drawHeroPassiveAura(s, { heroId: hid, x: vx, y: vy, radius: this.player.radius, facing: this.player.facing, elapsedTime: this.elapsedTime, isMono: a, enableAdditive: this.getPerformanceProfile().enableAdditiveVfx !== false, player: this.player }), hid === "trung" && this.player.trung_orbs && this.player.trung_orbs.active) {
       s.save();
       for (let os = 0; os < 4; os++) {
         let oa = (Math.PI * 0.5) * os + (this.player.trung_orbs.rot || 0) * 0.5;
         s.beginPath(), s.arc(this.player.x, this.player.y, this.player.trung_orbs.radius, oa + 0.1, oa + 1.18);
-        s.strokeStyle = a ? "rgba(255, 255, 255, 0.38)" : "rgba(129, 140, 248, 0.48)", s.lineWidth = 2.2, s.lineCap = "round", s.stroke();
+        s.strokeStyle = a ? "rgba(9, 9, 11, 0.48)" : "rgba(129, 140, 248, 0.48)", s.lineWidth = 2.2, s.lineCap = "round", s.stroke();
       }
       let orbPts = [];
       for (let f = 0; f < this.player.trung_orbs.count; f++) {
@@ -16109,16 +16340,16 @@ export class GameEngine {
         orbPts.push({ v, x: this.player.x + Math.cos(v) * this.player.trung_orbs.radius, y: this.player.y + Math.sin(v) * this.player.trung_orbs.radius });
       }
       if (orbPts.length >= 2) {
-        s.strokeStyle = a ? "rgba(255,255,255,0.45)" : "rgba(165, 180, 252, 0.42)", s.lineWidth = 1.8, s.beginPath();
+        s.strokeStyle = a ? "rgba(9, 9, 11, 0.45)" : "rgba(165, 180, 252, 0.42)", s.lineWidth = 1.8, s.beginPath();
         for (let f = 0; f < orbPts.length; f++) f === 0 ? s.moveTo(orbPts[f].x, orbPts[f].y) : s.lineTo(orbPts[f].x, orbPts[f].y);
         s.closePath(), s.stroke();
       }
       for (let f = 0; f < orbPts.length; f++) {
         let { v, x: T, y: b } = orbPts[f];
         let tx = this.player.x + Math.cos(v - 0.35) * this.player.trung_orbs.radius, ty = this.player.y + Math.sin(v - 0.35) * this.player.trung_orbs.radius;
-        s.strokeStyle = a ? "rgba(255,255,255,0.55)" : "rgba(199, 210, 254, 0.55)", s.lineWidth = 5, s.lineCap = "round", s.beginPath(), s.moveTo(tx, ty), s.lineTo(T, b), s.stroke();
-        s.beginPath(), s.arc(T, b, 12, 0, Math.PI * 2), s.fillStyle = a ? "#1E293B" : "#6366F1", s.fill(), s.strokeStyle = a ? "#FFFFFF" : "#E0E7FF", s.lineWidth = 2.5, s.stroke(), s.beginPath(), s.arc(T, b, 5, 0, Math.PI * 2), s.fillStyle = a ? "#FFFFFF" : "#FEF08A", s.fill();
-        s.strokeStyle = "#FFFFFF", s.lineWidth = 1.3, s.beginPath(), s.moveTo(T - 6.5, b), s.lineTo(T + 6.5, b), s.moveTo(T, b - 6.5), s.lineTo(T, b + 6.5), s.stroke();
+        s.strokeStyle = a ? "rgba(9, 9, 11, 0.55)" : "rgba(199, 210, 254, 0.55)", s.lineWidth = 5, s.lineCap = "round", s.beginPath(), s.moveTo(tx, ty), s.lineTo(T, b), s.stroke();
+        s.beginPath(), s.arc(T, b, 12, 0, Math.PI * 2), s.fillStyle = a ? "#09090B" : "#6366F1", s.fill(), s.strokeStyle = a ? "#020617" : "#E0E7FF", s.lineWidth = 2.5, s.stroke(), s.beginPath(), s.arc(T, b, 5, 0, Math.PI * 2), s.fillStyle = a ? "#1E293B" : "#FEF08A", s.fill();
+        s.strokeStyle = a ? "#334155" : "#FFFFFF", s.lineWidth = 1.3, s.beginPath(), s.moveTo(T - 6.5, b), s.lineTo(T + 6.5, b), s.moveTo(T, b - 6.5), s.lineTo(T, b + 6.5), s.stroke();
       }
       s.restore();
     }
@@ -16130,10 +16361,11 @@ export class GameEngine {
     }
     if (hid === "danh" && this.player.chargeState.active) {
       let cp = Math.min(1, this.player.chargeState.elapsed / Math.max(0.1, this.player.chargeState.maxDur)), cc = cp >= 1 ? "#FBBF24" : cp >= 0.6 ? "#F97316" : "#EF4444", cr = this.player.radius + 14 + cp * 8;
-      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : cc, s.lineWidth = 3.2, s.beginPath(), s.arc(0, 0, cr - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cp), s.stroke(), s.restore();
+      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#020617" : cc, s.lineWidth = 3.2, s.beginPath(), s.arc(0, 0, cr - 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cp), s.stroke(), s.restore();
     }
     if (hid === "dung" && this.player.dung_c3_buff_timer > 0) {
       drawDungCerberusForm(s, vx, vy, this.player.radius, this.player.facing, this.elapsedTime, {
+        skinId: this.player.skinId || "default",
         atkActive: this.player.attackAnimTimer > 0,
         skillActive: this.player.weaponSkillTimer > 0,
         berserkActive: this.player.berserkTimer > 0,
@@ -16142,10 +16374,10 @@ export class GameEngine {
     }
     if (hid === "eohyen") {
       if (this.getPerformanceProfile().enableRadialGlows) {
-        drawCachedGlowPool(s, this.player.x, this.player.y, 260, "#38BDF8", 0.11, 1.0, false);
+        drawCachedGlowPool(s, this.player.x, this.player.y, 260, a ? "#09090B" : "#38BDF8", a ? 0.08 : 0.11, 1.0, false);
       } else {
         s.save();
-        s.fillStyle = "rgba(56, 189, 248, 0.05)";
+        s.fillStyle = a ? "rgba(9, 9, 11, 0.05)" : "rgba(56, 189, 248, 0.05)";
         s.beginPath(), s.arc(this.player.x, this.player.y, 260, 0, Math.PI * 2), s.fill();
         s.restore();
       }
@@ -16154,7 +16386,7 @@ export class GameEngine {
       let idleT = this.player.duy_idleTime || 0, ratio = Math.min(1, idleT / DUY_PASSIVE_RAMP_SEC), quiet = idleT >= DUY_QUIET_REGEN_DELAY;
       if (ratio > 0.03) {
         s.save(), s.translate(vx, vy);
-        s.strokeStyle = a ? "#FFFFFF" : ratio >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = ratio >= 1 ? 3.6 : 2.6;
+        s.strokeStyle = a ? "#020617" : ratio >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = ratio >= 1 ? 3.6 : 2.6;
         s.beginPath(), s.arc(0, 0, this.player.radius + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio), s.stroke();
         if (quiet) {
           for (let di = 0; di < 2; di++) {
@@ -16176,7 +16408,7 @@ export class GameEngine {
       if ((this.player.dang_rage || 0) > 0 && !this.player.dang_rageReady) {
         let rageProg = Math.min(1, this.player.dang_rage / DANG_RAGE_MAX);
         s.save(), s.translate(vx, vy);
-        s.strokeStyle = a ? "#FFFFFF" : "#F8FAFC", s.lineWidth = 2.6;
+        s.strokeStyle = a ? "#020617" : "#F8FAFC", s.lineWidth = 2.6;
         s.beginPath(), s.arc(0, 0, this.player.radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rageProg), s.stroke();
         s.restore();
       }
@@ -16194,8 +16426,8 @@ export class GameEngine {
       }
       if ((this.player.dang_c3_asTimer || 0) > 0) {
         s.save(), s.translate(vx, vy), s.rotate(this.elapsedTime * 6.5);
-        s.strokeStyle = "#F8FAFC", s.lineWidth = 2.0, s.beginPath(), s.arc(0, 0, this.player.radius + 24, 0, 1.4), s.stroke();
-        s.strokeStyle = "#18181B", s.lineWidth = 2.4, s.beginPath(), s.arc(0, 0, this.player.radius + 24, Math.PI, Math.PI + 1.4), s.stroke();
+        s.strokeStyle = a ? "#020617" : "#F8FAFC", s.lineWidth = 2.0, s.beginPath(), s.arc(0, 0, this.player.radius + 24, 0, 1.4), s.stroke();
+        s.strokeStyle = a ? "#1E293B" : "#18181B", s.lineWidth = 2.4, s.beginPath(), s.arc(0, 0, this.player.radius + 24, Math.PI, Math.PI + 1.4), s.stroke();
         s.restore();
       }
     }
@@ -16216,7 +16448,7 @@ export class GameEngine {
     if (hid === "khair" && ((this.player.khair_aimZoomBlend || 0) > 0.05 || (this.player.khair_c3ImmuneTimer || 0) > 0 || this.player.khair_inBeacon)) {
       let aim = (this.player.khair_aimZoomBlend || 0) > 0.05;
       s.save(), s.translate(vx, vy), s.rotate(this.player.facing);
-      s.strokeStyle = a ? "#FFFFFF" : aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
+      s.strokeStyle = a ? "#020617" : aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
       s.beginPath();
       s.arc(0, 0, this.player.radius + 16, -0.45, 0.45);
       s.stroke();
@@ -16226,7 +16458,7 @@ export class GameEngine {
       if (hid === "nguyen") {
         drawNguyenBastionAura(s, vx, vy, this.player.radius, this.elapsedTime, this.player.shield / Math.max(1, this.player.maxHp), this.player.nguyen_rescueFlashTimer > 0, a);
       } else {
-        if (s.save(), s.beginPath(), s.arc(vx, vy, this.player.radius + 12, 0, Math.PI * 2), s.fillStyle = "rgba(56, 189, 248, 0.18)", s.fill(), s.strokeStyle = "#38BDF8", s.lineWidth = 2, s.stroke(), hid === "eohyen") {
+        if (s.save(), s.beginPath(), s.arc(vx, vy, this.player.radius + 12, 0, Math.PI * 2), s.fillStyle = a ? "rgba(9, 9, 11, 0.16)" : "rgba(56, 189, 248, 0.18)", s.fill(), s.strokeStyle = a ? "#020617" : "#38BDF8", s.lineWidth = 2, s.stroke(), hid === "eohyen") {
           for (let f = 0; f < 6; f++) {
             let v = this.elapsedTime * 2 + (Math.PI * 2 / 6) * f;
             drawFacetedShard(s, { x: vx + Math.cos(v) * (this.player.radius + 13), y: vy + Math.sin(v) * (this.player.radius + 13), size: 4.5, rot: v, primary: "#38BDF8", highlight: "#FFFFFF", shadow: "#082F49", rim: "#BAE6FD", isMono: a });
@@ -16236,7 +16468,7 @@ export class GameEngine {
       }
     }
     if (this.isEasterEggInvulnerable()) {
-      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : "#67E8F9", s.lineWidth = 2.4, s.beginPath(), s.arc(0, 0, this.player.radius + 16, 0, Math.PI * 2), s.stroke(), s.restore();
+      s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#020617" : "#67E8F9", s.lineWidth = 2.4, s.beginPath(), s.arc(0, 0, this.player.radius + 16, 0, Math.PI * 2), s.stroke(), s.restore();
     }
     if (hid === "nguyen" && this.player.nguyen_satellitesTimer > 0) {
       drawNguyenSatellites(s, vx, vy, this.player.nguyen_satellitesRot || 0, this.elapsedTime, 56, a);
@@ -16286,7 +16518,7 @@ export class GameEngine {
       }
       if ((this.player.thien_energy || 0) > 0 && !isDiv) {
         let eProg = Math.min(1, (this.player.thien_energy || 0) / THIEN_ENERGY_MAX);
-        s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#FFFFFF" : "#FACC15", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, this.player.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * eProg), s.stroke(), s.restore();
+        s.save(), s.translate(vx, vy), s.strokeStyle = a ? "#020617" : "#FACC15", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, this.player.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * eProg), s.stroke(), s.restore();
       }
     }
     if (hid === "thanh") {
@@ -16311,13 +16543,13 @@ export class GameEngine {
       });
       s.restore();
     } else {
-      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, bachStacks: this.player.bach_passiveStacks || 0, bachEmpowered: Boolean(this.player.bach_empoweredBasic), thaiInArena: isThaiArena, thaiFervor: this.player.thai_fervorStacks || 0, khairAiming: isKhairAim, khairShots: this.player.khair_shotCount || 0, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), uyenNoteStep: this.player.uyen_noteStep || 0, hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, hauSeals: this.player.hau_bloodSeals || 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), nhatActive: hid === "nhat" && ((this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0), nhatC2Active: hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0, nhatC3Active: hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0, tuanDim2: hid === "tuan" && this.isLocalPlayerInTuanDim2(), tuanC3Active: hid === "tuan" && (this.player.tuan_c3Timer || 0) > 0, tuanPendingPortal: hid === "tuan" && Boolean(this.player.tuan_c1PendingCast2), tuanAmbushReady: hid === "tuan" && Boolean(this.player.tuan_c2AmbushReady), isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : hid === "nhat" ? (this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0 : hid === "tuan" ? (this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#333333" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0 ? "#EF4444" : hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 ? "#FDE047" : hid === "tuan" && ((this.player.tuan_c3Timer || 0) > 0 || (this.player.tuan_dim2Timer || 0) > 0) ? "#38BDF8" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
+      s.save(), (bodyAlpha < 1 || (this.multiplayer.active && this.multiplayer.localDowned)) && (s.globalAlpha = this.multiplayer.active && this.multiplayer.localDowned ? 0.36 : bodyAlpha), s.translate(vx, vy), s.scale(sx, sy), drawHeroBody(s, { heroId: hid, skinId: this.player.skinId || "default", elapsedTime: this.elapsedTime, radius: this.player.radius * p, facing: this.player.facing, color: this.currentHero.color, accentColor: this.currentHero.accentColor, nhiAmmoType: this.player.nhi_ammoType, ducanhRolling: hid === "ducanh" && (this.player.ducanh_c1Timer || 0) > 0, ducanhFortress: hid === "ducanh" && (this.player.ducanh_c2Timer || 0) > 0, bachDashing: isBachDash, bachStacks: this.player.bach_passiveStacks || 0, bachEmpowered: Boolean(this.player.bach_empoweredBasic), thaiInArena: isThaiArena, thaiFervor: this.player.thai_fervorStacks || 0, khairAiming: isKhairAim, khairShots: this.player.khair_shotCount || 0, uyenActive: hid === "uyen" && ((this.player.uyen_domeTimer || 0) > 0 || (this.player.uyen_c3Timer || 0) > 0), uyenNoteStep: this.player.uyen_noteStep || 0, hauParrying: hid === "hau" && (this.player.hau_parryTimer || 0) > 0, hauSeals: this.player.hau_bloodSeals || 0, lamSeal: this.player.lam_queuedSeal || "hoa", sanyActive: hid === "sany" && ((this.player.sany_immuneTimer || 0) > 0 || (this.sanyForceFields || []).length > 0), nhatActive: hid === "nhat" && ((this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0), nhatC2Active: hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0, nhatC3Active: hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0, tuanDim2: hid === "tuan" && this.isLocalPlayerInTuanDim2(), tuanC3Active: hid === "tuan" && (this.player.tuan_c3Timer || 0) > 0, tuanPendingPortal: hid === "tuan" && Boolean(this.player.tuan_c1PendingCast2), tuanAmbushReady: hid === "tuan" && Boolean(this.player.tuan_c2AmbushReady), isMono: a, hitFlash: this.player.hitFlash, moveSpeedFactor: this.player.moveSpeedFactor, walkCyclePhase: this.player.walkCyclePhase, attackAnimTimer: this.player.attackAnimTimer, weaponAttackDuration: this.player.weaponAttackDuration, weaponSkillTimer: this.player.weaponSkillTimer, weaponSkillDur: this.player.weaponSkillDur, weaponSkillIdx: this.player.weaponSkillTimer > 0 && (this.player.weaponSkillIdx ?? -1) >= 0 ? this.player.weaponSkillIdx + 1 : 0, isUlt: hid === "dung" ? this.player.dung_c3_buff_timer > 0 : hid === "gau" ? this.player.gau_cuongHungTimer > 0 : hid === "danh" ? this.player.danh_dragonTimer > 0 || this.player.danh_thienPhatTimer > 0 : hid === "phong" ? (this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0 : hid === "dang" ? Boolean(this.player.dang_rageReady || (this.player.dang_c2_timer || 0) > 0 || (this.player.dang_c3_asTimer || 0) > 0 || (this.player.dang_c3_flurryTimer || 0) > 0) : hid === "thien" ? (this.player.thien_ascendedTimer || 0) > 0 || Boolean(this.player.thien_godMode) : hid === "thanh" ? (this.player.thanh_c3Timer || 0) > 0 : hid === "ducanh" ? (this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0 : hid === "bach" ? (this.player.bach_c3Timer || 0) > 0 || isBachDash : hid === "thai" ? isThaiArena : hid === "khair" ? isKhairAim || (this.player.khair_c3ImmuneTimer || 0) > 0 : hid === "uyen" ? (this.player.uyen_c3Timer || 0) > 0 || (this.player.uyen_domeTimer || 0) > 0 : hid === "hau" ? (this.player.hau_parryTimer || 0) > 0 || (this.hau_execZones || []).length > 0 : hid === "lam" ? (this.lam_scrollDomains || []).length > 0 : hid === "sany" ? (this.player.sany_immuneTimer || 0) > 0 || (this.sanyDungSummons || []).length > 0 : hid === "nhat" ? (this.player.nhat_c2BuffTimer || 0) > 0 || (this.player.nhat_c3Timer || 0) > 0 : hid === "tuan" ? (this.player.tuan_dim2Timer || 0) > 0 || (this.player.tuan_c3Timer || 0) > 0 : false, isStealth: g, isDowned: Boolean(this.multiplayer.active && this.multiplayer.localDowned), borderColor: a ? "#020617" : hid === "gau" && this.player.gau_cuongHungTimer > 0 ? "#FBBF24" : hid === "danh" && this.player.danh_dragonTimer > 0 ? "#FEF08A" : hid === "phong" && ((this.player.phong_c3_flurryTimer || 0) > 0 || (this.player.phong_dashProtectTimer || 0) > 0) ? "#22D3EE" : hid === "thien" && ((this.player.thien_ascendedTimer || 0) > 0 || this.player.thien_godMode) ? "#FACC15" : hid === "thanh" && (this.player.thanh_c3Timer || 0) > 0 ? "#34D399" : hid === "ducanh" && ((this.player.ducanh_c1Timer || 0) > 0 || (this.player.ducanh_c2Timer || 0) > 0) ? "#F59E0B" : isBachDash ? "#22D3EE" : isThaiArena ? "#FDE047" : isKhairAim ? "#4ADE80" : hid === "uyen" && (this.player.uyen_c3Timer || 0) > 0 ? "#FDE68A" : hid === "hau" && (this.player.hau_parryTimer || 0) > 0 ? "#E11D48" : hid === "lam" && (this.lam_scrollDomains || []).length > 0 ? "#FBBF24" : hid === "sany" && (this.player.sany_immuneTimer || 0) > 0 ? "#FDE047" : hid === "nhat" && (this.player.nhat_c3Timer || 0) > 0 ? "#EF4444" : hid === "nhat" && (this.player.nhat_c2BuffTimer || 0) > 0 ? "#FDE047" : hid === "tuan" && ((this.player.tuan_c3Timer || 0) > 0 || (this.player.tuan_dim2Timer || 0) > 0) ? "#38BDF8" : g ? "#E879F9" : "#FFFFFF" }), s.restore();
     }
     if (hid === "danh") {
       let stances = [
-        { active: this.player.danh_khaiSonTimer > 0, color: "#F59E0B", rim: "#FEF08A" },
-        { active: this.player.danh_longNgamTimer > 0, color: "#EF4444", rim: "#FB923C" },
-        { active: this.player.danh_thienPhatTimer > 0, color: "#FBBF24", rim: "#FFFFFF" }
+        { active: this.player.danh_khaiSonTimer > 0, color: a ? "#09090B" : "#F59E0B", rim: a ? "#020617" : "#FEF08A" },
+        { active: this.player.danh_longNgamTimer > 0, color: a ? "#09090B" : "#EF4444", rim: a ? "#020617" : "#FB923C" },
+        { active: this.player.danh_thienPhatTimer > 0, color: a ? "#09090B" : "#FBBF24", rim: a ? "#020617" : "#FFFFFF" }
       ];
       s.save(), s.translate(vx, vy);
       for (let i = 0; i < 3; i++) {
@@ -16327,7 +16559,7 @@ export class GameEngine {
           s.fillStyle = st.color, s.strokeStyle = st.rim, s.lineWidth = 1.6;
           s.beginPath(), s.moveTo(0, -5.5), s.lineTo(5, 0), s.lineTo(0, 5.5), s.lineTo(-5, 0), s.closePath(), s.fill(), s.stroke();
         } else {
-          s.strokeStyle = "rgba(255, 255, 255, 0.22)", s.lineWidth = 1.2, s.beginPath(), s.arc(0, 0, 3, 0, Math.PI * 2), s.stroke();
+          s.strokeStyle = a ? "rgba(9, 9, 11, 0.3)" : "rgba(255, 255, 255, 0.22)", s.lineWidth = 1.2, s.beginPath(), s.arc(0, 0, 3, 0, Math.PI * 2), s.stroke();
         }
         s.restore();
       }
@@ -16341,7 +16573,7 @@ export class GameEngine {
     }
     if (this.player.slowTimer > 0) {
       s.save(), s.translate(this.player.x, this.player.y + this.player.radius * 0.48), s.scale(1, 0.48);
-      s.strokeStyle = a ? "#FFFFFF" : "#38BDF8", s.lineWidth = 2.2, s.beginPath(), s.arc(0, 0, this.player.radius * 1.25, 0, Math.PI * 2), s.stroke(), s.restore();
+      s.strokeStyle = a ? "#020617" : "#38BDF8", s.lineWidth = 2.2, s.beginPath(), s.arc(0, 0, this.player.radius * 1.25, 0, Math.PI * 2), s.stroke(), s.restore();
     }
     if (this.player.rootTimer > 0) {
       for (let f = 0; f < 4; f++) {
@@ -16352,16 +16584,16 @@ export class GameEngine {
     if (this.player.stunTimer > 0) {
       s.save();
       let f = vy - this.player.radius - 26;
-      s.strokeStyle = "#FACC15", s.lineWidth = 2, s.beginPath(), s.ellipse(vx, f, 18, 6, 0, 0, Math.PI * 2), s.stroke();
+      s.strokeStyle = a ? "#020617" : "#FACC15", s.lineWidth = 2, s.beginPath(), s.ellipse(vx, f, 18, 6, 0, 0, Math.PI * 2), s.stroke();
       for (let v = 0; v < 3; v++) {
         let T = this.elapsedTime * 7 + Math.PI * 2 / 3 * v, b = vx + Math.cos(T) * 18, x = f + Math.sin(T) * 6;
-        s.fillStyle = "#FEF08A", s.beginPath(), s.arc(b, x, 3.8, 0, Math.PI * 2), s.fill();
+        s.fillStyle = a ? "#09090B" : "#FEF08A", s.beginPath(), s.arc(b, x, 3.8, 0, Math.PI * 2), s.fill();
       }
       s.restore();
     }
-    this.activeMapId === "frozen_tomb" && drawFrozenTombPlayerEffectsScene(s, this.player, this.elapsedTime);
-    this.activeMapId === "grudge_forest" && drawGrudgeForestPlayerEffectsScene(s, this.player, this.elapsedTime, this.grudgeForestRuntime);
-    drawVoidCityHeroAura(s, vx, vy, this.player.radius, this.voidCityProgress, this.elapsedTime);
+    this.activeMapId === "frozen_tomb" && drawFrozenTombPlayerEffectsScene(s, this.player, this.elapsedTime, a);
+    this.activeMapId === "grudge_forest" && drawGrudgeForestPlayerEffectsScene(s, this.player, this.elapsedTime, this.grudgeForestRuntime, a);
+    drawVoidCityHeroAura(s, vx, vy, this.player.radius, this.voidCityProgress, this.elapsedTime, a);
     let h = vy - this.player.radius - 15, hpRatio = Math.max(0, Math.min(1, this.player.hp / Math.max(1, this.player.maxHp)));
     s.fillStyle = "rgba(9, 13, 24, 0.9)", s.fillRect(vx - 26, h - 1, 52, 7), s.fillStyle = this.multiplayer.active && this.multiplayer.localDowned ? "#64748B" : "#10B981", s.fillRect(vx - 25, h, 50 * hpRatio, 5), s.fillStyle = "rgba(255, 255, 255, 0.28)", s.fillRect(vx - 24, h + 0.5, Math.max(0, 50 * hpRatio - 2), 1.4), s.strokeStyle = "rgba(255, 255, 255, 0.34)", s.lineWidth = 1, s.beginPath(), s.roundRect(vx - 26.5, h - 1.5, 53, 8, 3.5), s.stroke(), s.font = '700 11px "Outfit", sans-serif', s.textAlign = "center", s.fillStyle = "#0F172A", s.fillText(this.multiplayer.active && this.multiplayer.localDowned ? "\u{1F480} \u0110\xC3 NG\xC3 XU\u1ED0NG" : `${this.currentHero.name.split("(")[0].trim()} Lv.${this.player.level}`, vx + 1, h - 4), s.fillStyle = this.multiplayer.active && this.multiplayer.localDowned ? "#F87171" : "#FDE68A", s.fillText(this.multiplayer.active && this.multiplayer.localDowned ? "\u{1F480} \u0110\xC3 NG\xC3 XU\u1ED0NG" : `${this.currentHero.name.split("(")[0].trim()} Lv.${this.player.level}`, vx, h - 5);
   }
@@ -16425,25 +16657,26 @@ export class GameEngine {
           for (let seg = 0; seg < 4; seg++) {
             let sa = this.elapsedTime * (pad.ready ? 2.2 : 0.6) + (Math.PI * 0.5) * seg;
             s.beginPath(), s.arc(0, 0, pr, sa + 0.16, sa + 1.2);
-            s.strokeStyle = a ? "#FFFFFF" : pad.ready ? (seg % 2 === 0 ? "#E879F9" : "#38BDF8") : "#94A3B8", s.lineWidth = 2.0, s.stroke();
+            s.strokeStyle = a ? "#020617" : pad.ready ? (seg % 2 === 0 ? "#E879F9" : "#38BDF8") : "#94A3B8", s.lineWidth = 2.0, s.stroke();
           }
           s.restore();
         }
       }
-      s.beginPath(), s.ellipse(vx, vy + radius * 0.72, radius * 1.15, radius * 0.52, 0, 0, Math.PI * 2), s.fillStyle = "rgba(0, 0, 0, 0.48)", s.fill();
+      s.beginPath(), s.ellipse(vx, vy + radius * 0.72, radius * 1.15, radius * 0.52, 0, 0, Math.PI * 2), s.fillStyle = a ? "rgba(9, 9, 11, 0.24)" : "rgba(0, 0, 0, 0.48)", s.fill();
       for (let rs = 0; rs < 4; rs++) {
         let ra = (Math.PI * 0.5) * rs + this.elapsedTime * 1.2;
         s.beginPath(), s.arc(vx, drawY, radius + 7, ra + 0.08, ra + 1.24);
-        s.strokeStyle = downed ? "rgba(248, 113, 113, 0.65)" : heroObj.id === "gau" && rp.buffs?.gau_cuong ? "#F97316" : "#38BDF8", s.lineWidth = 2.4, s.lineCap = "round", s.stroke();
+        s.strokeStyle = a ? "#020617" : downed ? "rgba(248, 113, 113, 0.65)" : heroObj.id === "gau" && rp.buffs?.gau_cuong ? "#F97316" : "#38BDF8", s.lineWidth = 2.4, s.lineCap = "round", s.stroke();
       }
+      let rpSkin = resolveHeroSkinId(heroObj.id, rp.buffs?.skin);
       if (!downed) {
-        drawHeroPassiveAura(s, { heroId: heroObj.id, x: vx, y: drawY, radius, facing: rp.facing || 0, elapsedTime: this.elapsedTime, isMono: a, enableAdditive: activeProf.enableAdditiveVfx !== false, buffs: rp.buffs });
+        drawHeroPassiveAura(s, { heroId: heroObj.id, skinId: rpSkin, x: vx, y: drawY, radius, facing: rp.facing || 0, elapsedTime: this.elapsedTime, isMono: a, enableAdditive: activeProf.enableAdditiveVfx !== false, buffs: rp.buffs });
       }
       if (!downed && heroObj.id === "eohyen") {
         if (activeProf.enableRadialGlows && typeof s.drawImage === "function") {
-          drawCachedGlowPool(s, vx, drawY, 260, "#38BDF8", 0.08, a);
+          drawCachedGlowPool(s, vx, drawY, 260, a ? "#09090B" : "#38BDF8", 0.08, 1.0, false);
         } else {
-          s.fillStyle = "rgba(56, 189, 248, 0.05)";
+          s.fillStyle = a ? "rgba(9, 9, 11, 0.05)" : "rgba(56, 189, 248, 0.05)";
           s.beginPath(), s.arc(vx, drawY, 260, 0, Math.PI * 2), s.fill();
         }
       }
@@ -16455,6 +16688,7 @@ export class GameEngine {
       }
       if (!downed && heroObj.id === "dung" && rp.buffs?.dung_c3) {
         drawDungCerberusForm(s, vx, drawY, radius, rp.facing || 0, this.elapsedTime, {
+          skinId: rpSkin,
           atkActive: (rp.attackAnimTimer || 0) > 0,
           skillActive: (rp.weaponSkillTimer || 0) > 0,
           berserkActive: Boolean(rp.buffs?.dung_berserk),
@@ -16462,20 +16696,20 @@ export class GameEngine {
         }, a);
       }
       if (!downed && rp.buffs?.tin_mono) {
-        s.save(), s.translate(vx, drawY), s.strokeStyle = "#F43F5E", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, radius + 14 + Math.sin(this.elapsedTime * 10) * 2, 0, Math.PI * 2), s.stroke(), s.restore();
+        s.save(), s.translate(vx, drawY), s.strokeStyle = a ? "#020617" : "#F43F5E", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, radius + 14 + Math.sin(this.elapsedTime * 10) * 2, 0, Math.PI * 2), s.stroke(), s.restore();
       }
       if (!downed && heroObj.id === "trung" && rp.buffs?.trung_orbs) {
         s.save();
         for (let os = 0; os < 4; os++) {
           let oa = (Math.PI * 0.5) * os + this.elapsedTime * 1.6;
           s.beginPath(), s.arc(vx, drawY, 76, oa + 0.1, oa + 1.18);
-          s.strokeStyle = "rgba(129, 140, 248, 0.42)", s.lineWidth = 2.0, s.lineCap = "round", s.stroke();
+          s.strokeStyle = a ? "rgba(9, 9, 11, 0.45)" : "rgba(129, 140, 248, 0.42)", s.lineWidth = 2.0, s.lineCap = "round", s.stroke();
         }
         for (let oi = 0; oi < 6; oi++) {
           let oAng = this.elapsedTime * (Math.PI * 2 / 0.75) + Math.PI * 2 / 6 * oi, ox = vx + Math.cos(oAng) * 76, oy = drawY + Math.sin(oAng) * 76;
           let tx = vx + Math.cos(oAng - 0.35) * 76, ty = drawY + Math.sin(oAng - 0.35) * 76;
-          s.strokeStyle = "rgba(199, 210, 254, 0.55)", s.lineWidth = 4.5, s.lineCap = "round", s.beginPath(), s.moveTo(tx, ty), s.lineTo(ox, oy), s.stroke();
-          s.beginPath(), s.arc(ox, oy, 11, 0, Math.PI * 2), s.fillStyle = "#6366F1", s.fill(), s.strokeStyle = "#E0E7FF", s.lineWidth = 2.2, s.stroke(), s.beginPath(), s.arc(ox, oy, 4.5, 0, Math.PI * 2), s.fillStyle = "#FEF08A", s.fill();
+          s.strokeStyle = a ? "rgba(9, 9, 11, 0.55)" : "rgba(199, 210, 254, 0.55)", s.lineWidth = 4.5, s.lineCap = "round", s.beginPath(), s.moveTo(tx, ty), s.lineTo(ox, oy), s.stroke();
+          s.beginPath(), s.arc(ox, oy, 11, 0, Math.PI * 2), s.fillStyle = a ? "#09090B" : "#6366F1", s.fill(), s.strokeStyle = a ? "#020617" : "#E0E7FF", s.lineWidth = 2.2, s.stroke(), s.beginPath(), s.arc(ox, oy, 4.5, 0, Math.PI * 2), s.fillStyle = a ? "#1E293B" : "#FEF08A", s.fill();
         }
         s.restore();
       }
@@ -16488,7 +16722,7 @@ export class GameEngine {
       if (!downed && heroObj.id === "duy" && (rp.buffs?.duy_idleRatio || 0) > 0.03) {
         let dr = Math.min(1, rp.buffs.duy_idleRatio);
         s.save(), s.translate(vx, drawY);
-        s.strokeStyle = dr >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = dr >= 1 ? 3.4 : 2.4;
+        s.strokeStyle = a ? "#020617" : dr >= 1 ? "#F43F5E" : "#14B8A6", s.lineWidth = dr >= 1 ? 3.4 : 2.4;
         s.beginPath(), s.arc(0, 0, radius + 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * dr), s.stroke();
         if (rp.buffs?.duy_quiet) {
           for (let di = 0; di < 2; di++) {
@@ -16501,12 +16735,12 @@ export class GameEngine {
       if (!downed && rp.shield > 0) {
         if (heroObj.id === "nguyen") drawNguyenBastionAura(s, vx, drawY, radius, this.elapsedTime, rp.shield / Math.max(1, rp.maxHp || 1500), Boolean(rp.buffs?.nguyen_rescue), a);
         else {
-          s.save(), s.beginPath(), s.arc(vx, drawY, radius + 12, 0, Math.PI * 2), s.fillStyle = "rgba(56, 189, 248, 0.16)", s.fill(), s.strokeStyle = "#38BDF8", s.lineWidth = 2, s.stroke();
+          s.save(), s.beginPath(), s.arc(vx, drawY, radius + 12, 0, Math.PI * 2), s.fillStyle = a ? "rgba(9, 9, 11, 0.16)" : "rgba(56, 189, 248, 0.16)", s.fill(), s.strokeStyle = a ? "#020617" : "#38BDF8", s.lineWidth = 2, s.stroke();
           if (heroObj.id === "eohyen") {
             s.translate(vx, drawY), s.rotate(this.elapsedTime * 2);
             for (let f = 0; f < 6; f++) {
               let v = Math.PI * 2 / 6 * f;
-              s.fillStyle = "#BAE6FD", s.beginPath(), s.arc(Math.cos(v) * (radius + 12), Math.sin(v) * (radius + 12), 3, 0, Math.PI * 2), s.fill();
+              s.fillStyle = a ? "#09090B" : "#BAE6FD", s.beginPath(), s.arc(Math.cos(v) * (radius + 12), Math.sin(v) * (radius + 12), 3, 0, Math.PI * 2), s.fill();
             }
           }
           s.restore();
@@ -16515,6 +16749,7 @@ export class GameEngine {
       let isRemoteDanhDragon = !downed && heroObj.id === "danh" && Boolean(rp.buffs?.danh_dragon);
       if (!downed) {
         let rpState = {
+          skinId: rpSkin,
           facing: rp.facing || 0,
           attackAnimTimer: rp.attackAnimTimer || 0,
           attackAnimAngle: rp.attackAnimAngle || rp.facing || 0,
@@ -16567,7 +16802,7 @@ export class GameEngine {
         if (heroObj.id === "luan" && rp.buffs?.luan_c3_charge > 0) {
           let lAng = typeof rp.buffs.luan_c3_angle == "number" ? rp.buffs.luan_c3_angle : (rp.facing || 0), bLen = 520;
           let ex = vx + Math.cos(lAng) * bLen, ey = drawY + Math.sin(lAng) * bLen;
-          s.save(), s.strokeStyle = "rgba(30, 10, 60, 0.68)", s.lineWidth = 8 + rp.buffs.luan_c3_charge * 14, s.lineCap = "round", s.beginPath(), s.moveTo(vx, drawY), s.lineTo(ex, ey), s.stroke(), s.restore();
+          s.save(), s.strokeStyle = a ? "rgba(2, 6, 23, 0.72)" : "rgba(30, 10, 60, 0.68)", s.lineWidth = 8 + rp.buffs.luan_c3_charge * 14, s.lineCap = "round", s.beginPath(), s.moveTo(vx, drawY), s.lineTo(ex, ey), s.stroke(), s.restore();
           drawBranchingArc(s, { x1: vx, y1: drawY, x2: ex, y2: ey, seed: this.elapsedTime * 20, width: 2.6, color: "#C084FC", coreColor: "#67E8F9", isMono: a });
         }
         if (!isRemoteDanhDragon) {
@@ -16578,22 +16813,22 @@ export class GameEngine {
           drawTaiDuDrone(s, vx + Math.cos(drAng) * drOrbit, drawY + Math.sin(drAng) * drOrbit, drMode, rpState.facing, this.elapsedTime, 0, a, { playerX: vx, playerY: drawY, overdrive: rp.buffs?.taidu_droneOverdrive ? 1 : 0 });
         }
         if (heroObj.id === "gau" && rp.buffs?.gau_c2_guard) {
-          s.save(), s.translate(vx, drawY), s.fillStyle = "rgba(245, 158, 11, 0.18)", s.strokeStyle = "#FBBF24", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, radius + 16, 0, Math.PI * 2), s.fill(), s.stroke();
+          s.save(), s.translate(vx, drawY), s.fillStyle = a ? "rgba(9, 9, 11, 0.18)" : "rgba(245, 158, 11, 0.18)", s.strokeStyle = a ? "#020617" : "#FBBF24", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, radius + 16, 0, Math.PI * 2), s.fill(), s.stroke();
           let stacks = Math.min(4, rp.buffs?.gau_c2_stacks || 0);
           for (let i = 0; i < stacks; i++) {
             let sa = Math.PI * 2 / 4 * i + this.elapsedTime * 2.8;
-            s.fillStyle = "#FDE047", s.beginPath(), s.arc(Math.cos(sa) * (radius + 20), Math.sin(sa) * (radius + 20), 4, 0, Math.PI * 2), s.fill();
+            s.fillStyle = a ? "#09090B" : "#FDE047", s.beginPath(), s.arc(Math.cos(sa) * (radius + 20), Math.sin(sa) * (radius + 20), 4, 0, Math.PI * 2), s.fill();
           }
           s.restore();
         }
         if (heroObj.id === "gau" && rp.buffs?.gau_c2_counter) {
-          s.save(), s.strokeStyle = "#FEF08A", s.lineWidth = 3, s.beginPath(), s.arc(vx, drawY, radius + 24, 0, Math.PI * 2), s.stroke(), s.restore();
+          s.save(), s.strokeStyle = a ? "#020617" : "#FEF08A", s.lineWidth = 3, s.beginPath(), s.arc(vx, drawY, radius + 24, 0, Math.PI * 2), s.stroke(), s.restore();
         }
         if (heroObj.id === "bao" && rp.buffs?.bao_emerge) {
-          s.save(), s.strokeStyle = "#F5D0FE", s.lineWidth = 3, s.beginPath(), s.arc(vx, drawY, radius + 18, 0, Math.PI * 2), s.stroke(), s.restore();
+          s.save(), s.strokeStyle = a ? "#020617" : "#F5D0FE", s.lineWidth = 3, s.beginPath(), s.arc(vx, drawY, radius + 18, 0, Math.PI * 2), s.stroke(), s.restore();
         }
         if (heroObj.id === "dang" && rp.buffs?.dang_c2) {
-          s.save(), s.translate(vx, drawY), s.fillStyle = "rgba(24, 24, 27, 0.22)", s.strokeStyle = "#F8FAFC", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, radius + 16, 0, Math.PI * 2), s.fill(), s.stroke(), s.restore();
+          s.save(), s.translate(vx, drawY), s.fillStyle = a ? "rgba(9, 9, 11, 0.22)" : "rgba(24, 24, 27, 0.22)", s.strokeStyle = a ? "#020617" : "#F8FAFC", s.lineWidth = 2.8, s.beginPath(), s.arc(0, 0, radius + 16, 0, Math.PI * 2), s.fill(), s.stroke(), s.restore();
         }
         if (heroObj.id === "dang" && rp.buffs?.dang_rageReady) {
           for (let ri = 0; ri < 2; ri++) {
@@ -16635,7 +16870,7 @@ export class GameEngine {
       }
       if (!downed && heroObj.id === "khair" && (rp.buffs?.khair_aim || rp.buffs?.khair_c3)) {
         s.save(), s.translate(vx, drawY), s.rotate(rp.facing || 0);
-        s.strokeStyle = a ? "#FFFFFF" : rp.buffs?.khair_aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
+        s.strokeStyle = a ? "#020617" : rp.buffs?.khair_aim ? "#FACC15" : "#4ADE80", s.lineWidth = 2.0, s.lineCap = "round";
         s.beginPath(), s.arc(0, 0, radius + 16, -0.45, 0.45), s.stroke();
         s.restore();
       }
@@ -16653,13 +16888,13 @@ export class GameEngine {
         });
         s.restore();
       } else {
-        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), bachStacks: rp.buffs?.bach_stacks || 0, bachEmpowered: Boolean(rp.buffs?.bach_emp), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), thaiFervor: rp.buffs?.thai_fervor || 0, khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), khairShots: rp.buffs?.khair_shots || 0, uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), uyenNoteStep: rp.buffs?.uyen_note || 0, hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), hauSeals: rp.buffs?.hau_seals || 0, lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), nhatActive: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2 || rp.buffs?.nhat_c3), nhatC2Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2), nhatC3Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c3), tuanDim2: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), tuanC3Active: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_c3), tuanPendingPortal: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_pendingPortal), tuanAmbushReady: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_ambush), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield || rp.buffs?.nhat_c3 || rp.buffs?.nhat_c2 || rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : rp.buffs?.nhat_c3 ? "#EF4444" : rp.buffs?.nhat_c2 ? "#FDE047" : (rp.buffs?.tuan_c3 || rp.buffs?.tuan_dim2) ? "#38BDF8" : "#38BDF8" }), s.restore();
+        s.save(), s.globalAlpha = bodyAlpha, s.translate(vx, drawY), drawHeroBody(s, { heroId: heroObj.id, skinId: rpSkin, elapsedTime: this.elapsedTime, radius, facing: rp.facing || 0, color: heroObj.color, accentColor: heroObj.accentColor, nhiAmmoType: rp.buffs?.nhi_ammo || "purple", ducanhRolling: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_rolling), ducanhFortress: heroObj.id === "ducanh" && Boolean(rp.buffs?.ducanh_fortress), bachDashing: heroObj.id === "bach" && Boolean(rp.buffs?.bach_dash || rp.buffs?.bach_c3), bachStacks: rp.buffs?.bach_stacks || 0, bachEmpowered: Boolean(rp.buffs?.bach_emp), thaiInArena: heroObj.id === "thai" && Boolean(rp.buffs?.thai_arena), thaiFervor: rp.buffs?.thai_fervor || 0, khairAiming: heroObj.id === "khair" && Boolean(rp.buffs?.khair_aim), khairShots: rp.buffs?.khair_shots || 0, uyenActive: heroObj.id === "uyen" && Boolean(rp.buffs?.uyen_c3), uyenNoteStep: rp.buffs?.uyen_note || 0, hauParrying: heroObj.id === "hau" && Boolean(rp.buffs?.hau_parrying), hauSeals: rp.buffs?.hau_seals || 0, lamSeal: rp.buffs?.lam_seal || "hoa", sanyActive: heroObj.id === "sany" && Boolean(rp.buffs?.sany_shield), nhatActive: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2 || rp.buffs?.nhat_c3), nhatC2Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c2), nhatC3Active: heroObj.id === "nhat" && Boolean(rp.buffs?.nhat_c3), tuanDim2: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), tuanC3Active: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_c3), tuanPendingPortal: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_pendingPortal), tuanAmbushReady: heroObj.id === "tuan" && Boolean(rp.buffs?.tuan_ambush), isMono: a, hitFlash: 0, moveSpeedFactor: rp.moveSpeedFactor || 0, walkCyclePhase: rp.walkCyclePhase || 0, isUlt: Boolean(rp.buffs?.dung_c3 || rp.buffs?.gau_cuong || rp.buffs?.danh_dragon || rp.buffs?.danh_thienPhat || rp.buffs?.phong_ult || rp.buffs?.dang_c2 || rp.buffs?.dang_rageReady || rp.buffs?.dang_c3 || rp.buffs?.thien_ascended || rp.buffs?.thien_godMode || rp.buffs?.thanh_c3 || rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress || rp.buffs?.bach_c3 || rp.buffs?.thai_arena || rp.buffs?.khair_aim || rp.buffs?.uyen_c3 || rp.buffs?.hau_parrying || rp.buffs?.sany_shield || rp.buffs?.nhat_c3 || rp.buffs?.nhat_c2 || rp.buffs?.tuan_dim2 || rp.buffs?.tuan_c3), isStealth: Boolean(rp.buffs?.bao_stealth), isDowned: downed, borderColor: a ? "#020617" : downed ? "#F87171" : rp.buffs?.thien_ascended || rp.buffs?.thien_godMode ? "#FACC15" : rp.buffs?.ducanh_rolling || rp.buffs?.ducanh_fortress ? "#F59E0B" : rp.buffs?.bach_dash || rp.buffs?.bach_c3 ? "#22D3EE" : rp.buffs?.thai_arena ? "#FDE047" : rp.buffs?.khair_aim ? "#4ADE80" : rp.buffs?.uyen_c3 ? "#FDE68A" : rp.buffs?.hau_parrying ? "#E11D48" : rp.buffs?.sany_shield ? "#FDE047" : rp.buffs?.nhat_c3 ? "#EF4444" : rp.buffs?.nhat_c2 ? "#FDE047" : (rp.buffs?.tuan_c3 || rp.buffs?.tuan_dim2) ? "#38BDF8" : "#38BDF8" }), s.restore();
       }
       if (!downed && heroObj.id === "danh") {
         let stances = [
-          { active: Boolean(rp.buffs?.danh_khaiSon), color: "#F59E0B", rim: "#FEF08A" },
-          { active: Boolean(rp.buffs?.danh_longNgam), color: "#EF4444", rim: "#FB923C" },
-          { active: Boolean(rp.buffs?.danh_thienPhat), color: "#FBBF24", rim: "#FFFFFF" }
+          { active: Boolean(rp.buffs?.danh_khaiSon), color: a ? "#09090B" : "#F59E0B", rim: a ? "#020617" : "#FEF08A" },
+          { active: Boolean(rp.buffs?.danh_longNgam), color: a ? "#09090B" : "#EF4444", rim: a ? "#020617" : "#FB923C" },
+          { active: Boolean(rp.buffs?.danh_thienPhat), color: a ? "#09090B" : "#FBBF24", rim: a ? "#020617" : "#FFFFFF" }
         ];
         s.save(), s.translate(vx, drawY);
         for (let i = 0; i < 3; i++) {
@@ -16675,15 +16910,15 @@ export class GameEngine {
         }
       }
       if (!downed && rp.buffs?.cc_root) {
-        s.save(), s.translate(vx, drawY), s.rotate(this.elapsedTime * 2.5), s.strokeStyle = "#C084FC", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, radius + 9, 0, Math.PI * 2), s.stroke(), s.restore();
+        s.save(), s.translate(vx, drawY), s.rotate(this.elapsedTime * 2.5), s.strokeStyle = a ? "#020617" : "#C084FC", s.lineWidth = 2.6, s.beginPath(), s.arc(0, 0, radius + 9, 0, Math.PI * 2), s.stroke(), s.restore();
       }
       if (!downed && rp.buffs?.cc_stun) {
         s.save();
         let sy = drawY - radius - 26;
-        s.strokeStyle = "#FACC15", s.lineWidth = 1.8, s.beginPath(), s.ellipse(vx, sy, 16, 5, 0, 0, Math.PI * 2), s.stroke();
+        s.strokeStyle = a ? "#020617" : "#FACC15", s.lineWidth = 1.8, s.beginPath(), s.ellipse(vx, sy, 16, 5, 0, 0, Math.PI * 2), s.stroke();
         for (let v = 0; v < 3; v++) {
           let stA = this.elapsedTime * 7 + Math.PI * 2 / 3 * v;
-          s.fillStyle = "#FEF08A", s.beginPath(), s.arc(vx + Math.cos(stA) * 16, sy + Math.sin(stA) * 5, 3.2, 0, Math.PI * 2), s.fill();
+          s.fillStyle = a ? "#09090B" : "#FEF08A", s.beginPath(), s.arc(vx + Math.cos(stA) * 16, sy + Math.sin(stA) * 5, 3.2, 0, Math.PI * 2), s.fill();
         }
         s.restore();
       }
@@ -16774,6 +17009,7 @@ export class GameEngine {
         hasActiveBuffs = true;
       }
     };
+    setBuff("skin", p.skinId && p.skinId !== "default" ? p.skinId : null);
     if (hid === "dung") {
       setBuff("dung_c3", (p.dung_c3_buff_timer || 0) > 0);
       setBuff("dung_berserk", (p.berserkTimer || 0) > 0);
@@ -17528,7 +17764,7 @@ export class GameEngine {
       if (ev.type === "slash") {
         if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 60, vfxBounds)) continue;
         if (this.slashes.length >= (prof.maxSlashes || 36)) continue;
-        this.slashes.push({ x: ev.x, y: ev.y, angle: ev.angle || 0, radius: ev.radius || 80, length: ev.length, halfWidth: ev.halfWidth, spread: ev.spread || 1.2, dir: ev.dir || 1, step: ev.step, comboStep: ev.comboStep, empowered: ev.empowered, cerberus: Boolean(ev.cerberus), crossed: ev.crossed, heavy: ev.heavy, color: ev.color || "#38BDF8", accentColor: ev.accentColor, life: 0, maxLife: ev.maxLife || 0.24, kind: ev.kind || "slash", heroId: ev.heroId || heroId });
+        this.slashes.push({ x: ev.x, y: ev.y, angle: ev.angle || 0, radius: ev.radius || 80, length: ev.length, halfWidth: ev.halfWidth, spread: ev.spread || 1.2, dir: ev.dir || 1, step: ev.step, comboStep: ev.comboStep, empowered: ev.empowered, cerberus: Boolean(ev.cerberus), crossed: ev.crossed, heavy: ev.heavy, color: ev.color || "#38BDF8", accentColor: ev.accentColor, life: 0, maxLife: ev.maxLife || 0.24, kind: ev.kind || "slash", heroId: ev.heroId || heroId, skinId: ev.skinId });
       } else if (ev.type === "lightning") {
         if (!isSegmentInViewBounds(ev.x1, ev.y1, ev.x2, ev.y2, 80, vfxBounds)) continue;
         this.createBranchingLightning(ev.x1, ev.y1, ev.x2, ev.y2, ev.color || "#38BDF8", ev.width || 3);
@@ -17543,9 +17779,9 @@ export class GameEngine {
         if (this.afterimages.length >= (prof.maxAfterimages || 24)) continue;
         this.afterimages.push({ x: ev.x, y: ev.y, facing: ev.facing || 0, color: ev.color || "#A855F7", alpha: ev.alpha || 0.8, life: 0, maxLife: ev.maxLife || 0.35, radius: 22 });
       } else if (ev.type === "proj_vis") {
-        this.projectiles.push({ id: this.nextEntityId++, visualOnly: true, fromPlayer: true, kind: ev.kind || "kin_arrow", style: ev.style, isEcho: Boolean(ev.isEcho), isWhirlwindArrow: ev.isWhirlwindArrow, portalBoosted: Boolean(ev.portalBoosted), x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, radius: ev.radius || 9, damage: 0, color: ev.color || "#34D399", angle: ev.angle || 0, distanceTraveled: 0, maxDistance: ev.maxDistance || 400, pierceLeft: ev.pierceLeft || 1, hitIds: /* @__PURE__ */ new Set() });
+        this.projectiles.push({ id: this.nextEntityId++, visualOnly: true, fromPlayer: true, kind: ev.kind || "kin_arrow", skinId: ev.skinId, style: ev.style, isEcho: Boolean(ev.isEcho), isWhirlwindArrow: ev.isWhirlwindArrow, portalBoosted: Boolean(ev.portalBoosted), x: ev.x, y: ev.y, vx: ev.vx, vy: ev.vy, radius: ev.radius || 9, damage: 0, color: ev.color || "#34D399", angle: ev.angle || 0, distanceTraveled: 0, maxDistance: ev.maxDistance || 400, pierceLeft: ev.pierceLeft || 1, hitIds: /* @__PURE__ */ new Set() });
       } else if (ev.type === "tin_crystal_vis") {
-        this.tinCrystals.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 44, life: 0, maxLife: ev.maxLife || 3.75, pulse: 0 });
+        this.tinCrystals.push({ id: this.nextEntityId++, visualOnly: true, skinId: ev.skinId, x: ev.x, y: ev.y, radius: ev.radius || 44, life: 0, maxLife: ev.maxLife || 3.75, pulse: 0 });
       } else if (ev.type === "tin_crystal_pop_vis") {
         for (let ci = this.tinCrystals.length - 1; ci >= 0; ci--) {
           let tc = this.tinCrystals[ci];
@@ -17664,7 +17900,7 @@ export class GameEngine {
       } else if (ev.type === "nhi_mist_vis") {
         this.nhiToxicMists.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 165, timer: 0, maxLife: ev.maxLife || 4.0, tickTimer: 0, elixir: ev.elixir || "purple" });
       } else if (ev.type === "dung_cerberus_vis") {
-        this.cerberusUltWaves.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, angle: ev.angle || 0, radius: ev.radius || 185, life: 0, maxLife: ev.maxLife || 1.35 });
+        this.cerberusUltWaves.push({ id: this.nextEntityId++, visualOnly: true, skinId: ev.skinId, x: ev.x, y: ev.y, angle: ev.angle || 0, radius: ev.radius || 185, life: 0, maxLife: ev.maxLife || 1.35 });
       } else if (ev.type === "minh_sanctuary_vis") {
         this.minhSanctuaries.push({ id: this.nextEntityId++, visualOnly: true, x: ev.x, y: ev.y, radius: ev.radius || 155, timer: 0, duration: ev.duration || 3.0 });
       } else if (ev.type === "minh_prison_vis") {
@@ -17813,13 +18049,13 @@ export class GameEngine {
         if (!isCircleInViewBounds(ev.x, ev.y, (ev.maxRadius || 110) + 50, vfxBounds)) continue;
         this.spawnWarpRing(ev.x, ev.y, ev.maxRadius || 110, ev.color || "#38BDF8", ev.accentColor || "#E879F9", ev.maxLife || 0.62, ev.angle || 0, ev.tiltY || 0.72);
       } else if (ev.type === "ult_seq") {
-        this.spawnUltimateSequence(ev.heroId || heroId, ev.x, ev.y, ev.angle || 0, ev.radius || 210, ev.maxLife || 2.45, false);
+        this.spawnUltimateSequence(ev.heroId || heroId, ev.x, ev.y, ev.angle || 0, ev.radius || 210, ev.maxLife || 2.45, false, ev.skinId);
       } else if (ev.type === "impact_tier") {
         if (!isCircleInViewBounds(ev.x, ev.y, 70, vfxBounds)) continue;
-        this.spawnImpactBurst(ev.x, ev.y, ev.color || "#38BDF8", ev.tier || "light", ev.angle || 0, { heroId: ev.heroId || heroId, skillIdx: ev.skillIdx || 0 });
+        this.spawnImpactBurst(ev.x, ev.y, ev.color || "#38BDF8", ev.tier || "light", ev.angle || 0, { heroId: ev.heroId || heroId, skillIdx: ev.skillIdx || 0, skinId: ev.skinId });
       } else if (ev.type === "skill_windup") {
         if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 50, vfxBounds)) continue;
-        this.spawnSkillWindup({ x: ev.x, y: ev.y, radius: ev.radius, angle: ev.angle, heroId: ev.heroId || heroId, skillIdx: ev.skillIdx, color: ev.color, secondaryColor: ev.secondaryColor, maxLife: ev.maxLife }, false);
+        this.spawnSkillWindup({ x: ev.x, y: ev.y, radius: ev.radius, angle: ev.angle, heroId: ev.heroId || heroId, skinId: ev.skinId, skillIdx: ev.skillIdx, color: ev.color, secondaryColor: ev.secondaryColor, maxLife: ev.maxLife }, false);
       } else if (ev.type === "skill_decal") {
         if (!isCircleInViewBounds(ev.x, ev.y, (ev.radius || 80) + 50, vfxBounds)) continue;
         this.spawnSkillDecal({ x: ev.x, y: ev.y, radius: ev.radius, angle: ev.angle, heroId: ev.heroId || heroId, motif: ev.motif, color: ev.color, secondaryColor: ev.secondaryColor, alpha: ev.alpha, maxLife: ev.maxLife, sync: false });
@@ -17862,7 +18098,8 @@ export class GameEngine {
       activePads.length > 0 && (l = `\u{1F300} \xD4 D\u1ECACH: ${activePads.join(" & ")}`);
     } else if (this.currentHero.id === "tin") {
       let parts = [`\u26A1 C\u1ED8NG H\u01AF\u1EDENG ${s.tin_resonance_stacks || 0}/4`];
-      s.tin_empowered && parts.push("QU\xC1 T\u1EA2I +15%");
+      s.tin_overloadAuraTimer > 0 && parts.push(`SI\xCAU T\u1EA2I +18% (${s.tin_overloadAuraTimer.toFixed(1)}s)`);
+      s.tin_empowered && parts.push("QU\xC1 T\u1EA2I +28%");
       s.tin_monochrome_realm_timer > 0 && parts.push(`L\xC3NH \u0110\u1ECAA ${s.tin_monochrome_realm_timer.toFixed(1)}s`);
       s.tin_c1_recast_timer > 0 && (a[0] = "recast", parts.push(`L\u01AF\u1EDAT C1 FREE (${s.tin_c1_recast_timer.toFixed(1)}s)`));
       if (s.tin_empowered) {
@@ -17962,7 +18199,8 @@ export class GameEngine {
     } else if (this.currentHero.id === "tuan") {
       let inDim2 = (s.tuan_dim2Timer || 0) > 0 || (s.tuan_c3Timer || 0) > 0;
       let inC3 = (s.tuan_c3Timer || 0) > 0;
-      let parts = [s.tuan_passiveUsed ? "⛓️ ĐÃ HỒI" : `⛓️ ${s.tuan_passiveStacks || 0}`];
+      let stk = s.tuan_passiveStacks || 0;
+      let parts = [s.tuan_passiveUsed ? "⛓️ ĐÃ HỒI" : `⛓️ ${stk} (+${Math.min(TUAN_PASSIVE_COMBAT_STACK_CAP, stk) * 4}% ATK)`];
       if (inDim2 && (s.tuan_dimC1Charges || 0) > 0) {
         a[0] = "empowered";
         parts.push(`⚔️ LƯỚT ${s.tuan_dimC1Charges}/2`);
@@ -17974,6 +18212,9 @@ export class GameEngine {
       }
       if ((s.tuan_dim2Timer || 0) > 0 && !inC3) {
         parts.push(`❄️ ${s.tuan_dim2Timer.toFixed(1)}s`);
+      }
+      if ((s.tuan_warpBuffTimer || 0) > 0) {
+        parts.push(`💨 DỊCH ${s.tuan_warpBuffTimer.toFixed(1)}s`);
       }
       if (inC3) {
         parts.push(`🕸️ ${s.tuan_c3Timer.toFixed(1)}s`);

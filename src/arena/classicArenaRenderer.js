@@ -24,14 +24,14 @@ function drawArenaBrazier(ctx, x, y, elapsedTime, isMono, allowGlows) {
   }
 
   // Ground contact shadow
-  ctx.fillStyle = "rgba(2, 6, 23, 0.56)";
+  ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.24)" : "rgba(2, 6, 23, 0.56)";
   ctx.beginPath();
   ctx.ellipse(2, 6, 17, 11, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Carved octagonal stone pedestal + bronze bowl
-  ctx.fillStyle = isMono ? "#1E293B" : "#273248";
-  ctx.strokeStyle = isMono ? "#94A3B8" : "#0B111E";
+  ctx.fillStyle = isMono ? "#E2E8F0" : "#273248";
+  ctx.strokeStyle = isMono ? "#475569" : "#0B111E";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(0, 0, 13.5, 0, Math.PI * 2);
@@ -39,15 +39,15 @@ function drawArenaBrazier(ctx, x, y, elapsedTime, isMono, allowGlows) {
   ctx.stroke();
 
   // Top-left stone bevel highlight
-  ctx.strokeStyle = isMono ? "#E2E8F0" : "rgba(226, 232, 240, 0.28)";
+  ctx.strokeStyle = isMono ? "#FFFFFF" : "rgba(226, 232, 240, 0.28)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(0, 0, 12.2, Math.PI * 0.9, Math.PI * 1.85);
   ctx.stroke();
 
   // Bronze rim ring
-  ctx.fillStyle = isMono ? "#0F172A" : "#451A03";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#D97706";
+  ctx.fillStyle = isMono ? "#CBD5E1" : "#451A03";
+  ctx.strokeStyle = isMono ? "#334155" : "#D97706";
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.arc(0, -1, 8.8, 0, Math.PI * 2);
@@ -55,7 +55,7 @@ function drawArenaBrazier(ctx, x, y, elapsedTime, isMono, allowGlows) {
   ctx.stroke();
 
   // Animated multi-layer brazier flame
-  ctx.fillStyle = isMono ? "#CBD5E1" : "#EA580C";
+  ctx.fillStyle = isMono ? "#1E293B" : "#EA580C";
   ctx.beginPath();
   ctx.moveTo(-5.5, 0);
   ctx.quadraticCurveTo(-5, -9 * flicker, sway, -16 * flicker);
@@ -63,7 +63,7 @@ function drawArenaBrazier(ctx, x, y, elapsedTime, isMono, allowGlows) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = isMono ? "#FFFFFF" : "#FEF08A";
+  ctx.fillStyle = isMono ? "#020617" : "#FEF08A";
   ctx.beginPath();
   ctx.moveTo(-2.8, 0);
   ctx.quadraticCurveTo(-2.2, -5.5 * flicker, sway * 0.6, -10.5 * flicker);
@@ -87,8 +87,8 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
     const minY = Math.max(0, Math.floor((vb?.minY ?? 0) / tileSize) * tileSize);
     const maxY = Math.min(mapHeight, Math.ceil((vb?.maxY ?? mapHeight) / tileSize) * tileSize);
 
-    // 1. Deep basalt courtyard sub-base
-    targetCtx.fillStyle = isMono ? "#141A24" : "#0A101D";
+    // 1. Sub-base
+    targetCtx.fillStyle = isMono ? "#F8FAFC" : "#0A101D";
     targetCtx.fillRect(minX, minY, Math.max(1, maxX - minX), Math.max(1, maxY - minY));
 
     // 2. Culled 2.5D Beveled Stone Flagstones
@@ -102,7 +102,9 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
         const isLane = onHorizontalLane || onVerticalLane;
 
         if (isMono) {
-          targetCtx.fillStyle = h > 0.65 ? "#202736" : h > 0.3 ? "#1A202E" : "#151B28";
+          targetCtx.fillStyle = isLane
+            ? (h > 0.5 ? "#FFFFFF" : "#F8FAFC")
+            : h > 0.65 ? "#F8FAFC" : h > 0.3 ? "#F1F5F9" : "#E2E8F0";
         } else if (isLane) {
           targetCtx.fillStyle = h > 0.5 ? "#192338" : "#151E31";
         } else {
@@ -111,7 +113,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
         targetCtx.fillRect(x + 1.5, y + 1.5, tileSize - 3, tileSize - 3);
 
         targetCtx.strokeStyle = isMono
-          ? "rgba(226, 232, 240, 0.10)"
+          ? "rgba(255, 255, 255, 0.85)"
           : isLane
             ? "rgba(217, 119, 6, 0.11)"
             : "rgba(148, 163, 184, 0.065)";
@@ -122,7 +124,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
         targetCtx.lineTo(x + tileSize - 2.5, y + 2);
         targetCtx.stroke();
 
-        targetCtx.strokeStyle = "rgba(2, 6, 23, 0.65)";
+        targetCtx.strokeStyle = isMono ? "rgba(100, 116, 139, 0.32)" : "rgba(2, 6, 23, 0.65)";
         targetCtx.lineWidth = 1.4;
         targetCtx.beginPath();
         targetCtx.moveTo(x + tileSize - 1.5, y + 2.5);
@@ -132,7 +134,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
 
         if (isHighDetail) {
           const subEdge = x + tileSize * (0.38 + h * 0.28);
-          targetCtx.strokeStyle = "rgba(2, 6, 23, 0.42)";
+          targetCtx.strokeStyle = isMono ? "rgba(148, 163, 184, 0.28)" : "rgba(2, 6, 23, 0.42)";
           targetCtx.lineWidth = 1;
           targetCtx.beginPath();
           if ((ix + iy) % 2 === 0) {
@@ -146,7 +148,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
           targetCtx.stroke();
 
           if (h > 0.78) {
-            targetCtx.strokeStyle = isMono ? "rgba(255,255,255,0.08)" : "rgba(4, 8, 18, 0.55)";
+            targetCtx.strokeStyle = isMono ? "rgba(71, 85, 105, 0.24)" : "rgba(4, 8, 18, 0.55)";
             targetCtx.lineWidth = 1.1;
             targetCtx.beginPath();
             targetCtx.moveTo(x + tileSize * 0.22, y + tileSize * 0.28);
@@ -166,7 +168,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
     // 3. Carved Battle Avenues
     const laneHalf = 92;
     targetCtx.save();
-    targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.16)" : "rgba(217, 119, 6, 0.24)";
+    targetCtx.strokeStyle = isMono ? "rgba(71, 85, 105, 0.32)" : "rgba(217, 119, 6, 0.24)";
     targetCtx.lineWidth = 2.2;
     for (const sy of [cy - laneHalf, cy + laneHalf]) {
       targetCtx.beginPath();
@@ -195,35 +197,35 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
         drawCachedGlowPool(targetCtx, 0, 0, 290, "#F59E0B", 0.18, 1, isMono);
       }
 
-      targetCtx.fillStyle = isMono ? "#1E293B" : "#131C30";
-      targetCtx.strokeStyle = "rgba(2, 6, 23, 0.85)";
+      targetCtx.fillStyle = isMono ? "#F1F5F9" : "#131C30";
+      targetCtx.strokeStyle = isMono ? "rgba(71, 85, 105, 0.45)" : "rgba(2, 6, 23, 0.85)";
       targetCtx.lineWidth = 8;
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 252, 0, Math.PI * 2);
       targetCtx.fill();
       targetCtx.stroke();
 
-      targetCtx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.42)" : "rgba(217, 119, 6, 0.42)";
+      targetCtx.strokeStyle = isMono ? "rgba(30, 41, 59, 0.45)" : "rgba(217, 119, 6, 0.42)";
       targetCtx.lineWidth = 2.4;
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 250, 0, Math.PI * 2);
       targetCtx.stroke();
 
-      targetCtx.strokeStyle = isMono ? "rgba(255,255,255,0.22)" : "rgba(253, 224, 71, 0.24)";
+      targetCtx.strokeStyle = isMono ? "rgba(71, 85, 105, 0.28)" : "rgba(253, 224, 71, 0.24)";
       targetCtx.lineWidth = 1.6;
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 224, 0, Math.PI * 2);
       targetCtx.stroke();
 
-      targetCtx.fillStyle = isMono ? "#111827" : "#0D1526";
+      targetCtx.fillStyle = isMono ? "#FFFFFF" : "#0D1526";
       targetCtx.beginPath();
       targetCtx.arc(0, 0, 168, 0, Math.PI * 2);
       targetCtx.fill();
-      targetCtx.strokeStyle = isMono ? "rgba(203,213,225,0.28)" : "rgba(56, 189, 248, 0.22)";
+      targetCtx.strokeStyle = isMono ? "rgba(51, 65, 85, 0.35)" : "rgba(56, 189, 248, 0.22)";
       targetCtx.lineWidth = 2.0;
       targetCtx.stroke();
 
-      targetCtx.strokeStyle = isMono ? "rgba(226,232,240,0.26)" : "rgba(245, 158, 11, 0.26)";
+      targetCtx.strokeStyle = isMono ? "rgba(51, 65, 85, 0.28)" : "rgba(245, 158, 11, 0.26)";
       targetCtx.lineWidth = 2.0;
       for (let i = 0; i < 8; i++) {
         const a = (Math.PI / 4) * i;
@@ -234,7 +236,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
 
         const nx = Math.cos(a) * 236;
         const ny = Math.sin(a) * 236;
-        targetCtx.fillStyle = isMono ? "#E2E8F0" : "#F59E0B";
+        targetCtx.fillStyle = isMono ? "#334155" : "#F59E0B";
         targetCtx.beginPath();
         targetCtx.moveTo(nx + Math.cos(a) * 7, ny + Math.sin(a) * 7);
         targetCtx.lineTo(nx + Math.cos(a + 1.57) * 4.5, ny + Math.sin(a + 1.57) * 4.5);
@@ -248,21 +250,21 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
 
     // 6. 3D Beveled Fortress Parapet Border Walls
     targetCtx.save();
-    targetCtx.strokeStyle = "rgba(2, 6, 23, 0.72)";
+    targetCtx.strokeStyle = isMono ? "rgba(100, 116, 139, 0.34)" : "rgba(2, 6, 23, 0.72)";
     targetCtx.lineWidth = 24;
     targetCtx.strokeRect(18, 18, mapWidth - 36, mapHeight - 36);
 
-    targetCtx.strokeStyle = isMono ? "#334155" : "#1E293B";
+    targetCtx.strokeStyle = isMono ? "#CBD5E1" : "#1E293B";
     targetCtx.lineWidth = 14;
     targetCtx.strokeRect(7, 7, mapWidth - 14, mapHeight - 14);
 
-    targetCtx.strokeStyle = isMono ? "#CBD5E1" : "#D97706";
+    targetCtx.strokeStyle = isMono ? "#334155" : "#D97706";
     targetCtx.lineWidth = 2.4;
     targetCtx.strokeRect(14, 14, mapWidth - 28, mapHeight - 28);
     targetCtx.restore();
   };
 
-  const cacheKey = `classic:${mapWidth}x${mapHeight}:${isMono ? "m" : "c"}`;
+  const cacheKey = `classic:${mapWidth}x${mapHeight}:${isMono ? "m2" : "c"}`;
   if (!renderCachedTerrainChunks(ctx, { mapWidth, mapHeight, viewBounds, cacheKey, drawChunk: drawStaticClassicPass })) {
     drawStaticClassicPass(ctx, viewBounds);
   }
@@ -272,7 +274,7 @@ export function drawClassicArenaFloor(ctx, mapWidth, mapHeight, viewBounds, elap
     ctx.save();
     ctx.translate(cx, cy);
     const pulse = 0.72 + 0.28 * Math.sin(elapsedTime * 2.2);
-    ctx.strokeStyle = isMono ? "#FFFFFF" : `rgba(250, 204, 21, ${(0.35 * pulse).toFixed(3)})`;
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.65)" : `rgba(250, 204, 21, ${(0.35 * pulse).toFixed(3)})`;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, 74, 0, Math.PI * 2);
@@ -314,8 +316,8 @@ export function drawClassicArenaAtmosphereScene(ctx, engine, isMono = false, pro
   const t = engine?.elapsedTime || 0;
 
   ctx.save();
-  // Subtle edge depth vignette (leaves playfield crisp & readable, stamp-cached)
-  if (prof?.enableRadialGlows) {
+  // Subtle edge depth vignette (disabled in mono so bright white scene stays crisp)
+  if (!isMono && prof?.enableRadialGlows) {
     drawCachedVignette(ctx, w, h, {
       innerStop: 0.42,
       midColor: "#040710",
@@ -324,7 +326,7 @@ export function drawClassicArenaAtmosphereScene(ctx, engine, isMono = false, pro
     });
   }
 
-  // Gentle drifting golden sanctuary dust motes (desktop / balanced+ tiers, zero string allocs)
+  // Gentle drifting dust motes (dark ink motes in monochrome mode)
   if (prof?.effectiveTier !== "saver") {
     const moteCount = prof?.effectiveTier === "high" ? 16 : 9;
     for (let i = 0; i < moteCount; i++) {
@@ -333,7 +335,7 @@ export function drawClassicArenaAtmosphereScene(ctx, engine, isMono = false, pro
       const my = ((Math.cos(seed * 2.3) * 0.5 + 0.5) * h - t * (8 + (i % 3) * 4) + h * 10) % h;
       const pulse = 0.16 + 0.22 * (0.5 + 0.5 * Math.sin(t * 2.4 + seed));
       ctx.globalAlpha = pulse;
-      ctx.fillStyle = isMono ? "#E2E8F0" : i % 3 === 0 ? "#7DD3FC" : "#FDE047";
+      ctx.fillStyle = isMono ? "#09090B" : i % 3 === 0 ? "#7DD3FC" : "#FDE047";
       ctx.beginPath();
       ctx.arc(mx, my, i % 3 === 0 ? 1.5 : 1.9, 0, Math.PI * 2);
       ctx.fill();

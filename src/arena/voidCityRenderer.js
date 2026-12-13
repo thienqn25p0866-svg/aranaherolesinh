@@ -130,8 +130,8 @@ function drawVoidLampPost(ctx, lamp, t, allowGlows, mono) {
   }
 
   // Carved obsidian plinth base
-  ctx.fillStyle = mono ? "#475569" : "#1E293B";
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#475569";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#1E293B";
+  ctx.strokeStyle = mono ? "#334155" : "#475569";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(0, 4, 9, 4.8, 0, 0, Math.PI * 2);
@@ -160,7 +160,7 @@ function drawVoidLampPost(ctx, lamp, t, allowGlows, mono) {
   ctx.stroke();
 
   ctx.fillStyle = "#0B101B";
-  ctx.strokeStyle = mono ? "#E2E8F0" : "#94A3B8";
+  ctx.strokeStyle = mono ? "#1E293B" : "#94A3B8";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(lx - 5.5, ly - 5, 11, 12, 2);
@@ -168,7 +168,7 @@ function drawVoidLampPost(ctx, lamp, t, allowGlows, mono) {
   ctx.stroke();
 
   // Lantern glass core (pale gold wisp)
-  ctx.fillStyle = mono ? "#F8FAFC" : `rgba(253, 230, 138, ${0.72 + 0.28 * flicker})`;
+  ctx.fillStyle = mono ? "#0F172A" : `rgba(253, 230, 138, ${0.72 + 0.28 * flicker})`;
   ctx.beginPath();
   ctx.arc(lx, ly + 1, 3.2 * (0.85 + 0.15 * flicker), 0, Math.PI * 2);
   ctx.fill();
@@ -238,12 +238,12 @@ function drawGothicMasonrySlab(ctx, x, y, w, h, faceH, topCol, faceCol, strokeCo
   }
 
   // Top edge moonlight rim & rune trim
-  ctx.strokeStyle = mono ? "#CBD5E1" : strokeCol;
+  ctx.strokeStyle = mono ? "#334155" : strokeCol;
   ctx.lineWidth = 2.1;
   ctx.strokeRect(x, y, w, h);
 
   if (runeCol && w >= 48 && topH >= 18) {
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.35)" : runeCol;
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : runeCol;
     ctx.lineWidth = 1.2;
     ctx.strokeRect(x + 6, y + 6, w - 12, Math.max(6, topH - 12));
   }
@@ -253,7 +253,7 @@ function drawFallenParchmentScatter(ctx, x, y, rot, seed, mono) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
-  ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.38)" : seed > 0.5 ? "rgba(226, 232, 240, 0.42)" : "rgba(253, 230, 138, 0.36)";
+  ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.38)" : seed > 0.5 ? "rgba(226, 232, 240, 0.42)" : "rgba(253, 230, 138, 0.36)";
   ctx.fillRect(-6, -8, 12, 16);
   ctx.strokeStyle = "rgba(15, 23, 42, 0.5)";
   ctx.lineWidth = 0.8;
@@ -278,8 +278,8 @@ function drawFacelessMarbleStatue(ctx, x, y, lookAngle, scale = 1, accent = "#CB
   ctx.fill();
 
   // Octagonal stone plinth
-  ctx.fillStyle = mono ? "#334155" : "#182032";
-  ctx.strokeStyle = mono ? "#CBD5E1" : accent;
+  ctx.fillStyle = mono ? "#CBD5E1" : "#182032";
+  ctx.strokeStyle = mono ? "#334155" : accent;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(0, 0, 20, 0, Math.PI * 2);
@@ -287,7 +287,7 @@ function drawFacelessMarbleStatue(ctx, x, y, lookAngle, scale = 1, accent = "#CB
   ctx.stroke();
 
   if (glowRing) {
-    ctx.strokeStyle = mono ? "rgba(226,232,240,0.4)" : `rgba(253, 230, 138, ${0.42 + 0.25 * Math.sin(t * 2.8)})`;
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.4)" : `rgba(253, 230, 138, ${0.42 + 0.25 * Math.sin(t * 2.8)})`;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 0, 24, 0, Math.PI * 2);
@@ -297,7 +297,7 @@ function drawFacelessMarbleStatue(ctx, x, y, lookAngle, scale = 1, accent = "#CB
   ctx.rotate(lookAngle);
   // Draped stone cloak shoulders
   ctx.fillStyle = mono ? "#64748B" : "#475569";
-  ctx.strokeStyle = "#0F172A";
+  ctx.strokeStyle = "#FFFFFF";
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.ellipse(-2, 0, 11, 15, 0, 0, Math.PI * 2);
@@ -305,7 +305,7 @@ function drawFacelessMarbleStatue(ctx, x, y, lookAngle, scale = 1, accent = "#CB
   ctx.stroke();
 
   // Smooth erased faceless head
-  ctx.fillStyle = mono ? "#CBD5E1" : "#CBD5E1";
+  ctx.fillStyle = mono ? "#334155" : "#CBD5E1";
   ctx.beginPath();
   ctx.arc(3, 0, 9.5, 0, Math.PI * 2);
   ctx.fill();
@@ -374,15 +374,15 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   const drawStaticVoidTerrain = (tCtx, chunkBounds) => {
     const cb = getBoundsEdges(chunkBounds);
 
-    // Base obsidian void slate
-    tCtx.fillStyle = "#05060B";
+    // Base obsidian void slate (white alabaster in mono)
+    tCtx.fillStyle = mono ? "#FFFFFF" : "#05060B";
     tCtx.fillRect(cb.minX - 60, cb.minY - 60, cb.maxX - cb.minX + 120, cb.maxY - cb.minY + 120);
 
     // Zone background washes + distinct floor stone masonry & weathered scattered parchment
     for (const z of VOID_CITY_ZONES) {
       if (!isRectVisible(z.rect, cb, 80)) continue;
       tCtx.fillStyle = mono
-        ? "#0F172A"
+        ? "#FFFFFF"
         : z.id === "zone_1"
           ? "#0A0D16"
           : z.id === "zone_2"
@@ -427,16 +427,24 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
         for (let x = gx0; x < gx1; x += stepX) {
           const hv = hashCell(Math.round(x / stepX), rowIdx);
           if (hv > 0.72) {
-            tCtx.fillStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.035)" : "rgba(148, 163, 184, 0.045)";
+            tCtx.fillStyle = mono
+              ? "rgba(226, 232, 240, 0.55)"
+              : z.id === "zone_7"
+                ? "rgba(253, 230, 138, 0.035)"
+                : "rgba(148, 163, 184, 0.045)";
             tCtx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
           } else if (hv < 0.14) {
-            tCtx.fillStyle = "rgba(3, 5, 12, 0.32)";
+            tCtx.fillStyle = mono ? "rgba(203, 213, 225, 0.35)" : "rgba(3, 5, 12, 0.32)";
             tCtx.fillRect(x + 2, y + 2, stepX - 4, stepY - 4);
           }
           if ((z.id === "zone_4" || z.id === "zone_7") && hv > 0.86) {
             const cx = x + stepX * 0.5;
             const cy = y + stepY * 0.5;
-            tCtx.strokeStyle = z.id === "zone_7" ? "rgba(253, 230, 138, 0.14)" : "rgba(96, 165, 250, 0.14)";
+            tCtx.strokeStyle = mono
+              ? "rgba(51, 65, 85, 0.22)"
+              : z.id === "zone_7"
+                ? "rgba(253, 230, 138, 0.14)"
+                : "rgba(96, 165, 250, 0.14)";
             tCtx.lineWidth = 1;
             tCtx.beginPath();
             tCtx.moveTo(cx, cy - 10);
@@ -456,8 +464,9 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
         }
       }
 
-      tCtx.strokeStyle =
-        z.id === "zone_7"
+      tCtx.strokeStyle = mono
+        ? "rgba(15, 23, 42, 0.09)"
+        : z.id === "zone_7"
           ? "rgba(253, 230, 138, 0.075)"
           : z.id === "zone_5" || z.id === "zone_6"
             ? "rgba(192, 132, 252, 0.07)"
@@ -478,12 +487,12 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     // Static Canal Beds & Quay Borders (ripples drawn live on top)
     for (const c of canals) {
       if (!isRectVisible(c, cb, 80)) continue;
-      tCtx.fillStyle = "#020308";
+      tCtx.fillStyle = mono ? "#E2E8F0" : "#020308";
       tCtx.fillRect(c.x, c.y, c.w, c.h);
-      tCtx.strokeStyle = mono ? "#64748B" : "rgba(56, 189, 248, 0.28)";
+      tCtx.strokeStyle = mono ? "#475569" : "rgba(56, 189, 248, 0.28)";
       tCtx.lineWidth = 3;
       tCtx.strokeRect(c.x, c.y, c.w, c.h);
-      tCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.35)" : "rgba(148, 163, 184, 0.25)";
       tCtx.lineWidth = 1.5;
       tCtx.strokeRect(c.x + 6, c.y + 6, Math.max(4, c.w - 12), Math.max(4, c.h - 12));
     }
@@ -492,34 +501,34 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     for (const corr of VOID_CITY_CORRIDORS) {
       if (!isRectVisible(corr, cb, 100)) continue;
       if (corr.kind === "underground_tunnel") {
-        tCtx.fillStyle = "#0B0E1D";
+        tCtx.fillStyle = mono ? "#E2E8F0" : "#0B0E1D";
         tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
-        tCtx.strokeStyle = mono ? "#CBD5E1" : "rgba(168, 85, 247, 0.52)";
+        tCtx.strokeStyle = mono ? "#334155" : "rgba(168, 85, 247, 0.52)";
         tCtx.lineWidth = 2.2;
         drawSegmentedRectBorder(tCtx, corr.x + 3, corr.y + 3, corr.w - 6, corr.h - 6, 12, 8);
         for (let sx = Math.max(corr.x + 55, Math.floor(cb.minX / 110) * 110); sx < Math.min(corr.x + corr.w - 40, cb.maxX + 60); sx += 110) {
-          tCtx.fillStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(192, 132, 252, 0.16)";
+          tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.16)" : "rgba(192, 132, 252, 0.16)";
           tCtx.beginPath();
           tCtx.ellipse(sx, corr.y + corr.h * 0.5, 22, 12, 0, 0, Math.PI * 2);
           tCtx.fill();
-          tCtx.strokeStyle = mono ? "#E2E8F0" : "rgba(192, 132, 252, 0.45)";
+          tCtx.strokeStyle = mono ? "#1E293B" : "rgba(192, 132, 252, 0.45)";
           tCtx.lineWidth = 1.2;
           tCtx.stroke();
         }
         for (const ex of [corr.x + 8, corr.x + corr.w - 22]) {
-          tCtx.fillStyle = "#1E1B4B";
-          tCtx.strokeStyle = "#A855F7";
+          tCtx.fillStyle = mono ? "#CBD5E1" : "#1E1B4B";
+          tCtx.strokeStyle = mono ? "#0F172A" : "#A855F7";
           tCtx.lineWidth = 2;
           tCtx.fillRect(ex, corr.y + 6, 14, corr.h - 12);
           tCtx.strokeRect(ex, corr.y + 6, 14, corr.h - 12);
         }
       } else if (corr.kind === "canal_bridge") {
-        tCtx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.18)" : "rgba(0, 0, 0, 0.72)";
         tCtx.fillRect(corr.x + 8, corr.y + 10, corr.w, corr.h);
-        tCtx.fillStyle = "#1A2233";
+        tCtx.fillStyle = mono ? "#F8FAFC" : "#1A2233";
         tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
         const horiz = corr.w > corr.h;
-        tCtx.strokeStyle = "rgba(15, 23, 42, 0.65)";
+        tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.35)" : "rgba(15, 23, 42, 0.65)";
         tCtx.lineWidth = 1.6;
         if (horiz) {
           for (let px = corr.x + 36; px < corr.x + corr.w - 20; px += 40) {
@@ -536,10 +545,10 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
             tCtx.stroke();
           }
         }
-        tCtx.strokeStyle = "#94A3B8";
+        tCtx.strokeStyle = mono ? "#334155" : "#94A3B8";
         tCtx.lineWidth = 3.6;
         tCtx.strokeRect(corr.x, corr.y, corr.w, corr.h);
-        tCtx.strokeStyle = "rgba(253, 230, 138, 0.36)";
+        tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(253, 230, 138, 0.36)";
         tCtx.lineWidth = 1.6;
         tCtx.strokeRect(corr.x + 10, corr.y + 10, corr.w - 20, corr.h - 20);
         for (const [cx, cy] of [
@@ -548,21 +557,27 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
           [corr.x, corr.y + corr.h - 18],
           [corr.x + corr.w - 18, corr.y + corr.h - 18],
         ]) {
-          tCtx.fillStyle = "#334155";
-          tCtx.strokeStyle = "#FDE68A";
+          tCtx.fillStyle = mono ? "#CBD5E1" : "#334155";
+          tCtx.strokeStyle = mono ? "#0F172A" : "#FDE68A";
           tCtx.lineWidth = 1.3;
           tCtx.fillRect(cx, cy, 18, 18);
           tCtx.strokeRect(cx, cy, 18, 18);
         }
       } else {
-        tCtx.fillStyle = corr.kind === "alley" ? "#0E131F" : "#131928";
+        tCtx.fillStyle = mono
+          ? corr.kind === "alley"
+            ? "#F1F5F9"
+            : "#F8FAFC"
+          : corr.kind === "alley"
+            ? "#0E131F"
+            : "#131928";
         tCtx.fillRect(corr.x, corr.y, corr.w, corr.h);
-        tCtx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.24)" : "rgba(148, 163, 184, 0.24)";
         tCtx.lineWidth = 2.2;
         tCtx.strokeRect(corr.x, corr.y, corr.w, corr.h);
         if (corr.kind === "avenue") {
           const horiz = corr.w > corr.h;
-          tCtx.strokeStyle = "rgba(253, 230, 138, 0.14)";
+          tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.18)" : "rgba(253, 230, 138, 0.14)";
           tCtx.lineWidth = 2;
           if (horiz) {
             drawSegmentedSegment(tCtx, corr.x + 20, corr.y + corr.h * 0.5, corr.x + corr.w - 20, corr.y + corr.h * 0.5, 28, 18);
@@ -577,7 +592,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   const usedChunks =
     perf.enableTerrainChunkCache !== false &&
     renderCachedTerrainChunks(ctx, {
-      cacheKey: `void:${mono ? 1 : 0}`,
+      cacheKey: `void:${mono ? 2 : 0}`,
       mapWidth: VOID_CITY_WIDTH,
       mapHeight: VOID_CITY_HEIGHT,
       viewBounds: b,
@@ -591,7 +606,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   for (const c of canals) {
     if (!isRectVisible(c, viewBounds, 80)) continue;
     const isVert = c.h > c.w;
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.14)" : "rgba(56, 189, 248, 0.16)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.14)" : "rgba(56, 189, 248, 0.16)";
     ctx.lineWidth = 1.4;
     if (isVert) {
       const yStart = Math.max(c.y + 20, Math.floor(b.minY / 80) * 80);
@@ -620,12 +635,12 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   if (isCircleInViewBounds(560, 3350, 380, viewBounds)) {
     ctx.save();
     ctx.translate(560, 3340);
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.3)" : "rgba(56, 189, 248, 0.28)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.3)" : "rgba(56, 189, 248, 0.28)";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(0, 0, 195, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.25)" : "rgba(148, 163, 184, 0.24)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(148, 163, 184, 0.24)";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 0, 145, 0, Math.PI * 2);
@@ -651,7 +666,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     ctx.arc(0, 0, 380, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = mono ? "#CBD5E1" : solved2 ? "rgba(253, 230, 138, 0.56)" : "rgba(148, 163, 184, 0.34)";
+    ctx.strokeStyle = mono ? "#334155" : solved2 ? "rgba(253, 230, 138, 0.56)" : "rgba(148, 163, 184, 0.34)";
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(0, 0, 370, 0, Math.PI * 2);
@@ -815,7 +830,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     // Main velvet library carpet runner
     ctx.fillStyle = mono ? "rgba(71, 85, 105, 0.38)" : "rgba(49, 46, 129, 0.32)";
     ctx.fillRect(2020, 1380, 160, 800);
-    ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(96, 165, 250, 0.42)";
+    ctx.strokeStyle = mono ? "#334155" : "rgba(96, 165, 250, 0.42)";
     ctx.lineWidth = 2;
     ctx.strokeRect(2020, 1380, 160, 800);
     // Gold woven inner border
@@ -878,7 +893,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     drawGear(125, 95, 76, 12, -t * 0.5 * gearDir, "rgba(253, 230, 138, 0.22)");
 
     // Outer & inner dial rings
-    ctx.strokeStyle = mono ? "#CBD5E1" : rev ? "rgba(56, 189, 248, 0.62)" : "rgba(168, 85, 247, 0.48)";
+    ctx.strokeStyle = mono ? "#334155" : rev ? "rgba(56, 189, 248, 0.62)" : "rgba(168, 85, 247, 0.48)";
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.arc(0, 0, 332, 0, Math.PI * 2);
@@ -966,7 +981,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     ctx.strokeRect(-320, -215, 640, 185);
 
     // Draped Crimson-Plum Proscenium Stage Curtains on left & right wings
-    ctx.fillStyle = mono ? "#334155" : "#4C0519";
+    ctx.fillStyle = mono ? "#CBD5E1" : "#4C0519";
     ctx.strokeStyle = "#FDE68A";
     ctx.lineWidth = 1.6;
     ctx.fillRect(-320, -215, 42, 185);
@@ -1063,7 +1078,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     const mapCols = ["#F43F5E", "#F97316", "#38BDF8", "#34D399"];
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI / 2) * i + Math.PI / 4;
-      ctx.fillStyle = mono ? "#CBD5E1" : mapCols[i];
+      ctx.fillStyle = mono ? "#334155" : mapCols[i];
       ctx.beginPath();
       ctx.arc(Math.cos(a) * 44, Math.sin(a) * 44, 8, 0, Math.PI * 2);
       ctx.fill();
@@ -1078,7 +1093,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
     const unlocked6 = isRelic6Accessible(progress);
 
     // Abyssal void floor fractures radiating outward
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.24)" : progress.relic6Solved ? "rgba(253, 230, 138, 0.38)" : "rgba(168, 85, 247, 0.3)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.24)" : progress.relic6Solved ? "rgba(253, 230, 138, 0.38)" : "rgba(168, 85, 247, 0.3)";
     ctx.lineWidth = 2.4;
     for (let k = 0; k < 8; k++) {
       const a = (Math.PI * 2 * k) / 8 + 0.18;
@@ -1135,7 +1150,7 @@ export function drawVoidCityFloorScene(ctx, engine, t, viewBounds) {
   }
 
   // Outer Void Perimeter Border (ornate double-line frame)
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#38BDF8";
+  ctx.strokeStyle = mono ? "#334155" : "#38BDF8";
   ctx.lineWidth = 6;
   ctx.strokeRect(8, 8, VOID_CITY_WIDTH - 16, VOID_CITY_HEIGHT - 16);
   ctx.strokeStyle = "rgba(168, 85, 247, 0.45)";
@@ -1476,7 +1491,7 @@ export function drawVoidCityStructuresScene(ctx, engine, t, viewBounds) {
       ctx.fillRect(ob.x + 5, ob.y + 7, ob.w, ob.h);
       ctx.fillStyle = "#17133B";
       ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-      ctx.strokeStyle = mono ? "#E2E8F0" : "#A855F7";
+      ctx.strokeStyle = mono ? "#1E293B" : "#A855F7";
       ctx.lineWidth = 3;
       ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
       ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
@@ -1533,7 +1548,7 @@ export function drawVoidCityStructuresScene(ctx, engine, t, viewBounds) {
       ctx.fillRect(ob.x + 10, ob.y + 12, ob.w, ob.h);
 
       // Southern stone wall facade
-      ctx.fillStyle = mono ? "#334155" : "#1C2333";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#1C2333";
       ctx.fillRect(ob.x, ob.y + roofH, ob.w, wallH);
       ctx.strokeStyle = "#475569";
       ctx.lineWidth = 2.2;
@@ -1559,7 +1574,7 @@ export function drawVoidCityStructuresScene(ctx, engine, t, viewBounds) {
           ctx.arc(wx + 14, wy + 10, 28, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = mono ? "#CBD5E1" : `rgba(253, 230, 138, ${0.38 * hFlick})`;
+        ctx.fillStyle = mono ? "#334155" : `rgba(253, 230, 138, ${0.38 * hFlick})`;
         ctx.fillRect(wx, wy, 28, 18);
         // Subtle moving indoor resident silhouette inside empty house!
         if (Math.sin(t * 1.3 + wx) > 0.15) {
@@ -1578,7 +1593,7 @@ export function drawVoidCityStructuresScene(ctx, engine, t, viewBounds) {
       }
 
       // Steep Gothic Slate Shingle Roof
-      ctx.fillStyle = mono ? "#1E293B" : "#111624";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#111624";
       ctx.strokeStyle = "#64748B";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -1954,7 +1969,7 @@ export function drawVoidCityStructuresScene(ctx, engine, t, viewBounds) {
 // 3. MAP 5 HERO VISUAL AURAS (Ấn Vô Danh / Mặt Nạ Ký Ức / Mảnh Khởi Nguyên)
 // ---------------------------------------------------------------------------
 
-export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t) {
+export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t, mono = false) {
   const p = normalizeVoidCityProgress(progressInput);
   if (!p.namelessSealActive && !p.memoryMaskActive && !p.originFragmentForged) return;
   ctx.save();
@@ -1962,7 +1977,7 @@ export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t
   if (p.namelessSealActive) {
     ctx.save();
     ctx.rotate(t * 0.9);
-    ctx.strokeStyle = "rgba(253, 230, 138, 0.78)";
+    ctx.strokeStyle = mono ? "rgba(9, 9, 11, 0.78)" : "rgba(253, 230, 138, 0.78)";
     ctx.lineWidth = 2.2;
     drawSegmentedArcCircle(ctx, radius + 12, 16, 0.6);
     ctx.restore();
@@ -1970,7 +1985,7 @@ export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t
   if (p.memoryMaskActive) {
     ctx.save();
     ctx.rotate(-t * 1.4);
-    ctx.strokeStyle = "rgba(192, 132, 252, 0.78)";
+    ctx.strokeStyle = mono ? "rgba(30, 41, 59, 0.78)" : "rgba(192, 132, 252, 0.78)";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, radius + 18, 0, Math.PI * 0.75);
@@ -1983,14 +1998,14 @@ export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t
   if (p.originFragmentForged) {
     ctx.save();
     ctx.rotate(t * 0.55);
-    ctx.strokeStyle = "rgba(224, 242, 254, 0.78)";
+    ctx.strokeStyle = mono ? "rgba(9, 9, 11, 0.78)" : "rgba(224, 242, 254, 0.78)";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(0, 0, radius + 24, 0, Math.PI * 2);
     ctx.stroke();
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI / 2) * i;
-      ctx.fillStyle = "#FEF08A";
+      ctx.fillStyle = mono ? "#020617" : "#FEF08A";
       ctx.beginPath();
       ctx.arc(Math.cos(a) * (radius + 24), Math.sin(a) * (radius + 24), 3.6, 0, Math.PI * 2);
       ctx.fill();
@@ -2004,7 +2019,7 @@ export function drawVoidCityHeroAura(ctx, heroX, heroY, radius, progressInput, t
 // 4. MAP 5 ENEMIES & FINAL BOSS: KẺ GIỮ HỒ SƠ
 // ---------------------------------------------------------------------------
 
-export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
+export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash, mono = false) {
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
   const r = enemy.radius || 20;
@@ -2012,11 +2027,11 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
   const eid = Number(enemy.id) || 0;
   const pulse = 0.7 + 0.3 * Math.sin(t * 4.2 + eid);
 
-  // Mini-Boss / Elite golden archive crown ring
+  // Mini-Boss / Elite crown ring (ink black in mono)
   if (enemy.isMiniBoss || enemy.elite) {
     ctx.save();
     ctx.rotate(t * 1.6);
-    ctx.strokeStyle = `rgba(253, 224, 71, ${0.72 * pulse})`;
+    ctx.strokeStyle = mono ? `rgba(9, 9, 11, ${0.78 * pulse})` : `rgba(253, 224, 71, ${0.72 * pulse})`;
     ctx.lineWidth = 2.0;
     drawSegmentedArcCircle(ctx, r + 7, 14, 0.58);
     ctx.restore();
@@ -2025,13 +2040,18 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
   ctx.rotate(enemy.facing || 0);
 
   if (kind === "mirror_dweller") {
-    // Reflective Azure Crystal Shard Being + Orbiting Glass Splinters
     const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r * 1.15);
-    g.addColorStop(0, hitFlash ? "#FFFFFF" : "#67E8F9");
-    g.addColorStop(0.55, hitFlash ? "#E0F2FE" : "#0E7490");
-    g.addColorStop(1, "#083344");
+    if (mono) {
+      g.addColorStop(0, hitFlash ? "#475569" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#334155" : "#09090B");
+      g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, hitFlash ? "#FFFFFF" : "#67E8F9");
+      g.addColorStop(0.55, hitFlash ? "#E0F2FE" : "#0E7490");
+      g.addColorStop(1, "#083344");
+    }
     ctx.fillStyle = g;
-    ctx.strokeStyle = "#A5F3FC";
+    ctx.strokeStyle = mono ? "#020617" : "#A5F3FC";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(r * 1.18, 0);
@@ -2041,22 +2061,20 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Internal facet lines + specular diagonal
-    ctx.strokeStyle = "#E0F2FE";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = mono ? "#334155" : "#E0F2FE";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(-r * 0.5, -r * 0.45);
     ctx.lineTo(r * 0.6, r * 0.22);
     ctx.moveTo(0, -r * 0.65);
     ctx.lineTo(0, r * 0.65);
     ctx.stroke();
-    // Twin orbiting glass splinters
     for (let si = 0; si < 2; si++) {
       const oa = t * 2.8 + eid + si * Math.PI;
       ctx.save();
       ctx.translate(Math.cos(oa) * (r + 5), Math.sin(oa) * (r + 5));
       ctx.rotate(oa + Math.PI * 0.5);
-      ctx.fillStyle = "#BAE6FD";
+      ctx.fillStyle = mono ? "#09090B" : "#BAE6FD";
       ctx.beginPath();
       ctx.moveTo(0, -4.5);
       ctx.lineTo(2.8, 0);
@@ -2067,26 +2085,29 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
       ctx.restore();
     }
   } else if (kind === "shadow_clone") {
-    // Assassin Shadow Reflection with Twin Crescent Blades
     const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
-    g.addColorStop(0, hitFlash ? "#F5D0FE" : "#4338CA");
-    g.addColorStop(0.55, hitFlash ? "#E9D5FF" : "#1E1B4B");
-    g.addColorStop(1, "#09071A");
+    if (mono) {
+      g.addColorStop(0, hitFlash ? "#475569" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#334155" : "#09090B");
+      g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, hitFlash ? "#F5D0FE" : "#4338CA");
+      g.addColorStop(0.55, hitFlash ? "#E9D5FF" : "#1E1B4B");
+      g.addColorStop(1, "#09071A");
+    }
     ctx.fillStyle = g;
-    ctx.strokeStyle = "#C084FC";
+    ctx.strokeStyle = mono ? "#020617" : "#C084FC";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Specular shoulder rim
-    ctx.strokeStyle = "rgba(233, 213, 255, 0.45)";
+    ctx.strokeStyle = mono ? "#334155" : "rgba(233, 213, 255, 0.45)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.82, -Math.PI * 0.8, -Math.PI * 0.2);
     ctx.stroke();
-    // Twin crescent shadow-blades
-    ctx.strokeStyle = "#38BDF8";
+    ctx.strokeStyle = mono ? "#09090B" : "#38BDF8";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.arc(r * 0.4, 0, r * 0.86, -1.12, -0.28);
@@ -2094,7 +2115,7 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.beginPath();
     ctx.arc(r * 0.4, 0, r * 0.86, 0.28, 1.12);
     ctx.stroke();
-    ctx.fillStyle = "#67E8F9";
+    ctx.fillStyle = mono ? "#334155" : "#67E8F9";
     ctx.beginPath();
     ctx.arc(r * 0.36, -4.2, 3.2, 0, Math.PI * 2);
     ctx.arc(r * 0.36, 4.2, 3.2, 0, Math.PI * 2);
@@ -2105,20 +2126,25 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.arc(r * 0.36, 4.2, 1.3, 0, Math.PI * 2);
     ctx.fill();
   } else if (kind === "relic_guardian") {
-    // Hexagonal Gilded-Obsidian Automaton with Rotating Halo
     ctx.save();
     ctx.rotate(t * 1.4);
-    ctx.strokeStyle = `rgba(253, 230, 138, ${0.62 * pulse})`;
+    ctx.strokeStyle = mono ? `rgba(9, 9, 11, ${0.7 * pulse})` : `rgba(253, 230, 138, ${0.62 * pulse})`;
     ctx.lineWidth = 1.8;
     drawSegmentedArcCircle(ctx, r + 5.5, 14, 0.6);
     ctx.restore();
 
     const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 2, 0, 0, r);
-    g.addColorStop(0, hitFlash ? "#FEF3C7" : "#475569");
-    g.addColorStop(0.55, hitFlash ? "#FEF3C7" : "#1E293B");
-    g.addColorStop(1, "#090D16");
+    if (mono) {
+      g.addColorStop(0, hitFlash ? "#475569" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#334155" : "#09090B");
+      g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, hitFlash ? "#FEF3C7" : "#475569");
+      g.addColorStop(0.55, hitFlash ? "#FEF3C7" : "#1E293B");
+      g.addColorStop(1, "#090D16");
+    }
     ctx.fillStyle = g;
-    ctx.strokeStyle = "#FDE68A";
+    ctx.strokeStyle = mono ? "#020617" : "#FDE68A";
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
@@ -2131,22 +2157,26 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Glowing gilded eye lens
-    ctx.fillStyle = "#F59E0B";
+    ctx.fillStyle = mono ? "#334155" : "#F59E0B";
     ctx.beginPath();
     ctx.arc(r * 0.26, 0, 5.6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#FEF08A";
+    ctx.fillStyle = mono ? "#FFFFFF" : "#FEF08A";
     ctx.beginPath();
-    ctx.arc(r * 0.26, 0, 2.5, 0, Math.PI * 2);
+    ctx.arc(r * 0.26, 0, 2.0, 0, Math.PI * 2);
     ctx.fill();
   } else if (kind === "erased_shadow" || kind === "librarian_wraith") {
-    // Tattered Erased Void Phantom with Floating Dossier Strips & Blank Scratched Oval
-    const accent = kind === "librarian_wraith" ? "#60A5FA" : "#A855F7";
+    const accent = mono ? "#020617" : kind === "librarian_wraith" ? "#60A5FA" : "#A855F7";
     const g = ctx.createRadialGradient(-r * 0.2, -r * 0.2, 2, 0, 0, r);
-    g.addColorStop(0, hitFlash ? "#CBD5E1" : "#1E293B");
-    g.addColorStop(0.55, hitFlash ? "#CBD5E1" : "#090D18");
-    g.addColorStop(1, "#020409");
+    if (mono) {
+      g.addColorStop(0, hitFlash ? "#475569" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#334155" : "#09090B");
+      g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, hitFlash ? "#CBD5E1" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#CBD5E1" : "#090D18");
+      g.addColorStop(1, "#020409");
+    }
     ctx.fillStyle = g;
     ctx.strokeStyle = accent;
     ctx.lineWidth = 2.4;
@@ -2154,8 +2184,7 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.ellipse(0, 0, r * 0.94, r * 1.1, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Trailing shredded parchment ribbons
-    ctx.strokeStyle = "#E2E8F0";
+    ctx.strokeStyle = mono ? "#09090B" : "#E2E8F0";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(-r * 0.6, -5);
@@ -2163,13 +2192,12 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.moveTo(-r * 0.6, 5);
     ctx.lineTo(-r * 1.18, 9 + Math.cos(t * 7 + eid) * 3.5);
     ctx.stroke();
-    // Blank scratched-out face oval
-    ctx.fillStyle = "#E2E8F0";
+    ctx.fillStyle = mono ? "#334155" : "#E2E8F0";
     ctx.beginPath();
     ctx.ellipse(r * 0.28, 0, r * 0.34, r * 0.44, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = mono ? "#FFFFFF" : "#0F172A";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(r * 0.14, -4);
     ctx.lineTo(r * 0.42, 4);
@@ -2177,57 +2205,59 @@ export function drawVoidCityEnemySprite(ctx, enemy, t, hitFlash) {
     ctx.lineTo(r * 0.14, 4);
     ctx.stroke();
   } else {
-    // faceless_statue: Weathered Marble Sentinel with Stone Shoulder Pauldrons & Blank Visor
     const g = ctx.createRadialGradient(-r * 0.26, -r * 0.26, 2, 0, 0, r);
-    g.addColorStop(0, hitFlash ? "#FFFFFF" : "#64748B");
-    g.addColorStop(0.55, hitFlash ? "#FFFFFF" : "#334155");
-    g.addColorStop(1, "#0F172A");
+    if (mono) {
+      g.addColorStop(0, hitFlash ? "#475569" : "#1E293B");
+      g.addColorStop(0.55, hitFlash ? "#334155" : "#09090B");
+      g.addColorStop(1, "#020617");
+    } else {
+      g.addColorStop(0, hitFlash ? "#FFFFFF" : "#64748B");
+      g.addColorStop(0.55, hitFlash ? "#FFFFFF" : "#334155");
+      g.addColorStop(1, "#0F172A");
+    }
     ctx.fillStyle = g;
-    ctx.strokeStyle = "#CBD5E1";
+    ctx.strokeStyle = mono ? "#020617" : "#CBD5E1";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Specular chisel rim
-    ctx.strokeStyle = "rgba(241, 245, 249, 0.45)";
+    ctx.strokeStyle = mono ? "#334155" : "rgba(241, 245, 249, 0.45)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(0, 0, r * 0.82, -Math.PI * 0.85, -Math.PI * 0.25);
     ctx.stroke();
-    // Stone pauldrons
-    ctx.fillStyle = "#475569";
-    ctx.strokeStyle = "#94A3B8";
+    ctx.fillStyle = mono ? "#09090B" : "#475569";
+    ctx.strokeStyle = mono ? "#334155" : "#94A3B8";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(0, -r * 0.72, r * 0.34, 0, Math.PI * 2);
     ctx.arc(0, r * 0.72, r * 0.34, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Smooth featureless face band
     ctx.fillStyle = "#0F172A";
     ctx.beginPath();
     ctx.roundRect(2, -r * 0.44, r * 0.56, r * 0.88, 3);
     ctx.fill();
-    ctx.strokeStyle = "#38BDF8";
+    ctx.strokeStyle = mono ? "#64748B" : "#38BDF8";
     ctx.lineWidth = 1;
     ctx.stroke();
   }
   ctx.restore();
 }
 
-export function drawVoidCityBossEntityScene(ctx, boss, t) {
+export function drawVoidCityBossEntityScene(ctx, boss, t, mono = false) {
   ctx.save();
   ctx.translate(boss.x, boss.y);
   const r = boss.radius || 58;
   const hit = (boss.hitFlash || 0) > 0;
   const phase = boss.phase || 1;
   const pulse = 0.72 + 0.28 * Math.sin(t * 4);
-  const rimCol = phase >= 2 ? "#C084FC" : "#38BDF8";
+  const rimCol = mono ? "#09090B" : phase >= 2 ? "#C084FC" : "#38BDF8";
 
   // Soft radial archive aura
   const auraGrad = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 1.85);
-  auraGrad.addColorStop(0, phase >= 2 ? "rgba(168, 85, 247, 0.28)" : "rgba(56, 189, 248, 0.22)");
+  auraGrad.addColorStop(0, mono ? "rgba(9, 9, 11, 0.22)" : phase >= 2 ? "rgba(168, 85, 247, 0.28)" : "rgba(56, 189, 248, 0.22)");
   auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
@@ -2235,13 +2265,13 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
   ctx.fill();
 
   // Ground Void Archive Aura Ring
-  ctx.strokeStyle = phase >= 2 ? `rgba(192, 132, 252, ${0.58 * pulse})` : `rgba(56, 189, 248, ${0.48 * pulse})`;
+  ctx.strokeStyle = mono ? `rgba(9, 9, 11, ${0.65 * pulse})` : phase >= 2 ? `rgba(192, 132, 252, ${0.58 * pulse})` : `rgba(56, 189, 248, ${0.48 * pulse})`;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(0, 0, r * 1.68, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Outer rotating storm of Inked Dossier Pages with tiny wax seals
+  // Outer rotating storm of Inked Dossier Pages
   ctx.save();
   ctx.rotate(t * (phase >= 2 ? 2.3 : 1.45));
   const pageCount = phase >= 2 ? 10 : 8;
@@ -2253,15 +2283,15 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(a + Math.PI * 0.5);
-    ctx.fillStyle = i % 2 === 0 ? "#FEF3C7" : "#E2E8F0";
+    ctx.fillStyle = mono ? "#1E293B" : i % 2 === 0 ? "#FEF3C7" : "#E2E8F0";
     ctx.fillRect(-7, -10, 14, 20);
     ctx.strokeStyle = rimCol;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-7, -10, 14, 20);
-    ctx.fillStyle = "#475569";
+    ctx.fillStyle = mono ? "#020617" : "#475569";
     ctx.fillRect(-4, -6, 8, 1.5);
     ctx.fillRect(-4, -2, 6, 1.5);
-    ctx.fillStyle = "#EF4444";
+    ctx.fillStyle = mono ? "#09090B" : "#EF4444";
     ctx.beginPath();
     ctx.arc(3, 5, 2.2, 0, Math.PI * 2);
     ctx.fill();
@@ -2269,13 +2299,19 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
   }
   ctx.restore();
 
-  // Giant Abyssal Archival Cloak Body with 3D radial shading
+  // Giant Abyssal Archival Cloak Body (solid pitch-black in mono)
   const bodyGrad = ctx.createRadialGradient(-r * 0.22, -r * 0.22, 4, 0, 0, r * 1.12);
-  bodyGrad.addColorStop(0, hit ? "#F8FAFC" : phase >= 2 ? "#3B0764" : "#1E293B");
-  bodyGrad.addColorStop(0.6, hit ? "#E2E8F0" : "#090B16");
-  bodyGrad.addColorStop(1, "#020308");
+  if (mono) {
+    bodyGrad.addColorStop(0, hit ? "#475569" : "#1E293B");
+    bodyGrad.addColorStop(0.6, hit ? "#334155" : "#09090B");
+    bodyGrad.addColorStop(1, "#020617");
+  } else {
+    bodyGrad.addColorStop(0, hit ? "#F8FAFC" : phase >= 2 ? "#3B0764" : "#1E293B");
+    bodyGrad.addColorStop(0.6, hit ? "#E2E8F0" : "#090B16");
+    bodyGrad.addColorStop(1, "#020308");
+  }
   ctx.fillStyle = bodyGrad;
-  ctx.strokeStyle = phase >= 2 ? "#A855F7" : "#94A3B8";
+  ctx.strokeStyle = mono ? "#020617" : phase >= 2 ? "#A855F7" : "#94A3B8";
   ctx.lineWidth = 3.8;
   ctx.beginPath();
   for (let k = 0; k < 12; k++) {
@@ -2288,9 +2324,8 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
   ctx.fill();
   ctx.stroke();
 
-  // Phase 2/3 Void Archive Fissures across Cloak
   if (phase >= 2) {
-    ctx.strokeStyle = "#E879F9";
+    ctx.strokeStyle = mono ? "#334155" : "#E879F9";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(-r * 0.78, -r * 0.15);
@@ -2300,8 +2335,8 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
     ctx.stroke();
   }
 
-  // Double-Bevel Gilded Celestial Brass Crown-Halo
-  ctx.strokeStyle = "#FDE68A";
+  // Crown-Halo
+  ctx.strokeStyle = mono ? "#334155" : "#FDE68A";
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
@@ -2311,7 +2346,7 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
   drawSegmentedArcCircle(ctx, r * 0.64, 16, 0.5);
 
   // Swirling Paper Vortex where the Face should be
-  ctx.fillStyle = "#030408";
+  ctx.fillStyle = mono ? "#020617" : "#030408";
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2);
   ctx.fill();
@@ -2319,14 +2354,14 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
     const fa = -t * 3.8 + (Math.PI * 2 * f) / 6;
     ctx.save();
     ctx.rotate(fa);
-    ctx.fillStyle = f % 2 === 0 ? "#FDE68A" : "#BAE6FD";
+    ctx.fillStyle = mono ? "#1E293B" : f % 2 === 0 ? "#FDE68A" : "#BAE6FD";
     ctx.fillRect(7, -4, 14, 7.5);
     ctx.restore();
   }
 
   // Piercing Phase-2 Observer Slit Eyes + sharp inner glints
   if (phase >= 2) {
-    ctx.fillStyle = "#E879F9";
+    ctx.fillStyle = mono ? "#475569" : "#E879F9";
     ctx.beginPath();
     ctx.ellipse(-10, -3, 5.4, 2.5, 0.2, 0, Math.PI * 2);
     ctx.ellipse(10, -3, 5.4, 2.5, -0.2, 0, Math.PI * 2);
@@ -2348,6 +2383,7 @@ export function drawVoidCityBossEntityScene(ctx, boss, t) {
 export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
   const runtime = engine.voidCityRuntime;
   if (!runtime) return;
+  const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
   const perf = engine.getPerformanceProfile?.() || {
     tier: "high",
     effectiveTier: "high",
@@ -2365,8 +2401,8 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
         : 1;
   ctx.save();
 
-  // Diagonal Twilight Azure-Violet Cathedral Beams (zero per-frame gradient allocs)
-  if (allowGlows && effTier !== "saver") {
+  // Diagonal Twilight Azure-Violet Cathedral Beams (disabled in mono)
+  if (!mono && allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 440 + Math.sin(t * 0.18 + ray) * 60) % (viewW + 260)) - 130;
       ctx.fillStyle = ray % 2 === 0 ? "rgba(186, 230, 253, 0.026)" : "rgba(192, 132, 252, 0.024)";
@@ -2388,7 +2424,7 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Drifting Torn Archive Pages & Pale Gold-Silver Dust Motes (scaled by effectiveTier)
+  // Drifting Torn Archive Pages & Dust Motes (dark ink in mono)
   const count = Math.max(6, Math.round(30 * ambScale));
   for (let i = 0; i < count; i++) {
     const x = ((i * 199 + t * (14 + (i % 4) * 5) + Math.sin(t + i) * 38) % (viewW + 60)) - 30;
@@ -2397,12 +2433,13 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(t * 0.9 + i);
-      ctx.fillStyle = "rgba(254, 243, 199, 0.28)";
+      ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.36)" : "rgba(254, 243, 199, 0.28)";
       ctx.fillRect(-4, -5.5, 8, 11);
       ctx.restore();
     } else {
-      ctx.fillStyle =
-        i % 3 === 0
+      ctx.fillStyle = mono
+        ? "rgba(9, 9, 11, 0.35)"
+        : i % 3 === 0
           ? "rgba(253, 230, 138, 0.36)"
           : i % 3 === 1
             ? "rgba(186, 230, 253, 0.34)"
@@ -2413,30 +2450,32 @@ export function renderVoidCityAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Layered Drifting Void City Mist Pockets (via offscreen glow pool)
-  if (allowGlows) {
-    for (let m = 0; m < 4; m++) {
-      const mx = ((t * (12 + m * 5) + m * 330) % (viewW + 320)) - 160;
-      const my = (m * 200 + Math.cos(t * 0.26 + m) * 42) % viewH;
-      drawCachedGlowPool(
-        ctx,
-        mx,
-        my,
-        240,
-        m % 2 === 0 ? "#38BDF8" : "#A855F7",
-        m % 2 === 0 ? 0.08 : 0.095,
-        1
-      );
+  if (!mono) {
+    // Layered Drifting Void City Mist Pockets
+    if (allowGlows) {
+      for (let m = 0; m < 4; m++) {
+        const mx = ((t * (12 + m * 5) + m * 330) % (viewW + 320)) - 160;
+        const my = (m * 200 + Math.cos(t * 0.26 + m) * 42) % viewH;
+        drawCachedGlowPool(
+          ctx,
+          mx,
+          my,
+          240,
+          m % 2 === 0 ? "#38BDF8" : "#A855F7",
+          m % 2 === 0 ? 0.08 : 0.095,
+          1
+        );
+      }
     }
-  }
 
-  // Vision warp / twilight vignette during zone darkness or Boss Keeper of Dossiers skills
-  const dim = Math.min(0.75, (engine.voidCityVisionDim || 0) + (runtime.visionDimFactor || 0) * 0.35);
-  drawCachedVignette(ctx, viewW, viewH, {
-    innerStop: Math.max(0.18, 0.46 - dim * 0.2),
-    outerColor: "#03050B",
-    alpha: Math.min(0.82, 0.28 + dim),
-  });
+    // Vision warp / twilight vignette during zone darkness or Boss Keeper of Dossiers skills
+    const dim = Math.min(0.75, (engine.voidCityVisionDim || 0) + (runtime.visionDimFactor || 0) * 0.35);
+    drawCachedVignette(ctx, viewW, viewH, {
+      innerStop: Math.max(0.18, 0.46 - dim * 0.2),
+      outerColor: "#03050B",
+      alpha: Math.min(0.82, 0.28 + dim),
+    });
+  }
 
   ctx.restore();
 }

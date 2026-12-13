@@ -4,7 +4,7 @@ export const AI_AUTO_VERSION_RULE =
   "MANDATORY: Every AI edit MUST increment GAME_VERSION by +0.1 over the previous version and prepend what changed to GAME_CHANGELOG.";
 
 export const GAME_NAME = "Arena Hero";
-export const GAME_VERSION = "22.2";
+export const GAME_VERSION = "22.5";
 export const GAME_TITLE = `${GAME_NAME} ${GAME_VERSION}`;
 export const GAME_FILE_SLUG = `arena_hero_${GAME_VERSION.replace(/\./g, "_")}`;
 
@@ -42,6 +42,121 @@ export function formatVersionBadge(version: string = GAME_VERSION, isVi = true):
 }
 
 export const GAME_CHANGELOG: readonly GameChangelogEntry[] = [
+  {
+    version: "22.5",
+    title: "Arena Hero 22.5 — Trang Phục Giáng Sinh Huyền Thoại: Dũng Thánh Kỵ Bắc Cực & Tín Hắc Tinh Linh Đêm Thánh",
+    subtitle: "2 SKIN GIÁNG SINH ĐỘC QUYỀN CHO DŨNG & TÍN · VŨ KHÍ LỄ HỘI · HIỆU ỨNG CHIÊU THỨC TUYẾT RƠI & QUÀ TẶNG NÂNG CẤP",
+    sections: [
+      {
+        heading: "🎅 DŨNG — THÁNH KỴ GIÁNG SINH · BẮC CỰC HÀO QUANG",
+        accent: "amber",
+        items: [
+          {
+            title: "Ngoại Hình & Vũ Khí Thương Kẹo Cây Thánh Tích:",
+            body: "Áo choàng đỏ viền lông tuyết trắng, mũ Ông Già Noel viền sao vàng, vòng hoa tầm gửi xoay quanh thân và thanh Thương Kẹo Giáng Sinh đỉnh Ngôi Sao Bethlehem tỏa hoa tuyết.",
+          },
+          {
+            title: "Hiệu Ứng Chiêu Thức & Hóa Tuần Lộc Băng 3 Đầu:",
+            body: "Mỗi đòn đánh và chiêu C1/C2/C3 bung dải ruy-băng đỏ-vàng, bông tuyết tinh thể 6 cánh, chuông vàng ngân vang và hóa thân Tuần Lộc Bắc Cực 3 Đầu Sừng Băng cùng sóng xung kích lễ hội.",
+          },
+        ],
+      },
+      {
+        heading: "🎄 TÍN — HẮC TINH LINH ĐÊM THÁNH · BÓNG QUÀ ĐÔNG",
+        accent: "rose",
+        items: [
+          {
+            title: "Ngoại Hình Yêu Tinh Bóng Đêm & Song Đao Kẹo Gậy:",
+            body: "Trang phục xanh thông đêm viền bạc, mũ nhọn yêu tinh gắn chuông vàng, thắt lưng ruy-băng đỏ và cặp Song Đao Kẹo Bạc Hà xoay cùng mảnh băng lơ lửng.",
+          },
+          {
+            title: "Chiêu Thức, Hộp Quà Mặt Đất & Lãnh Địa Băng Đen-Trắng:",
+            body: "Đòn đánh, C1, C2 phóng hộp quà-pha lê tuyết hóa thành Hộp Quà Nơ Vàng phát sáng dưới đất để Tín nhặt hồi chiêu; chiêu cuối giữ trọn tương phản trắng-đen rực rỡ chủ đề Đông Thánh.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "22.4",
+    title: "Arena Hero 22.4 — Giao Diện Phong Cách Liên Quân: Sảnh Chiến Trận Động · Chọn Tướng Cạnh Trái · Khu Vực Trang Phục",
+    subtitle: "SẢNH CHỜ ẢNH ĐỘNG TƯỚNG ĐẤU NHAU · NÚT VÀO CHƠI GÓC PHẢI · CHỌN TƯỚNG DỒN TRÁI · KHU VỰC TRANG PHỤC (SKIN)",
+    sections: [
+      {
+        heading: "⚔️ SẢNH CHỜ LIÊN QUÂN & CẢNH GIAO TRANH ĐỘNG TOÀN MÀN HÌNH",
+        accent: "amber",
+        items: [
+          {
+            title: "Nền Sảnh Hoạt Ảnh Giao Chiến Giữa Các Tướng:",
+            body: "Sảnh chính thay thế khu vực chọn tướng bằng khung cảnh hoạt ảnh trận chiến trực tiếp giữa Danh, Uyên, Kin đối đầu Tuấn, Tin và Luận với đầy đủ chiêu thức, tia năng lượng và va chạm sống động.",
+          },
+          {
+            title: "Bố Cục Sảnh Gọn Gàng · Nút Vào Chơi Góc Phải:",
+            body: "Loại bỏ hoàn toàn bảng chọn tướng khỏi sảnh chờ; cụm Hồ sơ, Xu, Âm thanh, Toàn màn hình đặt gọn trên thanh đỉnh, thanh công cụ dưới góc trái và nút VÀO CHƠI kèm bộ chọn bản đồ nằm nổi bật tại góc dưới bên phải.",
+          },
+        ],
+      },
+      {
+        heading: "🛡️ CHỌN TƯỚNG DỒN TRÁI & KHU VỰC TRANG PHỤC (SKIN)",
+        accent: "cyan",
+        items: [
+          {
+            title: "Bố Cục Chọn Tướng Chuẩn Liên Quân:",
+            body: "Khi bấm VÀO CHƠI ở sảnh sẽ chuyển sang màn hình Chọn Tướng với bộ lọc vai trò và lưới chân dung dồn gọn sang cột bên trái, nhường toàn bộ sân khấu trung tâm-phải cho tướng 2D động, bộ kỹ năng và nút Khóa Tướng.",
+          },
+          {
+            title: "Khu Vực Trang Phục (Skin) Trước Khi Vào Trận:",
+            body: "Sau khi khóa tướng sẽ tiến vào khu vực Trang Phục riêng của vị tướng đó (hiển thị trang phục Nguyên Bản Mặc Định và ô thông báo trang phục riêng tạm thời chưa có) cùng nút VÀO TRẬN ở góc dưới bên phải.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    version: "22.3",
+    title: "Arena Hero 22.3 — Tăng Sức Mạnh Tin Tặc & Tuấn · Chuẩn Hóa Trắng-Đen C3 Tin & Luận",
+    subtitle: "BUFF TOÀN DIỆN TIN TẶC & TUẤN · CẢNH TRẮNG NGƯỜI & CHIÊU ĐEN C3 TIN/LUẬN · MỚI CƠ CHẾ GIAO TRANH",
+    sections: [
+      {
+        heading: "⚔️ TĂNG SỨC MẠNH & CƠ CHẾ CHIÊU THỨC TIN TẶC",
+        accent: "rose",
+        items: [
+          {
+            title: "Chỉ số, Hào Quang Quá Tải & Ấn Yếu Điểm (+16% ST nhận):",
+            body: "Tăng tốc độ đánh cơ bản (0,48s → 0,39s), tầm đánh (86 → 98), tốc chạy (120 → 130) và tỉ lệ/sát thương Chí Mạng. Mỗi tầng Cộng Hưởng tăng thêm +5% Công, +4% Tốc đánh & hút máu; kích hoạt Quá Tải mở Hào Quang 4s (+18% Công, +22% Tốc đánh, +16% Tốc chạy, +5% Hút máu) và cường hóa +28% ST chiêu kế. Kích nổ Ấn khiến địch chịu +16% ST trong 4s và rơi sẵn Ma Thạch (1,8s ICD).",
+          },
+          {
+            title: "C1 Hai Nhịp Dư Chấn · C2 Tam Tinh Thể · C3 Kết Liễu Máu Đã Mất:",
+            body: "C1 lướt 270px tạo Khiên 12% HP và nổ 2 Dư Chấn liên hoàn (lướt Quá Tải chắc chắn Chí Mạng); C2 phóng 3 Ma Thạch hội tụ với lực hút từ trường 160px & choáng 0,45s khi nhặt; C3 kéo dài Lãnh Địa Trắng Đen lên 1,85s, Đại Trảm chắc chắn Chí Mạng cộng thêm tới +65% ST theo máu đã mất (40% Boss), rơi 2 Ma Thạch, 4 đợt Ảnh Trảm và hoàn 40% hồi C1/C2 khi hạ gục hoặc trúng Boss.",
+          },
+        ],
+      },
+      {
+        heading: "❄️ TĂNG SỨC MẠNH & CƠ CHẾ CHIÊU THỨC TUẤN",
+        accent: "cyan",
+        items: [
+          {
+            title: "Nội Tại Tích Tầng Chiến Đấu & Cổng Dịch Chuyển Buff:",
+            body: "Tăng chỉ số gốc (1040 HP, 68 Công, 0,36s tốc đánh) và hồi C3 còn 21s. Khi chưa kích hoạt hồi sinh, mỗi tầng Nội Tại tăng +4% Công & +0,6% Hút máu (tối đa 12 tầng); khi tái sinh nhận 0,65s miễn khống chế & 2,2s Nhị Giới. Bước qua Cổng C1 tạo Khiên 10% HP, +30% Tốc chạy, giảm 0,8s C2 và tung Trảm Xích 105 + 90% Công.",
+          },
+          {
+            title: "Đột Kích Chí Mạng, C2 Tạo Giáp & Lãnh Địa C3 Giật Xích Sét:",
+            body: "Đòn Đột Kích tầm 340px chắc chắn Chí Mạng (+7% máu đã mất) và giảm 1,5s C1; C1 trong Nhị Giới lướt 255px với nhát 2 chắc chắn Chí Mạng (+4% máu đã mất). C2 ngoài C3 tạo Khiên 9% HP + Xung Chấn; C2 trong C3 hất tung chắc chắn Chí Mạng, +1 lần lướt C1 & Khiên 8%. Trong C3 nhận +15% Hút máu toàn phần, giật Xích Không Gian mỗi 1,15s hồi 2,5% HP và nổ sập Lãnh Địa khi hết giờ.",
+          },
+        ],
+      },
+      {
+        heading: "⚫⚪ SỬA ĐÚNG MÀU CẢNH TRẮNG · NGƯỜI & CHIÊU ĐEN (C3 TIN & LUẬN)",
+        accent: "amber",
+        items: [
+          {
+            title: "Đảo ngược đúng tương phản Anime Trắng-Đen cho cả Tin Tặc & Luận:",
+            body: "Khi kích hoạt C3 của Tin hoặc Luận, toàn bộ nền đấu trường & kiến trúc chuyển sang màu trắng sáng sạch sẽ (#F8FAFC), loại bỏ sương mù tối; trong khi tướng, phân thân, quái, Boss, tia laser, cổng, vết nứt, Ma Thạch và nhát chém chuyển hoàn toàn sang mực đen sắc nét.",
+          },
+        ],
+      },
+    ],
+  },
   {
     version: "22.2",
     title: "Arena Hero 22.2 — Tối Ưu Toàn Màn Hình Mượt 60 FPS Không Giật Khựng",

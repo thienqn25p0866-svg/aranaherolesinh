@@ -138,8 +138,8 @@ function drawTaperedArc(ctx, cx, cy, r, a0, a1, maxW, fillCol, coreCol, isMono =
   const start = safeNum(a0, 0);
   const end = safeNum(a1, Math.PI * 0.8);
   const steps = 10;
-  const primaryFill = isMono ? "#E5E7EB" : fillCol;
-  const innerFill = isMono ? "#FFFFFF" : coreCol || "#FFFFFF";
+  const primaryFill = isMono ? "#09090B" : fillCol;
+  const innerFill = isMono ? "#020617" : coreCol || "#FFFFFF";
   ctx.save();
   ctx.translate(cx, cy);
   ctx.beginPath();
@@ -170,6 +170,274 @@ function drawTaperedArc(ctx, cx, cy, r, a0, a1, maxW, fillCol, coreCol, isMono =
 }
 
 // ============================================================================
+// CHRISTMAS HOLIDAY SKIN PRIMITIVES (STRICT CANVAS 2D COMPLIANT)
+// ============================================================================
+export function drawBethlehemStar(ctx, x, y, outerR, innerR, rot = 0, fill = "#FEF08A", stroke = "#F59E0B", lineWidth = 1.4, isMono = false) {
+  const cx = safeCoord(x, 0);
+  const cy = safeCoord(y, 0);
+  const oR = safeR(outerR, 10);
+  const mR = safeR(oR * 0.56, 5);
+  const iR = safeR(innerR, oR * 0.22);
+  const fillCol = isMono ? "#020617" : fill;
+  const strokeCol = isMono ? "#09090B" : stroke;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(safeNum(rot, 0));
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8;
+    const rad = i % 2 === 1 ? iR : i % 4 === 0 ? oR : mR;
+    const px = Math.cos(a) * rad;
+    const py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  if (fillCol) {
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+  }
+  if (strokeCol) {
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = Math.max(0.7, safeNum(lineWidth, 1.4));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawSnowflakeCrystal(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const r = safeR(opts.radius, 12);
+  const rot = safeNum(opts.rot, 0);
+  const isMono = Boolean(opts.isMono);
+  const primary = isMono ? "#020617" : (opts.primary || "#E0F2FE");
+  const secondary = isMono ? "#1E293B" : (opts.secondary || "#38BDF8");
+  const darkRim = isMono ? "#09090B" : (opts.shadow || "#082F49");
+  const armW = Math.max(0.9, r * 0.14);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI / 3) * i);
+
+    // Dark outline backing
+    ctx.strokeStyle = darkRim;
+    ctx.lineWidth = armW + 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(r, 0);
+    ctx.moveTo(r * 0.48, 0);
+    ctx.lineTo(r * 0.68, -r * 0.24);
+    ctx.moveTo(r * 0.48, 0);
+    ctx.lineTo(r * 0.68, r * 0.24);
+    ctx.moveTo(r * 0.72, 0);
+    ctx.lineTo(r * 0.88, -r * 0.16);
+    ctx.moveTo(r * 0.72, 0);
+    ctx.lineTo(r * 0.88, r * 0.16);
+    ctx.stroke();
+
+    // Inner bright frost crystal
+    ctx.strokeStyle = i % 2 === 0 ? primary : secondary;
+    ctx.lineWidth = armW;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Central hexagonal crystal core
+  drawPolygonRing(ctx, 0, 0, safeR(r * 0.26, 1.8), 6, Math.PI / 6, darkRim, 1.2, secondary);
+  drawStarFlare(ctx, 0, 0, safeR(r * 0.24, 1.5), safeR(r * 0.08, 0.6), 6, 0, primary, null, 0.8);
+  ctx.restore();
+}
+
+export function drawChristmasBell(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const sz = safeR(opts.size, 8);
+  const rot = safeNum(opts.rot, 0);
+  const isMono = Boolean(opts.isMono);
+  const gold = isMono ? "#1E293B" : (opts.primary || "#FBBF24");
+  const highlight = isMono ? "#09090B" : (opts.highlight || "#FEF08A");
+  const bowCol = isMono ? "#020617" : (opts.bowColor || "#EF4444");
+  const darkRim = "#090D16";
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  // Clapper sphere
+  ctx.fillStyle = isMono ? "#020617" : "#D97706";
+  ctx.strokeStyle = darkRim;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.arc(0, sz * 0.76, safeR(sz * 0.24, 1.4), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Bell dome
+  ctx.fillStyle = gold;
+  ctx.strokeStyle = darkRim;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(0, -sz * 0.68);
+  ctx.bezierCurveTo(sz * 0.65, -sz * 0.62, sz * 0.62, sz * 0.16, sz * 0.86, sz * 0.6);
+  ctx.lineTo(-sz * 0.86, sz * 0.6);
+  ctx.bezierCurveTo(-sz * 0.62, sz * 0.16, -sz * 0.65, -sz * 0.62, 0, -sz * 0.68);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Specular gold band
+  ctx.strokeStyle = highlight;
+  ctx.lineWidth = Math.max(0.9, sz * 0.14);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-sz * 0.26, -sz * 0.36);
+  ctx.quadraticCurveTo(-sz * 0.36, sz * 0.08, -sz * 0.48, sz * 0.44);
+  ctx.stroke();
+
+  // Festive crimson bow atop bell
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = bowCol;
+    ctx.strokeStyle = darkRim;
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(0, -sz * 0.68);
+    ctx.lineTo(s * sz * 0.56, -sz * 1.02);
+    ctx.lineTo(s * sz * 0.46, -sz * 0.52);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawHollySprig(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const sz = safeR(opts.size, 8);
+  const rot = safeNum(opts.rot, 0);
+  const isMono = Boolean(opts.isMono);
+  const leafCol = isMono ? "#1E293B" : (opts.leafColor || "#16A34A");
+  const berryCol = isMono ? "#020617" : (opts.berryColor || "#EF4444");
+  const darkRim = "#090D16";
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  for (const s of [-1, 1]) {
+    ctx.save();
+    ctx.rotate(s * 0.58);
+    ctx.fillStyle = leafCol;
+    ctx.strokeStyle = darkRim;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(sz * 0.48, -sz * 0.46, sz * 1.12, -sz * 0.08);
+    ctx.quadraticCurveTo(sz * 0.56, sz * 0.42, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Three festive holly berries
+  const pts = [
+    [-sz * 0.16, -sz * 0.1],
+    [sz * 0.16, -sz * 0.1],
+    [0, sz * 0.16],
+  ];
+  const br = safeR(sz * 0.2, 1.2);
+  for (const [bx, by] of pts) {
+    ctx.fillStyle = berryCol;
+    ctx.strokeStyle = darkRim;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+export function drawChristmasGiftBox(ctx, opts = {}) {
+  const cx = safeCoord(opts.x, 0);
+  const cy = safeCoord(opts.y, 0);
+  const sz = safeR(opts.size, 11);
+  const rot = safeNum(opts.rot, 0);
+  const isMono = Boolean(opts.isMono);
+  const boxCol = isMono ? "#1E293B" : (opts.boxColor || "#DC2626");
+  const lidCol = isMono ? "#334155" : (opts.lidColor || "#EF4444");
+  const ribbonCol = isMono ? "#020617" : (opts.ribbonColor || "#FDE047");
+  const darkRim = "#090D16";
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  const w = sz * 1.48;
+  const h = sz * 1.32;
+  const rx = -w * 0.5;
+  const ry = -h * 0.42;
+
+  // Box base
+  ctx.fillStyle = boxCol;
+  ctx.strokeStyle = darkRim;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(rx, ry, w, h, Math.max(1.5, sz * 0.18));
+  ctx.fill();
+  ctx.stroke();
+
+  // Vertical & Horizontal Gift Ribbons
+  const ribW = Math.max(2.2, sz * 0.28);
+  ctx.fillStyle = ribbonCol;
+  ctx.fillRect(-ribW * 0.5, ry + 0.5, ribW, h - 1);
+  ctx.fillRect(rx + 0.5, -ribW * 0.5 + sz * 0.08, w - 1, ribW);
+
+  // Overhanging Gift Lid
+  const lidH = Math.max(2.6, sz * 0.36);
+  ctx.fillStyle = lidCol;
+  ctx.strokeStyle = darkRim;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.roundRect(rx - sz * 0.12, ry - lidH * 0.35, w + sz * 0.24, lidH, Math.max(1.2, sz * 0.14));
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = ribbonCol;
+  ctx.fillRect(-ribW * 0.5, ry - lidH * 0.35 + 0.5, ribW, lidH - 1);
+
+  // Sculpted Gift Bow atop lid
+  const bowY = ry - lidH * 0.38;
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = ribbonCol;
+    ctx.strokeStyle = darkRim;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, bowY);
+    ctx.quadraticCurveTo(s * sz * 0.56, bowY - sz * 0.56, s * sz * 0.54, bowY + sz * 0.04);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = ribbonCol;
+  ctx.strokeStyle = darkRim;
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.arc(0, bowY, safeR(sz * 0.16, 1.2), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ============================================================================
 // BESPOKE VISUAL PRIMITIVES FOR UYÊN, HẬU, LÂM, SA NY, NHẬT
 // Strictly zero shadowBlur, zero setLineDash, zero "lighter", all radii >= 0.25.
 // ============================================================================
@@ -182,9 +450,9 @@ export function drawHarmonicStaffRibbon(ctx, opts = {}) {
   const endA = safeNum(opts.endAngle, 1.1);
   const phase = safeNum(opts.phase, 0);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#E2E8F0" : (opts.primary || "#2DD4BF");
-  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE68A");
-  const shadow = isMono ? "#0F172A" : (opts.shadow || "#0F3D3E");
+  const primary = isMono ? "#09090B" : (opts.primary || "#2DD4BF");
+  const secondary = isMono ? "#1E293B" : (opts.secondary || "#FDE68A");
+  const shadow = isMono ? "#334155" : (opts.shadow || "#0F3D3E");
   const strands = Math.max(2, Math.min(4, Math.floor(safeNum(opts.strands, 3))));
   const tiltY = clamp(safeNum(opts.tiltY, 1), 0.4, 1.1);
   const noteCount = Math.max(0, Math.min(4, Math.floor(safeNum(opts.notes, 2))));
@@ -254,9 +522,9 @@ export function drawHarmonicStaffRibbon(ctx, opts = {}) {
 
 export function drawArticulatedChainArc(ctx, opts = {}) {
   const isMono = Boolean(opts.isMono);
-  const steel = isMono ? "#E2E8F0" : (opts.steel || "#CBD5E1");
-  const crimson = isMono ? "#FFFFFF" : (opts.primary || "#E11D48");
-  const gold = isMono ? "#FFFFFF" : (opts.rim || "#FDE047");
+  const steel = isMono ? "#1E293B" : (opts.steel || "#CBD5E1");
+  const crimson = isMono ? "#09090B" : (opts.primary || "#E11D48");
+  const gold = isMono ? "#334155" : (opts.rim || "#FDE047");
   const dark = "#090D16";
   const linkSize = safeR(opts.linkSize, 4.4);
 
@@ -353,9 +621,9 @@ export function drawCosmicRiftRibbon(ctx, opts = {}) {
   if (!ctx) return;
   const isMono = Boolean(opts.isMono);
   const coreDark = isMono ? "#020617" : (opts.voidCore || "#040714");
-  const primary = isMono ? "#CBD5E1" : (opts.primary || "#4338CA");
-  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#38BDF8");
-  const rim = isMono ? "#F8FAFC" : (opts.rim || "#E0F2FE");
+  const primary = isMono ? "#09090B" : (opts.primary || "#4338CA");
+  const secondary = isMono ? "#18181B" : (opts.secondary || "#38BDF8");
+  const rim = isMono ? "#334155" : (opts.rim || "#E0F2FE");
   const width = safeR(opts.width, 6.5);
   const stars = Math.max(0, Math.min(6, Math.floor(safeNum(opts.stars, 3))));
   const phase = safeNum(opts.phase, 0);
@@ -442,9 +710,9 @@ export function drawCalligraphyInkSweep(ctx, opts = {}) {
   const thick = safeR(opts.thickness, 12);
   const p = clamp(safeNum(opts.progress, 0.35), 0, 1);
   const isMono = Boolean(opts.isMono);
-  const inkBody = isMono ? "#0F172A" : (opts.inkColor || "#0F172A");
-  const primary = isMono ? "#E2E8F0" : (opts.primary || "#2563EB");
-  const rim = isMono ? "#FFFFFF" : (opts.rim || "#FBBF24");
+  const inkBody = isMono ? "#020617" : (opts.inkColor || "#0F172A");
+  const primary = isMono ? "#09090B" : (opts.primary || "#2563EB");
+  const rim = isMono ? "#334155" : (opts.rim || "#FBBF24");
   const segs = 18;
 
   const sweepA1 = a0 + (a1 - a0) * clamp(0.28 + p * 0.85, 0.28, 1);
@@ -507,7 +775,7 @@ export function drawCalligraphyInkSweep(ctx, opts = {}) {
       length: Math.max(5, thick * 0.65 * (1 - p * 0.4)),
       width: Math.max(2.2, thick * 0.22),
       primary: di === 1 ? rim : primary,
-      highlight: "#FFFFFF",
+      highlight: isMono ? "#020617" : "#FFFFFF",
       shadow: inkBody,
       isMono,
     });
@@ -523,9 +791,9 @@ export function drawBaguaTrigramRing(ctx, opts = {}) {
   const rot = safeNum(opts.rot, 0);
   const tiltY = clamp(safeNum(opts.tiltY, 0.8), 0.45, 1.05);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#FFFFFF" : (opts.primary || "#F97316");
-  const rim = isMono ? "#CBD5E1" : (opts.rim || "#FBBF24");
-  const shadow = isMono ? "#0F172A" : (opts.shadow || "#172554");
+  const primary = isMono ? "#09090B" : (opts.primary || "#F97316");
+  const rim = isMono ? "#1E293B" : (opts.rim || "#FBBF24");
+  const shadow = isMono ? "#334155" : (opts.shadow || "#172554");
   // Classical Former-Heaven Bagua trigram bitmasks (1=Yang solid, 0=Yin broken)
   const TRIGRAMS = [7, 3, 5, 1, 0, 4, 2, 6];
 
@@ -582,10 +850,10 @@ export function drawStainedGlassButterfly(ctx, opts = {}) {
   const rot = safeNum(opts.rot, 0);
   const flap = safeNum(opts.flap, 0);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#E2E8F0" : (opts.primary || "#EC4899");
-  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE047");
-  const accent = isMono ? "#CBD5E1" : (opts.accent || "#C084FC");
-  const dark = "#4A044E";
+  const primary = isMono ? "#09090B" : (opts.primary || "#EC4899");
+  const secondary = isMono ? "#1E293B" : (opts.secondary || "#FDE047");
+  const accent = isMono ? "#334155" : (opts.accent || "#C084FC");
+  const dark = isMono ? "#020617" : "#4A044E";
   const wingScale = clamp(0.4 + 0.6 * Math.abs(Math.cos(flap)), 0.32, 1.05);
 
   ctx.save();
@@ -625,7 +893,7 @@ export function drawStainedGlassButterfly(ctx, opts = {}) {
     ctx.stroke();
 
     const eyeR = safeR(size * 0.16, 0.6);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = isMono ? "#020617" : "#FFFFFF";
     ctx.beginPath();
     ctx.arc(-size * 0.18, wy * size * 0.56, eyeR, 0, Math.PI * 2);
     ctx.fill();
@@ -653,9 +921,9 @@ export function drawLotusMandalaPetalRing(ctx, opts = {}) {
   const petalLen = safeR(opts.petalLength, rad * 0.34);
   const petalW = safeR(opts.petalWidth, petalLen * 0.48);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#E2E8F0" : (opts.primary || "#EC4899");
-  const secondary = isMono ? "#FFFFFF" : (opts.secondary || "#FDE047");
-  const dark = "#4A044E";
+  const primary = isMono ? "#09090B" : (opts.primary || "#EC4899");
+  const secondary = isMono ? "#1E293B" : (opts.secondary || "#FDE047");
+  const dark = isMono ? "#020617" : "#4A044E";
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -703,10 +971,10 @@ export function drawSolarLanceStreak(ctx, opts = {}) {
   const len = safeR(opts.length, 64);
   const width = safeR(opts.width, 10);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#CBD5E1" : (opts.primary || "#F59E0B");
-  const rim = isMono ? "#FFFFFF" : (opts.rim || "#EF4444");
-  const highlight = isMono ? "#FFFFFF" : (opts.highlight || "#FEF9C3");
-  const shadow = "#451A03";
+  const primary = isMono ? "#09090B" : (opts.primary || "#F59E0B");
+  const rim = isMono ? "#18181B" : (opts.rim || "#EF4444");
+  const highlight = isMono ? "#020617" : (opts.highlight || "#FEF9C3");
+  const shadow = isMono ? "#334155" : "#451A03";
 
   ctx.save();
   ctx.translate(x, y);
@@ -759,7 +1027,7 @@ export function drawSolarLanceStreak(ctx, opts = {}) {
   ctx.beginPath();
   ctx.moveTo(-len * 0.1, 0);
   ctx.lineTo(len * 0.96, 0);
-  ctx.strokeStyle = "#FFFFFF";
+  ctx.strokeStyle = isMono ? "#020617" : "#FFFFFF";
   ctx.lineWidth = Math.max(1.2, width * 0.18);
   ctx.stroke();
 
@@ -779,9 +1047,9 @@ export function drawSolarEclipseHalo(ctx, opts = {}) {
   const rot = safeNum(opts.rot, 0);
   const tiltY = clamp(safeNum(opts.tiltY, 0.82), 0.45, 1.05);
   const isMono = Boolean(opts.isMono);
-  const primary = isMono ? "#CBD5E1" : (opts.primary || "#F59E0B");
-  const rim = isMono ? "#FFFFFF" : (opts.rim || "#EF4444");
-  const highlight = isMono ? "#FFFFFF" : (opts.highlight || "#FEF9C3");
+  const primary = isMono ? "#09090B" : (opts.primary || "#F59E0B");
+  const rim = isMono ? "#18181B" : (opts.rim || "#EF4444");
+  const highlight = isMono ? "#020617" : (opts.highlight || "#FEF9C3");
   const flares = Math.max(4, Math.min(8, Math.floor(safeNum(opts.flares, 6))));
 
   ctx.save();
@@ -1174,10 +1442,10 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
   const t = safeNum(elapsedTime, 0);
   const isPull = portal.mode === "pull";
   const forceActive = (portal.effectTimer || 0) > 0;
-  const primary = isMono ? "#CBD5E1" : isPull ? "#6366F1" : "#38BDF8";
-  const secondary = isMono ? "#FFFFFF" : isPull ? "#38BDF8" : "#A5F3FC";
-  const coreDark = isMono ? "#09090B" : "#070B19";
-  const iron = isMono ? "#94A3B8" : "#1E293B";
+  const primary = isMono ? "#09090B" : isPull ? "#6366F1" : "#38BDF8";
+  const secondary = isMono ? "#18181B" : isPull ? "#38BDF8" : "#A5F3FC";
+  const coreDark = isMono ? "#020617" : "#070B19";
+  const iron = isMono ? "#334155" : "#1E293B";
 
   ctx.save();
   ctx.translate(x, y);
@@ -1190,7 +1458,7 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
   // Abyssal cosmic-indigo event horizon pool
   const gateGrad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 1.25);
   gateGrad.addColorStop(0, coreDark);
-  gateGrad.addColorStop(0.5, isMono ? "rgba(30,41,59,0.72)" : isPull ? "rgba(67, 56, 202, 0.68)" : "rgba(14, 165, 233, 0.58)");
+  gateGrad.addColorStop(0.5, isMono ? "rgba(15,23,42,0.52)" : isPull ? "rgba(67, 56, 202, 0.68)" : "rgba(14, 165, 233, 0.58)");
   gateGrad.addColorStop(0.84, colorWithAlpha(secondary, 0.3));
   gateGrad.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = gateGrad;
@@ -1203,7 +1471,7 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
   for (let si = 0; si < 5; si++) {
     const sa = t * (isPull ? -1.8 : 1.8) + (Math.PI * 2 * si) / 5;
     const sr = r * (0.34 + (si % 2) * 0.24);
-    drawStarFlare(ctx, Math.cos(sa) * sr, Math.sin(sa) * sr, 3.2, 1.0, 4, sa, "#FFFFFF", primary, 0.7);
+    drawStarFlare(ctx, Math.cos(sa) * sr, Math.sin(sa) * sr, 3.2, 1.0, 4, sa, isMono ? "#020617" : "#FFFFFF", primary, 0.7);
   }
 
   // Octagonal dimensional seal frame + crossed shackle chains anchoring gate rim
@@ -1222,7 +1490,7 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
       linkSize: 2.8,
       primary,
       steel: secondary,
-      rim: "#E0F2FE",
+      rim: isMono ? "#334155" : "#E0F2FE",
       isMono,
     });
   }
@@ -1269,7 +1537,7 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
       rot: a + Math.PI * 0.5,
       shape: "shard",
       primary: secondary,
-      highlight: "#FFFFFF",
+      highlight: isMono ? "#020617" : "#FFFFFF",
       shadow: coreDark,
       rim: primary,
       isMono,
@@ -1289,7 +1557,7 @@ export function drawTuanPortal(ctx, portal, elapsedTime = 0, isMono = false) {
   ctx.strokeStyle = secondary;
   ctx.lineWidth = 2.1;
   ctx.stroke();
-  drawStarFlare(ctx, 0, -r * 0.1, r * 0.28, 2.4, 4, t * 2.5, "#FFFFFF", primary, 1.15);
+  drawStarFlare(ctx, 0, -r * 0.1, r * 0.28, 2.4, 4, t * 2.5, isMono ? "#020617" : "#FFFFFF", primary, 1.15);
 
   ctx.restore();
 }
@@ -1305,11 +1573,11 @@ export function drawFloatingDimCube(ctx, opts = {}) {
   const isMono = Boolean(opts.isMono);
   const wireframeOnly = Boolean(opts.wireframeOnly);
 
-  const faceTop = isMono ? "#F8FAFC" : (opts.faceTop || "#BAE6FD");
-  const faceLeft = isMono ? "#94A3B8" : (opts.faceLeft || "#0284C7");
-  const faceRight = isMono ? "#334155" : (opts.faceRight || "#071A3C");
-  const edgeCol = isMono ? "#FFFFFF" : (opts.edgeCol || "#E0F2FE");
-  const glowCol = isMono ? "#CBD5E1" : (opts.glowCol || "#38BDF8");
+  const faceTop = isMono ? "#1E293B" : (opts.faceTop || "#BAE6FD");
+  const faceLeft = isMono ? "#09090B" : (opts.faceLeft || "#0284C7");
+  const faceRight = isMono ? "#020617" : (opts.faceRight || "#071A3C");
+  const edgeCol = isMono ? "#020617" : (opts.edgeCol || "#E0F2FE");
+  const glowCol = isMono ? "#334155" : (opts.glowCol || "#38BDF8");
 
   const cyR = Math.cos(rotY);
   const syR = Math.sin(rotY);
@@ -1443,66 +1711,60 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
   const effTier = prof?.effectiveTier || "high";
 
   ctx.save();
-  // 1. Deeper arctic-glacial second-dimension atmospheric shift (cached single-blit offscreen stamp!)
-  const atmStamp =
-    typeof ctx.drawImage === "function"
-      ? getCachedStamp(`tuanDim2Atm:${isMono ? 1 : 0}`, 256, (sCtx, dim) => {
-          sCtx.fillStyle = isMono ? "rgba(15, 23, 42, 0.18)" : "rgba(7, 48, 86, 0.22)";
-          sCtx.fillRect(0, 0, dim, dim);
+  // 1. Deeper arctic-glacial second-dimension atmospheric shift (kept crisp & bright in isMono!)
+  if (!isMono) {
+    const atmStamp =
+      typeof ctx.drawImage === "function"
+        ? getCachedStamp(`tuanDim2Atm:0`, 256, (sCtx, dim) => {
+            sCtx.fillStyle = "rgba(7, 48, 86, 0.22)";
+            sCtx.fillRect(0, 0, dim, dim);
 
-          const frostBands = sCtx.createLinearGradient(0, 0, 0, dim);
-          if (isMono) {
-            frostBands.addColorStop(0, "rgba(148, 163, 184, 0.14)");
-            frostBands.addColorStop(0.5, "rgba(0, 0, 0, 0)");
-            frostBands.addColorStop(1, "rgba(15, 23, 42, 0.22)");
-          } else {
+            const frostBands = sCtx.createLinearGradient(0, 0, 0, dim);
             frostBands.addColorStop(0, "rgba(14, 116, 144, 0.22)");
             frostBands.addColorStop(0.42, "rgba(12, 74, 110, 0.05)");
             frostBands.addColorStop(1, "rgba(4, 20, 56, 0.26)");
-          }
-          sCtx.fillStyle = frostBands;
-          sCtx.fillRect(0, 0, dim, dim);
+            sCtx.fillStyle = frostBands;
+            sCtx.fillRect(0, 0, dim, dim);
 
-          const half = dim * 0.5;
-          const coldVig = sCtx.createRadialGradient(half, half, dim * 0.25, half, half, dim * 0.72);
-          coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
-          coldVig.addColorStop(0.58, isMono ? "rgba(30, 41, 59, 0.18)" : "rgba(8, 51, 94, 0.24)");
-          coldVig.addColorStop(1, isMono ? "rgba(2, 6, 23, 0.50)" : "rgba(3, 18, 48, 0.62)");
-          sCtx.fillStyle = coldVig;
-          sCtx.fillRect(0, 0, dim, dim);
-        })
-      : null;
+            const half = dim * 0.5;
+            const coldVig = sCtx.createRadialGradient(half, half, dim * 0.25, half, half, dim * 0.72);
+            coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+            coldVig.addColorStop(0.58, "rgba(8, 51, 94, 0.24)");
+            coldVig.addColorStop(1, "rgba(3, 18, 48, 0.62)");
+            sCtx.fillStyle = coldVig;
+            sCtx.fillRect(0, 0, dim, dim);
+          })
+        : null;
 
-  if (atmStamp) {
-    const prevA = ctx.globalAlpha;
-    ctx.globalAlpha = prevA * k;
-    ctx.drawImage(atmStamp, 0, 0, viewW, viewH);
-    ctx.globalAlpha = prevA;
-  } else {
-    ctx.fillStyle = isMono
-      ? `rgba(15, 23, 42, ${0.18 * k})`
-      : `rgba(7, 48, 86, ${0.22 * k})`;
-    ctx.fillRect(0, 0, viewW, viewH);
-    const maxDim = Math.max(viewW, viewH);
-    const coldVig = ctx.createRadialGradient(
-      viewW * 0.5,
-      viewH * 0.5,
-      Math.min(viewW, viewH) * 0.25,
-      viewW * 0.5,
-      viewH * 0.5,
-      maxDim * 0.72
-    );
-    coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
-    coldVig.addColorStop(0.58, isMono ? `rgba(30, 41, 59, ${0.18 * k})` : `rgba(8, 51, 94, ${0.24 * k})`);
-    coldVig.addColorStop(1, isMono ? `rgba(2, 6, 23, ${0.50 * k})` : `rgba(3, 18, 48, ${0.62 * k})`);
-    ctx.fillStyle = coldVig;
-    ctx.fillRect(0, 0, viewW, viewH);
+    if (atmStamp) {
+      const prevA = ctx.globalAlpha;
+      ctx.globalAlpha = prevA * k;
+      ctx.drawImage(atmStamp, 0, 0, viewW, viewH);
+      ctx.globalAlpha = prevA;
+    } else {
+      ctx.fillStyle = `rgba(7, 48, 86, ${0.22 * k})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+      const maxDim = Math.max(viewW, viewH);
+      const coldVig = ctx.createRadialGradient(
+        viewW * 0.5,
+        viewH * 0.5,
+        Math.min(viewW, viewH) * 0.25,
+        viewW * 0.5,
+        viewH * 0.5,
+        maxDim * 0.72
+      );
+      coldVig.addColorStop(0, "rgba(0, 0, 0, 0)");
+      coldVig.addColorStop(0.58, `rgba(8, 51, 94, ${0.24 * k})`);
+      coldVig.addColorStop(1, `rgba(3, 18, 48, ${0.62 * k})`);
+      ctx.fillStyle = coldVig;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
   }
 
-  const chainPrimary = isMono ? "#CBD5E1" : "#38BDF8";
-  const chainSteel = isMono ? "#E2E8F0" : "#7DD3FC";
-  const chainDeep = isMono ? "#475569" : "#0284C7";
-  const chainRim = isMono ? "#FFFFFF" : "#E0F2FE";
+  const chainPrimary = isMono ? "#09090B" : "#38BDF8";
+  const chainSteel = isMono ? "#1E293B" : "#7DD3FC";
+  const chainDeep = isMono ? "#334155" : "#0284C7";
+  const chainRim = isMono ? "#020617" : "#E0F2FE";
 
   // 1B. Crisp glacial viewport frost frame & 45-deg geometric corner fractures
   const pad = 10;
@@ -1598,7 +1860,7 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
         shape: "crystal",
         primary: chainPrimary,
         highlight: chainRim,
-        shadow: isMono ? "#1E293B" : "#071938",
+        shadow: isMono ? "#09090B" : "#071938",
         rim: chainRim,
         isMono,
       });
@@ -1679,7 +1941,7 @@ export function drawTuanScreenDimensionChains(ctx, viewW, viewH, elapsedTime = 0
       wireframeOnly: ec.wire,
       faceTop: chainRim,
       faceLeft: chainDeep,
-      faceRight: isMono ? "#1E293B" : "#051430",
+      faceRight: isMono ? "#020617" : "#051430",
       edgeCol: chainRim,
       glowCol: chainPrimary,
       isMono,
@@ -1725,11 +1987,11 @@ export function drawTuanC3RiftPerimeter(ctx, x, y, radius = 340, remainingSec = 
   const fade = clamp(Math.min(rem / 0.45, (tot - rem + 0.08) / 0.22), 0.15, 1);
 
   // Extra-cold arctic glacial ice & abyssal steel palette
-  const primary = isMono ? "#CBD5E1" : "#38BDF8";
-  const secondary = isMono ? "#FFFFFF" : "#7DD3FC";
-  const deepIce = isMono ? "#475569" : "#0284C7";
-  const rim = isMono ? "#F8FAFC" : "#E0F2FE";
-  const iron = isMono ? "#334155" : "#061530";
+  const primary = isMono ? "#09090B" : "#38BDF8";
+  const secondary = isMono ? "#18181B" : "#7DD3FC";
+  const deepIce = isMono ? "#334155" : "#0284C7";
+  const rim = isMono ? "#020617" : "#E0F2FE";
+  const iron = isMono ? "#1E293B" : "#061530";
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -1896,18 +2158,18 @@ export function drawTuanDim2WorldEnvironment(ctx, bounds, elapsedTime = 0, inten
   const k = clamp(safeNum(intensity, 1), 0.1, 1);
   const effTier = prof?.effectiveTier || "high";
 
-  const primary = isMono ? "#CBD5E1" : "#38BDF8";
-  const steel = isMono ? "#E2E8F0" : "#7DD3FC";
-  const deepIce = isMono ? "#475569" : "#0284C7";
-  const rim = isMono ? "#FFFFFF" : "#E0F2FE";
-  const shadow = isMono ? "#1E293B" : "#05142E";
+  const primary = isMono ? "#09090B" : "#38BDF8";
+  const steel = isMono ? "#1E293B" : "#7DD3FC";
+  const deepIce = isMono ? "#334155" : "#0284C7";
+  const rim = isMono ? "#020617" : "#E0F2FE";
+  const shadow = isMono ? "#020617" : "#05142E";
 
   ctx.save();
-  // 1. Cold frozen-dimension atmospheric wash over the arena floor inside viewBounds
-  ctx.fillStyle = isMono
-    ? `rgba(15, 23, 42, ${0.16 * k})`
-    : `rgba(6, 36, 74, ${0.22 * k})`;
-  ctx.fillRect(minX, minY, w, h);
+  // 1. Cold frozen-dimension atmospheric wash over the arena floor (skipped in isMono to keep scene bright white)
+  if (!isMono) {
+    ctx.fillStyle = `rgba(6, 36, 74, ${0.22 * k})`;
+    ctx.fillRect(minX, minY, w, h);
+  }
 
   // 2. Deterministic world-space floating 3D cubes, tethered chains, & frost fissures
   const stepX = effTier === "saver" ? 520 : effTier === "balanced" ? 450 : 400;
@@ -2049,7 +2311,7 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
 
   const prof = HERO_SKILL_VFX_PROFILES[heroId] || HERO_SKILL_VFX_PROFILES.eohyen;
   const pal = resolvePalette(prof.primary, prof.highlight, prof.shadow, prof.rim, isMono);
-  const sec = isMono ? "#E2E8F0" : prof.secondary;
+  const sec = isMono ? "#1E293B" : prof.secondary;
   const t = safeNum(elapsedTime, 0);
   const alpha = clamp(timer * 1.4, 0.28, 0.96);
   const radius = safeR(p?.radius, 22);
@@ -2076,8 +2338,32 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
     isMono,
   });
 
+  const skinId = p?.skinId || state?.skinId || "default";
+
   switch (heroId) {
     case "dung": {
+      if (skinId === "dung_christmas") {
+        if (isC1) {
+          for (let i = -1; i <= 1; i += 2) {
+            drawWindStreamRibbon(ctx, { x1: Math.cos(aimAng + i * 0.58) * radius * 0.65, y1: Math.sin(aimAng + i * 0.58) * radius * 0.65, x2: Math.cos(aimAng) * (reach + 18), y2: Math.sin(aimAng) * (reach + 18), color: i < 0 ? "#EF4444" : "#38BDF8", coreColor: "#FFFFFF", width: 4.4, phase: t * 18 + i, isMono });
+          }
+          drawSnowflakeCrystal(ctx, { x: Math.cos(aimAng) * (reach + 14), y: Math.sin(aimAng) * (reach + 14), radius: 11, rot: t * 4, primary: "#FFFFFF", secondary: "#7DD3FC", isMono });
+        } else if (isC2) {
+          drawSegmentedArcs(ctx, 0, 0, reach * 1.02, 4, 0.28, t * 4.6, isMono ? "#020617" : "#EF4444", 3.2, 0.7);
+          drawSegmentedArcs(ctx, 0, 0, reach * 0.78, 3, 0.42, -t * 3.8, isMono ? "#1E293B" : "#FDE047", 2.4, 0.7);
+          for (let i = 0; i < 3; i++) {
+            const ba = t * 3.4 + (Math.PI * 2 * i) / 3;
+            drawChristmasBell(ctx, { x: Math.cos(ba) * reach * 0.96, y: Math.sin(ba) * reach * 0.67, size: 7.2, rot: Math.sin(t * 10 + i) * 0.28, isMono });
+          }
+        } else {
+          drawBethlehemStar(ctx, Math.cos(aimAng) * (reach + 12), Math.sin(aimAng) * (reach + 12), 14, 3.2, t * 2.4, "#FEF08A", "#EF4444", 1.3, isMono);
+          for (let i = 0; i < 3; i++) {
+            const ang = aimAng + (i - 1) * 0.55;
+            drawSnowflakeCrystal(ctx, { x: Math.cos(ang) * reach * 0.95, y: Math.sin(ang) * reach * 0.95, radius: 9.5, rot: t * 3.2 + i, primary: "#E0F2FE", secondary: "#FBBF24", isMono });
+          }
+        }
+        break;
+      }
       if (isC1) {
         // C1: Forward crackling thunder fang converging to jaw point
         for (let i = -1; i <= 1; i += 2) {
@@ -2096,6 +2382,19 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       break;
     }
     case "tin": {
+      if (skinId === "tin_christmas") {
+        if (isC1) {
+          drawBethlehemStar(ctx, Math.cos(aimAng) * radius * 1.12, Math.sin(aimAng) * radius * 1.12, 14.5, 3.5, aimAng + t * 2, "#FEF08A", "#10B981", 1.3, isMono);
+          drawWindStreamRibbon(ctx, { x1: Math.cos(aimAng + Math.PI) * radius * 0.6, y1: Math.sin(aimAng + Math.PI) * radius * 0.6, x2: Math.cos(aimAng) * reach, y2: Math.sin(aimAng) * reach, color: "#10B981", coreColor: "#F43F5E", width: 4.8, phase: t * 15, isMono });
+          drawHollySprig(ctx, { x: Math.cos(aimAng) * radius * 0.75, y: Math.sin(aimAng) * radius * 0.75, size: 7.5, rot: aimAng, isMono });
+        } else {
+          drawSegmentedArcs(ctx, 0, 0, radius * 1.42, isC2 ? 3 : 4, 0.44, t * 4.5, isMono ? "#020617" : "#10B981", 2.6, 0.72);
+          for (let i = -1; i <= 1; i += 2) {
+            drawChristmasGiftBox(ctx, { x: Math.cos(aimAng + i * 0.62) * reach * 0.88, y: Math.sin(aimAng + i * 0.62) * reach * 0.88, size: 7.8 * scale, rot: aimAng + Math.sin(t * 6 + i) * 0.25, boxColor: i < 0 ? "#DC2626" : "#059669", lidColor: i < 0 ? "#EF4444" : "#10B981", ribbonColor: "#FDE047", isMono });
+          }
+        }
+        break;
+      }
       if (isC1) {
         drawStarFlare(ctx, Math.cos(aimAng) * radius * 1.05, Math.sin(aimAng) * radius * 1.05, 14, 3.8, 4, aimAng, pal.highlight, pal.primary, 1.6);
         drawWindStreamRibbon(ctx, { x1: Math.cos(aimAng + Math.PI) * radius * 0.6, y1: Math.sin(aimAng + Math.PI) * radius * 0.6, x2: Math.cos(aimAng) * reach, y2: Math.sin(aimAng) * reach, color: pal.primary, coreColor: pal.highlight, width: 4.5, phase: t * 14, isMono });
@@ -2293,7 +2592,7 @@ export function drawHeroWeaponSkillAura(ctx, heroId, p, elapsedTime, state = {},
       break;
     }
     case "dang": {
-      const col = isC2 ? (isMono ? "#94A3B8" : "#1E293B") : pal.primary;
+      const col = isC2 ? (isMono ? "#09090B" : "#1E293B") : pal.primary;
       const rimCol = isC2 ? sec : pal.rim;
       drawSegmentedArcs(ctx, 0, 0, reach * 0.95, isC2 ? 4 : 2, 0.55, aimAng - Math.PI * 0.5, col, 3.2 * scale);
       drawSegmentedArcs(ctx, 0, 0, reach * 0.78, 2, 0.95, aimAng + Math.PI * 0.3, rimCol, 2.0 * scale);
@@ -2425,7 +2724,7 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
 
   const prof = HERO_SKILL_VFX_PROFILES[w.heroId] || HERO_SKILL_VFX_PROFILES.eohyen;
   const pal = resolvePalette(w.color || prof.primary, prof.highlight, prof.shadow, w.secondaryColor || prof.rim, isMono);
-  const sec = isMono ? "#E2E8F0" : (w.secondaryColor || prof.secondary);
+  const sec = isMono ? "#1E293B" : (w.secondaryColor || prof.secondary);
   const x = safeCoord(w.x, 0);
   const y = safeCoord(w.y, 0);
   const rad = safeR(w.radius, 52);
@@ -2474,6 +2773,29 @@ export function drawHeroSkillWindup(ctx, w, elapsedTime, isMono = false) {
   } else if (isC2) {
     // Expanding/contracting tactical guard/nova double bracket
     drawSegmentedArcs(ctx, 0, 0, rad * (0.72 + f * 0.28), 4, 0.36, ang + f * 1.8, sec, 2.8, 0.68);
+  }
+
+  const skinId = w.skinId || "default";
+  if (w.heroId === "dung" && skinId === "dung_christmas") {
+    drawSegmentedArcs(ctx, 0, 0, rad * converge, 6, 0.28, t * 4.2, isMono ? "#020617" : "#EF4444", 2.8, 0.68);
+    drawSegmentedArcs(ctx, 0, 0, rad * converge * 0.72, 3, 0.45, -t * 3.5, isMono ? "#1E293B" : "#FDE047", 2.2, 0.68);
+    drawSnowflakeCrystal(ctx, { x: 0, y: 0, radius: rad * 0.42 * converge, rot: t * 2.2, primary: "#FFFFFF", secondary: "#38BDF8", isMono });
+    for (let i = 0; i < 3; i++) {
+      const a = ang + (Math.PI * 2 * i) / 3 + f * 1.4;
+      drawChristmasBell(ctx, { x: Math.cos(a) * rad * converge * 0.88, y: Math.sin(a) * rad * converge * 0.6, size: 7.5, rot: Math.sin(t * 10 + i) * 0.3, isMono });
+    }
+    ctx.restore();
+    return;
+  }
+  if (w.heroId === "tin" && skinId === "tin_christmas") {
+    drawSegmentedArcs(ctx, 0, 0, rad * converge, 4, 0.34, t * 4.8, isMono ? "#020617" : "#10B981", 2.6, 0.68);
+    drawBethlehemStar(ctx, 0, 0, rad * 0.46 * converge, rad * 0.11, ang + t * 1.8, "#FEF08A", "#EF4444", 1.4, isMono);
+    for (let i = 0; i < 4; i++) {
+      const a = ang + (Math.PI * 0.5) * i + f * 1.6;
+      drawChristmasGiftBox(ctx, { x: Math.cos(a) * rad * converge * 0.86, y: Math.sin(a) * rad * converge * 0.58, size: 7.2, rot: a * 0.4, boxColor: i % 2 === 0 ? "#DC2626" : "#059669", lidColor: i % 2 === 0 ? "#EF4444" : "#10B981", isMono });
+    }
+    ctx.restore();
+    return;
   }
 
   switch (prof.element) {
@@ -2702,7 +3024,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     h.secondaryColor || heroProf.rim || "#BAE6FD",
     isMono
   );
-  const sec = isMono ? "#E2E8F0" : (h.secondaryColor || heroProf.secondary || pal.rim);
+  const sec = isMono ? "#1E293B" : (h.secondaryColor || heroProf.secondary || pal.rim);
 
   ctx.save();
   ctx.translate(x, y);
@@ -2720,11 +3042,39 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
     isMono,
   });
 
+  const skinId = h.skinId || "default";
+
   switch (kind) {
     // -----------------------------------------------------------------------
-    // 1. DŨNG (THẦN SÉT / TAM ĐẦU KHUYỂN)
+    // 1. DŨNG (THẦN SÉT / TAM ĐẦU KHUYỂN — + GIÁNG SINH SKIN)
     // -----------------------------------------------------------------------
     case "dung_c1_charge": {
+      if (skinId === "dung_christmas") {
+        const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 16);
+        ctx.save();
+        ctx.rotate(ang);
+        const stripCols = ["#EF4444", "#FFFFFF", "#38BDF8"];
+        for (let i = -1; i <= 1; i++) {
+          drawWindStreamRibbon(ctx, {
+            x1: -curR * 0.55,
+            y1: i * 15,
+            x2: curR * 0.96,
+            y2: i * 4.5,
+            color: stripCols[i + 1],
+            highlight: "#FEF08A",
+            width: i === 0 ? 11.5 : 6.2,
+            twist: Math.sin(t * 24 + i * 2) * 8,
+            isMono,
+          });
+        }
+        drawSnowflakeCrystal(ctx, { x: curR + 12, y: 0, radius: 19 * (1 - f * 0.22), rot: t * 5, primary: "#FFFFFF", secondary: "#7DD3FC", isMono });
+        for (const s of [-1, 1]) {
+          drawChristmasBell(ctx, { x: curR * 0.42, y: s * 20, size: 8.2 * (1 - f * 0.35), rot: s * 0.35 + Math.sin(t * 18) * 0.2, isMono });
+        }
+        ctx.restore();
+        ctx.restore();
+        return true;
+      }
       // Stage 2 Thunder Fang Dash Corridor + Jagged Arc Lance
       const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 16);
       ctx.save();
@@ -2760,6 +3110,29 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       return true;
     }
     case "dung_cerberus_bite": {
+      if (skinId === "dung_christmas") {
+        const jawOpen = Math.max(0.08, (1 - easeOut) * 0.85);
+        for (let side = -1; side <= 1; side += 2) {
+          drawSculptedBladeSlash(ctx, {
+            x: 0,
+            y: side * 8 * (1 - f),
+            radius: maxR * (0.74 + 0.28 * easeOut),
+            startAngle: ang + side * jawOpen - 0.95,
+            endAngle: ang + side * jawOpen + 0.95,
+            thickness: 16 * (1 - f * 0.4),
+            primary: side < 0 ? "#EF4444" : "#38BDF8",
+            highlight: "#FFFFFF",
+            shadow: "#082F49",
+            rim: "#FDE047",
+            progress: f,
+            isMono,
+          });
+        }
+        drawSnowflakeCrystal(ctx, { x: Math.cos(ang) * maxR * 0.48, y: Math.sin(ang) * maxR * 0.48, radius: 18 * (1 - f * 0.35), rot: f * 3, primary: "#FFFFFF", secondary: "#38BDF8", isMono });
+        drawChristmasBell(ctx, { x: Math.cos(ang) * maxR * 0.82, y: Math.sin(ang) * maxR * 0.82, size: 8.5 * (1 - f * 0.3), rot: Math.sin(t * 16) * 0.3, isMono });
+        ctx.restore();
+        return true;
+      }
       // Twin opposing lightning jaws clamping down
       const jawOpen = Math.max(0.08, (1 - easeOut) * 0.85);
       for (let side = -1; side <= 1; side += 2) {
@@ -2783,6 +3156,25 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       return true;
     }
     case "dung_c2_awaken": {
+      if (skinId === "dung_christmas") {
+        const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 18);
+        drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: maxR * 0.45, height: 168, progress: f, phase: t * 8, primary: "#EF4444", highlight: "#FEF08A", shadow: "#064E3B", rim: "#38BDF8", debrisShape: "crystal", isMono });
+        drawSegmentedArcs(ctx, 0, 0, curR, 6, 0.24, f * 4.5, isMono ? "#020617" : "#10B981", 3.4, 0.7);
+        drawSegmentedArcs(ctx, 0, 0, curR * 0.74, 4, 0.32, -f * 4.0, isMono ? "#1E293B" : "#FDE047", 2.6, 0.7);
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI * 2 * i) / 6 + f * 0.9;
+          const sx = Math.cos(a) * curR;
+          const sy = Math.sin(a) * curR * 0.72;
+          if (i % 2 === 0) {
+            drawSnowflakeCrystal(ctx, { x: sx, y: sy, radius: 11.5 * (1 - f * 0.35), rot: f * 2.5 + i, primary: "#FFFFFF", secondary: "#38BDF8", isMono });
+          } else {
+            drawChristmasBell(ctx, { x: sx, y: sy, size: 8.5 * (1 - f * 0.35), rot: Math.sin(t * 14 + i) * 0.32, isMono });
+          }
+        }
+        drawBethlehemStar(ctx, 0, -45 * f, 20 * (1 - f * 0.35), 4.8, f * 1.4, "#FEF08A", "#EF4444", 1.5, isMono);
+        ctx.restore();
+        return true;
+      }
       // Cuồng Chiến golden-sky lightning surge crown + 6 radial discharges
       const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 18);
       drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: maxR * 0.42, height: 155, progress: f, phase: t * 8, primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, debrisShape: "shard", isMono });
@@ -2795,6 +3187,21 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       return true;
     }
     case "dung_c3_howl_ring": {
+      if (skinId === "dung_christmas") {
+        const curR = safeR(maxR * (0.38 + 0.62 * easeOut), 22);
+        drawTaperedArc(ctx, 0, 0, curR * 0.88, ang - 1.2, ang + 1.2, 11 * (1 - f * 0.35), "#EF4444", "#FEF08A", isMono);
+        drawSegmentedArcs(ctx, 0, 0, curR * 0.96, 3, 0.34, -t * 4.5, isMono ? "#020617" : "#10B981", 4.5, 0.68);
+        for (let i = 0; i < 3; i++) {
+          const a = (Math.PI * 2 * i) / 3 + ang;
+          const ox = Math.cos(a) * curR * 0.88;
+          const oy = Math.sin(a) * curR * 0.6;
+          drawSnowflakeCrystal(ctx, { x: ox, y: oy, radius: 14 * (1 - f * 0.3), rot: t * 3 + i, primary: "#FFFFFF", secondary: "#7DD3FC", isMono });
+          drawChristmasBell(ctx, { x: ox * 0.6, y: oy * 0.6, size: 9 * (1 - f * 0.3), rot: Math.sin(t * 14 + i) * 0.3, isMono });
+        }
+        drawBethlehemStar(ctx, 0, 0, curR * 0.32 * (1 - f * 0.25), 4.5, t * 1.5, "#FEF08A", "#EF4444", 1.5, isMono);
+        ctx.restore();
+        return true;
+      }
       // Tri-head Cerberus storm fangs + radial thunder teeth
       const curR = safeR(maxR * (0.38 + 0.62 * easeOut), 22);
       drawTaperedArc(ctx, 0, 0, curR * 0.84, ang - 1.1, ang + 1.1, 10 * (1 - f * 0.4), sec, pal.highlight, isMono);
@@ -2802,56 +3209,144 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       for (let i = 0; i < 3; i++) {
         const a = (Math.PI * 2 * i) / 3 + ang;
         drawBranchingArc(ctx, { x1: 0, y1: 0, x2: Math.cos(a) * curR, y2: Math.sin(a) * curR * 0.68, color: sec, coreColor: pal.highlight, width: 3.4, seed: i * 19 + f * 15, jaggedness: 15, isMono });
-        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85, y: Math.sin(a) * curR * 0.58, size: 12 * (1 - f * 0.4), rot: a + Math.PI * 0.5, shape: "shard", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85, y: Math.sin(a) * curR * 0.58, size: 12 * (1 - f * 0.4), rot: a + Math.PI * 0.5, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
       ctx.restore();
       return true;
     }
 
     // -----------------------------------------------------------------------
-    // 2. TÍN (HUYẾT ẢNH / MA THẠCH)
+    // 2. TÍN (HUYẾT ẢNH / MA THẠCH — + GIÁNG SINH SKIN)
     // -----------------------------------------------------------------------
     case "tin_c1_blood_rift": {
-      // Crimson crystal spatial tear bisecting dash line
+      if (skinId === "tin_christmas") {
+        const len = maxR * (0.45 + 0.65 * easeOut);
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.45, 0);
+        ctx.lineTo(0, -17 * (1 - f * 0.4));
+        ctx.lineTo(len, 0);
+        ctx.lineTo(0, 17 * (1 - f * 0.4));
+        ctx.closePath();
+        ctx.fillStyle = isMono ? "#020617" : "#064E3B";
+        ctx.fill();
+        ctx.strokeStyle = isMono ? "#09090B" : "#EF4444";
+        ctx.lineWidth = 3.6;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.38, 0);
+        ctx.lineTo(len * 0.96, 0);
+        ctx.strokeStyle = isMono ? "#FFFFFF" : "#FEF08A";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        for (let i = -1; i <= 1; i++) {
+          if (i === 0) {
+            drawHollySprig(ctx, { x: len * 0.25, y: -15, size: 9.5 * (1 - f * 0.3), rot: -0.2, isMono });
+          } else {
+            drawSnowflakeCrystal(ctx, { x: len * (0.25 + i * 0.24), y: i * 17, radius: 10 * (1 - f * 0.35), rot: i * 0.9 + t * 3, primary: "#FFFFFF", secondary: "#34D399", isMono });
+          }
+        }
+        ctx.restore();
+        drawSculptedBladeSlash(ctx, {
+          x: Math.cos(ang) * len * 0.24,
+          y: Math.sin(ang) * len * 0.24,
+          radius: safeR(len * 0.58, 20),
+          startAngle: ang - 0.9,
+          endAngle: ang + 0.9,
+          thickness: 10.5 * (1 - f * 0.38),
+          primary: "#10B981",
+          highlight: "#FEF08A",
+          shadow: "#064E3B",
+          rim: "#EF4444",
+          progress: f,
+          isMono,
+        });
+        ctx.restore();
+        return true;
+      }
+      // Crimson crystal spatial tear + twin crescent shock arcs bisecting dash line
       const len = maxR * (0.45 + 0.65 * easeOut);
+      const inkCore = isMono ? "#020617" : pal.shadow;
+      const inkEdge = isMono ? "#FFFFFF" : pal.highlight;
       ctx.save();
       ctx.rotate(ang);
       ctx.beginPath();
       ctx.moveTo(-len * 0.45, 0);
-      ctx.lineTo(0, -14 * (1 - f * 0.45));
+      ctx.lineTo(0, -16 * (1 - f * 0.42));
       ctx.lineTo(len, 0);
-      ctx.lineTo(0, 14 * (1 - f * 0.45));
+      ctx.lineTo(0, 16 * (1 - f * 0.42));
       ctx.closePath();
-      ctx.fillStyle = pal.shadow;
+      ctx.fillStyle = inkCore;
       ctx.fill();
       ctx.strokeStyle = pal.primary;
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.4;
       ctx.stroke();
-      // White core slash
+      // Razor center slit
       ctx.beginPath();
-      ctx.moveTo(-len * 0.35, 0);
-      ctx.lineTo(len * 0.92, 0);
-      ctx.strokeStyle = pal.highlight;
-      ctx.lineWidth = 2.0;
+      ctx.moveTo(-len * 0.38, 0);
+      ctx.lineTo(len * 0.94, 0);
+      ctx.strokeStyle = inkEdge;
+      ctx.lineWidth = 1.9;
       ctx.stroke();
       for (let i = -1; i <= 1; i++) {
-        drawFacetedShard(ctx, { x: len * (0.25 + i * 0.24), y: (i % 2 === 0 ? 1 : -1) * 14, size: 9.5 * (1 - f * 0.35), rot: i * 0.9, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: len * (0.25 + i * 0.24), y: (i % 2 === 0 ? 1 : -1) * 16, size: 10.5 * (1 - f * 0.35), rot: i * 0.9, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
       ctx.restore();
+      drawSculptedBladeSlash(ctx, {
+        x: Math.cos(ang) * len * 0.24,
+        y: Math.sin(ang) * len * 0.24,
+        radius: safeR(len * 0.56, 20),
+        startAngle: ang - 0.85,
+        endAngle: ang + 0.85,
+        thickness: 9.5 * (1 - f * 0.38),
+        primary: pal.primary,
+        highlight: pal.highlight,
+        shadow: pal.shadow,
+        rim: sec,
+        progress: f,
+        isMono,
+      });
       ctx.restore();
       return true;
     }
     case "tin_c2_twin_shard_cast": {
-      // Twin boomerang blood-crystal launch wings
+      if (skinId === "tin_christmas") {
+        const spread = safeR(maxR * (0.35 + 0.65 * easeOut), 16);
+        for (let side = -1; side <= 1; side += 2) {
+          drawSculptedBladeSlash(ctx, {
+            x: 0,
+            y: 0,
+            radius: spread,
+            startAngle: ang + side * 0.28 - 0.76,
+            endAngle: ang + side * 0.28 + 0.76,
+            thickness: 14 * (1 - f * 0.38),
+            primary: side < 0 ? "#DC2626" : "#10B981",
+            highlight: "#FFFFFF",
+            shadow: "#064E3B",
+            rim: "#FDE047",
+            progress: f,
+            isMono,
+          });
+        }
+        for (let k = -1; k <= 1; k++) {
+          const ka = ang + k * 0.18;
+          drawChristmasGiftBox(ctx, { x: Math.cos(ka) * spread * 0.74, y: Math.sin(ka) * spread * 0.74, size: (k === 0 ? 11.5 : 8.5) * (1 - f * 0.3), rot: ka * 0.3 + f, boxColor: k === 0 ? "#DC2626" : "#059669", lidColor: k === 0 ? "#EF4444" : "#10B981", isMono });
+        }
+        drawBethlehemStar(ctx, Math.cos(ang) * spread * 0.5, Math.sin(ang) * spread * 0.5, 19 * (1 - f * 0.25), 4.2, ang, "#FEF08A", "#EF4444", 1.5, isMono);
+        ctx.restore();
+        return true;
+      }
+      // Tri-shard convergence launch wings + prism burst
       const spread = safeR(maxR * (0.35 + 0.65 * easeOut), 16);
       for (let side = -1; side <= 1; side += 2) {
         drawSculptedBladeSlash(ctx, {
           x: 0,
           y: 0,
           radius: spread,
-          startAngle: ang + side * 0.25 - 0.65,
-          endAngle: ang + side * 0.25 + 0.65,
-          thickness: 12 * (1 - f * 0.4),
+          startAngle: ang + side * 0.26 - 0.72,
+          endAngle: ang + side * 0.26 + 0.72,
+          thickness: 13 * (1 - f * 0.38),
           primary: side < 0 ? pal.primary : sec,
           highlight: pal.highlight,
           shadow: pal.shadow,
@@ -2860,41 +3355,91 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
           isMono,
         });
       }
-      drawStarFlare(ctx, Math.cos(ang) * spread * 0.5, Math.sin(ang) * spread * 0.5, 16, 4, 4, ang, pal.highlight, pal.primary, 1.5);
+      for (let k = -1; k <= 1; k++) {
+        const ka = ang + k * 0.16;
+        drawFacetedShard(ctx, { x: Math.cos(ka) * spread * 0.72, y: Math.sin(ka) * spread * 0.72, size: (k === 0 ? 12 : 9) * (1 - f * 0.32), rot: ka, shape: "crystal", primary: k === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+      }
+      drawStarFlare(ctx, Math.cos(ang) * spread * 0.52, Math.sin(ang) * spread * 0.52, 18 * (1 - f * 0.25), 4.2, 4, ang, isMono ? "#020617" : pal.highlight, pal.primary, 1.5);
       ctx.restore();
       return true;
     }
     case "tin_c3_monochrome_cross": {
-      // Cross-dimension monochrome execution X-rift
+      if (skinId === "tin_christmas") {
+        // Bát Giác Sao Đêm Thánh & Hoa Tuyết Khổng Lồ (crisp black ink on #F8FAFC in isMono!)
+        const curR = safeR(maxR * (0.44 + 0.58 * easeOut), 28);
+        drawPolygonRing(ctx, 0, 0, curR * 0.84, 8, ang + Math.PI / 8, isMono ? "#020617" : "#10B981", 2.8, isMono ? "rgba(2,6,23,0.10)" : null);
+        drawBethlehemStar(ctx, 0, 0, curR * 1.08, curR * 0.22, ang, isMono ? "#020617" : "#EF4444", isMono ? "#09090B" : "#FEF08A", 2.6, isMono);
+        drawSnowflakeCrystal(ctx, { x: 0, y: 0, radius: curR * 0.76, rot: ang + Math.PI / 6, primary: isMono ? "#09090B" : "#FFFFFF", secondary: isMono ? "#1E293B" : "#34D399", isMono });
+        drawSegmentedArcs(ctx, 0, 0, curR * 0.96, 6, 0.26, t * 4.2, isMono ? "#020617" : "#FDE047", 3.4, 0.72);
+        for (let i = 0; i < 4; i++) {
+          const a = ang + (Math.PI * 0.5) * i + Math.PI * 0.25;
+          drawChristmasGiftBox(ctx, { x: Math.cos(a) * curR * 0.86, y: Math.sin(a) * curR * 0.86, size: 10.5 * (1 - f * 0.3), rot: a, boxColor: i % 2 === 0 ? "#DC2626" : "#059669", lidColor: i % 2 === 0 ? "#EF4444" : "#10B981", isMono });
+        }
+        ctx.restore();
+        return true;
+      }
+      // Cross-dimension monochrome execution X-rift (crisp black-ink silhouette on white realm)
       const curR = safeR(maxR * (0.42 + 0.58 * easeOut), 28);
-      drawPolygonRing(ctx, 0, 0, curR * 0.72, 4, ang + Math.PI * 0.25, sec, 2.2);
+      drawPolygonRing(ctx, 0, 0, curR * 0.78, 4, ang + Math.PI * 0.25, pal.primary, 2.8, isMono ? "rgba(2,6,23,0.12)" : null);
+      drawPolygonRing(ctx, 0, 0, curR * 0.48, 8, -ang - f * 1.4, sec, 1.8);
       for (let k = -1; k <= 1; k += 2) {
         ctx.save();
         ctx.rotate(ang + k * 0.78);
         ctx.beginPath();
-        ctx.moveTo(-curR, 0);
-        ctx.lineTo(0, -13 * (1 - f * 0.5));
-        ctx.lineTo(curR, 0);
-        ctx.lineTo(0, 13 * (1 - f * 0.5));
+        ctx.moveTo(-curR * 1.06, 0);
+        ctx.lineTo(0, -16 * (1 - f * 0.46));
+        ctx.lineTo(curR * 1.06, 0);
+        ctx.lineTo(0, 16 * (1 - f * 0.46));
         ctx.closePath();
-        ctx.fillStyle = pal.highlight;
+        ctx.fillStyle = isMono ? "#020617" : pal.shadow;
         ctx.fill();
         ctx.strokeStyle = pal.primary;
         ctx.lineWidth = 3.2;
         ctx.stroke();
+        // Sharp inner slit
+        ctx.beginPath();
+        ctx.moveTo(-curR * 0.86, 0);
+        ctx.lineTo(curR * 0.86, 0);
+        ctx.strokeStyle = isMono ? "#FFFFFF" : pal.highlight;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
         ctx.restore();
       }
-      drawSegmentedArcs(ctx, 0, 0, curR * 0.88, 4, 0.35, t * 4, pal.primary, 3.0, 0.72);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.92, 4, 0.32, t * 4.5, pal.primary, 3.4, 0.72);
+      for (let i = 0; i < 4; i++) {
+        const a = ang + (Math.PI * 0.5) * i + Math.PI * 0.25;
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.84, y: Math.sin(a) * curR * 0.84, size: 11 * (1 - f * 0.35), rot: a, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+      }
       ctx.restore();
       return true;
     }
     case "tin_resonance_surge": {
+      if (skinId === "tin_christmas") {
+        const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 20);
+        drawSegmentedArcs(ctx, 0, 0, curR, 5, 0.26, -t * 5, isMono ? "#020617" : "#10B981", 3.6, 0.72);
+        drawPolygonRing(ctx, 0, 0, curR * 0.66, 6, t * 3.2, isMono ? "#1E293B" : "#EF4444", 2.2);
+        for (let i = 0; i < 5; i++) {
+          const a = (Math.PI * 2 * i) / 5 + f * 1.2;
+          const gx = Math.cos(a) * curR * 0.88;
+          const gy = Math.sin(a) * curR * 0.63;
+          if (i % 2 === 0) {
+            drawChristmasGiftBox(ctx, { x: gx, y: gy, size: 9.5 * (1 - f * 0.35), rot: a, boxColor: "#DC2626", lidColor: "#EF4444", isMono });
+          } else {
+            drawSnowflakeCrystal(ctx, { x: gx, y: gy, radius: 10 * (1 - f * 0.35), rot: a + t * 2, primary: "#FFFFFF", secondary: "#34D399", isMono });
+          }
+        }
+        drawBethlehemStar(ctx, 0, 0, curR * 0.36 * (1 - f * 0.25), 4.2, t * 2, "#FEF08A", "#EF4444", 1.4, isMono);
+        ctx.restore();
+        return true;
+      }
       const curR = safeR(maxR * (0.35 + 0.65 * easeOut), 20);
-      drawSegmentedArcs(ctx, 0, 0, curR, 5, 0.3, -t * 5, pal.primary, 3.0, 0.72);
+      drawSegmentedArcs(ctx, 0, 0, curR, 5, 0.28, -t * 5, pal.primary, 3.4, 0.72);
+      drawPolygonRing(ctx, 0, 0, curR * 0.64, 5, t * 3.2, sec, 2.0);
       for (let i = 0; i < 5; i++) {
         const a = (Math.PI * 2 * i) / 5 + f * 1.2;
-        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.85, y: Math.sin(a) * curR * 0.61, size: 10 * (1 - f * 0.4), rot: a, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
+        drawFacetedShard(ctx, { x: Math.cos(a) * curR * 0.88, y: Math.sin(a) * curR * 0.63, size: 11 * (1 - f * 0.38), rot: a, shape: "crystal", primary: pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: sec, isMono });
       }
+      drawStarFlare(ctx, 0, 0, curR * 0.32 * (1 - f * 0.3), 4, 4, t * 2, isMono ? "#020617" : pal.highlight, pal.primary, 1.3);
       ctx.restore();
       return true;
     }
@@ -3674,7 +4219,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI * 2 * i) / 6 + f * 1.4;
         drawViscousDroplet(ctx, { x: Math.cos(a) * curR * 0.72, y: Math.sin(a) * curR * 0.5, rot: a, length: 14 * (1 - f * 0.3), width: 6.5, primary: i % 2 === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, isMono });
-        if (i % 2 === 0) drawFacetedShard(ctx, { x: Math.cos(a + 0.3) * curR * 0.55, y: Math.sin(a + 0.3) * curR * 0.38, size: 6.5 * (1 - f * 0.35), rot: a, shape: "crystal", primary: pal.highlight, highlight: "#FFFFFF", shadow: pal.shadow, rim: pal.rim, isMono });
+        if (i % 2 === 0) drawFacetedShard(ctx, { x: Math.cos(a + 0.3) * curR * 0.55, y: Math.sin(a + 0.3) * curR * 0.38, size: 6.5 * (1 - f * 0.35), rot: a, shape: "crystal", primary: pal.highlight, highlight: isMono ? "#020617" : "#FFFFFF", shadow: pal.shadow, rim: pal.rim, isMono });
       }
       ctx.restore();
       return true;
@@ -3993,7 +4538,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
           drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.86, startAngle: ang + s * 0.3 - 0.95, endAngle: ang + s * 0.3 + 0.95, thickness: 10.5 * (1 - f * 0.35), style: "steel", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: "#020617", rim: "#FDE047", progress: f, tiltY: 0.84, isMono });
         }
         drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.94, startAngle: ang - 1.7, endAngle: ang + 1.7, links: 10, linkSize: 4.4, primary: pal.primary, steel: sec, rim: "#FDE047", tiltY: 0.84, isMono });
-        drawStarFlare(ctx, Math.cos(ang) * curR * 0.45, Math.sin(ang) * curR * 0.38, curR * 0.36 * (1 - f * 0.25), 3.6, 4, ang + f * 2, "#FDE047", pal.highlight, 1.35);
+        drawStarFlare(ctx, Math.cos(ang) * curR * 0.45, Math.sin(ang) * curR * 0.38, curR * 0.36 * (1 - f * 0.25), 3.6, 4, ang + f * 2, isMono ? pal.highlight : "#FDE047", pal.highlight, 1.35);
       } else {
         // Riposte / Execution Finisher: 4-blade curved reaper scythe crescents + orbiting forged chains (no straight yellow X)
         const blades = isExec ? 4 : 2;
@@ -4100,7 +4645,7 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
         ctx.moveTo(0, 0);
         ctx.bezierCurveTo(s * curR * 0.6 * wingOpen, -curR * 0.78, s * curR * 1.04 * wingOpen, -curR * 0.08, s * curR * 0.54 * wingOpen, curR * 0.26);
         ctx.closePath();
-        ctx.fillStyle = colorWithAlpha(s > 0 ? pal.primary : "#C084FC", 0.24 * (1 - f * 0.4));
+        ctx.fillStyle = colorWithAlpha(s > 0 ? pal.primary : (isMono ? sec : "#C084FC"), 0.24 * (1 - f * 0.4));
         ctx.fill();
         ctx.strokeStyle = colorWithAlpha(sec, 0.85);
         ctx.lineWidth = 2.0 * (1 - f * 0.35);
@@ -4181,16 +4726,17 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.36 + 0.64 * easeOut), 22);
       const sweepDir = h.dir >= 0 ? 1 : -1;
       // Outer cosmic void tear fissure arcing along slash perimeter
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.98, startAngle: ang - 0.88, endAngle: ang + 0.88, width: 6.2 * (1 - f * 0.34), stars: 3, jag: 3.8, phase: t * 12 + f * 6, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 1.02, startAngle: ang - 0.94, endAngle: ang + 0.94, width: 6.8 * (1 - f * 0.32), stars: 4, jag: 4.1, phase: t * 12 + f * 6, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
       // Twin sculpted phase-tonfa crescent slashes
       for (const s of [-1, 1]) {
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * (s > 0 ? 0.92 : 0.72), startAngle: ang + s * 0.14 - 0.78, endAngle: ang + s * 0.14 + 0.78, thickness: (s > 0 ? 10.5 : 7.2) * (1 - f * 0.36), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, dir: sweepDir * s, isMono });
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * (s > 0 ? 0.94 : 0.72), startAngle: ang + s * 0.14 - 0.84, endAngle: ang + s * 0.14 + 0.84, thickness: (s > 0 ? 11.4 : 7.8) * (1 - f * 0.34), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, dir: sweepDir * s, isMono });
       }
       // Snapping inner articulated cosmic chain following the strike arc
-      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.66, startAngle: ang - 0.85, endAngle: ang + 0.85, links: 6, linkSize: 3.1 * (1 - f * 0.25) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
-      // Leading dimensional starflare + faceted void shard
-      drawStarFlare(ctx, Math.cos(ang) * curR * 0.94, Math.sin(ang) * curR * 0.94, 11.5 * (1 - f * 0.28), 3.0, 4, ang + f * 2.4, pal.highlight, sec, 1.25);
-      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.8, y: Math.sin(ang) * curR * 0.8, size: 7.8 * (1 - f * 0.28), rot: ang, aspect: 1.65, shape: "shard", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      drawArticulatedChainArc(ctx, { x: 0, y: 0, radius: curR * 0.65, startAngle: ang - 0.88, endAngle: ang + 0.88, links: 7, linkSize: 3.3 * (1 - f * 0.24) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+      // Dual leading dimensional starflares + faceted void shard
+      drawStarFlare(ctx, Math.cos(ang) * curR * 0.96, Math.sin(ang) * curR * 0.96, 12.5 * (1 - f * 0.26), 3.2, 4, ang + f * 2.4, pal.highlight, sec, 1.3);
+      drawStarFlare(ctx, Math.cos(ang - sweepDir * 0.42) * curR * 0.78, Math.sin(ang - sweepDir * 0.42) * curR * 0.78, 8.2 * (1 - f * 0.3), 2.2, 4, ang - f * 2.0, sec, pal.highlight, 1.0);
+      drawFacetedShard(ctx, { x: Math.cos(ang) * curR * 0.82, y: Math.sin(ang) * curR * 0.82, size: 8.4 * (1 - f * 0.28), rot: ang, aspect: 1.7, shape: "shard", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       ctx.restore();
       return true;
     }
@@ -4198,64 +4744,66 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 24);
       const isPull = h.portalMode === "pull";
       // Cosmic octagonal rift seal + inner galaxy constellation ring
-      drawPolygonRing(ctx, 0, 0, curR * 0.94, 8, ang + f * (isPull ? -1.8 : 1.8), isPull ? pal.primary : sec, 2.8, colorWithAlpha(pal.shadow, 0.22 * (1 - f * 0.5)));
-      drawPolygonRing(ctx, 0, 0, curR * 0.58, 4, -ang - f * 2.4, pal.highlight, 2.0);
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.82, startAngle: ang - 1.2, endAngle: ang + 1.2, width: 5.4 * (1 - f * 0.35), stars: 3, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.78, isMono });
+      drawPolygonRing(ctx, 0, 0, curR * 0.98, 8, ang + f * (isPull ? -2.0 : 2.0), isPull ? pal.primary : sec, 3.0, colorWithAlpha(pal.shadow, 0.25 * (1 - f * 0.5)));
+      drawPolygonRing(ctx, 0, 0, curR * 0.62, 4, -ang - f * 2.6, pal.highlight, 2.2);
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.84, startAngle: ang - 1.3, endAngle: ang + 1.3, width: 5.8 * (1 - f * 0.34), stars: 4, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.78, isMono });
       // Crossed articulated chains anchoring the portal gate
       for (const s of [-1, 1]) {
         const ca = ang + s * 0.78;
-        drawArticulatedChainArc(ctx, { x1: -Math.cos(ca) * curR * 0.88, y1: -Math.sin(ca) * curR * 0.68, x2: Math.cos(ca) * curR * 0.88, y2: Math.sin(ca) * curR * 0.68, sag: s * 8, links: 6, linkSize: 3.1 * (1 - f * 0.25) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawArticulatedChainArc(ctx, { x1: -Math.cos(ca) * curR * 0.9, y1: -Math.sin(ca) * curR * 0.7, x2: Math.cos(ca) * curR * 0.9, y2: Math.sin(ca) * curR * 0.7, sag: s * 9, links: 6, linkSize: 3.3 * (1 - f * 0.25) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
       }
       for (let i = 0; i < 4; i++) {
         const a = ang + (Math.PI * 0.5) * i;
-        const from = isPull ? curR : curR * 0.25;
-        const to = isPull ? curR * 0.22 : curR * 1.05;
-        drawWindStreamRibbon(ctx, { x1: Math.cos(a) * from, y1: Math.sin(a) * from * 0.76, x2: Math.cos(a) * to, y2: Math.sin(a) * to * 0.76, color: isPull ? pal.primary : sec, coreColor: pal.highlight, width: 4.8 * (1 - f * 0.35), phase: t * 14 + i, isMono });
+        const from = isPull ? curR * 1.04 : curR * 0.24;
+        const to = isPull ? curR * 0.20 : curR * 1.08;
+        drawWindStreamRibbon(ctx, { x1: Math.cos(a) * from, y1: Math.sin(a) * from * 0.76, x2: Math.cos(a) * to, y2: Math.sin(a) * to * 0.76, color: isPull ? pal.primary : sec, coreColor: pal.highlight, width: 5.2 * (1 - f * 0.35), phase: t * 14 + i, isMono });
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.32 * (1 - f * 0.25), 3.2, 4, ang + t * 2, pal.highlight, sec, 1.3);
+      drawStarFlare(ctx, 0, 0, curR * 0.36 * (1 - f * 0.25), 3.4, 4, ang + t * 2, pal.highlight, sec, 1.35);
       ctx.restore();
       return true;
     }
     case "tuan_c1_dim_double_slash": {
       const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 26);
+      drawSegmentedArcs(ctx, 0, 0, curR * 1.04, 4, 0.34, ang + t * 4, sec, 2.6, 0.78);
       for (const s of [-1, 1]) {
-        const sa = ang + s * 0.56;
+        const sa = ang + s * 0.58;
         // Twin crossed cosmic spatial fissures slicing the plane
-        drawCosmicRiftRibbon(ctx, { x1: -Math.cos(sa) * curR * 0.58, y1: -Math.sin(sa) * curR * 0.58, x2: Math.cos(sa) * curR * 1.02, y2: Math.sin(sa) * curR * 1.02, width: 6.4 * (1 - f * 0.34), stars: 3, jag: 4.2, phase: t * 14 + s * 2, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
-        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.96, startAngle: sa - 0.95, endAngle: sa + 0.95, thickness: 11.8 * (1 - f * 0.36), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, dir: s, isMono });
-        drawArticulatedChainArc(ctx, { x1: -Math.cos(sa) * curR * 0.7, y1: -Math.sin(sa) * curR * 0.7, x2: Math.cos(sa) * curR * 0.98, y2: Math.sin(sa) * curR * 0.98, sag: s * 10, links: 7, linkSize: 3.6 * (1 - f * 0.28) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawCosmicRiftRibbon(ctx, { x1: -Math.cos(sa) * curR * 0.62, y1: -Math.sin(sa) * curR * 0.62, x2: Math.cos(sa) * curR * 1.06, y2: Math.sin(sa) * curR * 1.06, width: 6.8 * (1 - f * 0.32), stars: 4, jag: 4.5, phase: t * 14 + s * 2, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
+        drawSculptedBladeSlash(ctx, { x: 0, y: 0, radius: curR * 0.98, startAngle: sa - 0.98, endAngle: sa + 0.98, thickness: 12.6 * (1 - f * 0.34), style: "plasma_cyan", primary: s > 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, progress: f, dir: s, isMono });
+        drawArticulatedChainArc(ctx, { x1: -Math.cos(sa) * curR * 0.74, y1: -Math.sin(sa) * curR * 0.74, x2: Math.cos(sa) * curR * 1.02, y2: Math.sin(sa) * curR * 1.02, sag: s * 11, links: 7, linkSize: 3.8 * (1 - f * 0.26) + 0.7, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.44 * (1 - f * 0.25), 3.6, 4, ang + f, pal.highlight, sec, 1.4);
+      drawStarFlare(ctx, 0, 0, curR * 0.48 * (1 - f * 0.24), 4.0, 4, ang + f, pal.highlight, sec, 1.5);
       ctx.restore();
       return true;
     }
     case "tuan_c2_dim_shift": {
       const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 28);
-      drawPolygonRing(ctx, 0, 0, curR, 8, ang + f * 1.4, sec, 2.6, colorWithAlpha(pal.shadow, 0.28));
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.76, startAngle: ang - 1.5, endAngle: ang + 1.5, width: 5.8 * (1 - f * 0.3), stars: 4, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.82, isMono });
+      drawPolygonRing(ctx, 0, 0, curR, 8, ang + f * 1.6, sec, 2.8, colorWithAlpha(pal.shadow, 0.28));
+      drawPolygonRing(ctx, 0, 0, curR * 0.68, 4, -ang - f * 2.2, pal.primary, 2.0);
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.80, startAngle: ang - 1.55, endAngle: ang + 1.55, width: 6.2 * (1 - f * 0.3), stars: 4, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.82, isMono });
       for (let i = 0; i < 4; i++) {
         const a = (Math.PI * 0.25) + (Math.PI * 0.5) * i;
-        const px = Math.cos(a) * curR * 0.98;
-        const py = Math.sin(a) * curR * 0.82;
-        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.22, y1: Math.sin(a) * curR * 0.18, x2: px, y2: py, links: 7, linkSize: 3.9 * (1 - f * 0.28) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
-        drawStarFlare(ctx, px, py, 9 * (1 - f * 0.3), 2.4, 4, a, pal.highlight, sec, 1.0);
+        const px = Math.cos(a) * curR * 1.0;
+        const py = Math.sin(a) * curR * 0.84;
+        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.22, y1: Math.sin(a) * curR * 0.18, x2: px, y2: py, links: 7, linkSize: 4.1 * (1 - f * 0.26) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawStarFlare(ctx, px, py, 9.6 * (1 - f * 0.28), 2.6, 4, a, pal.highlight, sec, 1.1);
       }
-      drawStarFlare(ctx, 0, 0, curR * 0.5 * (1 - f * 0.28), 4.2, 4, ang + f, pal.highlight, sec, 1.45);
+      drawStarFlare(ctx, 0, 0, curR * 0.52 * (1 - f * 0.26), 4.4, 4, ang + f, pal.highlight, sec, 1.5);
       ctx.restore();
       return true;
     }
     case "tuan_c2_c3_launch_slash": {
       const curR = safeR(maxR * (0.34 + 0.66 * easeOut), 32);
-      const liftY = -curR * 0.98 * Math.sin(Math.min(1, f * 1.35) * Math.PI * 0.5);
-      drawCosmicRiftRibbon(ctx, { x1: -Math.cos(ang) * curR * 0.5, y1: -Math.sin(ang) * curR * 0.5, x2: Math.cos(ang) * curR * 0.92, y2: Math.sin(ang) * curR * 0.92, width: 7.4 * (1 - f * 0.32), stars: 4, jag: 4.5, phase: t * 14, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
-      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * curR * 0.35, y1: -Math.sin(ang) * curR * 0.35, x2: Math.cos(ang) * curR * 0.72, y2: Math.sin(ang) * curR * 0.72, color: sec, coreColor: pal.highlight, width: 13 * (1 - f * 0.35), phase: t * 18, isMono });
-      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.22, height: curR * 1.15, progress: f, phase: t * 9, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      const liftY = -curR * 1.02 * Math.sin(Math.min(1, f * 1.35) * Math.PI * 0.5);
+      drawCosmicRiftRibbon(ctx, { x1: -Math.cos(ang) * curR * 0.52, y1: -Math.sin(ang) * curR * 0.52, x2: Math.cos(ang) * curR * 0.96, y2: Math.sin(ang) * curR * 0.96, width: 7.8 * (1 - f * 0.32), stars: 4, jag: 4.8, phase: t * 14, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
+      drawWindStreamRibbon(ctx, { x1: -Math.cos(ang) * curR * 0.36, y1: -Math.sin(ang) * curR * 0.36, x2: Math.cos(ang) * curR * 0.76, y2: Math.sin(ang) * curR * 0.76, color: sec, coreColor: pal.highlight, width: 13.5 * (1 - f * 0.34), phase: t * 18, isMono });
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.24, height: curR * 1.2, progress: f, phase: t * 9, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       // Ascending upward knockup cleave arc + twin coiled rising cosmic chains
-      drawSculptedBladeSlash(ctx, { x: 0, y: liftY * 0.45, radius: curR * 0.98, startAngle: -Math.PI * 0.88, endAngle: -Math.PI * 0.12, thickness: 14.5 * (1 - f * 0.35), style: "plasma_cyan", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, progress: f, isMono });
+      drawSculptedBladeSlash(ctx, { x: 0, y: liftY * 0.45, radius: curR * 1.02, startAngle: -Math.PI * 0.90, endAngle: -Math.PI * 0.10, thickness: 15.2 * (1 - f * 0.34), style: "plasma_cyan", primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, progress: f, isMono });
       for (const s of [-1, 1]) {
-        drawArticulatedChainArc(ctx, { x1: s * 16, y1: 10, x2: -s * 10, y2: liftY * 1.15, sag: s * 14, links: 8, linkSize: 4.0 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawArticulatedChainArc(ctx, { x1: s * 18, y1: 12, x2: -s * 12, y2: liftY * 1.18, sag: s * 15, links: 8, linkSize: 4.2 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
       }
-      drawStarFlare(ctx, 0, liftY * 0.88, curR * 0.4 * (1 - f * 0.25), 3.8, 4, t * 3, pal.highlight, sec, 1.5);
+      drawStarFlare(ctx, 0, liftY * 0.9, curR * 0.44 * (1 - f * 0.25), 4.0, 4, t * 3, pal.highlight, sec, 1.55);
       ctx.restore();
       return true;
     }
@@ -4263,35 +4811,36 @@ export function drawHeroSkillSlash(ctx, h, f, elapsedTime, isMono = false) {
       const curR = safeR(maxR * (0.28 + 0.72 * easeOut), 42);
       ctx.save();
       ctx.scale(1, 0.74);
-      drawPolygonRing(ctx, 0, 0, curR, 8, t * 1.6, sec, 3.2, colorWithAlpha(pal.primary, 0.18 * (1 - f * 0.4)));
-      drawPolygonRing(ctx, 0, 0, curR * 0.72, 4, -t * 2.1, pal.highlight, 2.2);
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.88, startAngle: ang - 1.2, endAngle: ang + 1.2, width: 6.4 * (1 - f * 0.35), stars: 4, phase: t * 8, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.88, startAngle: ang + Math.PI - 1.2, endAngle: ang + Math.PI + 1.2, width: 6.4 * (1 - f * 0.35), stars: 4, phase: t * 8 + 2, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
+      drawPolygonRing(ctx, 0, 0, curR, 8, t * 1.8, sec, 3.4, colorWithAlpha(pal.primary, 0.20 * (1 - f * 0.4)));
+      drawPolygonRing(ctx, 0, 0, curR * 0.74, 4, -t * 2.2, pal.highlight, 2.4);
+      drawSegmentedArcs(ctx, 0, 0, curR * 0.54, 4, 0.36, t * 3.1, pal.primary, 2.4, 1);
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.90, startAngle: ang - 1.25, endAngle: ang + 1.25, width: 6.8 * (1 - f * 0.34), stars: 4, phase: t * 8, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.90, startAngle: ang + Math.PI - 1.25, endAngle: ang + Math.PI + 1.25, width: 6.8 * (1 - f * 0.34), stars: 4, phase: t * 8 + 2, primary: pal.primary, secondary: sec, rim: pal.highlight, isMono });
       ctx.restore();
       for (let i = 0; i < 4; i++) {
         const a = (Math.PI * 0.25) + (Math.PI * 0.5) * i + f * 0.35;
-        const px = Math.cos(a) * curR * 0.96;
-        const py = Math.sin(a) * curR * 0.72;
-        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.22, y1: Math.sin(a) * curR * 0.16, x2: px, y2: py, links: 9, linkSize: 4.2 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
-        drawStarFlare(ctx, px, py, 10.5 * (1 - f * 0.25), 2.8, 4, a + t, pal.highlight, sec, 1.1);
+        const px = Math.cos(a) * curR * 0.98;
+        const py = Math.sin(a) * curR * 0.73;
+        drawArticulatedChainArc(ctx, { x1: Math.cos(a) * curR * 0.20, y1: Math.sin(a) * curR * 0.15, x2: px, y2: py, links: 9, linkSize: 4.4 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawStarFlare(ctx, px, py, 11.2 * (1 - f * 0.25), 3.0, 4, a + t, pal.highlight, sec, 1.15);
       }
-      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.24, height: curR * 0.95, progress: f, phase: t * 8, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
-      drawStarFlare(ctx, 0, 0, curR * 0.36 * (1 - f * 0.25), 4.6, 4, ang + t * 2, pal.highlight, sec, 1.5);
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.26, height: curR * 1.0, progress: f, phase: t * 8, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      drawStarFlare(ctx, 0, 0, curR * 0.40 * (1 - f * 0.25), 4.8, 4, ang + t * 2, pal.highlight, sec, 1.55);
       ctx.restore();
       return true;
     }
     case "tuan_passive_revive": {
       const curR = safeR(maxR * (0.3 + 0.7 * easeOut), 38);
-      drawPolygonRing(ctx, 0, 0, curR * 0.96, 8, t * 2.8, pal.highlight, 3.0);
-      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.78, startAngle: t, endAngle: t + Math.PI * 1.45, width: 6.2 * (1 - f * 0.35), stars: 4, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.82, isMono });
+      drawPolygonRing(ctx, 0, 0, curR * 0.98, 8, t * 2.8, pal.highlight, 3.2);
+      drawCosmicRiftRibbon(ctx, { x: 0, y: 0, radius: curR * 0.80, startAngle: t, endAngle: t + Math.PI * 1.5, width: 6.6 * (1 - f * 0.34), stars: 4, phase: t * 10, primary: pal.primary, secondary: sec, rim: pal.highlight, tiltY: 0.82, isMono });
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI / 3) * i + f * 1.2;
         const px = Math.cos(a) * curR * 0.98;
         const py = Math.sin(a) * curR * 0.78;
-        drawArticulatedChainArc(ctx, { x1: 0, y1: 0, x2: px, y2: py, links: 7, linkSize: 3.8 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
-        drawFacetedShard(ctx, { x: px * 0.92, y: py * 0.92, size: 8.2 * (1 - f * 0.3), rot: a, shape: "crystal", primary: i % 2 === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
+        drawArticulatedChainArc(ctx, { x1: 0, y1: 0, x2: px, y2: py, links: 7, linkSize: 4.0 * (1 - f * 0.25) + 0.8, primary: pal.primary, steel: sec, rim: pal.highlight, isMono });
+        drawFacetedShard(ctx, { x: px * 0.92, y: py * 0.92, size: 8.8 * (1 - f * 0.3), rot: a, shape: "crystal", primary: i % 2 === 0 ? sec : pal.primary, highlight: pal.highlight, shadow: pal.shadow, rim: pal.rim, isMono });
       }
-      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.24, height: curR * 1.15, progress: f, phase: t * 8, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
+      drawEnergyVortexPillar(ctx, { x: 0, y: 0, radius: curR * 0.26, height: curR * 1.18, progress: f, phase: t * 8, primary: sec, highlight: pal.highlight, shadow: pal.shadow, rim: pal.primary, isMono });
       ctx.restore();
       return true;
     }
@@ -4323,7 +4872,7 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
   if (!prof) return false;
 
   const pal = resolvePalette(b.color || prof.primary, prof.highlight, prof.shadow, prof.rim, isMono);
-  const sec = isMono ? "#E2E8F0" : prof.secondary;
+  const sec = isMono ? "#1E293B" : prof.secondary;
   const maxR = safeR(b.maxRadius, 36);
   const curR = safeR(maxR * (0.28 + 0.72 * Math.sin(clamp(f, 0, 1) * Math.PI * 0.5)), 8);
   const fade = clamp(1 - f, 0, 1);
@@ -4345,8 +4894,18 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
   ctx.lineWidth = 3.2;
   ctx.stroke();
 
+  const skinId = b.skinId || "default";
+
   switch (b.heroId) {
     case "dung": {
+      if (skinId === "dung_christmas") {
+        drawSnowflakeCrystal(ctx, { x: 0, y: 0, radius: curR * 0.82 * fade, rot: ang + f * 2.5, primary: "#FFFFFF", secondary: "#38BDF8", isMono });
+        drawSegmentedArcs(ctx, 0, 0, curR * 0.92, 4, 0.35, -f * 3, isMono ? "#020617" : "#EF4444", 2.6, 0.78);
+        if (isC2 || isUlt) {
+          drawChristmasBell(ctx, { x: Math.cos(ang) * curR * 0.7, y: Math.sin(ang) * curR * 0.7, size: 7.2 * fade, rot: Math.sin(f * 16) * 0.3, isMono });
+        }
+        break;
+      }
       if (isC2) {
         drawPolygonRing(ctx, 0, 0, curR * 0.78, 6, ang + f * 1.8, sec, 2.2);
       } else {
@@ -4361,6 +4920,15 @@ export function drawHeroImpactSignature(ctx, b, f, isMono = false) {
       break;
     }
     case "tin": {
+      if (skinId === "tin_christmas") {
+        const gifts = isC2 ? 4 : 3;
+        for (let i = 0; i < gifts; i++) {
+          const a = ang + (Math.PI * 2 * i) / gifts + f * 1.2;
+          drawChristmasGiftBox(ctx, { x: Math.cos(a) * curR * 0.74 * scale, y: Math.sin(a) * curR * 0.74 * scale, size: 6.4 * scale * fade, rot: a * 0.5, boxColor: i % 2 === 0 ? "#DC2626" : "#059669", lidColor: i % 2 === 0 ? "#EF4444" : "#10B981", isMono });
+        }
+        drawBethlehemStar(ctx, 0, 0, curR * 0.78 * fade, 3.2, ang + f, "#FEF08A", "#EF4444", 1.3, isMono);
+        break;
+      }
       const shards = isC2 ? 5 : 4;
       for (let i = 0; i < shards; i++) {
         const a = ang + (Math.PI * 2 * i) / shards + (isC1 ? 0 : f * 0.8);
@@ -4614,7 +5182,7 @@ export function drawEnemyHitReaction(ctx, react, elapsedTime, isMono = false) {
 
   const prof = HERO_SKILL_VFX_PROFILES[react.heroId] || HERO_SKILL_VFX_PROFILES.eohyen;
   const pal = resolvePalette(react.color || prof.primary, prof.highlight, prof.shadow, prof.rim, isMono);
-  const sec = isMono ? "#E2E8F0" : prof.secondary;
+  const sec = isMono ? "#1E293B" : prof.secondary;
   const x = safeCoord(react.x, 0);
   const y = safeCoord(react.y, 0);
   const rad = safeR(react.radius, 18);
@@ -4730,7 +5298,7 @@ export function drawHeroGroundDecal(ctx, d, elapsedTime, isMono = false) {
 
   const prof = HERO_SKILL_VFX_PROFILES[d.heroId] || HERO_SKILL_VFX_PROFILES.eohyen;
   const pal = resolvePalette(d.color || prof.primary, prof.highlight, prof.shadow, d.secondaryColor || prof.rim, isMono);
-  const sec = isMono ? "#E2E8F0" : (d.secondaryColor || prof.secondary);
+  const sec = isMono ? "#1E293B" : (d.secondaryColor || prof.secondary);
   const x = safeCoord(d.x, 0);
   const y = safeCoord(d.y, 0);
   const rad = safeR(d.radius, 44);
@@ -5021,7 +5589,7 @@ export function renderElementalCorpseOverlay(ctx, corpse, isMono = false) {
   if (!corpse || !corpse.killerHeroId) return;
   const resolved = resolveHeroDamageElement(corpse.killerHeroId, { element: corpse.damageElement });
   const pal = resolvePalette(resolved.primary, resolved.highlight, resolved.shadow, resolved.rim, isMono);
-  const sec = isMono ? "#CBD5E1" : resolved.secondary;
+  const sec = isMono ? "#1E293B" : resolved.secondary;
   const f = clamp(safeNum(corpse.life, 0) / Math.max(0.5, safeNum(corpse.maxLife, 4.8)), 0, 1);
   const fade = clamp(1 - f, 0, 1);
   const rad = safeR(corpse.radius, 18);

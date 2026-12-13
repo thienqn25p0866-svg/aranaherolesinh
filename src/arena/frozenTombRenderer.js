@@ -94,13 +94,13 @@ function drawForgedChain(ctx, x1, y1, x2, y2, linkLen = 9, colBody = "#64748B", 
       ctx.ellipse(0, 0, linkLen * 0.56, linkLen * 0.34, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = isMono ? "#F8FAFC" : colSpec;
+      ctx.strokeStyle = isMono ? "#0F172A" : colSpec;
       ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.ellipse(0, -0.4, linkLen * 0.45, linkLen * 0.22, 0, Math.PI * 1.1, Math.PI * 1.9);
       ctx.stroke();
     } else {
-      ctx.strokeStyle = isMono ? "#CBD5E1" : colBody;
+      ctx.strokeStyle = isMono ? "#334155" : colBody;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(-linkLen * 0.44, 0);
@@ -126,8 +126,8 @@ function drawIceCrystalCluster(ctx, x, y, scale = 1, rot = 0, tintBody = "#0E749
   for (const s of shards) {
     ctx.save();
     ctx.rotate(s.a);
-    ctx.fillStyle = isMono ? "rgba(148, 163, 184, 0.6)" : tintBody;
-    ctx.strokeStyle = isMono ? "#F8FAFC" : tintSpec;
+    ctx.fillStyle = isMono ? "rgba(51, 65, 85, 0.6)" : tintBody;
+    ctx.strokeStyle = isMono ? "#0F172A" : tintSpec;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(0, -s.len);
@@ -153,8 +153,8 @@ function drawIceCrystalCluster(ctx, x, y, scale = 1, rot = 0, tintBody = "#0E749
 
 function drawIcicleFringe(ctx, x, y, w, spacing = 16, maxLen = 11, isMono = false) {
   ctx.save();
-  ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.72)" : "rgba(186, 230, 253, 0.72)";
-  ctx.strokeStyle = isMono ? "#F8FAFC" : "rgba(240, 249, 255, 0.85)";
+  ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.72)" : "rgba(186, 230, 253, 0.72)";
+  ctx.strokeStyle = isMono ? "#0F172A" : "rgba(240, 249, 255, 0.85)";
   ctx.lineWidth = 0.8;
   for (let ix = x + 6; ix < x + w - 5; ix += spacing) {
     const hv = hashCell(Math.round(ix), Math.round(y));
@@ -174,7 +174,7 @@ function drawIcicleFringe(ctx, x, y, w, spacing = 16, maxLen = 11, isMono = fals
 function drawSnowCapRim(ctx, x, y, w, h, seed = 0, isMono = false) {
   const capH = Math.min(9, Math.max(4, h * 0.22));
   ctx.save();
-  ctx.fillStyle = isMono ? "rgba(226, 232, 240, 0.65)" : "rgba(224, 242, 254, 0.68)";
+  ctx.fillStyle = isMono ? "rgba(15, 23, 42, 0.65)" : "rgba(224, 242, 254, 0.68)";
   ctx.beginPath();
   ctx.moveTo(x + 1, y + 1);
   ctx.lineTo(x + w - 1, y + 1);
@@ -253,7 +253,7 @@ function drawIceGlazedMasonry(ctx, x, y, w, h, faceH, topCol, faceCol, strokeCol
     if (hv > 0.7 && w >= 42 && topH >= 16) {
       const fx = x + 14 + (w - 28) * hv;
       const fy = y + 6 + (topH - 12) * ((hv * 3.1) % 1);
-      ctx.strokeStyle = isMono ? "rgba(226, 232, 240, 0.45)" : "rgba(125, 211, 252, 0.42)";
+      ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.45)" : "rgba(125, 211, 252, 0.42)";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(fx - 7, fy - 3);
@@ -292,11 +292,11 @@ function drawFrozenLantern(ctx, x, y, color, t, allowGlows, isMono) {
   }
   // Iron lantern cage + ghostly eternal blue flame
   ctx.fillStyle = "#0F172A";
-  ctx.strokeStyle = isMono ? "#CBD5E1" : "#94A3B8";
+  ctx.strokeStyle = isMono ? "#334155" : "#94A3B8";
   ctx.lineWidth = 1.4;
   ctx.fillRect(-5, -6, 10, 12);
   ctx.strokeRect(-5, -6, 10, 12);
-  ctx.fillStyle = isMono ? "#F8FAFC" : color === "violet" ? "#E879F9" : "#7DD3FC";
+  ctx.fillStyle = isMono ? "#0F172A" : color === "violet" ? "#E879F9" : "#7DD3FC";
   ctx.beginPath();
   ctx.arc(0, 0, 3.2 * flicker, 0, Math.PI * 2);
   ctx.fill();
@@ -397,9 +397,9 @@ function drawFrozenWarriorStatue(ctx, ob, isMono) {
     ob.w,
     ob.h,
     10,
-    isMono ? "#475569" : "#1E3A5F",
-    isMono ? "#334155" : "#0F2138",
-    isMono ? "#E2E8F0" : "#7DD3FC",
+    isMono ? "#CBD5E1" : "#1E3A5F",
+    isMono ? "#CBD5E1" : "#0F2138",
+    isMono ? "#1E293B" : "#7DD3FC",
     isMono,
     ob.x,
     false
@@ -407,7 +407,7 @@ function drawFrozenWarriorStatue(ctx, ob, isMono) {
 
   // Carved frozen knight shoulders, cloak, crossed greatsword & glacier shell
   ctx.fillStyle = isMono ? "#64748B" : "#334155";
-  ctx.strokeStyle = isMono ? "#F8FAFC" : "#BAE6FD";
+  ctx.strokeStyle = isMono ? "#0F172A" : "#BAE6FD";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.ellipse(cx, cy + 2, 16, 11, 0, 0, Math.PI * 2);
@@ -415,7 +415,7 @@ function drawFrozenWarriorStatue(ctx, ob, isMono) {
   ctx.stroke();
 
   // Crossed sword blade across statue chest
-  ctx.strokeStyle = isMono ? "#E2E8F0" : "#E0F2FE";
+  ctx.strokeStyle = isMono ? "#1E293B" : "#E0F2FE";
   ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(cx - 12, cy + 12);
@@ -425,7 +425,7 @@ function drawFrozenWarriorStatue(ctx, ob, isMono) {
   ctx.stroke();
 
   // Frosted blank-faced knight helm
-  ctx.fillStyle = isMono ? "#CBD5E1" : "#64748B";
+  ctx.fillStyle = isMono ? "#334155" : "#64748B";
   ctx.beginPath();
   ctx.arc(cx, cy - 5, 8.5, 0, Math.PI * 2);
   ctx.fill();
@@ -462,7 +462,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     // Base frozen abyssal ground gradient
     const bg = tCtx.createLinearGradient(0, 0, FROZEN_TOMB_WIDTH, FROZEN_TOMB_HEIGHT);
     if (mono) {
-      bg.addColorStop(0, "#0F172A");
+      bg.addColorStop(0, "#FFFFFF");
       bg.addColorStop(1, "#020617");
     } else {
       bg.addColorStop(0, "#0A172B");
@@ -481,7 +481,9 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     for (const z of FROZEN_TOMB_ZONES) {
       if (cb && !isRectVisible(z, cb, 60)) continue;
       tCtx.save();
-      if (z.id === "zone_1") tCtx.fillStyle = "rgba(56, 189, 248, 0.055)";
+      if (mono) {
+        tCtx.fillStyle = "rgba(241, 245, 249, 0.55)";
+      } else if (z.id === "zone_1") tCtx.fillStyle = "rgba(56, 189, 248, 0.055)";
       else if (z.id === "zone_2") tCtx.fillStyle = "rgba(103, 232, 249, 0.048)";
       else if (z.id === "zone_3") tCtx.fillStyle = "rgba(99, 102, 241, 0.065)";
       else if (z.id === "zone_4") tCtx.fillStyle = "rgba(147, 197, 253, 0.045)";
@@ -489,7 +491,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       else if (z.id === "zone_6") tCtx.fillStyle = "rgba(147, 51, 234, 0.07)";
       else tCtx.fillStyle = "rgba(88, 28, 135, 0.1)";
       tCtx.fillRect(z.x, z.y, z.w, z.h);
-      tCtx.strokeStyle = mono ? "rgba(226,232,240,0.12)" : "rgba(125, 211, 252, 0.09)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.12)" : "rgba(125, 211, 252, 0.09)";
       tCtx.lineWidth = 1.5;
       tCtx.strokeRect(z.x + 2, z.y + 2, z.w - 4, z.h - 4);
       tCtx.restore();
@@ -551,8 +553,8 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
           const midY = drawY + drawH * 0.5;
 
           if (mono) {
-            const shade = 25 + Math.floor(hv * 11);
-            tCtx.fillStyle = `rgb(${shade}, ${shade + 7}, ${shade + 18})`;
+            const shade = 238 + Math.floor(hv * 15);
+            tCtx.fillStyle = `rgb(${shade + 2}, ${shade + 4}, ${shade + 6})`;
           } else {
             const inOldTown = midX <= 1250 && midY >= 960 && midY <= 1850;
             const inCathedral = midX >= 1340 && midX <= 2280 && midY >= 960 && midY <= 1800;
@@ -585,7 +587,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
           }
           tCtx.fillRect(drawX + 1.5, drawY + 1.5, drawW - 3, drawH - 3);
 
-          tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.12)" : "rgba(224, 242, 254, 0.06)";
+          tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.12)" : "rgba(224, 242, 254, 0.06)";
           tCtx.lineWidth = 1;
           tCtx.beginPath();
           tCtx.moveTo(drawX + 2, drawY + drawH - 3);
@@ -594,7 +596,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
           tCtx.stroke();
 
           if (hv > 0.43 && hv < 0.49 && drawW >= 62 && drawH >= 46) {
-            tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.14)" : "rgba(125, 211, 252, 0.12)";
+            tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.14)" : "rgba(125, 211, 252, 0.12)";
             tCtx.lineWidth = 1;
             tCtx.beginPath();
             tCtx.moveTo(midX, drawY + 13);
@@ -607,7 +609,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
 
           if (hv > 0.78 && drawW > 42 && drawH > 32) {
             tCtx.strokeStyle = mono
-              ? "rgba(226, 232, 240, 0.18)"
+              ? "rgba(15, 23, 42, 0.18)"
               : hv > 0.91
                 ? "rgba(125, 211, 252, 0.24)"
                 : "rgba(3, 10, 22, 0.55)";
@@ -622,7 +624,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
           }
 
           if (tierKey !== "saver" && hv > 0.86) {
-            tCtx.fillStyle = mono ? "rgba(226,232,240,0.08)" : "rgba(186, 230, 253, 0.085)";
+            tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.08)" : "rgba(186, 230, 253, 0.085)";
             tCtx.beginPath();
             tCtx.ellipse(midX, midY, 26 * hv, 11 * hv, hv * 2.1, 0, Math.PI * 2);
             tCtx.fill();
@@ -633,10 +635,10 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
 
     // Outer Frozen Kingdom Battlement Perimeter Walls
     tCtx.save();
-    tCtx.strokeStyle = mono ? "#334155" : "#0F2942";
+    tCtx.strokeStyle = mono ? "#CBD5E1" : "#0F2942";
     tCtx.lineWidth = 18;
     tCtx.strokeRect(9, 9, FROZEN_TOMB_WIDTH - 18, FROZEN_TOMB_HEIGHT - 18);
-    tCtx.strokeStyle = mono ? "#CBD5E1" : "#38BDF8";
+    tCtx.strokeStyle = mono ? "#334155" : "#38BDF8";
     tCtx.lineWidth = 2.6;
     tCtx.strokeRect(18, 18, FROZEN_TOMB_WIDTH - 36, FROZEN_TOMB_HEIGHT - 36);
     if (cb) {
@@ -671,14 +673,14 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       tCtx.fillStyle = mono ? "rgba(51, 65, 85, 0.5)" : "rgba(18, 38, 68, 0.62)";
       tCtx.fillRect(rd.x, rd.y, rd.w, rd.h);
 
-      tCtx.fillStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(56, 189, 248, 0.14)";
+      tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.1)" : "rgba(56, 189, 248, 0.14)";
       if (isHorizontal) {
         tCtx.fillRect(rd.x, rd.y + 20, rd.w, rd.h - 40);
       } else {
         tCtx.fillRect(rd.x + 22, rd.y, rd.w - 44, rd.h);
       }
 
-      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.25)" : "rgba(186, 230, 253, 0.3)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(186, 230, 253, 0.3)";
       tCtx.lineWidth = 1.4;
       tCtx.beginPath();
       if (isHorizontal) {
@@ -694,7 +696,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       }
       tCtx.stroke();
 
-      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(125, 211, 252, 0.16)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.16)" : "rgba(125, 211, 252, 0.16)";
       tCtx.lineWidth = 1.2;
       tCtx.beginPath();
       if (isHorizontal) {
@@ -710,8 +712,8 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       }
       tCtx.stroke();
 
-      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.26)" : "rgba(125, 211, 252, 0.32)";
-      tCtx.fillStyle = mono ? "rgba(226, 232, 240, 0.24)" : "rgba(165, 180, 252, 0.35)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.26)" : "rgba(125, 211, 252, 0.32)";
+      tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.24)" : "rgba(165, 180, 252, 0.35)";
       tCtx.lineWidth = 1.3;
       if (isHorizontal) {
         const midY = rd.y + rd.h * 0.5;
@@ -746,7 +748,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
         }
       }
 
-      tCtx.strokeStyle = mono ? "rgba(226, 232, 240, 0.32)" : "rgba(186, 230, 253, 0.34)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.32)" : "rgba(186, 230, 253, 0.34)";
       tCtx.lineWidth = 2.2;
       tCtx.strokeRect(rd.x, rd.y, rd.w, rd.h);
       tCtx.restore();
@@ -757,7 +759,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     perf.enableTerrainChunkCache !== false &&
     vb &&
     renderCachedTerrainChunks(ctx, {
-      cacheKey: `frozen:${mono ? 1 : 0}`,
+      cacheKey: `frozen:${mono ? 2 : 0}`,
       mapWidth: FROZEN_TOMB_WIDTH,
       mapHeight: FROZEN_TOMB_HEIGHT,
       viewBounds: vb,
@@ -790,7 +792,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.translate(640, 1440);
     // Outer stepped octagonal granite basin
     ctx.fillStyle = mono ? "rgba(30, 41, 59, 0.72)" : "rgba(15, 31, 56, 0.78)";
-    ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(125, 211, 252, 0.55)";
+    ctx.strokeStyle = mono ? "#334155" : "rgba(125, 211, 252, 0.55)";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let k = 0; k < 8; k++) {
@@ -809,12 +811,12 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.beginPath();
     ctx.arc(0, 0, 72, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = mono ? "#E2E8F0" : "#7DD3FC";
+    ctx.strokeStyle = mono ? "#1E293B" : "#7DD3FC";
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
     // Submerged frozen brass clockwork gear ring (12 radial teeth)
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.45)" : "rgba(217, 119, 6, 0.42)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.45)" : "rgba(217, 119, 6, 0.42)";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(0, 0, 46, 0, Math.PI * 2);
@@ -837,11 +839,11 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.save();
     ctx.translate(patch.x, patch.y);
     ctx.rotate(patch.angle);
-    ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.25)" : "rgba(56, 189, 248, 0.22)";
+    ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(56, 189, 248, 0.22)";
     ctx.beginPath();
     ctx.ellipse(0, 0, patch.rx, patch.ry, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = mono ? "#E2E8F0" : "rgba(186, 230, 253, 0.55)";
+    ctx.strokeStyle = mono ? "#1E293B" : "rgba(186, 230, 253, 0.55)";
     ctx.lineWidth = 1.8;
     ctx.stroke();
     // Specular ice mirror streaks
@@ -868,7 +870,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
   for (const room of interiors) {
     if (!isRectVisible(room, vb, 60)) continue;
     ctx.save();
-    ctx.fillStyle = mono ? "#1E293B" : room.base;
+    ctx.fillStyle = mono ? "#F1F5F9" : room.base;
     ctx.fillRect(room.x, room.y, room.w, room.h);
     if (room.wood) {
       // Frosted wooden plank floor boards inside Old Town houses
@@ -906,7 +908,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     for (let tx = 1428; tx < 2168; tx += tileS) {
       for (let ty = 1048; ty < 1712; ty += tileS) {
         if (((Math.floor(tx / tileS) + Math.floor(ty / tileS)) & 1) === 0) {
-          ctx.fillStyle = mono ? "rgba(148, 163, 184, 0.08)" : "rgba(129, 140, 248, 0.08)";
+          ctx.fillStyle = mono ? "rgba(51, 65, 85, 0.08)" : "rgba(129, 140, 248, 0.08)";
           ctx.fillRect(tx, ty, tileS, tileS);
         }
       }
@@ -915,7 +917,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     // Grand Frosted Royal-Indigo Cathedral Runner Carpet leading North->South
     ctx.fillStyle = mono ? "rgba(100, 116, 139, 0.35)" : "rgba(49, 46, 129, 0.52)";
     ctx.fillRect(1748, 1052, 104, 658);
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#818CF8";
+    ctx.strokeStyle = mono ? "#334155" : "#818CF8";
     ctx.lineWidth = 2;
     ctx.strokeRect(1748, 1052, 104, 658);
     ctx.strokeStyle = mono ? "#94A3B8" : "rgba(186, 230, 253, 0.45)";
@@ -929,7 +931,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.beginPath();
     ctx.arc(0, 0, 116, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = mono ? "#E2E8F0" : "#818CF8";
+    ctx.strokeStyle = mono ? "#1E293B" : "#818CF8";
     ctx.lineWidth = 2.6;
     ctx.stroke();
     ctx.strokeStyle = mono ? "#94A3B8" : "#38BDF8";
@@ -1017,7 +1019,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.save();
     ctx.fillStyle = mono ? "rgba(100,116,139,0.28)" : "rgba(30, 58, 138, 0.44)";
     ctx.fillRect(1840, 195, 120, 520);
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#A5B4FC";
+    ctx.strokeStyle = mono ? "#334155" : "#A5B4FC";
     ctx.lineWidth = 2;
     ctx.strokeRect(1840, 195, 120, 520);
     ctx.strokeStyle = mono ? "#94A3B8" : "rgba(186, 230, 253, 0.38)";
@@ -1032,7 +1034,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
       ctx.beginPath();
       ctx.arc(0, 0, 78, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = mono ? "#E2E8F0" : "#A5B4FC";
+      ctx.strokeStyle = mono ? "#1E293B" : "#A5B4FC";
       ctx.lineWidth = 2.4;
       ctx.stroke();
       ctx.strokeStyle = mono ? "#94A3B8" : "#38BDF8";
@@ -1049,7 +1051,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
         ctx.stroke();
       }
       // Inner royal diamond crest
-      ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.32)" : "rgba(129, 140, 248, 0.34)";
+      ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.32)" : "rgba(129, 140, 248, 0.34)";
       ctx.beginPath();
       ctx.moveTo(0, -24);
       ctx.lineTo(24, 0);
@@ -1123,8 +1125,8 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.lineTo(1060, 748);
     ctx.lineTo(1060, 195);
     ctx.stroke();
-    ctx.fillStyle = mono ? "#475569" : "#1E293B";
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#7DD3FC";
+    ctx.fillStyle = mono ? "#CBD5E1" : "#1E293B";
+    ctx.strokeStyle = mono ? "#334155" : "#7DD3FC";
     ctx.lineWidth = 1.4;
     for (let fx = 180; fx <= 1060; fx += 110) {
       ctx.fillRect(fx - 5, 743, 10, 10);
@@ -1193,7 +1195,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
 
     // Outer stepped octagonal abyssal-ice dais (r=335 & r=312)
     ctx.fillStyle = mono ? "rgba(15,23,42,0.52)" : "rgba(13, 6, 28, 0.68)";
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.45)" : `rgba(168, 85, 247, ${0.42 + pulse * 0.25})`;
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.45)" : `rgba(168, 85, 247, ${0.42 + pulse * 0.25})`;
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     for (let k = 0; k < 8; k++) {
@@ -1207,7 +1209,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.fill();
     ctx.stroke();
 
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.3)" : "rgba(56, 189, 248, 0.45)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.3)" : "rgba(56, 189, 248, 0.45)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let k = 0; k < 8; k++) {
@@ -1221,7 +1223,7 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     ctx.stroke();
 
     // 24 perimeter rune notch ticks around r=298
-    ctx.strokeStyle = mono ? "rgba(226,232,240,0.4)" : `rgba(192, 132, 252, ${0.45 + pulse * 0.3})`;
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.4)" : `rgba(192, 132, 252, ${0.45 + pulse * 0.3})`;
     ctx.lineWidth = 1.6;
     for (let n = 0; n < 24; n++) {
       const na = (Math.PI * 2 * n) / 24;
@@ -1234,14 +1236,14 @@ export function renderFrozenTombFloor(ctx, engine, t, viewBounds) {
     // Counter-rotating astral & glacial segmented rune circles (zero setLineDash)
     ctx.save();
     ctx.rotate(t * 0.14);
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.34)" : `rgba(192, 132, 252, ${0.4 + pulse * 0.25})`;
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.34)" : `rgba(192, 132, 252, ${0.4 + pulse * 0.25})`;
     ctx.lineWidth = 2.4;
     drawSegmentedArcCircle(ctx, 265, 24, 0.62);
     ctx.restore();
 
     ctx.save();
     ctx.rotate(-t * 0.22);
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.28)" : "rgba(56, 189, 248, 0.45)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.28)" : "rgba(56, 189, 248, 0.45)";
     ctx.lineWidth = 2;
     drawSegmentedArcCircle(ctx, 195, 20, 0.46);
     ctx.restore();
@@ -1429,7 +1431,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
     // Overhead frost-draped iron portcullis teeth & stone keystone lintel
     ctx.fillStyle = mono ? "rgba(51, 65, 85, 0.55)" : "rgba(15, 34, 62, 0.72)";
     ctx.fillRect(360, 2196, 240, 14);
-    ctx.strokeStyle = mono ? "#E2E8F0" : "#7DD3FC";
+    ctx.strokeStyle = mono ? "#1E293B" : "#7DD3FC";
     ctx.lineWidth = 2;
     ctx.strokeRect(360, 2196, 240, 14);
     // Raised iron portcullis spikes frozen mid-drop
@@ -1474,9 +1476,9 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
       ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
       ctx.fillRect(ob.x + 5, ob.y + 6, ob.w, ob.h);
 
-      ctx.fillStyle = mono ? "#2B3444" : "#1F1612";
+      ctx.fillStyle = mono ? "#E2E8F0" : "#1F1612";
       ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-      ctx.fillStyle = mono ? "#3B475C" : "#35241C";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#35241C";
       ctx.fillRect(ob.x + 2, ob.y + 2, ob.w - 4, Math.max(4, ob.h - faceH));
 
       // Timber beam studs along wall
@@ -1491,7 +1493,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         }
         // Eerie blue frosted window panes glowing faintly in Old Town walls!
         for (let wx = ob.x + 42; wx < ob.x + ob.w - 48; wx += 92) {
-          ctx.fillStyle = mono ? "#CBD5E1" : "rgba(56, 189, 248, 0.62)";
+          ctx.fillStyle = mono ? "#334155" : "rgba(56, 189, 248, 0.62)";
           ctx.fillRect(wx, ob.y + ob.h - faceH - 1, 22, 6);
           ctx.strokeStyle = "#E0F2FE";
           ctx.lineWidth = 1;
@@ -1505,13 +1507,13 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
           ctx.stroke();
         }
         for (let wy = ob.y + 42; wy < ob.y + ob.h - 48; wy += 84) {
-          ctx.fillStyle = mono ? "#CBD5E1" : "rgba(56, 189, 248, 0.62)";
+          ctx.fillStyle = mono ? "#334155" : "rgba(56, 189, 248, 0.62)";
           ctx.fillRect(ob.x + ob.w - 7, wy, 5, 22);
         }
       }
 
       drawSnowCapRim(ctx, ob.x, ob.y, ob.w, ob.h, ob.x, mono);
-      ctx.strokeStyle = mono ? "#CBD5E1" : "#67E8F9";
+      ctx.strokeStyle = mono ? "#334155" : "#67E8F9";
       ctx.lineWidth = 1.9;
       ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
       if (ob.w >= 48) drawIcicleFringe(ctx, ob.x + 4, ob.y + ob.h, ob.w - 8, 16, 8, mono);
@@ -1524,9 +1526,9 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         ob.w,
         ob.h,
         faceH,
-        mono ? "#475569" : "#21264A",
-        mono ? "#334155" : "#11152E",
-        mono ? "#E2E8F0" : "#818CF8",
+        mono ? "#CBD5E1" : "#21264A",
+        mono ? "#CBD5E1" : "#11152E",
+        mono ? "#1E293B" : "#818CF8",
         mono,
         ob.x * 0.2 + ob.y * 0.1,
         true
@@ -1536,7 +1538,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         for (let bx = ob.x + 28; bx < ob.x + ob.w - 36; bx += 78) {
           // Pointed-top stained glass bay (alternating cyan & violet)
           const isViolet = Math.floor(bx / 78) % 2 === 1;
-          ctx.fillStyle = mono ? "#CBD5E1" : isViolet ? "rgba(168, 85, 247, 0.72)" : "rgba(56, 189, 248, 0.75)";
+          ctx.fillStyle = mono ? "#334155" : isViolet ? "rgba(168, 85, 247, 0.72)" : "rgba(56, 189, 248, 0.75)";
           ctx.fillRect(bx, ob.y + ob.h - faceH - 2, 30, 8);
           ctx.strokeStyle = "#E0F2FE";
           ctx.lineWidth = 1.2;
@@ -1550,7 +1552,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
       } else if (ob.h > ob.w && ob.h >= 140) {
         for (let by = ob.y + 30; by < ob.y + ob.h - 36; by += 72) {
           const isViolet = Math.floor(by / 72) % 2 === 1;
-          ctx.fillStyle = mono ? "#CBD5E1" : isViolet ? "rgba(168, 85, 247, 0.72)" : "rgba(56, 189, 248, 0.75)";
+          ctx.fillStyle = mono ? "#334155" : isViolet ? "rgba(168, 85, 247, 0.72)" : "rgba(56, 189, 248, 0.75)";
           ctx.fillRect(ob.x + ob.w - 10, by, 7, 30);
           ctx.strokeStyle = "#E0F2FE";
           ctx.lineWidth = 1.2;
@@ -1572,15 +1574,15 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         ob.w,
         ob.h,
         faceH,
-        mono ? "#475569" : "#1E294F",
-        mono ? "#334155" : "#0F1630",
-        mono ? "#E2E8F0" : "#A5B4FC",
+        mono ? "#CBD5E1" : "#1E294F",
+        mono ? "#CBD5E1" : "#0F1630",
+        mono ? "#1E293B" : "#A5B4FC",
         mono,
         ob.x + ob.y,
         true
       );
       // Regal filigree trim line
-      ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(199, 210, 254, 0.45)";
+      ctx.strokeStyle = mono ? "#334155" : "rgba(199, 210, 254, 0.45)";
       ctx.lineWidth = 1.3;
       if (ob.w > 60 && ob.h - faceH > 12) {
         ctx.strokeRect(ob.x + 6, ob.y + 6, ob.w - 12, ob.h - faceH - 8);
@@ -1687,7 +1689,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
       ctx.fillStyle = "rgba(2, 6, 23, 0.62)";
       ctx.fillRect(ob.x + 5, ob.y + 7, ob.w, ob.h);
       drawIceGlazedMasonry(ctx, ob.x, ob.y, ob.w, ob.h, 10, "#1E3A5F", "#0F243D", "#7DD3FC", mono, ob.x, false);
-      ctx.fillStyle = mono ? "#475569" : "#334155";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#334155";
       ctx.beginPath();
       ctx.arc(px, py, pr, 0, Math.PI * 2);
       ctx.fill();
@@ -1708,7 +1710,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
       ctx.lineWidth = 1.6;
       ctx.strokeRect(ob.x, ob.y + ob.h - 14, ob.w, 14);
       // Arched headstone slab
-      ctx.fillStyle = mono ? "#334155" : "#273549";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#273549";
       ctx.beginPath();
       ctx.moveTo(ob.x + 4, ob.y + ob.h - 14);
       ctx.lineTo(ob.x + 4, ob.y + 18);
@@ -1741,9 +1743,9 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         ob.w,
         ob.h,
         faceH,
-        mono ? "#334155" : isDeep ? "#23123E" : "#0F2F4C",
-        mono ? "#1E293B" : isDeep ? "#130824" : "#081C30",
-        mono ? "#CBD5E1" : isDeep ? "#A855F7" : "#38BDF8",
+        mono ? "#CBD5E1" : isDeep ? "#23123E" : "#0F2F4C",
+        mono ? "#F1F5F9" : isDeep ? "#130824" : "#081C30",
+        mono ? "#334155" : isDeep ? "#A855F7" : "#38BDF8",
         mono,
         ob.x,
         true
@@ -1811,9 +1813,9 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
         ob.w,
         ob.h,
         faceH,
-        mono ? "#475569" : "#18304F",
-        mono ? "#334155" : "#0D1C33",
-        mono ? "#CBD5E1" : "#38BDF8",
+        mono ? "#CBD5E1" : "#18304F",
+        mono ? "#CBD5E1" : "#0D1C33",
+        mono ? "#334155" : "#38BDF8",
         mono,
         ob.x * 0.1 + ob.y * 0.1,
         true
@@ -2125,7 +2127,7 @@ export function renderFrozenTombStructuresAndProps(ctx, engine, t, viewBounds) {
   }
 }
 
-export function renderFrozenTombPlayerEffects(ctx, player, t) {
+export function renderFrozenTombPlayerEffects(ctx, player, t, isMono = false) {
   if (!player) return;
   const frostBuild = Math.min(1, Number(player.frozenTombFrostBuildup) || 0);
   const onIce = Boolean(player.frozenTombOnIce);
@@ -2133,7 +2135,7 @@ export function renderFrozenTombPlayerEffects(ctx, player, t) {
 
   if (onIce) {
     ctx.save();
-    ctx.strokeStyle = "rgba(186, 230, 253, 0.58)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.55)" : "rgba(186, 230, 253, 0.58)";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.ellipse(player.x, player.y + 18, 22, 9, 0, 0, Math.PI * 2);
@@ -2144,7 +2146,7 @@ export function renderFrozenTombPlayerEffects(ctx, player, t) {
   if (frostBuild > 0.08) {
     ctx.save();
     ctx.globalAlpha = frostBuild * 0.65;
-    ctx.strokeStyle = "#E0F2FE";
+    ctx.strokeStyle = isMono ? "#09090B" : "#E0F2FE";
     ctx.lineWidth = 2;
     for (let i = 0; i < 6; i++) {
       const a = (Math.PI * 2 * i) / 6 + t * 0.4;
@@ -2161,8 +2163,8 @@ export function renderFrozenTombPlayerEffects(ctx, player, t) {
   if (rooted) {
     ctx.save();
     ctx.translate(player.x, player.y);
-    ctx.fillStyle = "rgba(56, 189, 248, 0.34)";
-    ctx.strokeStyle = "#BAE6FD";
+    ctx.fillStyle = isMono ? "rgba(9, 9, 11, 0.42)" : "rgba(56, 189, 248, 0.34)";
+    ctx.strokeStyle = isMono ? "#020617" : "#BAE6FD";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(0, -34);
@@ -2177,7 +2179,7 @@ export function renderFrozenTombPlayerEffects(ctx, player, t) {
   }
 }
 
-export function renderFrozenTombEntityBoss(ctx, boss, t) {
+export function renderFrozenTombEntityBoss(ctx, boss, t, isMono = false) {
   if (!boss) return;
   ctx.save();
   ctx.translate(boss.x, boss.y);
@@ -2189,8 +2191,8 @@ export function renderFrozenTombEntityBoss(ctx, boss, t) {
 
   // Radial abyssal-frost energy aura
   const auraGrad = ctx.createRadialGradient(0, 0, br * 0.3, 0, 0, br + 28 + pulse * 8);
-  auraGrad.addColorStop(0, "rgba(192, 132, 252, 0.34)");
-  auraGrad.addColorStop(0.6, "rgba(14, 165, 233, 0.2)");
+  auraGrad.addColorStop(0, isMono ? "rgba(9, 9, 11, 0.24)" : "rgba(192, 132, 252, 0.34)");
+  auraGrad.addColorStop(0.6, isMono ? "rgba(30, 41, 59, 0.12)" : "rgba(14, 165, 233, 0.2)");
   auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = auraGrad;
   ctx.beginPath();
@@ -2200,19 +2202,19 @@ export function renderFrozenTombEntityBoss(ctx, boss, t) {
   // Outer rotating necrotic rune ring (zero setLineDash)
   ctx.save();
   ctx.rotate(-t * (phase >= 2 ? 1.5 : 0.85));
-  ctx.strokeStyle = phase >= 2 ? "#E879F9" : "#38BDF8";
+  ctx.strokeStyle = isMono ? "#09090B" : phase >= 2 ? "#E879F9" : "#38BDF8";
   ctx.lineWidth = 2;
   drawSegmentedArcCircle(ctx, br + 16, 16, 0.62);
   ctx.restore();
 
-  // Writhing void-frost tendrils with bioluminescent tips
+  // Writhing void-frost tendrils with dark ink tips in mono
   ctx.lineCap = "round";
   for (let i = 0; i < 6; i++) {
     const baseA = (Math.PI * 2 * i) / 6 + t * 0.9;
     const wave = Math.sin(t * 5 + i * 1.4) * 14;
     const tx = Math.cos(baseA) * (br + 22) + wave;
     const ty = Math.sin(baseA) * (br + 22);
-    ctx.strokeStyle = "rgba(15, 10, 32, 0.92)";
+    ctx.strokeStyle = isMono ? "#020617" : "rgba(15, 10, 32, 0.92)";
     ctx.lineWidth = 6.5;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -2223,22 +2225,28 @@ export function renderFrozenTombEntityBoss(ctx, boss, t) {
       ty
     );
     ctx.stroke();
-    ctx.strokeStyle = i % 2 === 0 ? "#67E8F9" : "#C084FC";
+    ctx.strokeStyle = isMono ? "#334155" : i % 2 === 0 ? "#67E8F9" : "#C084FC";
     ctx.lineWidth = 1.6;
     ctx.stroke();
-    ctx.fillStyle = "#E0F2FE";
+    ctx.fillStyle = isMono ? "#09090B" : "#E0F2FE";
     ctx.beginPath();
     ctx.arc(tx, ty, 3, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Faceted Ice-Carapace Crown
+  // Faceted Ice-Carapace Crown (solid pitch-black silhouette in mono)
   const shellGrad = ctx.createRadialGradient(-br * 0.25, -br * 0.25, 4, 0, 0, br * 1.08);
-  shellGrad.addColorStop(0, hit ? "#FFFFFF" : "rgba(186, 230, 253, 0.72)");
-  shellGrad.addColorStop(0.55, hit ? "#E0F2FE" : "rgba(14, 116, 144, 0.62)");
-  shellGrad.addColorStop(1, "rgba(15, 23, 42, 0.9)");
+  if (isMono) {
+    shellGrad.addColorStop(0, hit ? "#475569" : "#1E293B");
+    shellGrad.addColorStop(0.55, hit ? "#334155" : "#09090B");
+    shellGrad.addColorStop(1, "#020617");
+  } else {
+    shellGrad.addColorStop(0, hit ? "#FFFFFF" : "rgba(186, 230, 253, 0.72)");
+    shellGrad.addColorStop(0.55, hit ? "#E0F2FE" : "rgba(14, 116, 144, 0.62)");
+    shellGrad.addColorStop(1, "rgba(15, 23, 42, 0.9)");
+  }
   ctx.fillStyle = shellGrad;
-  ctx.strokeStyle = "#BAE6FD";
+  ctx.strokeStyle = isMono ? "#020617" : "#BAE6FD";
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   for (let k = 0; k < 8; k++) {
@@ -2252,18 +2260,18 @@ export function renderFrozenTombEntityBoss(ctx, boss, t) {
   ctx.stroke();
 
   // Inner abyssal void core + pulsing rune sigil + piercing twin eyes
-  ctx.fillStyle = "#03050A";
+  ctx.fillStyle = isMono ? "#020617" : "#03050A";
   ctx.beginPath();
   ctx.arc(0, 0, br * 0.56, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.strokeStyle = `rgba(192, 132, 252, ${0.7 + pulse * 0.3})`;
+  ctx.strokeStyle = isMono ? "#334155" : `rgba(192, 132, 252, ${0.7 + pulse * 0.3})`;
   ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.arc(0, 0, br * 0.42, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = "#67E8F9";
+  ctx.fillStyle = isMono ? "#475569" : "#67E8F9";
   ctx.beginPath();
   ctx.ellipse(-9, -4, 4.8, 2.5, -0.2, 0, Math.PI * 2);
   ctx.ellipse(9, -4, 4.8, 2.5, 0.2, 0, Math.PI * 2);
@@ -2306,7 +2314,9 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
     const sx = ((i * 193.7 - t * speed * (0.9 + bliz * 0.7)) % (viewW + 120) + (viewW + 120)) % (viewW + 120) - 60;
     const sy = ((i * 97.3 + t * (65 + (i % 4) * 28)) % (viewH + 60)) - 30;
     const len = 6 + bliz * 14 + (i % 3) * 3;
-    ctx.strokeStyle = i % 3 === 0 ? "rgba(224, 242, 254, 0.52)" : "rgba(186, 230, 253, 0.32)";
+    ctx.strokeStyle = mono
+      ? i % 3 === 0 ? "rgba(15, 23, 42, 0.38)" : "rgba(51, 65, 85, 0.24)"
+      : i % 3 === 0 ? "rgba(224, 242, 254, 0.52)" : "rgba(186, 230, 253, 0.32)";
     ctx.lineWidth = i % 4 === 0 ? 2 : 1.2;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
@@ -2337,54 +2347,56 @@ export function renderFrozenTombAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.globalAlpha = 1;
   }
 
-  // Subtle upper glacial aurora rim tint (cached stamp preserves gameplay legibility with zero per-frame gradient allocs)
-  if (!mono && allowGlows) {
-    const auroraStamp =
-      typeof ctx.drawImage === "function"
-        ? getCachedStamp("ft:aurora", 128, (sCtx, dim) => {
-            const aurora = sCtx.createLinearGradient(0, 0, dim * 0.5, dim * 0.92);
-            aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
-            aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
-            aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
-            sCtx.fillStyle = aurora;
-            sCtx.fillRect(0, 0, dim, dim);
-          })
-        : null;
-    if (auroraStamp) {
-      ctx.drawImage(auroraStamp, 0, 0, viewW, viewH * 0.38);
-    } else {
-      const aurora = ctx.createLinearGradient(0, 0, viewW * 0.5, viewH * 0.35);
-      aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
-      aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
-      aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
-      ctx.fillStyle = aurora;
-      ctx.fillRect(0, 0, viewW, viewH * 0.38);
+  if (!mono) {
+    // Subtle upper glacial aurora rim tint
+    if (allowGlows) {
+      const auroraStamp =
+        typeof ctx.drawImage === "function"
+          ? getCachedStamp("ft:aurora", 128, (sCtx, dim) => {
+              const aurora = sCtx.createLinearGradient(0, 0, dim * 0.5, dim * 0.92);
+              aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+              aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
+              aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
+              sCtx.fillStyle = aurora;
+              sCtx.fillRect(0, 0, dim, dim);
+            })
+          : null;
+      if (auroraStamp) {
+        ctx.drawImage(auroraStamp, 0, 0, viewW, viewH * 0.38);
+      } else {
+        const aurora = ctx.createLinearGradient(0, 0, viewW * 0.5, viewH * 0.35);
+        aurora.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+        aurora.addColorStop(0.55, "rgba(129, 140, 248, 0.04)");
+        aurora.addColorStop(1, "rgba(8, 22, 46, 0)");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 0, viewW, viewH * 0.38);
+      }
     }
-  }
 
-  const inDanger = (engine.player?.y || 0) > 1750 && (engine.player?.x || 0) > 1150;
-  const vigAlpha = Math.min(0.58, 0.16 + bliz * 0.32 + (inDanger ? 0.14 : 0));
-  if (vigAlpha > 0.05) {
-    drawCachedVignette(ctx, viewW, viewH, {
-      innerStop: 0.44,
-      outerColor: inDanger ? "#120724" : "#08162E",
-      alpha: vigAlpha,
-    });
-  }
-
-  if (runtime.staticDistortionIntensity > 0.06) {
-    const sInt = runtime.staticDistortionIntensity;
-    ctx.fillStyle = `rgba(192, 132, 252, ${0.12 * sInt})`;
-    for (let k = 0; k < 10; k++) {
-      const ly = ((Math.sin(t * 23 + k * 4.1) * 0.5 + 0.5) * viewH) | 0;
-      ctx.fillRect(0, ly, viewW, 2);
+    const inDanger = (engine.player?.y || 0) > 1750 && (engine.player?.x || 0) > 1150;
+    const vigAlpha = Math.min(0.58, 0.16 + bliz * 0.32 + (inDanger ? 0.14 : 0));
+    if (vigAlpha > 0.05) {
+      drawCachedVignette(ctx, viewW, viewH, {
+        innerStop: 0.44,
+        outerColor: inDanger ? "#120724" : "#08162E",
+        alpha: vigAlpha,
+      });
     }
-  }
 
-  if (runtime.darknessPulseSec > 0) {
-    const fade = Math.min(0.84, runtime.darknessPulseSec * 0.3);
-    ctx.fillStyle = `rgba(2, 3, 10, ${fade})`;
-    ctx.fillRect(0, 0, viewW, viewH);
+    if (runtime.staticDistortionIntensity > 0.06) {
+      const sInt = runtime.staticDistortionIntensity;
+      ctx.fillStyle = `rgba(192, 132, 252, ${0.12 * sInt})`;
+      for (let k = 0; k < 10; k++) {
+        const ly = ((Math.sin(t * 23 + k * 4.1) * 0.5 + 0.5) * viewH) | 0;
+        ctx.fillRect(0, ly, viewW, 2);
+      }
+    }
+
+    if (runtime.darknessPulseSec > 0) {
+      const fade = Math.min(0.84, runtime.darknessPulseSec * 0.3);
+      ctx.fillStyle = `rgba(2, 3, 10, ${fade})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
   }
   ctx.restore();
 }

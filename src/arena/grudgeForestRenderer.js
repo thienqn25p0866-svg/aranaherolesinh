@@ -120,7 +120,7 @@ function drawForestLanternPost(ctx, x, y, colorType, t, allowGlows, mono, swaySe
   }
 
   // Mossy stone base + crooked iron-wood post
-  ctx.fillStyle = mono ? "#475569" : "#28323B";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#28323B";
   ctx.beginPath();
   ctx.ellipse(0, 6, 8, 4.2, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -153,7 +153,7 @@ function drawForestLanternPost(ctx, x, y, colorType, t, allowGlows, mono, swaySe
   ctx.stroke();
 
   ctx.fillStyle = "#0F172A";
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#64748B";
+  ctx.strokeStyle = mono ? "#334155" : "#64748B";
   ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.roundRect(lx - 5, ly - 5, 10, 11, 2);
@@ -162,7 +162,7 @@ function drawForestLanternPost(ctx, x, y, colorType, t, allowGlows, mono, swaySe
 
   // Flame / spirit wisp core
   ctx.fillStyle = mono
-    ? "#F8FAFC"
+    ? "#0F172A"
     : colorType === "amber"
       ? "#FDE047"
       : colorType === "rose"
@@ -209,7 +209,7 @@ function drawFernCluster(ctx, x, y, scale = 1, rot = 0, mono = false) {
     ctx.quadraticCurveTo(8, 5, 0, 0);
     ctx.fill();
 
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.3)" : "rgba(52, 211, 153, 0.32)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.3)" : "rgba(52, 211, 153, 0.32)";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(1, 0);
@@ -232,7 +232,7 @@ function drawWoodlandRockAndMoss(ctx, x, y, r, seed, mono) {
   ctx.fill();
 
   // Cracked slate stone
-  ctx.fillStyle = mono ? "#475569" : "#1F2937";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#1F2937";
   ctx.strokeStyle = mono ? "#94A3B8" : "#374151";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -247,7 +247,7 @@ function drawWoodlandRockAndMoss(ctx, x, y, r, seed, mono) {
   ctx.stroke();
 
   // Emerald moss cushion across top-left face
-  ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.35)" : "rgba(16, 185, 129, 0.38)";
+  ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(16, 185, 129, 0.38)";
   ctx.beginPath();
   ctx.ellipse(-r * 0.25, -r * 0.28, r * 0.52, r * 0.28, -0.3, 0, Math.PI * 2);
   ctx.fill();
@@ -260,7 +260,7 @@ function drawEerieWoodlandFlower(ctx, x, y, variant, t, mono) {
   ctx.translate(x, y);
 
   // Thin dark leaves
-  ctx.fillStyle = mono ? "#475569" : "#064E3B";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#064E3B";
   ctx.beginPath();
   ctx.ellipse(-5, 3, 6, 2.2, -0.5, 0, Math.PI * 2);
   ctx.ellipse(5, 3, 6, 2.2, 0.5, 0, Math.PI * 2);
@@ -280,7 +280,7 @@ function drawEerieWoodlandFlower(ctx, x, y, variant, t, mono) {
 
   // 5-petal blossom
   const petalCol = mono
-    ? "#CBD5E1"
+    ? "#334155"
     : variant === 0
       ? "#C084FC"
       : variant === 1
@@ -314,7 +314,7 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
   // Subtle cross-shaped control threads rising up into darkness
   if (withStrings) {
     const sway = Math.sin(t * 2.1 + x * 0.07) * 2.5;
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.3)" : "rgba(248, 250, 252, 0.25)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(248, 250, 252, 0.25)";
     ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(-6, -2);
@@ -326,7 +326,7 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
     ctx.stroke();
 
     // Wooden marionette cross-bar above puppet
-    ctx.strokeStyle = mono ? "#94A3B8" : "#785337";
+    ctx.strokeStyle = mono ? "#0F172A" : "#785337";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-10 + sway, -34);
@@ -337,7 +337,7 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
   }
 
   // Articulated wooden legs & arms
-  ctx.strokeStyle = mono ? "#64748B" : "#4A3222";
+  ctx.strokeStyle = mono ? "#020617" : "#4A3222";
   ctx.lineWidth = 3.2;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -352,8 +352,8 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
   ctx.stroke();
 
   // Jointed wooden torso
-  ctx.fillStyle = mono ? "#475569" : "#5C4033";
-  ctx.strokeStyle = "#1E1B18";
+  ctx.fillStyle = mono ? "#09090B" : "#5C4033";
+  ctx.strokeStyle = mono ? "#020617" : "#1E1B18";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.roundRect(-7, -3, 14, 14, 3);
@@ -361,7 +361,7 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
   ctx.stroke();
 
   // Wooden chest peg & painted hero scarf
-  ctx.fillStyle = mono ? "#CBD5E1" : color;
+  ctx.fillStyle = mono ? "#1E293B" : color;
   ctx.fillRect(-6, -1, 12, 4.5);
   ctx.fillStyle = "#1E1B18";
   ctx.fillRect(-1.5, 5, 3, 3);
@@ -369,14 +369,14 @@ function drawHeroPuppetFigure(ctx, x, y, lookAngle, color, scale = 1, t = 0, mon
   // Turning carved wooden head with joint seam
   ctx.save();
   ctx.translate(0, -10.5);
-  ctx.fillStyle = mono ? "#94A3B8" : "#8B6F56";
+  ctx.fillStyle = mono ? "#09090B" : "#8B6F56";
   ctx.beginPath();
   ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   // Hair / hood silhouette hint
-  ctx.fillStyle = mono ? "#334155" : "#271C17";
+  ctx.fillStyle = mono ? "#020617" : "#271C17";
   ctx.beginPath();
   ctx.arc(0, -1.5, 7.4, Math.PI, 0);
   ctx.fill();
@@ -428,14 +428,14 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
     const ex = Math.cos(a) * len;
     const ey = Math.sin(a) * len;
 
-    ctx.strokeStyle = mono ? "#1E293B" : "#18120F";
+    ctx.strokeStyle = mono ? "#F1F5F9" : "#18120F";
     ctx.lineWidth = 7.5;
     ctx.beginPath();
     ctx.moveTo(Math.cos(a) * rx * 0.35, Math.sin(a) * ry * 0.35);
     ctx.quadraticCurveTo(mx, my, ex, ey);
     ctx.stroke();
 
-    ctx.strokeStyle = mono ? "#475569" : "#3B2D24";
+    ctx.strokeStyle = mono ? "#CBD5E1" : "#3B2D24";
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(Math.cos(a) * rx * 0.35, Math.sin(a) * ry * 0.35 - 1);
@@ -444,7 +444,7 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
   }
 
   // Deep fissured gnarled trunk body (matches collision rect clearly)
-  ctx.fillStyle = mono ? "#334155" : "#241914";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#241914";
   ctx.strokeStyle = mono ? "#64748B" : "#4A362A";
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -453,7 +453,7 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
   ctx.stroke();
 
   // Bark grain fissures & glowing shelf mushrooms
-  ctx.strokeStyle = mono ? "#0F172A" : "#140D0A";
+  ctx.strokeStyle = mono ? "#FFFFFF" : "#140D0A";
   ctx.lineWidth = 1.6;
   for (let b = -2; b <= 2; b++) {
     ctx.beginPath();
@@ -462,7 +462,7 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
     ctx.stroke();
   }
   if (seed > 0.45) {
-    ctx.fillStyle = mono ? "#CBD5E1" : "#34D399";
+    ctx.fillStyle = mono ? "#334155" : "#34D399";
     ctx.beginPath();
     ctx.ellipse(-rx * 0.52, ry * 0.22, 6, 3, -0.3, Math.PI, 0);
     ctx.ellipse(-rx * 0.42, ry * 0.34, 4.5, 2.4, -0.2, Math.PI, 0);
@@ -471,17 +471,17 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
 
   // Multi-layered swaying ancient canopy crowns (offset slightly North for 2.5D perspective)
   const lobes = [
-    { dx: -rx * 0.36, dy: -ry * 0.24, cr: rx * 0.68, col: mono ? "#1E293B" : "#0B241C" },
-    { dx: rx * 0.34, dy: -ry * 0.18, cr: rx * 0.64, col: mono ? "#1E293B" : "#0E2D23" },
-    { dx: 0, dy: -ry * 0.44, cr: rx * 0.72, col: mono ? "#334155" : "#11372A" },
-    { dx: 0, dy: -ry * 0.1, cr: rx * 0.58, col: mono ? "#475569" : "#174636" },
+    { dx: -rx * 0.36, dy: -ry * 0.24, cr: rx * 0.68, col: mono ? "#F1F5F9" : "#0B241C" },
+    { dx: rx * 0.34, dy: -ry * 0.18, cr: rx * 0.64, col: mono ? "#F1F5F9" : "#0E2D23" },
+    { dx: 0, dy: -ry * 0.44, cr: rx * 0.72, col: mono ? "#CBD5E1" : "#11372A" },
+    { dx: 0, dy: -ry * 0.1, cr: rx * 0.58, col: mono ? "#CBD5E1" : "#174636" },
   ];
   for (let i = 0; i < lobes.length; i++) {
     const lb = lobes[i];
     const ox = lb.dx + swayX * (0.6 + i * 0.15);
     const oy = lb.dy + swayY * (0.6 + i * 0.15);
     ctx.fillStyle = lb.col;
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.25)" : "rgba(52, 211, 153, 0.22)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(52, 211, 153, 0.22)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(ox, oy, lb.cr, 0, Math.PI * 2);
@@ -490,7 +490,7 @@ function drawAncientForestTree(ctx, obs, t, mono, perf, allowGlows) {
   }
 
   // Sunlit/moonlit jade & twilight-violet foliage crown rim + subtle glowing sap bud
-  ctx.fillStyle = mono ? "rgba(226, 232, 240, 0.16)" : "rgba(45, 212, 191, 0.16)";
+  ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.16)" : "rgba(45, 212, 191, 0.16)";
   ctx.beginPath();
   ctx.arc(-rx * 0.15 + swayX, -ry * 0.4 + swayY, rx * 0.38, 0, Math.PI * 2);
   ctx.fill();
@@ -513,11 +513,11 @@ function drawContinuousForestBorder(ctx, obs, t, viewBounds, mono, perf, allowGl
 
   // Deep forest canopy base wall
   ctx.save();
-  ctx.fillStyle = mono ? "#0F172A" : "#07130F";
+  ctx.fillStyle = mono ? "#FFFFFF" : "#07130F";
   ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
 
   // Inner mossy barrier trim
-  ctx.strokeStyle = mono ? "#475569" : "#1E3A2F";
+  ctx.strokeStyle = mono ? "#CBD5E1" : "#1E3A2F";
   ctx.lineWidth = 2.4;
   ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
 
@@ -530,14 +530,14 @@ function drawContinuousForestBorder(ctx, obs, t, viewBounds, mono, perf, allowGl
       const hv = hashPair(tx, obs.y, 11);
       const r = 34 + hv * 18;
       // Gnarled trunk cylinder
-      ctx.fillStyle = mono ? "#1E293B" : "#1C1410";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#1C1410";
       ctx.beginPath();
       ctx.ellipse(tx, cy + 4, 15 + hv * 6, obs.h * 0.42, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Overlapping dark foliage crown
-      ctx.fillStyle = mono ? "#334155" : hv > 0.5 ? "#0D2B21" : "#123428";
-      ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.18)" : "rgba(52, 211, 153, 0.2)";
+      ctx.fillStyle = mono ? "#CBD5E1" : hv > 0.5 ? "#0D2B21" : "#123428";
+      ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.18)" : "rgba(52, 211, 153, 0.2)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(tx + (hv - 0.5) * 14, cy - 2, r, 0, Math.PI * 2);
@@ -561,13 +561,13 @@ function drawContinuousForestBorder(ctx, obs, t, viewBounds, mono, perf, allowGl
     for (let ty = y0; ty <= y1; ty += step) {
       const hv = hashPair(obs.x, ty, 13);
       const r = 34 + hv * 16;
-      ctx.fillStyle = mono ? "#1E293B" : "#1C1410";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#1C1410";
       ctx.beginPath();
       ctx.ellipse(cx, ty + 4, obs.w * 0.42, 16 + hv * 6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = mono ? "#334155" : hv > 0.5 ? "#0D2B21" : "#123428";
-      ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.18)" : "rgba(52, 211, 153, 0.2)";
+      ctx.fillStyle = mono ? "#CBD5E1" : hv > 0.5 ? "#0D2B21" : "#123428";
+      ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.18)" : "rgba(52, 211, 153, 0.2)";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.arc(cx, ty + (hv - 0.5) * 14, r, 0, Math.PI * 2);
@@ -589,7 +589,7 @@ function drawMegalithicGatePillar(ctx, obs, t, allowGlows, mono) {
   ctx.fillRect(obs.x + 8, obs.y + 10, obs.w, obs.h);
 
   // Stepped mossy granite base
-  ctx.fillStyle = mono ? "#334155" : "#1E293B";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#1E293B";
   ctx.strokeStyle = mono ? "#94A3B8" : "#475569";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -598,8 +598,8 @@ function drawMegalithicGatePillar(ctx, obs, t, allowGlows, mono) {
   ctx.stroke();
 
   // Main carved monolith body
-  ctx.fillStyle = mono ? "#475569" : "#293548";
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#10B981";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#293548";
+  ctx.strokeStyle = mono ? "#334155" : "#10B981";
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(obs.x + 4, obs.y, obs.w - 8, obs.h - 10, 8);
@@ -629,7 +629,7 @@ function drawMegalithicGatePillar(ctx, obs, t, allowGlows, mono) {
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
-  ctx.fillStyle = mono ? "#F8FAFC" : "#6EE7B7";
+  ctx.fillStyle = mono ? "#0F172A" : "#6EE7B7";
   ctx.fill();
 
   // Clinging ivy vines draped over top & corners
@@ -656,7 +656,7 @@ function drawMegalithicGatePillar(ctx, obs, t, allowGlows, mono) {
   ctx.beginPath();
   ctx.ellipse(cx, obs.y + 14, 14, 6, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = mono ? "#F8FAFC" : "#34D399";
+  ctx.fillStyle = mono ? "#0F172A" : "#34D399";
   ctx.beginPath();
   ctx.arc(cx, obs.y + 11, 5.5 * flicker, 0, Math.PI * 2);
   ctx.fill();
@@ -671,8 +671,8 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
     // Secret Puppet House perimeter timber wall with roof eaves & moss
     ctx.fillStyle = "rgba(2, 6, 12, 0.56)";
     ctx.fillRect(obs.x + 5, obs.y + 6, obs.w, obs.h);
-    ctx.fillStyle = mono ? "#475569" : "#3A281F";
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#6B4C38";
+    ctx.fillStyle = mono ? "#CBD5E1" : "#3A281F";
+    ctx.strokeStyle = mono ? "#334155" : "#6B4C38";
     ctx.lineWidth = 2;
     ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
     ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
@@ -696,7 +696,7 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
       }
     }
     // Moss tufts
-    ctx.fillStyle = mono ? "rgba(203,213,225,0.28)" : "rgba(16, 185, 129, 0.34)";
+    ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.28)" : "rgba(16, 185, 129, 0.34)";
     ctx.fillRect(obs.x + 6, obs.y + 4, Math.min(28, obs.w * 0.4), Math.min(10, obs.h * 0.4));
     ctx.restore();
     return;
@@ -714,14 +714,14 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
   ctx.fillRect(obs.x + 10, obs.y + 12, obs.w, obs.h);
 
   // Wooden front porch deck protruding slightly South
-  ctx.fillStyle = mono ? "#334155" : "#2D1E16";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#2D1E16";
   ctx.strokeStyle = "#18100C";
   ctx.lineWidth = 1.6;
   ctx.fillRect(obs.x + 18, obs.y + obs.h - 6, obs.w - 36, 18);
   ctx.strokeRect(obs.x + 18, obs.y + obs.h - 6, obs.w - 36, 18);
 
   // Southern timber wall facade
-  ctx.fillStyle = mono ? "#475569" : "#3E2B21";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#3E2B21";
   ctx.fillRect(obs.x, obs.y + roofH, obs.w, wallH);
   ctx.strokeStyle = mono ? "#94A3B8" : "#5D4233";
   ctx.lineWidth = 2;
@@ -758,7 +758,7 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
       ctx.arc(wx + 12, wy + 8, 28, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = mono ? "#CBD5E1" : `rgba(251, 191, 36, ${0.42 * flicker})`;
+    ctx.fillStyle = mono ? "#334155" : `rgba(251, 191, 36, ${0.42 * flicker})`;
     ctx.fillRect(wx, wy, 24, 16);
     if (isWhisperHouse && Math.sin(t * 1.4 + wx) > 0.25) {
       // Faint indoor shadow passing behind window!
@@ -778,7 +778,7 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
   }
 
   // Pitched dark cedar-shingle roof
-  ctx.fillStyle = mono ? "#1E293B" : "#1F1716";
+  ctx.fillStyle = mono ? "#F1F5F9" : "#1F1716";
   ctx.strokeStyle = mono ? "#94A3B8" : "#4A362C";
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -810,15 +810,15 @@ function drawAbandonedWoodenHouse(ctx, obs, t, allowGlows, mono) {
   }
 
   // Moss patches & creeping vines across roof slope
-  ctx.fillStyle = mono ? "rgba(203, 213, 225, 0.2)" : "rgba(16, 185, 129, 0.28)";
+  ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.2)" : "rgba(16, 185, 129, 0.28)";
   ctx.beginPath();
   ctx.ellipse(obs.x + obs.w * 0.28, obs.y + roofH * 0.35, 34, 14, -0.2, 0, Math.PI * 2);
   ctx.ellipse(obs.x + obs.w * 0.74, obs.y + roofH * 0.65, 28, 11, 0.3, 0, Math.PI * 2);
   ctx.fill();
 
   // Stone chimney stack
-  ctx.fillStyle = mono ? "#334155" : "#2D3748";
-  ctx.strokeStyle = "#0F172A";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#2D3748";
+  ctx.strokeStyle = "#FFFFFF";
   ctx.lineWidth = 1.8;
   ctx.fillRect(obs.x + obs.w - 42, obs.y + 10, 22, 22);
   ctx.strokeRect(obs.x + obs.w - 42, obs.y + 10, 22, 22);
@@ -832,18 +832,18 @@ function drawDollTempleWall(ctx, obs, t, allowGlows, mono) {
   ctx.fillRect(obs.x + 7, obs.y + 9, obs.w, obs.h);
 
   // Lacquered crimson-mahogany temple eaves & pillars
-  ctx.fillStyle = mono ? "#334155" : "#3A1522";
-  ctx.strokeStyle = mono ? "#CBD5E1" : "#F472B6";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#3A1522";
+  ctx.strokeStyle = mono ? "#334155" : "#F472B6";
   ctx.lineWidth = 2.2;
   ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
   ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
 
   // Inner dark pagoda roof tile ridge
-  ctx.fillStyle = mono ? "#1E293B" : "#1F0D15";
+  ctx.fillStyle = mono ? "#F1F5F9" : "#1F0D15";
   ctx.fillRect(obs.x + 4, obs.y + 4, Math.max(4, obs.w - 8), Math.max(4, obs.h - 8));
 
   // Decorative gold-rose temple beams & paper talismans
-  ctx.strokeStyle = mono ? "rgba(226,232,240,0.35)" : "rgba(251, 191, 36, 0.34)";
+  ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(251, 191, 36, 0.34)";
   ctx.lineWidth = 1.5;
   if (obs.w > obs.h) {
     for (let px = obs.x + 36; px < obs.x + obs.w - 24; px += 72) {
@@ -899,7 +899,7 @@ function drawRootSwallowedTombstoneCluster(ctx, obs, t, allowGlows, mono) {
   ctx.fill();
 
   // Raised mossy slate graveyard plinth
-  ctx.fillStyle = mono ? "#1E293B" : "#151D29";
+  ctx.fillStyle = mono ? "#F1F5F9" : "#151D29";
   ctx.strokeStyle = mono ? "#64748B" : "#334155";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -908,7 +908,7 @@ function drawRootSwallowedTombstoneCluster(ctx, obs, t, allowGlows, mono) {
   ctx.stroke();
 
   // Moss patches across slate bed
-  ctx.fillStyle = mono ? "rgba(148,163,184,0.2)" : "rgba(16, 185, 129, 0.22)";
+  ctx.fillStyle = mono ? "rgba(51, 65, 85, 0.2)" : "rgba(16, 185, 129, 0.22)";
   ctx.beginPath();
   ctx.ellipse(obs.x + obs.w * 0.3, obs.y + obs.h * 0.65, 34, 14, 0.2, 0, Math.PI * 2);
   ctx.ellipse(obs.x + obs.w * 0.72, obs.y + obs.h * 0.4, 28, 12, -0.3, 0, Math.PI * 2);
@@ -929,7 +929,7 @@ function drawRootSwallowedTombstoneCluster(ctx, obs, t, allowGlows, mono) {
 
     // Headstone body (alternating arched, cross, and obelisk silhouettes)
     ctx.fillStyle = mono ? "#64748B" : "#475569";
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#94A3B8";
+    ctx.strokeStyle = mono ? "#334155" : "#94A3B8";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     if (idx % 3 === 1) {
@@ -959,7 +959,7 @@ function drawRootSwallowedTombstoneCluster(ctx, obs, t, allowGlows, mono) {
     ctx.stroke();
 
     // Black twisted root coiling up and choking the tombstone
-    ctx.strokeStyle = mono ? "#0F172A" : "#1C130E";
+    ctx.strokeStyle = mono ? "#FFFFFF" : "#1C130E";
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(-15, 16);
@@ -996,7 +996,7 @@ function drawMazeRootWall(ctx, obs, t, allowGlows, mono) {
   ctx.fill();
 
   // Twisted woody core
-  ctx.fillStyle = mono ? "#1E293B" : "#17261F";
+  ctx.fillStyle = mono ? "#F1F5F9" : "#17261F";
   ctx.strokeStyle = mono ? "#94A3B8" : "#2D6A4F";
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -1011,7 +1011,7 @@ function drawMazeRootWall(ctx, obs, t, allowGlows, mono) {
     const f0 = i / count;
     const f1 = (i + 1) / count;
     const wave = Math.sin(i * 1.9 + obs.x) * 8;
-    ctx.strokeStyle = mono ? "#475569" : i % 2 === 0 ? "#2D211A" : "#114232";
+    ctx.strokeStyle = mono ? "#CBD5E1" : i % 2 === 0 ? "#2D211A" : "#114232";
     ctx.lineWidth = 6.5;
     ctx.beginPath();
     if (isHoriz) {
@@ -1039,7 +1039,7 @@ function drawMazeRootWall(ctx, obs, t, allowGlows, mono) {
       ctx.arc(bx, by, 7, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = mono ? "#CBD5E1" : i % 2 === 0 ? "#6EE7B7" : "#E879F9";
+    ctx.fillStyle = mono ? "#334155" : i % 2 === 0 ? "#6EE7B7" : "#E879F9";
     ctx.beginPath();
     ctx.arc(bx, by, 2.5, 0, Math.PI * 2);
     ctx.fill();
@@ -1056,8 +1056,8 @@ function drawLivingVines(ctx, obs, destruct, t, mono) {
   ctx.roundRect(obs.x + 4, obs.y + 5, obs.w, obs.h, 10);
   ctx.fill();
 
-  ctx.fillStyle = flash ? "#86EFAC" : mono ? "#334155" : "#113D23";
-  ctx.strokeStyle = flash ? "#FFFFFF" : mono ? "#E2E8F0" : "#4ADE80";
+  ctx.fillStyle = flash ? "#86EFAC" : mono ? "#CBD5E1" : "#113D23";
+  ctx.strokeStyle = flash ? "#FFFFFF" : mono ? "#1E293B" : "#4ADE80";
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 10);
@@ -1071,7 +1071,7 @@ function drawLivingVines(ctx, obs, destruct, t, mono) {
     const vx = isHoriz ? obs.x + f * obs.w : obs.x + obs.w * 0.5;
     const vy = isHoriz ? obs.y + obs.h * 0.5 : obs.y + f * obs.h;
     const wiggle = Math.sin(t * 3.5 + i * 1.4) * 4;
-    ctx.strokeStyle = mono ? "#CBD5E1" : "#22C55E";
+    ctx.strokeStyle = mono ? "#334155" : "#22C55E";
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     if (isHoriz) {
@@ -1084,7 +1084,7 @@ function drawLivingVines(ctx, obs, destruct, t, mono) {
     ctx.stroke();
 
     // Thorn & glowing pod
-    ctx.fillStyle = mono ? "#E2E8F0" : "#D946EF";
+    ctx.fillStyle = mono ? "#1E293B" : "#D946EF";
     ctx.beginPath();
     ctx.arc(vx + wiggle * 0.3, vy, 3.3, 0, Math.PI * 2);
     ctx.fill();
@@ -1143,7 +1143,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
     const ey = Math.sin(a) * (reach * 0.78);
 
     // Outer root silhouette
-    ctx.strokeStyle = mono ? "#1E293B" : "#17110E";
+    ctx.strokeStyle = mono ? "#F1F5F9" : "#17110E";
     ctx.lineWidth = i % 2 === 0 ? 16 : 12;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
@@ -1151,7 +1151,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
     ctx.stroke();
 
     // Inner gnarled bark highlight
-    ctx.strokeStyle = mono ? "#475569" : "#3A2A22";
+    ctx.strokeStyle = mono ? "#CBD5E1" : "#3A2A22";
     ctx.lineWidth = i % 2 === 0 ? 7 : 5;
     ctx.beginPath();
     ctx.moveTo(sx, sy - 2);
@@ -1170,7 +1170,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
   }
 
   // Sleeping Titan hunched shoulder-boughs & curled rib-bark body
-  ctx.fillStyle = mono ? "#334155" : "#221815";
+  ctx.fillStyle = mono ? "#CBD5E1" : "#221815";
   ctx.strokeStyle = mono ? "#94A3B8" : "#4A362C";
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -1179,7 +1179,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
   ctx.stroke();
 
   // Deep rib-like bark plates forming a sleeping creature silhouette
-  ctx.strokeStyle = mono ? "#0F172A" : "#130D0B";
+  ctx.strokeStyle = mono ? "#FFFFFF" : "#130D0B";
   ctx.lineWidth = 3;
   for (let r = -2; r <= 2; r++) {
     ctx.beginPath();
@@ -1191,16 +1191,16 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
   // Crowned canopy antlers & dark jade-violet foliage tufts framing the head
   if (perf.effectiveTier !== "saver") {
     const canopyTufts = [
-      { x: -78, y: -42, r: 44, col: mono ? "#1E293B" : "#0B2920" },
-      { x: 78, y: -42, r: 44, col: mono ? "#1E293B" : "#0B2920" },
-      { x: -38, y: -68, r: 52, col: mono ? "#334155" : "#12382B" },
-      { x: 38, y: -68, r: 52, col: mono ? "#334155" : "#12382B" },
-      { x: 0, y: -56, r: 58, col: mono ? "#475569" : "#1B2E36" },
+      { x: -78, y: -42, r: 44, col: mono ? "#F1F5F9" : "#0B2920" },
+      { x: 78, y: -42, r: 44, col: mono ? "#F1F5F9" : "#0B2920" },
+      { x: -38, y: -68, r: 52, col: mono ? "#CBD5E1" : "#12382B" },
+      { x: 38, y: -68, r: 52, col: mono ? "#CBD5E1" : "#12382B" },
+      { x: 0, y: -56, r: 58, col: mono ? "#CBD5E1" : "#1B2E36" },
     ];
     for (const ct of canopyTufts) {
       const sway = Math.sin(t * 0.9 + ct.x * 0.05) * 2.5;
       ctx.fillStyle = ct.col;
-      ctx.strokeStyle = mono ? "rgba(226,232,240,0.2)" : "rgba(52, 211, 153, 0.24)";
+      ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.2)" : "rgba(52, 211, 153, 0.24)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(ct.x + sway, ct.y, ct.r, 0, Math.PI * 2);
@@ -1210,7 +1210,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
   }
 
   // Hollowed slumbering titan face plate
-  ctx.fillStyle = mono ? "#0F172A" : "#110B14";
+  ctx.fillStyle = mono ? "#FFFFFF" : "#110B14";
   ctx.strokeStyle = mono ? "#64748B" : "#3B2742";
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -1236,7 +1236,7 @@ function drawCentralSleepingGreatTree(ctx, obs, t, allowGlows, mono, perf) {
   ctx.fill();
 
   // Inner slit-glow + sap tear trails
-  ctx.fillStyle = mono ? "#FFFFFF" : "#F5D0FE";
+  ctx.fillStyle = mono ? "#09090B" : "#F5D0FE";
   ctx.beginPath();
   ctx.ellipse(-28, 22, 5.5, 2, 0.2, 0, Math.PI * 2);
   ctx.ellipse(28, 22, 5.5, 2, -0.2, 0, Math.PI * 2);
@@ -1297,7 +1297,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     const clampX1 = Math.min(GRUDGE_FOREST_WIDTH, cb.maxX + 80);
     const clampY1 = Math.min(GRUDGE_FOREST_HEIGHT, cb.maxY + 80);
     if (mono) {
-      tCtx.fillStyle = "#0F172A";
+      tCtx.fillStyle = "#FFFFFF";
     } else {
       const bg = tCtx.createLinearGradient(0, 0, GRUDGE_FOREST_WIDTH, GRUDGE_FOREST_HEIGHT);
       bg.addColorStop(0, "#091310");
@@ -1330,7 +1330,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
                       : "rgba(24, 14, 42, 0.5)";
       tCtx.fillRect(z.x, z.y, z.w, z.h);
 
-      tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.1)" : "rgba(52, 211, 153, 0.08)";
+      tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.1)" : "rgba(52, 211, 153, 0.08)";
       tCtx.lineWidth = 1.6;
       tCtx.strokeRect(z.x + 4, z.y + 4, z.w - 8, z.h - 8);
     }
@@ -1379,7 +1379,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
           tCtx.quadraticCurveTo(cx - 4, cy + 18 * Math.sin(ix + iy), cx + 48, cy + 12);
           tCtx.stroke();
 
-          tCtx.strokeStyle = mono ? "rgba(148, 163, 184, 0.25)" : "rgba(16, 185, 129, 0.22)";
+          tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.25)" : "rgba(16, 185, 129, 0.22)";
           tCtx.lineWidth = 1.6;
           tCtx.beginPath();
           tCtx.moveTo(cx - 24, cy - 4);
@@ -1394,7 +1394,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
         } else if (h < 0.66) {
           if (h2 > 0.55) {
             tCtx.fillStyle = mono ? "rgba(15, 23, 42, 0.55)" : "rgba(6, 18, 28, 0.68)";
-            tCtx.strokeStyle = mono ? "rgba(203, 213, 225, 0.18)" : "rgba(168, 85, 247, 0.22)";
+            tCtx.strokeStyle = mono ? "rgba(15, 23, 42, 0.18)" : "rgba(168, 85, 247, 0.22)";
             tCtx.lineWidth = 1.2;
             tCtx.beginPath();
             tCtx.ellipse(cx, cy, 26 + h3 * 14, 15 + h2 * 8, h3 * 2, 0, Math.PI * 2);
@@ -1404,7 +1404,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
             drawWoodlandRockAndMoss(tCtx, cx, cy, 11 + h3 * 7, h2, mono);
           }
         } else if (h >= 0.84) {
-          tCtx.fillStyle = mono ? "rgba(148,163,184,0.22)" : "rgba(120, 53, 15, 0.42)";
+          tCtx.fillStyle = mono ? "rgba(51, 65, 85, 0.22)" : "rgba(120, 53, 15, 0.42)";
           for (let lf = 0; lf < 4; lf++) {
             const lx = cx + Math.cos(lf * 1.7 + h2 * 6) * 18;
             const ly = cy + Math.sin(lf * 1.9 + h3 * 6) * 12;
@@ -1455,7 +1455,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     tCtx.lineWidth = 56;
     tCtx.stroke();
 
-    tCtx.strokeStyle = mono ? "rgba(148, 163, 184, 0.16)" : "rgba(120, 100, 80, 0.22)";
+    tCtx.strokeStyle = mono ? "rgba(51, 65, 85, 0.16)" : "rgba(120, 100, 80, 0.22)";
     tCtx.lineWidth = 18;
     for (const chain of pathPoints) {
       drawSegmentedPathChain(tCtx, chain, 12, 26);
@@ -1465,7 +1465,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   const usedChunks =
     perf.enableTerrainChunkCache !== false &&
     renderCachedTerrainChunks(ctx, {
-      cacheKey: `grudge:${mono ? 1 : 0}`,
+      cacheKey: `grudge:${mono ? 2 : 0}`,
       mapWidth: GRUDGE_FOREST_WIDTH,
       mapHeight: GRUDGE_FOREST_HEIGHT,
       viewBounds: b,
@@ -1501,7 +1501,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   if (isRectVisible({ x: 200, y: 3260, w: 560, h: 460 }, viewBounds, 80)) {
     ctx.save();
     ctx.fillStyle = mono ? "rgba(51, 65, 85, 0.45)" : "rgba(30, 41, 48, 0.58)";
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.2)" : "rgba(16, 185, 129, 0.24)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.2)" : "rgba(16, 185, 129, 0.24)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(270, 3360, 400, 290, 24);
@@ -1521,7 +1521,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     }
 
     // Faded ancient gate warning mandala on cobblestones
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.28)" : "rgba(52, 211, 153, 0.28)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.28)" : "rgba(52, 211, 153, 0.28)";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(468, 3440, 56, 0, Math.PI * 2);
@@ -1542,8 +1542,8 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.beginPath();
       ctx.ellipse(4, 6, 36, 26, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = mono ? "#475569" : "#334155";
-      ctx.strokeStyle = mono ? "#CBD5E1" : "#64748B";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#334155";
+      ctx.strokeStyle = mono ? "#334155" : "#64748B";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(0, 0, 26, 0, Math.PI * 2);
@@ -1554,7 +1554,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
       ctx.fill();
       // Well mossy stones rim
-      ctx.fillStyle = mono ? "rgba(203,213,225,0.22)" : "rgba(16, 185, 129, 0.3)";
+      ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.22)" : "rgba(16, 185, 129, 0.3)";
       ctx.beginPath();
       ctx.arc(-14, -14, 7, 0, Math.PI * 2);
       ctx.arc(16, 12, 6, 0, Math.PI * 2);
@@ -1566,7 +1566,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.moveTo(-26, 0);
       ctx.lineTo(26, 0);
       ctx.stroke();
-      ctx.fillStyle = mono ? "#334155" : "#2D1E16";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#2D1E16";
       ctx.strokeStyle = "#1C120C";
       ctx.lineWidth = 1.6;
       ctx.fillRect(-20, -13, 40, 14);
@@ -1581,7 +1581,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.rotate(-0.24);
       ctx.fillStyle = "rgba(2, 6, 12, 0.5)";
       ctx.fillRect(-28, -14, 58, 32);
-      ctx.fillStyle = mono ? "#475569" : "#4A3222";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#4A3222";
       ctx.strokeStyle = "#1E120C";
       ctx.lineWidth = 2;
       ctx.fillRect(-26, -15, 52, 28);
@@ -1626,7 +1626,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
         ctx.stroke();
       }
       // Faint rose-chalk puppet control circle
-      ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.35)" : "rgba(244, 114, 182, 0.42)";
+      ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(244, 114, 182, 0.42)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(330, 1680, 62, 0, Math.PI * 2);
@@ -1659,7 +1659,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
 
     // Shallow dark translucent lake rim
     ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.86)" : "rgba(13, 18, 36, 0.88)";
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.24)" : "rgba(168, 85, 247, 0.3)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.24)" : "rgba(168, 85, 247, 0.3)";
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(2360, 600, 385, 212, 0, 0, Math.PI * 2);
@@ -1667,7 +1667,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     ctx.stroke();
 
     // Obsidian black water mirror core
-    ctx.fillStyle = mono ? "#090D16" : resWin > 0 ? "#0B041B" : "#03060C";
+    ctx.fillStyle = mono ? "#F8FAFC" : resWin > 0 ? "#0B041B" : "#03060C";
     ctx.beginPath();
     ctx.ellipse(2360, 600, 352, 186, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1684,7 +1684,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     ctx.stroke();
 
     // Moonlit shimmer streaks across mirror water
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.12)" : "rgba(216, 180, 254, 0.16)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.12)" : "rgba(216, 180, 254, 0.16)";
     ctx.lineWidth = 1.4;
     for (let ms = 0; ms < 5; ms++) {
       const sy = 505 + ms * 44;
@@ -1746,7 +1746,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.lineTo(li.x, li.y);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = mono ? "#CBD5E1" : "#E879F9";
+      ctx.fillStyle = mono ? "#334155" : "#E879F9";
       ctx.beginPath();
       ctx.arc(li.x + 2, li.y - 2, 2.8, 0, Math.PI * 2);
       ctx.fill();
@@ -1754,7 +1754,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
 
     // Concentric Water Ripples
     ctx.strokeStyle = mono
-      ? "rgba(203, 213, 225, 0.22)"
+      ? "rgba(15, 23, 42, 0.22)"
       : resWin > 0
         ? visionMap === "map1"
           ? "rgba(244, 63, 94, 0.45)"
@@ -1771,7 +1771,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     // Weathered Wooden Boardwalk Pier with Rope Bollards extending South
     ctx.fillStyle = "rgba(2, 6, 12, 0.55)";
     ctx.fillRect(2331, 680, 70, 128);
-    ctx.fillStyle = mono ? "#475569" : "#3B271C";
+    ctx.fillStyle = mono ? "#CBD5E1" : "#3B271C";
     ctx.fillRect(2324, 674, 72, 130);
     ctx.strokeStyle = "#1C120C";
     ctx.lineWidth = 2;
@@ -1797,7 +1797,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       const ry = 600 - Math.min(115, Math.max(-75, (player.y - 680) * 0.55));
       ctx.save();
       ctx.globalAlpha = 0.66;
-      ctx.fillStyle = mono ? "#CBD5E1" : "#A855F7";
+      ctx.fillStyle = mono ? "#334155" : "#A855F7";
       ctx.beginPath();
       ctx.arc(rx, ry, 13, 0, Math.PI * 2);
       ctx.fill();
@@ -1812,7 +1812,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
         const by = ry - 28;
         ctx.globalAlpha = 0.82;
         ctx.fillStyle = "#090D16";
-        ctx.strokeStyle = mono ? "#F8FAFC" : "#E879F9";
+        ctx.strokeStyle = mono ? "#0F172A" : "#E879F9";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(bx, by, 12.5, 0, Math.PI * 2);
@@ -1838,7 +1838,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   // EE5: Trung's Hidden Study Interior Floorboards + 4-Region Desk Map & Empty Chair (2874..3086, 984..1254)
   if (isRectVisible({ x: 2860, y: 970, w: 240, h: 295 }, viewBounds, 80)) {
     ctx.save();
-    ctx.fillStyle = mono ? "#1E293B" : "#1D1624";
+    ctx.fillStyle = mono ? "#F1F5F9" : "#1D1624";
     ctx.fillRect(2870, 982, 218, 272);
     ctx.strokeStyle = "rgba(12, 10, 18, 0.7)";
     ctx.lineWidth = 1.2;
@@ -1917,7 +1917,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.beginPath();
       ctx.ellipse(2, 10, 18, 9, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = mono ? "#475569" : "#334155";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#334155";
       ctx.strokeStyle = mg.name === "DUY" ? "#F472B6" : mg.name === "MA THẠCH" ? "#F43F5E" : "#64748B";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -1981,7 +1981,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
 
     if (progress.statuesAligned) {
       ctx.save();
-      ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.35)" : "rgba(52, 211, 153, 0.38)";
+      ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(52, 211, 153, 0.38)";
       ctx.lineWidth = 2.6;
       drawSegmentedPathChain(
         ctx,
@@ -2008,9 +2008,9 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     // Maze Vault inner floor circle (4240..4520, 380..650)
     if (isCircleInViewBounds(4380, 514, 160, viewBounds)) {
       ctx.save();
-      ctx.fillStyle = mono ? "#1E293B" : "#12211C";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#12211C";
       ctx.fillRect(4254, 376, 270, 276);
-      ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(52, 211, 153, 0.42)";
+      ctx.strokeStyle = mono ? "#334155" : "rgba(52, 211, 153, 0.42)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(4388, 514, 72, 0, Math.PI * 2);
@@ -2024,8 +2024,8 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       const py = 514;
       const claimed = Boolean(runtime?.mazeVaultWeaponClaimed);
       const pulse = 0.55 + Math.sin(t * 3.2) * 0.45;
-      ctx.fillStyle = mono ? "#334155" : "#1E293B";
-      ctx.strokeStyle = mono ? "#E2E8F0" : claimed ? "#34D399" : "#FACC15";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#1E293B";
+      ctx.strokeStyle = mono ? "#1E293B" : claimed ? "#34D399" : "#FACC15";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(px, py, 20, 0, Math.PI * 2);
@@ -2033,7 +2033,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       ctx.stroke();
 
       if (!claimed) {
-        ctx.fillStyle = mono ? "rgba(226, 232, 240, 0.14)" : `rgba(250, 204, 21, ${(0.14 + pulse * 0.14).toFixed(3)})`;
+        ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.14)" : `rgba(250, 204, 21, ${(0.14 + pulse * 0.14).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(px, py, 34, 0, Math.PI * 2);
         ctx.fill();
@@ -2043,7 +2043,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
         ctx.translate(px, py - 4 + bobY);
         ctx.rotate(-Math.PI * 0.25);
         // Sword blade
-        ctx.fillStyle = mono ? "#F8FAFC" : "#FEF08A";
+        ctx.fillStyle = mono ? "#0F172A" : "#FEF08A";
         ctx.beginPath();
         ctx.moveTo(0, -18);
         ctx.lineTo(4.2, 4);
@@ -2054,9 +2054,9 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
         ctx.lineWidth = 1.4;
         ctx.stroke();
         // Crossguard & hilt
-        ctx.fillStyle = mono ? "#CBD5E1" : "#F59E0B";
+        ctx.fillStyle = mono ? "#334155" : "#F59E0B";
         ctx.fillRect(-8, 4, 16, 3.2);
-        ctx.fillStyle = mono ? "#475569" : "#78350F";
+        ctx.fillStyle = mono ? "#CBD5E1" : "#78350F";
         ctx.fillRect(-2, 7.2, 4, 7.5);
         ctx.restore();
       }
@@ -2083,12 +2083,12 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     // Crimson ceremonial temple runner rug leading to the Altar
     ctx.fillStyle = mono ? "rgba(71, 85, 105, 0.45)" : "rgba(131, 24, 67, 0.42)";
     ctx.fillRect(3605, 2978, 420, 84);
-    ctx.strokeStyle = mono ? "#CBD5E1" : "rgba(244, 114, 182, 0.42)";
+    ctx.strokeStyle = mono ? "#334155" : "rgba(244, 114, 182, 0.42)";
     ctx.lineWidth = 2;
     ctx.strokeRect(3605, 2978, 420, 84);
 
     // Delicate crimson puppet-threads radiating across courtyard floor from the Altar
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.25)" : "rgba(244, 63, 94, 0.34)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.25)" : "rgba(244, 63, 94, 0.34)";
     ctx.lineWidth = 1.2;
     const threadTargets = [
       { x: 3360, y: 2940 },
@@ -2104,15 +2104,15 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     }
 
     // Altar platform (3980, 3020) with Twin Brass Incense Burners & Glowing Soul-Wood Core
-    ctx.fillStyle = mono ? "#334155" : "#4A182B";
-    ctx.strokeStyle = mono ? "#E2E8F0" : "#F472B6";
+    ctx.fillStyle = mono ? "#CBD5E1" : "#4A182B";
+    ctx.strokeStyle = mono ? "#1E293B" : "#F472B6";
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.roundRect(3936, 2976, 88, 88, 12);
     ctx.fill();
     ctx.stroke();
     // Soul-wood core on altar center
-    ctx.fillStyle = mono ? "#CBD5E1" : "#F472B6";
+    ctx.fillStyle = mono ? "#334155" : "#F472B6";
     ctx.beginPath();
     ctx.arc(3980, 3020, 10 + Math.sin(t * 2.8) * 1.5, 0, Math.PI * 2);
     ctx.fill();
@@ -2153,7 +2153,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   if (isCircleInViewBounds(2380, 3360, 520, viewBounds)) {
     ctx.save();
     // Bleached pale root ribs curving out of fog bank
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.35)" : "rgba(148, 163, 184, 0.34)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.35)" : "rgba(148, 163, 184, 0.34)";
     ctx.lineWidth = 6.5;
     ctx.lineCap = "round";
     for (let rb = 0; rb < 4; rb++) {
@@ -2169,7 +2169,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       if (!isCircleInViewBounds(vx, vy, 130, viewBounds)) continue;
       for (let r = 0; r < 3; r++) {
         const rr = 32 + ((t * 18 + r * 28) % 86);
-        ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.16)" : `rgba(96, 165, 250, ${0.28 * (1 - rr / 120)})`;
+        ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.16)" : `rgba(96, 165, 250, ${0.28 * (1 - rr / 120)})`;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.ellipse(vx, vy, rr * 1.2, rr * 0.72, 0, 0, Math.PI * 2);
@@ -2197,19 +2197,19 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
   if (isCircleInViewBounds(2360, 2080, 480, viewBounds)) {
     ctx.save();
     // Double ritual clearing circles
-    ctx.strokeStyle = mono ? "rgba(203, 213, 225, 0.26)" : "rgba(168, 85, 247, 0.3)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.26)" : "rgba(168, 85, 247, 0.3)";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.arc(2360, 2120, 245, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = mono ? "rgba(226, 232, 240, 0.2)" : "rgba(52, 211, 153, 0.25)";
+    ctx.strokeStyle = mono ? "rgba(15, 23, 42, 0.2)" : "rgba(52, 211, 153, 0.25)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(2360, 2120, 165, 0, Math.PI * 2);
     ctx.stroke();
 
     // 8 radial root-veins linking Central Tree (2360, 1840) to the Clearing
-    ctx.strokeStyle = mono ? "rgba(148, 163, 184, 0.22)" : "rgba(168, 85, 247, 0.24)";
+    ctx.strokeStyle = mono ? "rgba(51, 65, 85, 0.22)" : "rgba(168, 85, 247, 0.24)";
     ctx.lineWidth = 2.2;
     for (let k = 0; k < 8; k++) {
       const a = (Math.PI * 2 * k) / 8;
@@ -2222,8 +2222,8 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
     // 4-Map Convergence Altar at (2640, 2060): Blood / Ash / Ice / Forest runes
     if (isCircleInViewBounds(2640, 2060, 110, viewBounds)) {
       ctx.translate(2640, 2060);
-      ctx.fillStyle = mono ? "#1E293B" : "#151226";
-      ctx.strokeStyle = mono ? "#CBD5E1" : "#FACC15";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#151226";
+      ctx.strokeStyle = mono ? "#334155" : "#FACC15";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, 48, 0, Math.PI * 2);
@@ -2233,7 +2233,7 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       const realmColors = ["#F43F5E", "#FB923C", "#38BDF8", "#34D399"];
       for (let m = 0; m < 4; m++) {
         const ma = (Math.PI * m) / 2 + Math.PI / 4;
-        ctx.fillStyle = mono ? "#CBD5E1" : realmColors[m];
+        ctx.fillStyle = mono ? "#334155" : realmColors[m];
         ctx.beginPath();
         ctx.arc(Math.cos(ma) * 28, Math.sin(ma) * 28, 7, 0, Math.PI * 2);
         ctx.fill();
@@ -2276,13 +2276,13 @@ export function renderGrudgeForestFloor(ctx, engine, t, viewBounds) {
       for (const p of pts) {
         ctx.fillStyle = "#1E293B";
         ctx.fillRect(m.x + p.dx - 2.2, m.y + p.dy, 4.4, 9);
-        ctx.fillStyle = mono ? "#CBD5E1" : isGuide ? "#10B981" : "#C026D3";
+        ctx.fillStyle = mono ? "#334155" : isGuide ? "#10B981" : "#C026D3";
         ctx.beginPath();
         ctx.arc(m.x + p.dx, m.y + p.dy, p.r, Math.PI, 0);
         ctx.closePath();
         ctx.fill();
         // Glowing speckles on mushroom cap
-        ctx.fillStyle = mono ? "#F8FAFC" : isGuide ? "#A7F3D0" : "#F5D0FE";
+        ctx.fillStyle = mono ? "#0F172A" : isGuide ? "#A7F3D0" : "#F5D0FE";
         ctx.beginPath();
         ctx.arc(m.x + p.dx - p.r * 0.3, m.y + p.dy - p.r * 0.45, 1.6, 0, Math.PI * 2);
         ctx.arc(m.x + p.dx + p.r * 0.25, m.y + p.dy - p.r * 0.35, 1.3, 0, Math.PI * 2);
@@ -2423,12 +2423,12 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       // Mossy ancient chamber stone masonry
       ctx.fillStyle = "rgba(2, 6, 12, 0.56)";
       ctx.fillRect(obs.x + 5, obs.y + 6, obs.w, obs.h);
-      ctx.fillStyle = mono ? "#334155" : "#251E2E";
-      ctx.strokeStyle = mono ? "#CBD5E1" : "#7C3AED";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#251E2E";
+      ctx.strokeStyle = mono ? "#334155" : "#7C3AED";
       ctx.lineWidth = 2;
       ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
       ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
-      ctx.fillStyle = mono ? "rgba(203,213,225,0.22)" : "rgba(16, 185, 129, 0.25)";
+      ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.22)" : "rgba(16, 185, 129, 0.25)";
       ctx.fillRect(obs.x + 8, obs.y + 4, Math.min(34, obs.w * 0.4), Math.min(12, obs.h * 0.4));
     } else if (obs.kind === "tombstone_cluster") {
       drawRootSwallowedTombstoneCluster(ctx, obs, t, allowGlows, mono);
@@ -2436,8 +2436,8 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       const destruct = runtime?.destructibles?.find((d) => d.id === obs.destructibleId);
       drawLivingVines(ctx, obs, destruct, t, mono);
     } else if (obs.kind === "conditional_root_door") {
-      ctx.fillStyle = mono ? "#1E293B" : "#3B0764";
-      ctx.strokeStyle = mono ? "#E2E8F0" : "#E879F9";
+      ctx.fillStyle = mono ? "#F1F5F9" : "#3B0764";
+      ctx.strokeStyle = mono ? "#1E293B" : "#E879F9";
       ctx.lineWidth = 2.6;
       ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
       ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
@@ -2446,7 +2446,7 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       for (let s = 1; s <= 3; s++) {
         const sx = isHoriz ? obs.x + (obs.w * s) / 4 : obs.x + obs.w * 0.5;
         const sy = isHoriz ? obs.y + obs.h * 0.5 : obs.y + (obs.h * s) / 4;
-        ctx.fillStyle = mono ? "#F8FAFC" : "#F0ABFC";
+        ctx.fillStyle = mono ? "#0F172A" : "#F0ABFC";
         ctx.beginPath();
         ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
         ctx.fill();
@@ -2457,8 +2457,8 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       ctx.beginPath();
       ctx.roundRect(obs.x + 5, obs.y + 6, obs.w, obs.h, 12);
       ctx.fill();
-      ctx.fillStyle = mono ? "#475569" : "#3F2310";
-      ctx.strokeStyle = mono ? "#CBD5E1" : "#78350F";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#3F2310";
+      ctx.strokeStyle = mono ? "#334155" : "#78350F";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 12);
@@ -2483,7 +2483,7 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
           ctx.stroke();
         }
       }
-      ctx.fillStyle = mono ? "rgba(203,213,225,0.28)" : "rgba(16, 185, 129, 0.38)";
+      ctx.fillStyle = mono ? "rgba(15, 23, 42, 0.28)" : "rgba(16, 185, 129, 0.38)";
       ctx.beginPath();
       ctx.ellipse(obs.x + obs.w * 0.45, obs.y + obs.h * 0.45, Math.min(24, obs.w * 0.25), Math.min(12, obs.h * 0.25), 0.2, 0, Math.PI * 2);
       ctx.fill();
@@ -2540,7 +2540,7 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       ctx.fill();
 
       // Root flare + bark trunk
-      ctx.fillStyle = mono ? "#334155" : "#1A1412";
+      ctx.fillStyle = mono ? "#CBD5E1" : "#1A1412";
       ctx.strokeStyle = mono ? "#94A3B8" : "#3E2E26";
       ctx.lineWidth = 2.8;
       ctx.beginPath();
@@ -2558,7 +2558,7 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
       if (tree.blinkTimer > 0) {
         const px = Math.cos(tree.eyeAngle) * 4.5;
         const py = Math.sin(tree.eyeAngle) * 4.5;
-        ctx.fillStyle = mono ? "#CBD5E1" : "#A855F7";
+        ctx.fillStyle = mono ? "#334155" : "#A855F7";
         ctx.beginPath();
         ctx.ellipse(-7, -2, 4.6, 3, 0, 0, Math.PI * 2);
         ctx.ellipse(7, -2, 4.6, 3, 0, 0, Math.PI * 2);
@@ -2756,12 +2756,12 @@ export function renderGrudgeForestStructures(ctx, engine, t, viewBounds) {
   ctx.restore();
 }
 
-export function renderGrudgeForestPlayerEffects(ctx, player, t, runtime) {
+export function renderGrudgeForestPlayerEffects(ctx, player, t, runtime, isMono = false) {
   if (!player) return;
   if ((player.rootTimer || 0) > 0) {
     ctx.save();
     ctx.translate(player.x, player.y);
-    ctx.strokeStyle = "#34D399";
+    ctx.strokeStyle = isMono ? "#09090B" : "#34D399";
     ctx.lineWidth = 3.2;
     for (let i = 0; i < 4; i++) {
       const a = (Math.PI * i) / 2 + Math.sin(t * 3 + i) * 0.15;
@@ -2775,14 +2775,14 @@ export function renderGrudgeForestPlayerEffects(ctx, player, t, runtime) {
   if (runtime?.inSilenceZone) {
     ctx.save();
     ctx.translate(player.x, player.y);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.strokeStyle = isMono ? "rgba(15, 23, 42, 0.45)" : "rgba(148, 163, 184, 0.35)";
     ctx.lineWidth = 1.4;
     drawSegmentedArcCircle(ctx, 28, 14, 0.52);
     ctx.restore();
   }
 }
 
-export function renderGrudgeForestBossEntity(ctx, boss, t) {
+export function renderGrudgeForestBossEntity(ctx, boss, t, isMono = false) {
   if (!boss) return;
   ctx.save();
   ctx.translate(boss.x, boss.y);
@@ -2790,21 +2790,21 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
   const br = Math.max(28, Number(boss.radius) || 54);
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.6);
   const hit = (boss.hitFlash || 0) > 0;
-  // Multi-ring radial spore aura
-  drawCachedGlowPool(ctx, 0, 0, br + 30 + pulse * 8, "#10B981", 0.34, 1);
+  // Multi-ring radial spore aura (ink in mono)
+  drawCachedGlowPool(ctx, 0, 0, br + 30 + pulse * 8, isMono ? "#09090B" : "#10B981", isMono ? 0.18 : 0.34, 1, isMono);
 
-  ctx.strokeStyle = "rgba(192, 132, 252, 0.42)";
+  ctx.strokeStyle = isMono ? "rgba(9, 9, 11, 0.65)" : "rgba(192, 132, 252, 0.42)";
   ctx.lineWidth = 1.8;
   drawSegmentedArcCircle(ctx, br + 19 + pulse * 4, 18, 0.62);
 
-  // Writhing colossal root tentacles with glowing sap tips
+  // Writhing colossal root tentacles
   ctx.lineCap = "round";
   for (let i = 0; i < 8; i++) {
     const a = (Math.PI * 2 * i) / 8 + t * 0.55;
     const wave = Math.sin(t * 4.5 + i * 1.3) * 15;
     const tx = Math.cos(a) * (br + 28) + wave;
     const ty = Math.sin(a) * (br + 28);
-    ctx.strokeStyle = "#1E1612";
+    ctx.strokeStyle = isMono ? "#020617" : "#1E1612";
     ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -2816,22 +2816,28 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
     );
     ctx.stroke();
 
-    ctx.strokeStyle = i % 2 === 0 ? "#34D399" : "#C084FC";
+    ctx.strokeStyle = isMono ? "#334155" : i % 2 === 0 ? "#34D399" : "#C084FC";
     ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.fillStyle = i % 2 === 0 ? "#6EE7B7" : "#E879F9";
+    ctx.fillStyle = isMono ? "#09090B" : i % 2 === 0 ? "#6EE7B7" : "#E879F9";
     ctx.beginPath();
     ctx.arc(tx, ty, 3.2, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Bark carapace body with radial emerald-heartwood shading
+  // Bark carapace body (pitch-black ink silhouette in mono)
   const barkGrad = ctx.createRadialGradient(-br * 0.22, -br * 0.25, 4, 0, 0, br * 1.08);
-  barkGrad.addColorStop(0, hit ? "#D1FAE5" : "#14532D");
-  barkGrad.addColorStop(0.55, hit ? "#A7F3D0" : "#171C19");
-  barkGrad.addColorStop(1, "#090B0A");
+  if (isMono) {
+    barkGrad.addColorStop(0, hit ? "#475569" : "#1E293B");
+    barkGrad.addColorStop(0.55, hit ? "#334155" : "#09090B");
+    barkGrad.addColorStop(1, "#020617");
+  } else {
+    barkGrad.addColorStop(0, hit ? "#D1FAE5" : "#14532D");
+    barkGrad.addColorStop(0.55, hit ? "#A7F3D0" : "#171C19");
+    barkGrad.addColorStop(1, "#090B0A");
+  }
   ctx.fillStyle = barkGrad;
-  ctx.strokeStyle = "#34D399";
+  ctx.strokeStyle = isMono ? "#020617" : "#34D399";
   ctx.lineWidth = 2.8;
   ctx.beginPath();
   for (let k = 0; k < 10; k++) {
@@ -2844,8 +2850,8 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
   ctx.fill();
   ctx.stroke();
 
-  // Glowing emerald sap veins across carapace
-  ctx.strokeStyle = `rgba(52, 211, 153, ${0.55 + pulse * 0.35})`;
+  // Veins across carapace
+  ctx.strokeStyle = isMono ? "#334155" : `rgba(52, 211, 153, ${0.55 + pulse * 0.35})`;
   ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.moveTo(-br * 0.72, -br * 0.18);
@@ -2854,21 +2860,21 @@ export function renderGrudgeForestBossEntity(ctx, boss, t) {
   ctx.lineTo(br * 0.4, r_frac(br, 0.06));
   ctx.stroke();
 
-  // Hollow purple-jade core face & glowing eyes
-  ctx.fillStyle = "#05070A";
-  ctx.strokeStyle = "#6EE7B7";
+  // Hollow core face & piercing eyes
+  ctx.fillStyle = isMono ? "#020617" : "#05070A";
+  ctx.strokeStyle = isMono ? "#334155" : "#6EE7B7";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.arc(0, 0, br * 0.52, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = `rgba(192, 132, 252, ${0.75 + pulse * 0.25})`;
+  ctx.fillStyle = isMono ? "#475569" : `rgba(192, 132, 252, ${0.75 + pulse * 0.25})`;
   ctx.beginPath();
   ctx.ellipse(-10, -4, 6.4, 3.6, 0.25, 0, Math.PI * 2);
   ctx.ellipse(10, -4, 6.4, 3.6, -0.25, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#FEF08A";
+  ctx.fillStyle = isMono ? "#FFFFFF" : "#FEF08A";
   ctx.beginPath();
   ctx.arc(-10, -4, 2.0, 0, Math.PI * 2);
   ctx.arc(10, -4, 2.0, 0, Math.PI * 2);
@@ -2889,6 +2895,7 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
   const runtime = engine.grudgeForestRuntime;
   if (!runtime) return;
 
+  const mono = Boolean(engine.player?.tin_monochrome_realm_timer > 0);
   const perf = engine.getPerformanceProfile?.() || {
     tier: "high",
     effectiveTier: "high",
@@ -2906,8 +2913,8 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
         : 1;
   ctx.save();
 
-  // Subtle diagonal crepuscular moonbeams filtering through the ancient canopy (zero per-frame gradient allocs)
-  if (allowGlows && effTier !== "saver") {
+  // Subtle diagonal crepuscular moonbeams filtering through the ancient canopy (skipped in mono)
+  if (!mono && allowGlows && effTier !== "saver") {
     for (let ray = 0; ray < 3; ray++) {
       const rx = ((ray * 430 + Math.sin(t * 0.22 + ray) * 70) % (viewW + 260)) - 130;
       ctx.fillStyle = ray % 2 === 0 ? "rgba(167, 243, 208, 0.032)" : "rgba(216, 180, 254, 0.028)";
@@ -2929,7 +2936,7 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     }
   }
 
-  // Tumbling Falling Cursed Woodland Leaves (properly scaled by effectiveTier)
+  // Tumbling Falling Woodland Leaves (dark ink silhouettes in mono)
   const leafCount = Math.max(4, Math.round(24 * ambScale));
   for (let i = 0; i < leafCount; i++) {
     const lx = ((i * 193 + Math.sin(t * 0.9 + i) * 55 + t * (16 + (i % 3) * 7)) % (viewW + 80)) - 40;
@@ -2938,8 +2945,9 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.save();
     ctx.translate(lx, ly);
     ctx.rotate(rot);
-    ctx.fillStyle =
-      i % 3 === 0
+    ctx.fillStyle = mono
+      ? i % 2 === 0 ? "rgba(15, 23, 42, 0.42)" : "rgba(51, 65, 85, 0.3)"
+      : i % 3 === 0
         ? "rgba(52, 211, 153, 0.38)"
         : i % 3 === 1
           ? "rgba(192, 132, 252, 0.34)"
@@ -2950,7 +2958,7 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     ctx.restore();
   }
 
-  // Two-Stage Bioluminescent Fireflies (soft halo + bright core, ZERO shadowBlur, zero string allocs)
+  // Drifting Fireflies / Ink Motes
   const fireflyCount = Math.max(8, Math.round(44 * ambScale));
   for (let i = 0; i < fireflyCount; i++) {
     const fx =
@@ -2958,63 +2966,73 @@ export function renderGrudgeForestAtmosphere(ctx, engine, t, viewW, viewH) {
     const fy =
       ((i * 149.3 + Math.cos(t * 0.55 + i * 1.4) * 44 + t * (8 + (i % 3) * 5)) % (viewH + 60)) - 30;
     const blink = 0.25 + 0.65 * Math.max(0, Math.sin(t * 2.3 + i * 1.7));
-    const isViolet = i % 3 === 0;
-    ctx.globalAlpha = blink * 0.26;
-    ctx.fillStyle = isViolet ? "#C084FC" : "#A3E635";
-    ctx.beginPath();
-    ctx.arc(fx, fy, 6.2 + (i % 2) * 2, 0, Math.PI * 2);
-    ctx.fill();
+    if (mono) {
+      ctx.globalAlpha = blink * 0.45;
+      ctx.fillStyle = "#09090B";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 1.8 + (i % 2) * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const isViolet = i % 3 === 0;
+      ctx.globalAlpha = blink * 0.26;
+      ctx.fillStyle = isViolet ? "#C084FC" : "#A3E635";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 6.2 + (i % 2) * 2, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.globalAlpha = blink;
-    ctx.fillStyle = isViolet ? "#E9D5FF" : "#D9F99D";
-    ctx.beginPath();
-    ctx.arc(fx, fy, 2 + (i % 2) * 0.9, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = isViolet ? "#E9D5FF" : "#D9F99D";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 2 + (i % 2) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.globalAlpha = 1;
 
-  // Layered drifting green & dark-violet forest mist (via offscreen glow pool)
-  if (allowGlows) {
-    for (let m = 0; m < 4; m++) {
-      const mx = ((t * (14 + m * 6) + m * 310) % (viewW + 320)) - 160;
-      const my = (m * 190 + Math.sin(t * 0.3 + m) * 40) % viewH;
-      drawCachedGlowPool(
-        ctx,
-        mx,
-        my,
-        230,
-        m % 2 === 0 ? "#10B981" : "#7E22CE",
-        m % 2 === 0 ? 0.12 : 0.13,
-        1
-      );
+  if (!mono) {
+    // Layered drifting green & dark-violet forest mist (via offscreen glow pool)
+    if (allowGlows) {
+      for (let m = 0; m < 4; m++) {
+        const mx = ((t * (14 + m * 6) + m * 310) % (viewW + 320)) - 160;
+        const my = (m * 190 + Math.sin(t * 0.3 + m) * 40) % viewH;
+        drawCachedGlowPool(
+          ctx,
+          mx,
+          my,
+          230,
+          m % 2 === 0 ? "#10B981" : "#7E22CE",
+          m % 2 === 0 ? 0.12 : 0.13,
+          1
+        );
+      }
     }
-  }
 
-  // Peripheral Vignette (thickens subtly inside Fog Pockets)
-  const fogDim = engine.grudgeForestVisionDim || 0;
-  const vigAlpha = Math.min(0.74, 0.28 + fogDim * 0.65);
-  drawCachedVignette(ctx, viewW, viewH, {
-    innerStop: Math.max(0.24, 0.48 - fogDim * 0.18),
-    outerColor: "#040A0E",
-    alpha: vigAlpha,
-  });
+    // Peripheral Vignette (thickens subtly inside Fog Pockets)
+    const fogDim = engine.grudgeForestVisionDim || 0;
+    const vigAlpha = Math.min(0.74, 0.28 + fogDim * 0.65);
+    drawCachedVignette(ctx, viewW, viewH, {
+      innerStop: Math.max(0.24, 0.48 - fogDim * 0.18),
+      outerColor: "#040A0E",
+      alpha: vigAlpha,
+    });
 
-  // Brief False Memory Flashes mimicking Map 1 / Map 2 / Map 3
-  if (runtime.falseMemoryFlash?.kind && runtime.falseMemoryFlash.timer > 0) {
-    const a = Math.min(0.24, runtime.falseMemoryFlash.timer * 0.14);
-    ctx.fillStyle =
-      runtime.falseMemoryFlash.kind === "map1_blood"
-        ? `rgba(225, 29, 72, ${a})`
-        : runtime.falseMemoryFlash.kind === "map2_ash"
-          ? `rgba(234, 88, 12, ${a})`
-          : `rgba(56, 189, 248, ${a})`;
-    ctx.fillRect(0, 0, viewW, viewH);
-  }
+    // Brief False Memory Flashes mimicking Map 1 / Map 2 / Map 3
+    if (runtime.falseMemoryFlash?.kind && runtime.falseMemoryFlash.timer > 0) {
+      const a = Math.min(0.24, runtime.falseMemoryFlash.timer * 0.14);
+      ctx.fillStyle =
+        runtime.falseMemoryFlash.kind === "map1_blood"
+          ? `rgba(225, 29, 72, ${a})`
+          : runtime.falseMemoryFlash.kind === "map2_ash"
+            ? `rgba(234, 88, 12, ${a})`
+            : `rgba(56, 189, 248, ${a})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
 
-  if (runtime.darknessPulseSec > 0) {
-    const fade = Math.min(0.8, runtime.darknessPulseSec * 0.28);
-    ctx.fillStyle = `rgba(3, 5, 10, ${fade})`;
-    ctx.fillRect(0, 0, viewW, viewH);
+    if (runtime.darknessPulseSec > 0) {
+      const fade = Math.min(0.8, runtime.darknessPulseSec * 0.28);
+      ctx.fillStyle = `rgba(3, 5, 10, ${fade})`;
+      ctx.fillRect(0, 0, viewW, viewH);
+    }
   }
 
   ctx.restore();

@@ -59,6 +59,7 @@ export interface SavedRunCheckpoint {
   wave: number;
   mapId: string;
   heroId: string;
+  skinId?: string;
   level: number;
   xp: number;
   xpToNext: number;
@@ -688,6 +689,7 @@ export function normalizeSavedRun(
     wave,
     mapId: typeof raw.mapId === "string" && raw.mapId.trim() ? raw.mapId.trim().slice(0, 32) : "classic",
     heroId: typeof raw.heroId === "string" && raw.heroId.trim() ? raw.heroId.trim().slice(0, 24) : "eohyen",
+    skinId: typeof raw.skinId === "string" && raw.skinId.trim() ? raw.skinId.trim().slice(0, 32) : "default",
     level,
     xp,
     xpToNext,
